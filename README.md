@@ -62,7 +62,7 @@ Try `first relation` or `ker_corner`.
 
 Install [Lean with elan](https://lean-lang.org/install/) and Git. Clone the
 repository, fetch the Mathlib cache and build the plane-partition module for
-the first calculation. This needs network access and about 11 GB of disk space,
+the first calculation. This needs network access and about 12 GB of disk space,
 3 GB for Lean and most of the rest for its library Mathlib. The files
 `lean-toolchain` and `lake-manifest.json` select version v4.36.0 of both.
 
@@ -83,7 +83,7 @@ box must contain at least as many boxes as the cuboid below it.
 The following commands build all modules, audit their axioms and test the
 documentation. Run them in the same directory, after `lake exe cache get`. The
 two checkers require Python 3.9 or later. On four cores the full build takes
-about 20 minutes. It adds about 2.5 GB.
+about 20 minutes. It needs about 3 GB more.
 
 ```sh
 lake build --wfail W1Infinity
@@ -140,7 +140,7 @@ example {K : Type*} [Field K] [Algebra ℚ K] (a b : K) (ψ : Kˣ) (lam : K)
 ```
 
 Run these commands in the new directory. The first one also fetches the
-Mathlib cache, another 7 GB. Keep the generated `lake-manifest.json` with your
+Mathlib cache, another 8 GB. Keep the generated `lake-manifest.json` with your
 project. It pins the revisions of the library and of its dependencies.
 
 ```sh
