@@ -54,12 +54,12 @@ vector `v` of the parity `r` on which the matrix units act by `E_x v = t str(E_x
 `D'_x L = (-1)^{r|x|} L E_x + t str(E_x) L` by the Leibniz rule, so `Λ ∘ f` commutes with the odd matrix units only up
 to the sign `(-1)^r`. The sign operator of the source corrects this: `E_x s^r = (-1)^{r|x|} s^r E_x`. The sign
 `(-1)^{r|u|}` of `Λ` is the sign of the multiplication by a letter in `letterOp`; with it the action of `E_x` on the
-first factor also commutes with `Λ` up to `(-1)^{r|x|}`. For the modules with the twist, `v` would be the product over
-the modes `m = 1, …, α` of the inverses of the even letters of the mode `-m` and of the odd letters of this mode, which
-are not inverted. It would have the parity `αL` and the weight `c = (M - L)α(α - 1)/2`, with `t = -α`, and the
-renaming would be defined on the letters other than the letters `x_a` of weights smaller than `α`, so `c₀ = α`. This
-application is not made in the library: the line spaces with the twist are compared with the table through their
-leading map instead (`nonempty_twistLineWeight_equiv_biMaps`, `twistLineWeight_ne_bot_of_biMaps`).
+first factor also commutes with `Λ` up to `(-1)^{r|x|}`. The statements on the sign operator hold for all maps `Λ` and
+`L` with the properties above.
+
+The line spaces with the twist are compared with the table through their leading map
+(`nonempty_twistLineWeight_equiv_biMaps`, `twistLineWeight_ne_bot_of_biMaps`). With `exists_biMaps_ne_bot` this shows
+that they are not zero (`twistLineNonzero`).
 -/
 
 @[expose] public section

@@ -23,7 +23,7 @@ module of the affine algebra of `𝔭`, the subalgebra of the matrix units of de
   closed vectors for the reduction with a spectral flow (`SpectralFlow/Columns/FlowMiura`).
 * `eq_zero_of_map_closedWeyl`: **a homomorphism from the affine algebra of `𝔭` with letters to a vertex superalgebra
   that does not annihilate all letters is injective on the closed vectors.** This applies to the Miura map, which is the
-  projection of `𝔭` to its columns, and to the projections to groups of columns.
+  projection of `𝔭` to its columns, and to projections to groups of columns. See also S. Nakatsuka, arXiv:2005.10472.
 * `exists_lowest_ne_zero`: **a closed vector `v ≠ 0` has a nonzero component of the lowest degree.** Here the degree of
   `Ê_rs` is `col r - col s`, the negative of the degree of `E_rs`. The degree of a letter is `∑_r col(r) wt(r)`, where
   `wt` is its weight, and the lowest degree is the smallest degree of the letters. The Miura map is the projection to

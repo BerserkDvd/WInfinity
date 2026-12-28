@@ -90,8 +90,10 @@ For the formal field convention see Kac, *Vertex Algebras for Beginners*,
 Chapter 4. The polynomial model is a vertex algebra by the reconstruction
 theorem for generating fields. See Frenkel, Kac, Radul and Wang,
 [arXiv:hep-th/9405121](https://arxiv.org/abs/hep-th/9405121),
-Proposition 3.1. For the bosons in the Miura construction see Gaiotto,
-Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929), §3.
+Proposition 3.1. The Miura construction in free bosons is due to
+Fateev and Lukyanov, see the [next guide](Miura.md). The levels of the bosons
+there are normalized as in Gaiotto, Rapčák and Zhou,
+[arXiv:2309.16929](https://arxiv.org/abs/2309.16929), §3.
 The [import diagrams](../Examples.md#choosing-an-import) locate
 the other theories in the library.
 

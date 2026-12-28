@@ -36,7 +36,7 @@ variable {V W U : Type*} [AddCommGroup V] [Module 𝕜 V]
 
 /-- **Coefficient vanishing for polynomial functions over any commutative `ℚ`-algebra `𝕜`**:
 if `∑_{d < N} k^d • c_d = 0` for all `k : ℕ`, then `c_d = 0` for every `d < N`.
-(Proved cleanly by induction on `N` via forward differences — no `Field` or `IsDomain` needed) -/
+The proof is by induction on `N`, with forward differences. It does not need `Field` or `IsDomain`. -/
 theorem coeff_eq_zero_of_nat (N : ℕ) (c : ℕ → V)
     (h0 : ∀ k : ℕ, ∑ d ∈ Finset.range N, (k : 𝕜) ^ d • c d = 0) :
     ∀ d < N, c d = 0 := by

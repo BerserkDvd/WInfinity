@@ -12,7 +12,7 @@ import Mathlib.Tactic.Module
 # The affine Yangian of `gl₁`
 
 * `Seed.relations`: **the reduction theorem.** If the base ring is a `ℚ`-algebra, the relations of the affine Yangian of
-  `gl₁` follow from the short list `Seed` of relations between three elements `t`, `e₀`, `f₀`.
+  `gl₁` follow from the list `Seed` of relations between `t`, `e₀`, `f₀`. Compare Procházka, arXiv:1512.07178, §5.3.
 * `AffineYangian σ₂ σ₃`: the associative algebra over a commutative ring `R` with the generators `e_j`, `f_j`, `ψ_j`,
   `j ≥ 0`, and the relations `Relations σ₂ σ₃`. A homomorphism from this algebra to an algebra `A` is the same as a
   solution of the relations in `A` (`AffineYangian.lift`, `AffineYangian.hom_ext`, `Relations.map`).

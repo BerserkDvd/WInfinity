@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 Let `I` be a finite set of indices with the parities `p`, `M` of them even and `L` odd, and `n ≥ 1`. This file defines
 the reduction of `V^Ψ(𝔤𝔩(M+n|L))` for the nilpotent element `f = ∑ E_{i+1,i}` in a block `𝔤𝔩(n)`, whose centralizer
-contains `𝔤𝔩(M|L)`. The reduction of affine superalgebras is due to Kac, Roan and Wakimoto, arXiv:math-ph/0302015, §2.1.
+contains `𝔤𝔩(M|L)`. For the reduction of affine superalgebras see Kac, Roan and Wakimoto, arXiv:math-ph/0302015, §2.1.
 
 The rows of the matrices are the `n` rows of the block and the rows of `I` (`Row`). Every row has a column: the row `i`
 of the block has the column `i`, and the rows of `I` have a fixed column `q` (`col`). This defines the grading

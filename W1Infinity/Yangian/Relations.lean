@@ -8,8 +8,8 @@ public import W1Infinity.Yangian.Commutator
 `Relations σ₂ σ₃ E F Ψ` is the presentation of the affine Yangian of `gl₁` by `e_j`, `f_j`, `ψ_j`, for elements of an
 associative algebra. It is the one of Tsymbaliuk, arXiv:1404.5240, §1.3, with the parameters `hᵢ = εᵢ`. The algebra
 comes from Schiffmann and Vasserot, arXiv:1202.2756, and Maulik and Okounkov, arXiv:1211.1287. Gaiotto and Rapčák,
-arXiv:2012.04118, Appendix A.3, have the same relations, except that the Serre relations `Sym [e_i, [e_j, e_{k+1}]] = 0`
-stand there without the shift of the last index by one. In this form they hold in every associative algebra.
+arXiv:2012.04118, Appendix A.3, have the same relations, up to one index. In `Sym [e_i, [e_j, e_{k+1}]] = 0` the last
+index is shifted by one, as in (Y6) of Tsymbaliuk, who found the relations with B. Feigin. In (A.8) it is not shifted.
 
 All generators come from three elements `t`, `e₀`, `f₀` by `e_{j+1} = [t, e_j]`, `f_{j+1} = -[t, f_j]`,
 `ψ_n = [e_n, f₀]` (`eMode`, `fMode`, `psiMode`). `Seed` is the short list of relations between them that implies

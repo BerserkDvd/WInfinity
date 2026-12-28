@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 Let `ψ` be invertible and let `W_∞` be the commutant of `J` in `W1Inf R ε₁ ε₂ ψ`. The fields
 `T', W, W₄, W₅, …` with `W_{s+1} = W₍₁₎W_s/(s+1)` (`wGen`) are free strong generators of `W_∞`: the ordered
 monomials in their derivatives form a basis over `R` (`wInftyBasis`). Together with `J` they are free
-strong generators of `W_{1+∞}` (`fullGen_isGenerating`).
+strong generators of `W_{1+∞}` (`fullGen_isGenerating`). For the recursion see Linshaw, arXiv:1710.02275, §1.2.
 -/
 
 @[expose] public section

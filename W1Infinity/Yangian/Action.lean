@@ -12,16 +12,16 @@ public import W1Infinity.Yangian.ModuleMiura
 `e₀ = J₋₁`, `f₀ = -J₁`, `t = (V₀ + σ₃ ∑_{m ≥ 1} m J₋ₘJₘ - σ₃ψ L₀ + (σ₃/6) J₀²)/2`,
 
 `e_{j+1} = [t, e_j]`, `f_{j+1} = -[t, f_j]`, `ψ_n = [e_n, f₀]` satisfy the relations of the affine Yangian of `gl₁` with
-the parameters `ε₁`, `ε₂`, `ε₃`. So the affine Yangian acts on `M` (`yangianAction`). The element `ψ₀` acts as the level
-`ψ`, `ψ₁` as `J₀`, `ψ₂` as `2L₀` and `ψ₃` as `6t + 2σ₃ψ L₀`. This holds for every base ring `R ⊇ ℚ`, all parameters and
-all modules. For W-algebras of `𝔤𝔩_N` the action is due to Schiffmann and Vasserot, arXiv:1202.2756, Theorem 8.21, and
-Maulik and Okounkov, arXiv:1211.1287, §19.2. For the generators in terms of modes see Procházka, arXiv:1512.07178, §5.4.
+the parameters `ε₁`, `ε₂`, `ε₃`, for all `R ⊇ ℚ`, parameters and modules. So the affine Yangian acts on `M`
+(`yangianAction`), by `ψ₀ = ψ`, `ψ₁ = J₀`, `ψ₂ = 2L₀`, `ψ₃ = 6t + 2σ₃ψ L₀`. See Procházka, arXiv:1512.07178, §5.4, and
+for `ψ₃`, with `-V`, Gaberdiel, Gopakumar, Li and Peng, arXiv:1702.05100, (3.12) and (3.22). For W-algebras of `𝔤𝔩_N`
+the action is due to Schiffmann, Vasserot, arXiv:1202.2756, Theorem 8.21, and Maulik, Okounkov, arXiv:1211.1287, §19.2.
 
-The deep relation is that `t` commutes with all `ψ_n` (`lie_yangianT_yangianPsi`). It holds because `t` acts on the
-Miura fields by a Lax equation (`miuraModes`, `Yangian.MiuraModes.laxData`): the corner entry of the inverse of the
-Miura operator, truncated to one side, is conserved, and the commutators of `J₁` with the series that generates the
-`e_n` are expressed by this entry (`Yangian.LaxData.conserved`). This gives `ε₁ε₂ [t, ψ_n] = 0`. The factor `ε₁ε₂` is
-removed with the commutators of the generators themselves (`generatorModes`, `Yangian.GeneratorModes.conserved`).
+The deep relation is that `t` commutes with all `ψ_n` (`lie_yangianT_yangianPsi`). The reason is a Lax equation for the
+action of `t` on the Miura fields (`miuraModes`, `Yangian.MiuraModes.laxData`). It implies that the corner entry of the
+inverse of the truncated Miura operator is conserved. For one boson see Nazarov and Sklyanin, arXiv:1309.6464, and
+Procházka, arXiv:1903.10372, §4.3. This entry gives the commutators of `J₁` with the `e_n`, hence `ε₁ε₂ [t, ψ_n] = 0`
+(`Yangian.LaxData.conserved`). The factor `ε₁ε₂` is removed in `generatorModes`, `Yangian.GeneratorModes.conserved`.
 
 In particular the affine Yangian acts on `W_{1+∞}` itself (`VertexModule.adjoint`, `yangianActionAdjoint`).
 -/

@@ -17,8 +17,8 @@ two and three on `M` (`modeJ`, `modeL`, `modeV`). The commutator formula and the
 * `lie_modeJ_modeJ`: `[J_m, J_n] = m ψ δ_{m+n,0}`;
 * `lie_modeL_modeJ`: `[L_m, J_n] = -n J_{m+n}`;
 * `lie_modeL_modeL`: `[L_m, L_n] = (m-n) L_{m+n} + (c/12)(m³-m) δ_{m+n,0}`, where `c = -σ₂ψ - σ₃²ψ³`;
-* `lie_modeJ_modeV`: `[J_m, V_n] = 2m L_{m+n}`;
-* `lie_modeL_modeV`: `[L_m, V_n] = (2m-n) V_{m+n} - ((m³-m)/6)(σ₂+σ₃²ψ²) J_{m+n}`.
+* `lie_modeJ_modeV`: `[J_m, V_n] = 2m L_{m+n}`; see Gaberdiel, Gopakumar, Li, Peng, arXiv:1702.05100, (3.23);
+* `lie_modeL_modeV`: `[L_m, V_n] = (2m-n) V_{m+n} - ((m³-m)/6)(σ₂+σ₃²ψ²) J_{m+n}`; see (3.29) there. Their `V³` is `-V`.
 
 Together they are the relations `Yangian.CurrentModes` (`currentModes`).
 -/

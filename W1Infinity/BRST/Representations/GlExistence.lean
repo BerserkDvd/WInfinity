@@ -11,8 +11,8 @@ belongs to the `(N|L)`-hook if it does not contain the cell in the row `N` and t
 (`InHook`). The field has characteristic zero.
 
 * `exists_isCovariant`: **for every Young diagram `l` in the `(N|L)`-hook there is a representation of covariant type
-  `l`** with a finite basis. The dual representation is of contravariant type `l` (`exists_isContravariant` in
-  `GlPairing`). Berele and Regev, Adv. Math. 64 (1987) 118–175, label the tensor representations by these diagrams.
+  `l`** with a finite basis, and its dual is of contravariant type `l` (`exists_isContravariant` in `GlPairing`).
+  The labels are those of Sergeev, Mat. Sb. 123 (1984) 422, and of Berele and Regev, Adv. Math. 64 (1987) 118.
 * `isCovariant_iff_evenOdd`, `isContravariant_iff_evenOdd`: the definition of the types in terms of the standard order
   of the indices, in which all even indices come first.
 * `IsCovariant.exists_embedding`: every representation of covariant type is a subrepresentation of a representation

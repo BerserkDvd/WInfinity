@@ -19,7 +19,7 @@ For an integer `c` the slice `c` of a set of boxes consists of its boxes `b` wit
 natural numbers with `b₃ - b₂ = c` form a diagonal. The first ones are cells of `ν`, and the others are not. Let `h_c`
 be the row in which the diagonal leaves `ν` (`exitRow ν c`). One removes the boxes of the leg `ν` from the slice and
 draws every other box `b` as the cell in the row `b₂ - h_c` and the column `b₁` (`legSliceBox`). For a set that contains
-with a box all smaller ones this gives a Young diagram `κ_c`.
+with a box all smaller ones this gives a Young diagram `κ_c` (Okounkov, Reshetikhin, Vafa, arXiv:hep-th/0309208, §3.4).
 
 * `exitRow_add_one`: either `h_{c+1} = h_c` or `h_c = h_{c+1} + 1`.
 * `exitRow_add_one_eq_iff`: `h_{c+1} = h_c` holds if and only if `c = j - ν'_j` for some `j = 0, 1, 2, …`, where `ν'_j`

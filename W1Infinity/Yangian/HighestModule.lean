@@ -27,7 +27,7 @@ This file applies the results on the affine Yangian of `gl₁` in `W1Infinity.Ya
 
   `ψ(u) = (u + σ₃ψ)/u · 𝒲(u - ε₃)/𝒲(u)`, where `𝒲(u) = 1 + ε₁ε₂ ∑_{s ≥ 0} ω_s / (u(u - ε₃)⋯(u - sε₃))`.
 
-  This is `weightSeries_mul_highestPsi`, an identity of power series in `y = u⁻¹`.
+  This is `weightSeries_mul_highestPsi`, an identity of series in `y = u⁻¹`; see Procházka, arXiv:1512.07178, (5.65).
 
 ## Level one
 

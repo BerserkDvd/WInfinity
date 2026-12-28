@@ -26,9 +26,9 @@ and let the indices be taken modulo 3.
   The overlap of the legs is a sum over all boxes: a box that belongs to `k ≥ 2` of the three legs contributes `k - 1`
   (`legsOverlap`). `legsOverlap_eq_sum` is a formula for the overlap in terms of the lengths of the rows and columns.
 
-For one leg this is the formula in arXiv:1711.06888, Section 2.4. The rule for several legs is explained in Appendix D.2
-of that paper: the conformal weight is a regularized number of boxes, and the boxes in the intersections must not be
-counted twice.
+For one or two legs this is Procházka, arXiv:1512.07178, (5.45), with `ψ₂ = 2L₀`. See also Procházka and Rapčák,
+arXiv:1711.06888, §2.4. Their Appendix D.2 explains the rule for several legs: the conformal weight is a regularized
+number of boxes, and the boxes in the intersections must not be counted twice.
 
 *Proof.* The set of the boxes of the legs is a disjoint union of infinite rows (`legsRows`). Let `i` be the direction
 and `c` the first box of a row. The function of this row is, with `z = u - h_c`,

@@ -12,7 +12,7 @@ import W1Infinity.Correlators.AddBoson
 Let the base ring be a field and `ψ ≠ 0`, so that `W_{1+∞} = H(ψ) ⊗ W_∞`. A null vector of `W_∞` is a null vector of
 `W_{1+∞}` (`coe_mem_rad`). Hence `W_∞` has no null vectors if `W_{1+∞}` has none, and then it is simple
 (`wInfty_simple`). This holds in particular if `ε₁/ε₃` and `λ = -ε₁ε₂ψ` are algebraically independent over `ℚ`
-(`wInfty_simple_of_algebraicIndependent`).
+(`wInfty_simple_of_algebraicIndependent`). For the universal algebra see Linshaw, arXiv:1710.02275, Corollary 5.2.
 -/
 
 @[expose] public section

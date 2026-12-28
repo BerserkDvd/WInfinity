@@ -10,7 +10,7 @@ Let `K` be a field that contains `ℚ`, and let `ε₁`, `ε₂` be linearly ind
 * `ker_tensorHom_coprod_add`: let the kernels of `φ : W(ψ) → A` and `φ' : W(χ) → B` be the ideals of the boxes `b` and
   `b'`. Then the kernel of `(φ ⊗ φ') ∘ Δ : W(ψ + χ) → A ⊗ B` is the ideal of the box `b + b'`.
 * `exists_corner_coprod`: **the coproduct of `W_{1+∞}` induces an injective homomorphism**
-  `Y_{N₁+M₁,N₂+M₂,N₃+M₃} → Y_{N₁N₂N₃} ⊗ Y_{M₁M₂M₃}`.
+  `Y_{N₁+M₁,N₂+M₂,N₃+M₃} → Y_{N₁N₂N₃} ⊗ Y_{M₁M₂M₃}`. Procházka and Rapčák, arXiv:1808.08837, §4.4, expected such a map.
 
 *Proof of the first statement.* If one of the coordinates of `b'` is zero and `A`, `B` are graded by the energy, this is
 `ker_tensorHom_coprod`. For the general case note that the kernel of `φ ⊗ φ'` depends only on the kernels of `φ` and

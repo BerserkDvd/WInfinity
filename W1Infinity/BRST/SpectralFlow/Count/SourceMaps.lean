@@ -8,8 +8,8 @@ public import W1Infinity.BRST.SpectralFlow.Count.DimensionBounds
 The spaces `weightMaps O E P σ w` of `W1Infinity.BRST.LineOperators.Count.EquivariantMaps` consist of the equivariant
 maps from a representation `σ` to a space `T` all of whose values are eigenvectors of the weight operator `E` with one
 eigenvalue `w`. In `BiCount`, for a third label `ν` with `k > 0` cells on the diagonal `N - M`, the source has weights
-of its own: the representation `σ` of `𝔤𝔩(M|L)` has `k` broken rows with flows, and the maps have to commute only with
-the subalgebra `𝔤𝔩(M - k|L)` of the unbroken rows. A basis vector `j` of the source then has a weight `κ j`, and a map
+of its own: `k` rows of the representation `σ` of `𝔤𝔩(M|L)` have flows, and the maps have to commute only with
+the subalgebra `𝔤𝔩(M - k|L)` of the other rows. A basis vector `j` of the source then has a weight `κ j`, and a map
 *of the weight `w`* maps it to an eigenvector of `E` with the eigenvalue `w + κ j`.
 
 * `srcWeightMaps O E P σ κ w`: the equivariant maps `f` with values in `P` such that `E (f u) = f (κ u) + w f u`, where

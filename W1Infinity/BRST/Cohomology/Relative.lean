@@ -16,7 +16,7 @@ Let `J` be a set of basis elements of the Lie superalgebra `𝔤`. The BRST comp
 The first condition says that `x` does not contain the zero modes `c^a₍₋₁₎` of the ghosts `c^a`, `a ∈ J`. By the
 Cartan relation the second condition is what makes the first one stable under the BRST operator `Q`. If `J` is the
 whole basis, this is the complex relative to `𝔤`, that is relative to all zero modes. If `J` is empty, this is the
-absolute complex.
+absolute complex. For Lie algebras this is semi-infinite cohomology (Feigin; I. Frenkel, Garland, Zuckerman, 1986).
 
 * `H J n` is the cohomology in the ghost number `n`: the vectors `x` of the relative complex with ghost number `n` and
   `Qx = 0` (`cocycles`) modulo the vectors `Qy`, where `y` is in the relative complex and has the ghost number `n - 1`

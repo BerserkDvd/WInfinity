@@ -17,8 +17,8 @@ defined by free fields: `YAlgebra ε₁ ε₂ ε₃ h N₁ N₂ N₃` is the ima
 file contains the proof that the two definitions agree for all irrational `Ψ = -ε₂/ε₁` in the cases without a
 Drinfeld-Sokolov reduction. Let `p` be the list of the parities of the indices of the gauge algebra.
 
-* `Y_{L,N,N}` is the coset `Com(𝔤𝔩(N|L), V^Ψ(𝔤𝔩(N|L)) ⊗ Sb)` (`exists_YAlgebra_equiv_cornerCoset`) and the BRST
-  cohomology `matterH0 p Ψ` (`exists_YAlgebra_equiv_matterH0`).
+* `Y_{L,N,N}` is the coset `Com(𝔤𝔩(N|L), V^Ψ(𝔤𝔩(N|L)) ⊗ Sb)` (`exists_YAlgebra_equiv_cornerCoset`) and the cohomology
+  `matterH0 p Ψ` (`exists_YAlgebra_equiv_matterH0`). For `N = 0` see Arakawa, Creutzig, Linshaw, arXiv:1801.03822.
 * `Y_{L,M,M+1}` is the coset `Com(𝔤𝔩(M|L), V^Ψ(𝔤𝔩(M+1|L)))` (`exists_YAlgebra_equiv_oneCoset`) and the BRST cohomology
   `oneH0 p Ψ` (`exists_YAlgebra_equiv_oneH0`).
 * `Y_{L,N+1,N}` is the coset `Com(𝔤𝔩(N|L), V^{1-Ψ}(𝔤𝔩(N+1|L)))` (`exists_YAlgebra_equiv_oneCoset'`) and the BRST

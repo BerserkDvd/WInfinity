@@ -6,13 +6,20 @@ A corner quotient can be specified by one forbidden box. Its first relation
 occurs at a weight one can compute by counting boxes. The representation
 theory explains why exactly those basis vectors disappear.
 
+Modules with bases of plane partitions, also without a given box, were
+constructed by Feigin, Jimbo, Miwa and Mukhin,
+[arXiv:1110.5310](https://arxiv.org/abs/1110.5310), for the quantum toroidal
+algebra of $\mathfrak{gl}_1$.
+
 The corner algebras $Y_{L,M,N}$ are due to Gaiotto and Rapčák,
 [arXiv:1703.00982](https://arxiv.org/abs/1703.00982), who define them by a
 [BRST reduction](BRST.md). They conjecture that plane partitions without one
 box count the states of the algebra (§9.3) and, with three asymptotic
-diagrams, the states of its modules (§9.4). In this guide a corner algebra is
-the image of $W_{1+\infty}$ in free fields. The next guide compares the two
-definitions.
+diagrams, the states of its modules (§9.4). Procházka and Rapčák,
+[arXiv:1711.06888](https://arxiv.org/abs/1711.06888), described the quotients of
+$W_{1+\infty}$ by a forbidden box (§2.2) and conjectured that they are the corner
+algebras (§2.3). In this guide a corner algebra is the image of $W_{1+\infty}$ in
+free fields. The next guide compares the two definitions.
 
 ## A calculation without any fields
 
@@ -124,15 +131,21 @@ positive labels it can occur earlier. This explains why simply excluding
 $b$ in the vacuum basis and passing to an irreducible module are different
 operations.
 
-Feigin, Jimbo, Miwa and Mukhin,
-[arXiv:1110.5310](https://arxiv.org/abs/1110.5310), constructed modules with
-these bases for the quantum toroidal algebra of $\mathfrak{gl}_1$, with three
-asymptotic diagrams (Theorem 3.1) and without the first box on a diagonal
-outside the legs (Proposition 3.2). Bershtein, Feigin and Merzon,
-[arXiv:1512.08779](https://arxiv.org/abs/1512.08779), computed the characters
-for a forbidden box with a zero coordinate. For the box action of the affine
-Yangian see Procházka, [arXiv:1512.07178](https://arxiv.org/abs/1512.07178),
-§§4.3–4.4. The free-field description of corners is in §3 of Procházka and
+The modules of Feigin, Jimbo, Miwa and Mukhin for the quantum toroidal algebra
+have the same bases, with three asymptotic diagrams (Theorem 3.1) and without the
+first box on a diagonal outside the legs (Proposition 3.2). Bershtein, Feigin and
+Merzon, [arXiv:1512.08779](https://arxiv.org/abs/1512.08779), computed the
+characters for a forbidden box with a zero coordinate. For the box action of the
+affine Yangian see Procházka,
+[arXiv:1512.07178](https://arxiv.org/abs/1512.07178), §§4.3–4.4. In §5.1 he
+conjectured for generic parameters that $W_{1+\infty}$ has such modules for all
+triples of diagrams, and that their characters are given, up to normalization, by
+the topological vertex of Aganagic, Klemm, Mariño and Vafa,
+[arXiv:hep-th/0305132](https://arxiv.org/abs/hep-th/0305132). Okounkov, Reshetikhin
+and Vafa, [arXiv:hep-th/0309208](https://arxiv.org/abs/hep-th/0309208), §3, showed
+that this vertex counts plane partitions with three asymptotic diagrams.
+
+The free-field description of corners is in §3 of Procházka and
 Rapčák, [arXiv:1808.08837](https://arxiv.org/abs/1808.08837). Algebras of this
 kind had been defined earlier by screening operators. See
 [where the results come from](../Reference.md#where-the-results-come-from).

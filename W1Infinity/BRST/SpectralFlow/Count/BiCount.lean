@@ -9,10 +9,10 @@ public import W1Infinity.BRST.SpectralFlow.Count.SourceCount
 # The table of free letters for every third label: equivariant maps and plane partitions
 
 Let `N ≥ M`, `n = N - M`, and let `ν` be a Young diagram with `(M, N) ∉ ν`. Let `k` be the number of the cells
-`(t, n + t)` of `ν` on the diagonal `n` (`k = exitRow ν n`), so `k ≤ M`. The
-`k` broken indices of `𝔤𝔩(M|L)` are even, and the unbroken indices form the index set `I` of `𝔤𝔩(M - k|L)`, with
-`M - k` even and `L` odd indices. Let `g = leftFlow ν n k` with the `n + k` gaps `γ_j`, and `g' = rightFlow ν n k`
-with the `k` gaps `γ'_r` (`W1Infinity.Boxes.BiGaps`).
+`(t, n + t)` of `ν` on the diagonal `n` (`k = exitRow ν n`), so `k ≤ M`. Choose `k` of the even indices of `𝔤𝔩(M|L)`,
+the *right block*. The other indices form the index set `I` of `𝔤𝔩(M - k|L)`. In `𝔤𝔩(N|L)` there are the indices of `I`
+and `n + k` even ones, the *left block*. Let `g = leftFlow ν n k` with the `n + k` gaps `γ_j`, and let `g'` be the flow
+`rightFlow ν n k` with the `k` gaps `γ'_r` (`W1Infinity.Boxes.BiGaps`).
 
 **The table.** `F` is the algebra of the supercommuting letters (`LineFree K (n + k + k) p`)
 
@@ -26,7 +26,7 @@ with the `k` gaps `γ'_r` (`W1Infinity.Boxes.BiGaps`).
 (`biModes`, `biFreeDeg`; the conditions for the letters `t_j` and `t̄_r` are `mem_biModes_castAdd`,
 `mem_biModes_natAdd`). Let `ρ` be a representation of `𝔤𝔩(N|L)` of contravariant type `λ`, with the rows of the left
 block and of `I`, and let a basis vector of `ρ` have the weight `∑_j γ_j wt(j)` (`flowBlockWeight`). Let `σ` be a
-representation of `𝔤𝔩(M|L)` of contravariant type `μ`, with the `k` broken rows and the rows of `I`, and let a basis
+representation of `𝔤𝔩(M|L)` of contravariant type `μ`, with the rows of the right block and of `I`, and let a basis
 vector of `σ` have the weight `-∑_r (γ'_r + 1) wt(r)` (`srcBlockWeight`). `biMaps` is the space of the maps from `σ` to
 `ρ ⊗ F` that commute with `𝔤𝔩(M - k|L)` and raise the weight by `w` (`srcWeightMaps`).
 
@@ -73,8 +73,8 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type u} [Fintype I] [Decidab
   {J J' : Type*}
 
 variable (g' : Fin k → ℕ) in
-/-- **The weight of a basis vector of the source**: `-∑_r (γ'_r + 1) wt_j(r)`, where the sum runs over the `k` broken
-rows. For a representation of contravariant type the weights `wt_j(r)` are not positive. -/
+/-- **The weight of a basis vector of the source**: `-∑_r (γ'_r + 1) wt_j(r)`, where the sum runs over the `k` rows
+of the right block. For a representation of contravariant type the weights `wt_j(r)` are not positive. -/
 def srcBlockWeight (σ : GlRep K (rowParity (n := k) p) J') (j : J') : ℤ :=
   -∑ r : Fin k, ((gap g' r : ℤ) + 1) * σ.wt j (.inl r)
 
@@ -99,7 +99,7 @@ private theorem flowBlockWeight_eq_gapWeight {J'' : Type*} (ρ : GlRep K (rowPar
 
 omit [Algebra ℚ K] in
 /-- The weights of the basis vectors of the source as a combination of the diagonal matrix units: the numbers
-`colGap g'` are `-(γ'_r + 1)` for the broken rows and zero for the rows of `I`. -/
+`colGap g'` are `-(γ'_r + 1)` for the rows of the right block and zero for the rows of `I`. -/
 private theorem srcBlockWeight_eq_gapWeight {J'' : Type*} (σ : GlRep K (rowParity (n := k) p) J'') :
     srcBlockWeight g' σ = gapWeight (colGap I g') σ := by
   funext j

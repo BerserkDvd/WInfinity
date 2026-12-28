@@ -22,7 +22,7 @@ file contains the statements for every Young diagram `ν`.
 * `outerLegs_hook`, `innerLegs_hook`: **the cut at the box `(0, 1, 1)`** separates the first hook of `ν` (its first row
   and its first column), the first row of `l` and the first row of `m` from the rest. The inner legs are `ν` without its
   first row and its first column, `l` without its first row, and `m` without its first row. By `exitRow_innerPart` the
-  inner diagram has one cell less on the diagonal `n`. This is the cut that splits off one broken index.
+  inner diagram has one cell less on the diagonal `n`.
 
 *Proof.* The first three statements are `mem_threeLegs_iff`, `isTight_box_iff` and `isTight_firstOutside` with
 `exists_eq_firstOutside_add`. The cut is `outerLegs_threeLegs` and `innerLegs_threeLegs` for `(a, b, c) = (0, 1, 1)`.

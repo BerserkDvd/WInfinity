@@ -46,7 +46,7 @@ variable {U V : Type*}
   [AddCommGroup U] [Module 𝕜 U] [VertexSuperAlgebra 𝕜 U]
   [AddCommGroup V] [Module 𝕜 V] [VertexSuperAlgebra 𝕜 V]
 
-/-- **General GKO Coset Virasoro Theorem (`gkoCosetVirasoro`)**:
+/-- **The coset construction of Goddard, Kent and Olive (`gkoCosetVirasoro`)**:
 if `f : U → V` is a vertex algebra homomorphism, `virV` and `virU` are conformal vectors on `V`
 and `U`, and the difference `ω_coset := virV.omega - f virU.omega` lies in the commutant
 $\mathrm{Com}(f(U), V)$, then `ω_coset` is an exact `VirasoroElement` on the commutant subalgebra

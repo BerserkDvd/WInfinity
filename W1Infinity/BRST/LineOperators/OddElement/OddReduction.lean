@@ -36,7 +36,7 @@ larger index set.
   and `m`, and if these diagrams belong to the hooks for the smaller set of indices, then `ρ₋` and `σ₋` are of the
   contravariant types `l` and `m`.**
 
-All statements hold for every number `Ψ`.
+All statements hold for every number `Ψ`. Compare the functor `ker x / im x` of Duflo and Serganova, arXiv:math/0507198.
 
 *Proof.* The zero modes of the currents act on the vectors `Φ_s` by the representation `σ`. The matrix units
 `E_{i_t o_t}` annihilate the basis vectors of `σ` with weight zero for all additional indices, because all weights are

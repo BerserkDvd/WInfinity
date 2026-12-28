@@ -38,7 +38,7 @@ of the leg is symmetric in the numbers `x_p = λ_p + pεᵢ₊₁/εᵢ₊₂`, 
     ψ(u)/(u + σ₃ψ) = (u - nεᵢ₊₁)⁻¹ ∏_p (u - εᵢ₊₂x_p - εᵢ₊₁)/(u - εᵢ₊₂x_p).
 
 So `Φ(π)` is a symmetric polynomial in the `x_p`, of degree at most `|D|`. It vanishes unless `D ⊆ D'`, and it does not
-vanish for `D' = D`. These properties characterize the shifted Jack polynomials up to a factor.
+vanish for `D' = D`. This determines the shifted Jack polynomials up to a factor (Knop and Sahi, arXiv:q-alg/9610017).
 -/
 
 @[expose] public section

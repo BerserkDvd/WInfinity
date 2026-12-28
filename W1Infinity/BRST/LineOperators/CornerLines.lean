@@ -68,11 +68,11 @@ both representations by their duals, then one expects the charge conjugate modul
 action of `W_{1+∞}` composed with the automorphism `J ↦ -J`, `T ↦ T`, `V ↦ -V` (`W1Inf.duality`). This is not proved
 here.
 
-The paper does not fix the relative variance of the two labels. In its examples (sections 7.2 and 8.2) labels of the
-same sign belong to representations of the same variance. With this reading plane partitions in general do not count the
-states if both labels are nontrivial. For example, for `(L, M, N) = (0, 1, 2)` and one cell in each diagram the contour
-integral of section 8.2 with the factors of (8.37) and (8.39) gives `q + 3q² + ⋯`, and the plane partitions give
-`1 + 2q + 5q² + ⋯`. Procházka and Rapčák also use opposite variances in this example (arXiv:1711.06888, appendix C.4).
+The relative variance of the two labels is a convention of this file, and if both labels are nontrivial, then the module
+depends on it. The convention is that of the example with two labels in Procházka and Rapčák, arXiv:1711.06888,
+appendix C.4. With it the module has, for irrational `Ψ` and all pairs of labels, the number of states that section 9.4
+of arXiv:1703.00982 conjectures. In (7.24), (8.37) and (8.39) there, labels of the same sign have the same variance. For
+such a pair of labels the number of states can be different (not proved here).
 
 **Two labels.** The paper defines the module with two labels as the fusion product of the modules `W` and `D`, and it
 computes the character by inserting both representations in the reduction. Here the reduction with both Weyl modules is

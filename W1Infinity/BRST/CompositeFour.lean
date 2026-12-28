@@ -18,7 +18,7 @@ combination of `ττ` and `∂²τ`, and that there is a relation of weight six:
     w₍₁₎w = μ ((8/3) ττ - ∂²τ/2),        8 τ ∂w - 12 ∂τ w = ∂³w.
 
 Then `τ` and `w` have the operator products of `W_∞` with the central charge `-2`, the constant `μ` and every constant
-`ρ` (`PrimaryThree.wInfinityOPE_of_composite`).
+`ρ` (`PrimaryThree.wInfinityOPE_of_composite`). Compare Linshaw, arXiv:1710.02275v5, (10.1) and Theorem 10.1(3).
 
 *Proof.* The products of `w` with `ττ` and `∂²τ` follow from the products of `w` with `τ`. The constant `ρ` occurs in
 `w₍₃₎(w₍₁₎w)` with the factor `c + 2 = 0`, and in `w₍₀₎(w₍₁₎w)` as a multiple of the relation of weight six.

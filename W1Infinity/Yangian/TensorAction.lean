@@ -12,8 +12,8 @@ import Mathlib.Tactic.Module
 # The affine Yangian on tensor products of modules
 
 Let `M` and `N` be modules of `W_{1+∞}` of levels `ψ` and `χ`. Through the coproduct `W(ψ+χ) → W(ψ) ⊗ W(χ)` the space
-`M ⊗ N` is a module of level `ψ + χ` (`tensorModule`, a definition and not a global instance). The operator `t` of the
-affine Yangian acts on it by
+`M ⊗ N` is a module of level `ψ + χ` (`tensorModule`, not a global instance). The operator `t` of the affine Yangian
+acts on it by (compare Schiffmann, Vasserot, arXiv:1202.2756, Theorem 7.9, and Procházka, arXiv:1512.07178, (2.42))
 
 `t (x ⊗ y) = t x ⊗ y + x ⊗ (t - σ₃ψ L₀) y + σ₃ ∑_{m ≥ 1} m J_m x ⊗ J₋ₘ y + (terms with J₀)`
 

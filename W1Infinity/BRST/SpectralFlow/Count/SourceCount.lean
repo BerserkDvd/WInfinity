@@ -9,23 +9,23 @@ public import W1Infinity.BRST.SpectralFlow.Count.SourceSteps
 Let `g_0 ≤ ⋯ ≤ g_{n-1}` and `g'_0 ≤ ⋯ ≤ g'_{k-1}` be two flows, with the gaps `γ_s = g_s + s` and `γ'_r = g'_r + r`. The
 first factor `𝔤𝔩(N|L)` has the rows `Row n I`: the `n` rows of the left block and the rows of `I`. The second factor
 `𝔤𝔩(M|L)` has the rows `Row k I`: the `k` rows of the right block and the rows of `I`. In `BiCount`, for a third label
-`ν` with `k` cells on the diagonal `N - M`, the left block consists of the `N - M` rows of the Jordan block and the `k`
-broken rows, the right block of the `k` broken rows, `g` and `g'` are the flows `leftFlow` and `rightFlow` of `ν`, and
-`I` consists of the unbroken indices. In this file the letters have the modes adapted to the two flows (`biAligned`):
+`ν` with `k` cells on the diagonal `N - M`, the left block consists of the `N - M` rows of the Jordan block and of `k`
+further rows, the right block has `k` rows, `g` and `g'` are the flows `leftFlow` and `rightFlow` of `ν`, and
+`I` is the index set of `𝔤𝔩(M - k|L)`. In this file the letters have the modes adapted to the two flows (`biAligned`):
 
 * `t_s₍₋w₋₁₎`, `s < n`, of the weight `w - γ_s`, and `x_a₍₋w₋₁₎` of the weight `w`, for `w < D` not a gap of `g`, where
   `γ_s < w` for `t_s`;
 * `t̄_r₍₋ᵢ₎ = t_{n+r}₍₋ᵢ₎`, `r < k`, of the weight `i - γ'_r - 1`, and `y_a₍₋ᵢ₎` of the weight `i`, for `1 ≤ i ≤ E` such
   that `i - 1` is not a gap of `g'`, where `γ'_r + 1 < i` for `t̄_r`.
 
-The basis vectors of the source carry the weights `-∑_r (γ'_r + 1) wt_j(r)` of the broken rows (`colGap`).
+The basis vectors of the source carry the weights `-∑_r (γ'_r + 1) wt_j(r)` of the rows of the right block (`colGap`).
 
 * `biAlignedModes`, `biAligned`, `colGap`: the letters, their weights, and the numbers `-(γ'_r + 1)`.
 * `biAligned_castAdd`, `biAligned_natAdd`, `mem_biAlignedModes_castAdd`, `mem_biAlignedModes_natAdd`: the weights and
   the conditions for the letters `t_s` of the left block and `t̄_r` of the right block.
 * `dimLE_cols`: **the bound by two-sided chains.** Let `k ≤ n`, let `ρ` be a representation of `𝔤𝔩(N|L)` of
   contravariant type `l` with the weights `∑_s γ_s wt_j(s)`, and let `D` be larger than all gaps of `g`. Let `Y` be a
-  representation of `𝔤𝔩(S')` of contravariant type `m`, where `S'` consists of the rows of `I` and of the broken rows
+  representation of `𝔤𝔩(S')` of contravariant type `m`, where `S'` consists of `I` and, in the right block, of the rows
   `r` with `γ'_r < E`. The equivariant maps of the weight `w` from `Y` to `ρ ⊗ F` with letters in `biAlignedModes D E`
   are bounded by the two-sided chains
 
@@ -34,10 +34,10 @@ The basis vectors of the source carry the weights `-∑_r (γ'_r + 1) wt_j(r)` o
   of the weight `w` for the gaps of `g` and `g'` such that the cell `(M - k, L)` does not belong to `r_0`.
 
 *Proof.* Induction on `E`. If `E` is a gap of `g'`, say `E = γ'_r`, then there are no letters with the mode `-(E + 1)`,
-and the broken row `r` is removed from `S'` (`dimLE_srcBranchStep`). The weight changes by `(E + 1)(|m| - |ν|)`, and the
+and the row `r` is removed from `S'` (`dimLE_srcBranchStep`). The weight changes by `(E + 1)(|m| - |ν|)`, and the
 chains grow by a step `s_E ⊆ s_{E+1}` (`BiChain.exists_snocLeft_injective`). If `E` is not a gap of `g'`, then the
 letters `y_a` and `t̄_r`, `r ∈ S'`, with the mode `-(E + 1)` have the weights `(E + 1) + Γ'(r)`, and they are absorbed
-by `Y` (`dimLE_colStep`); the chains grow by a step `s_{E+1} ⊆ s_E`. For `E = 0` there are no broken rows, the weights
+by `Y` (`dimLE_colStep`); the chains grow by a step `s_{E+1} ⊆ s_E`. For `E = 0` one has `S' = I`, the weights
 of the source vanish, and the letters are those of `leftModes g D`. The letters `t̄_r` do not occur, so the letters can
 be renamed into those of `LineFree K n p` (`DimLE.of_lineShift`, here the hypothesis `k ≤ n` is used), and
 `dimLE_leftRows` gives the chains without steps on the side of `m`.
@@ -135,7 +135,7 @@ theorem dimLE_cols {D : ℕ} (hD : ∀ s, gap g s < D) {E : ℕ} {S' : Finset (R
       (BiChains (gaps g) (gaps g') l m D E w (evenCount p, oddCount p)) := by
   induction E generalizing S' d' Y m w with
   | zero =>
-    -- there are no broken rows in `S'`, and the weights of the source vanish
+    -- `S'` contains no rows of the right block, and the weights of the source vanish
     have h1 : ∀ r, (.inl r : Row k I) ∉ S' := fun r h => absurd ((hSE r).mp h) (Nat.not_lt_zero _)
     have hb : Function.Bijective (innerRow hS) := by
       refine ⟨innerRow_injective hS, ?_⟩
@@ -225,7 +225,7 @@ theorem dimLE_cols {D : ℕ} (hD : ∀ s, gap g s < D) {E : ℕ} {S' : Finset (R
       · exact hx
   | succ E ih =>
     by_cases hEG : E ∈ gaps g'
-    · -- the number `E` is a gap of `g'`: the broken row is removed from the source
+    · -- the number `E` is a gap of `g'`: the corresponding row is removed from the source
       obtain ⟨r, hr⟩ := mem_gaps.mp hEG
       have hrS : (.inl r : Row k I) ∈ S' := (hSE r).mpr (by omega)
       have hS'' : ∀ a, (.inr a : Row k I) ∈ S'.erase (.inl r) := fun a =>

@@ -12,8 +12,8 @@ at points with `σ₃ = 0`, where the splitting over `ℚ(ε₁, ε₂)` says no
   `ε₁ = a ≠ 0`, and let `c = a²ψ`, the central charge. There is a nonzero null vector of weight `n` if and only if
   `c = N` with an integer `N ≥ 0` and `n ≥ N + 1`, or `c = -N` with an integer `N > 0` and `n ≥ (N + 1)²`.
 * `exists_mem_rad_ne_zero_iff_of_eps₃_eq_zero`: so on this plane `W_{1+∞}` has null vectors if and only if `c` is an
-  integer. Both are known for the central extension of the differential operators on the circle: Frenkel–Kac–Radul–Wang,
-  arXiv:hep-th/9405121, Kac–Radul, arXiv:hep-th/9512150, and for `c = -N` Linshaw, arXiv:0811.4067, Theorem 4.4.
+  integer. Both are known for the differential operators on the circle: Kac–Radul, arXiv:hep-th/9308153, hep-th/9512150,
+  Awata–Fukuma–Matsuo–Odake, hep-th/9405093, Frenkel–Kac–Radul–Wang, hep-th/9405121, and Linshaw, arXiv:0811.4067.
 * `rad_inf_wt_eq_bot_iff_of_eps_eq_zero`: at `ε₁ = ε₂ = 0`, `ψ ≠ 0` null vectors exist exactly in the weights `n ≥ 6`.
 
 The planes `ε₁ = 0` and `ε₂ = 0` are the images of the plane `ε₃ = 0` under triality, which changes `D_d` by a unit

@@ -848,7 +848,7 @@ private theorem W2_2_prod_mem_UnordW2Le (α : 𝕜) (n : ℤ) (d : ℕ)
 
 /-- **Adjacent-Swap Reordering Lemma** for $L = 2$:
 swapping two adjacent generators `x, y` in `foldW2 α (x :: y :: tl)` changes the element by a
-vector in `UnordW2Le α (listDegW2 tl + x.1.1 + y.1.1 + 1)` — **STRICTLY LOWER `listDegW2`**. -/
+vector in `UnordW2Le α (listDegW2 tl + x.1.1 + y.1.1 + 1)`, so with a strictly lower `listDegW2`. -/
 private theorem foldW2_swap_head (α : 𝕜) (x y : Fin 2 × ℕ) (tl : List (Fin 2 × ℕ)) :
     foldW2 α (x :: y :: tl) - foldW2 α (y :: x :: tl) ∈
       UnordW2Le α (listDegW2 tl + x.1.1 + y.1.1 + 1) := by

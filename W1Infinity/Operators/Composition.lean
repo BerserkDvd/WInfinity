@@ -342,7 +342,7 @@ theorem mul_smul_psids (c : 𝕜) (F G : PsiDS D) : F * (c • G) = c • (F * G
   rw [toHahn_smul, HahnSeries.coeff_smul, symMulDrop_smul_right]
 
 /-- **Associativity of multivariable pseudodifferential multiplication** `(F * G) * H = F * (G * H)`,
-deduced cleanly from the graded associativity identity `symMulDrop_assoc`. -/
+deduced from the graded associativity identity `symMulDrop_assoc`. -/
 theorem mul_assoc_psids (F G H : PsiDS D) : (F * G) * H = F * (G * H) := by
   refine ext_coeff fun d => ?_
   let a₀ := F.toHahn.order

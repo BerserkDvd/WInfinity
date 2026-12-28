@@ -34,8 +34,8 @@ This file determines the cohomology of `Q^g`, for every level `Ψ`. The case `g 
   same action (`flowCohomologyZeroEquiv_act`).
 
 *Proof.* The cohomology is a module over `HookReduction p q Ψ` by the general theorem on modules over BRST complexes
-(`ModuleCohomology`). The structure of the cohomology follows from three statements on the operator `Q^g` in the same
-way as for `g = 0`.
+(`ModuleCohomology`). Its structure follows from three statements on the operator `Q^g` in the same way as for `g = 0`.
+For principal nilpotents of simple Lie algebras the vanishing is Theorem 2.1 of Arakawa and Frenkel, arXiv:1807.01536.
 
 1. The ghosts `b_a` and the currents `E_a`, `a ∈ 𝔪`, can be eliminated: a cocycle is the sum of a vector `u` that is
    formed with the hatted currents, the ghosts `c^a` and one letter, and of `Q^g y` (`exists_weyl_eq_add_flow`). One can

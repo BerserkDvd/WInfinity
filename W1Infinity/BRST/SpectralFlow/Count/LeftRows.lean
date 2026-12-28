@@ -9,9 +9,9 @@ import W1Infinity.BRST.SpectralFlow.Count.SourceMaps
 # Counting equivariant maps for the letters of the left block, without holes
 
 Let `g_0 ≤ g_1 ≤ ⋯ ≤ g_{n-1}` be natural numbers, and let `γ_s = g_s + s` be the *gaps*. In this file the block has
-`n` rows. In the application to a Young diagram `ν` and the corner algebra `Y_{L,M,N}`, the left block consists of the
-`N - M` rows of the Jordan block and the broken rows, `g` is the left flow of `ν` (`leftFlow`), and `I` consists of the
-unbroken indices. The letters have the modes that are adapted to the flow (`flowAligned g 0`): for every `w ≥ 0` the
+`n` rows. In `BiCount`, for a Young diagram `ν` with `k` cells on the diagonal `N - M`, it consists of the `N - M` rows
+of the Jordan block and of `k` further rows, `g` is the left flow of `ν` (`leftFlow`), and `I` is the index set of
+`𝔤𝔩(M - k|L)`. The letters have the modes that are adapted to the flow (`flowAligned g 0`): for every `w ≥ 0` the
 letters with the mode `-(w + 1)` are
 
 * `x_a`, `a ∈ I`, of the weight `w`, if `w` is not a gap,

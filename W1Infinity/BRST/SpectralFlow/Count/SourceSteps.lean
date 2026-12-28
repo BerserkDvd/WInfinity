@@ -10,15 +10,15 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
-# Steps on the side of the source: the letters `y_a`, `t̄_r` and the broken rows
+# Steps on the side of the source: the letters `y_a`, `t̄_r` and the rows of the right block
 
-Let `I` be the index set of `𝔤𝔩(M - k|L)`, the unbroken indices, and let `k` be the number of the broken rows of the
-second factor `𝔤𝔩(M|L)`. The rows of `𝔤𝔩(M|L)` are the rows `Row k I = Fin k ⊕ I`. The source of the equivariant maps is
+Let `I` be the index set of `𝔤𝔩(M - k|L)`. The rows of the second factor `𝔤𝔩(M|L)` are the rows `Row k I = Fin k ⊕ I`:
+the `k` rows of the right block and the rows of `I`. The source of the equivariant maps is
 a representation `Y` of `𝔤𝔩(S')` for a set `S'` of rows that contains `I`, restricted to `𝔤𝔩(I)` (`setInner`), with the
 weights `∑_{r ∈ S'} Γ'(r) wt_j(r)` on its basis vectors (`gapWeight`). The letters are those of the algebra
 `LineFree K (n + k) p`: the letters `t_s` with `s < n` belong to the rows of the left block, the letters `t_{n+r}`, also
-written `t̄_r`, to the broken rows `r < k` of the right block, and `x_a`, `y_a` to the indices `a ∈ I`. The letter of a
-row of `S'` is `colLetter n`: `t̄_r` for the broken row `r`, and `y_a` for `a ∈ I`. The field has characteristic zero.
+written `t̄_r`, to the rows `r < k` of the right block, and `x_a`, `y_a` to the indices `a ∈ I`. The letter of a
+row of `S'` is `colLetter n`: `t̄_r` for the row `r < k`, and `y_a` for `a ∈ I`. The field has characteristic zero.
 
 * `colLetter n`: the letters of the rows on the side of the source.
 * `exists_isSeparation_cols`: **the block of the letters `y_a`, `a ∈ I`, and `t̄_r`, `r ∈ S'`, with one mode `m₀`.** The
@@ -30,7 +30,7 @@ row of `S'` is `colLetter n`: `t̄_r` for the broken row `r`, and `y_a` for `a �
 * `dimLE_colStep`: **the step for such a block.** If the letter of the row `i ∈ S'` has the weight `D + Γ'(i)`, then the
   equivariant maps from `Y` are bounded by those from representations `Y_ν` of `𝔤𝔩(S')` of the contravariant types `ν`
   without the letters of the block, where `ν/m` is a horizontal strip. The weight of this step is `D (|ν| - |m|)`.
-* `dimLE_srcBranchStep`: **the step for a broken row `r` of the source**, which is removed from `S'`. The equivariant
+* `dimLE_srcBranchStep`: **the step for a row `r < k` of the source**, which is removed from `S'`. The equivariant
   maps from `Y` of the type `m` are bounded by those from representations of `𝔤𝔩(S' ∖ r)` of the types `ν`, where `m/ν`
   is a horizontal strip. The weight of this step is `Γ'(r) (|m| - |ν|)`.
 
@@ -70,7 +70,7 @@ section Letters
 
 variable {I : Type*} (n : ℕ) {k : ℕ}
 
-/-- **The letter of a row of `𝔤𝔩(M|L)` on the side of the source**: `t̄_r = t_{n+r}` for the broken row `r < k`, and
+/-- **The letter of a row of `𝔤𝔩(M|L)` on the side of the source**: `t̄_r = t_{n+r}` for a row `r < k`, and
 `y_a` for the row `a` of `I`. -/
 def colLetter : Row k I → Fin (n + k) ⊕ (I ⊕ I) := Sum.elim (fun r => .inl (Fin.natAdd n r)) fun a => .inr (.inr a)
 
@@ -581,7 +581,7 @@ theorem dimLE_colStep (τ : GlRep K p J) (κ : J → ℤ) {δ : Fin (n + k) ⊕ 
     rfl
 
 omit [Fintype I] in
-/-- **The step for a broken row `r` of the source.** Let `S'` consist of the row `r` of the block and of the rows in
+/-- **The step for a row `r < k` of the source.** Let `S'` consist of the row `r` of the block and of the rows in
 `S''`, and let `Y` be a representation of `𝔤𝔩(S')` of contravariant type `m` with the weights `gapWeight Γ' Y`. The
 equivariant maps of the weight `w` from `Y` are bounded by those of the weights `w - Γ'(r) (|m| - |ν|)` from
 representations `Y'` of `𝔤𝔩(S'')` of the contravariant types `ν` with the weights `gapWeight Γ' Y'`, for the Young

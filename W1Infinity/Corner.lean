@@ -240,8 +240,8 @@ theorem corner_J (N₁ N₂ N₃ : ℕ) : corner ε₁ ε₂ ε₃ h N₁ N₂ N
   simp only [tensorHom_tmul, VertexAlgHom.map_vac, e1', e2', e3']
   abel
 
-/-- The corner algebra `Y_{N₁N₂N₃}`: the image of `W_{1+∞}` in the bosons of the three kinds. Screening operators define
-such algebras in Bershtein, Feigin, Merzon, arXiv:1512.08779, §5, and Litvinov, Spodyneiko, arXiv:1609.06271, §3. -/
+/-- The corner algebra `Y_{N₁N₂N₃}`: the image of `W_{1+∞}` in the bosons of the three kinds, as in Bershtein, Feigin,
+Merzon, arXiv:1512.08779, Remark 5.1 (`q`-deformed). Litvinov, Spodyneiko, arXiv:1609.06271, use screening operators. -/
 def cornerAlgebra (N₁ N₂ N₃ : ℕ) : VertexSubalgebra R
     (MultiHeisenbergVOA R N₁ (level₃ ε₂ ε₃) ⊗[R] (MultiHeisenbergVOA R N₂ (level₃ ε₃ ε₁) ⊗[R]
       MultiHeisenbergVOA R N₃ (level₃ ε₁ ε₂))) :=

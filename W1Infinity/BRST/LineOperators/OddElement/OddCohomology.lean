@@ -7,10 +7,10 @@ public import W1Infinity.BRST.Weyl.LettersElimination
 # The cohomology of the zero mode of an odd vector
 
 Let `V` be a vertex superalgebra, and let `d` be an odd vector whose zero mode `D = d₍₀₎` has the square zero. The
-operator `D` is an odd derivation of all products. So the closed vectors, that is the vectors `x` with `Dx = 0`, form a
-vertex subalgebra, and the exact vectors `Dy` form an ideal in it. This file treats the situation that the quotient is
-known: let `f : V' → V` be a homomorphism of vertex superalgebras with values in the closed vectors, such that every
-closed vector `x` can be written in the form `x = f(u) + Dy` with a unique `u`.
+operator `D` is an odd derivation of all products. So the closed vectors, `Dx = 0`, form a vertex subalgebra, and the
+exact vectors `Dy` form an ideal in it. For the quotient see Duflo and Serganova, arXiv:math/0507198, and Gorelik and
+Serganova, arXiv:1711.10149, §3. In this file the quotient is known: let `f : V' → V` be a homomorphism of vertex
+superalgebras with values in the closed vectors, such that every closed vector `x` is `f(u) + Dy` with a unique `u`.
 
 * `Reduces f d x u`: **the vector `x` reduces to `u`**, that is `x = f(u) + d₍₀₎y` for a vector `y`.
 * `IsOddCharge f d`: the vector `d` is odd, its zero mode has the square zero, and it annihilates the image of `f`. Then

@@ -6,14 +6,13 @@ Does the M2 algebra give every shifted mode? The answer depends on whether
 we work inside the affine Yangian or look at operators at a fixed level.
 The difference is a single central generator.
 
-The M2 algebra is the algebra $\mathsf A$ of Gaiotto and Rapčák,
-[arXiv:2012.04118](https://arxiv.org/abs/2012.04118), where it describes the
-local observables on M2 branes. Costello,
-[arXiv:1705.02500](https://arxiv.org/abs/1705.02500), had found algebras of
-this kind as algebras of operators on these branes. In mathematical terms the
-M2 algebra is a deformed double current algebra of $\mathfrak{gl}_1$. Such
-algebras were introduced by N. Guay. No physics is needed below. We start from
-generators and relations.
+The M2 algebra is a version of the deformed double current algebra of
+$\mathfrak{gl}_1$. N. Guay introduced such algebras for $\mathfrak{sl}_n$.
+Costello, [arXiv:1705.02500](https://arxiv.org/abs/1705.02500), found algebras of
+this kind as algebras of operators on M2 branes. Gaiotto and Rapčák,
+[arXiv:2012.04118](https://arxiv.org/abs/2012.04118), call this one $\mathsf A$ and
+map it to the affine Yangian. No physics is needed below. We start from generators
+and relations.
 
 ## Start with generators and relations
 
@@ -31,14 +30,22 @@ We shift by omitting $e_0$. The [shifted algebra](../W1Infinity/Yangian/Shifted/
 is $T=R\langle e_{j+1},f_j,\psi_j\mid j\geq0\rangle$. In particular
 $[e_{j+1},f_0]$ recovers every $\psi_{j+1}$. This calculation misses $\psi_0$.
 
+Shifted affine Yangians of $\mathfrak{gl}_1$ come from Kodera and Nakajima,
+[arXiv:1608.00875](https://arxiv.org/abs/1608.00875), §6(v), who use them for
+quantized Coulomb branches. In their affine Yangian $\psi_0$ is zero. At this
+value $T$ corresponds, up to rescaling, to the algebra $Y_1$ in their Remark 6.15,
+with $e_j$ and $f_j$ exchanged.
+
 ## Construct the M2 map
 
 Assume henceforth that $R$ is a commutative $\mathbb Q$-algebra.
 The [M2 presentation](../W1Infinity/Yangian/Shifted/Presentation.lean)
 has generators $t_{n,m}$, for nonnegative $n,m$. It is the one of Gaiotto,
 Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929),
-Lemma 2.0.7, at matrix rank one. Let $E=[e_2,e_1]$. For the proposed map
-$t_{n,m}\mapsto u_{n,m}$ to the affine Yangian put
+Lemma 2.0.7, at matrix rank one. An earlier presentation of the deformed double
+current algebra is in Etingof, Kalinov and Rains,
+[arXiv:2005.13604](https://arxiv.org/abs/2005.13604), §4.2. Let $E=[e_2,e_1]$. For
+the proposed map $t_{n,m}\mapsto u_{n,m}$ to the affine Yangian put
 
 $$
 u_{0,0}=\psi_1,\qquad
@@ -109,16 +116,23 @@ $\psi_1=J_0$, $\psi_2=2L_0$. These are the values of Procházka,
 [arXiv:1512.07178](https://arxiv.org/abs/1512.07178), §5.4, and of Gaiotto and
 Rapčák, Appendix A.5. The sign in $f_0$ makes the commutator $[e_0,f_0]$ equal
 to the level, by the [oscillator calculation](FreeFields.md).
-The higher modes come from commutators with a Hamiltonian. Truncation on
-each vector makes its infinite sum meaningful. The proof uses a conserved
-coefficient of the inverse Miura operator and a second calculation with
-generators to avoid dividing by $\varepsilon_1\varepsilon_2$.
+The higher modes come from commutators with a Hamiltonian $t$, for which
+$\psi_3=6t+2\sigma_3\psi L_0$. For $\psi_3$ in terms of the fields of spin one, two
+and three see Gaberdiel, Gopakumar, Li and Peng,
+[arXiv:1702.05100](https://arxiv.org/abs/1702.05100), §3.1. Truncation on each
+vector makes the infinite sum in it meaningful. The proof uses a conserved
+coefficient of the inverse Miura operator. For one boson it is due to Nazarov and
+Sklyanin, [arXiv:1309.6464](https://arxiv.org/abs/1309.6464), see also Procházka,
+[arXiv:1903.10372](https://arxiv.org/abs/1903.10372), §4.3. A second calculation
+with generators avoids dividing by $\varepsilon_1\varepsilon_2$.
 
 The affine Yangian of $\mathfrak{gl}_1$ and its action on modules of
 W-algebras come from Schiffmann and Vasserot,
 [arXiv:1202.2756](https://arxiv.org/abs/1202.2756), and Maulik and Okounkov,
-[arXiv:1211.1287](https://arxiv.org/abs/1211.1287). An earlier presentation
-than the one used here is due to Arbesfeld and Schiffmann,
-[arXiv:1209.0429](https://arxiv.org/abs/1209.0429).
+[arXiv:1211.1287](https://arxiv.org/abs/1211.1287). The first presentation
+in print is Theorem 3.2 of Arbesfeld and Schiffmann,
+[arXiv:1209.0429](https://arxiv.org/abs/1209.0429). Tsymbaliuk found the one used
+here with B. Feigin (Remark 1.2 of his paper). All sources are listed under
+[where the results come from](../Reference.md#where-the-results-come-from).
 
 [Previous · Miura](Miura.md) · [Next · Plane partitions](Boxes.md)

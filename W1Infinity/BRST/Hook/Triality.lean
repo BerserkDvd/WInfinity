@@ -12,8 +12,8 @@ For irrational `Ψ` let `Y_{L,M,N}[Ψ] = brstCorner L M N Ψ` be the algebra of 
 defined by Drinfeld–Sokolov and BRST reduction (`W1Infinity.BRST.Hook.BRSTCorner`). For all numbers `L`, `M`, `N`:
 
 * `nonempty_YAlgebra_equiv_brstCorner`: it is isomorphic to the algebra `Y_{N₁N₂N₃}` that is defined by free fields, for
-  `(N₁, N₂, N₃) = (L, M, N)` and `Ψ = -ε₂/ε₁`. So it is a quotient of `W_{1+∞}`, as T. Procházka and M. Rapčák
-  conjectured (arXiv:1711.06888, §2.3). For generic `Ψ` this is in T. Creutzig et al., arXiv:2612.08865, Theorem 6.2.
+  `(N₁, N₂, N₃) = (L, M, N)` and `Ψ = -ε₂/ε₁`. So it is a quotient of `W_{1+∞}`, a conjecture of Procházka and Rapčák,
+  arXiv:1711.06888, §2.3. For generic `Ψ` see Creutzig, Kovalchuk, Linshaw, Song, Suh, arXiv:2612.08865, Theorem 6.2.
 * **Triality**: `Y_{L,M,N}[Ψ] ≅ Y_{M,L,N}[1/Ψ]` (`nonempty_brstCorner_equiv_inv`). This is the main conjecture of
   arXiv:1703.00982 (§1.1), stated there for all `Ψ`.
 * `Y_{L,M,N}[Ψ] ≅ Y_{L,N,M}[1-Ψ]` (`nonempty_brstCorner_equiv_one_sub`). This symmetry can be read off from the
@@ -26,7 +26,7 @@ and generic `Ψ` both conjectures were proved by T. Creutzig and A. Linshaw (arX
 *Proof.* The isomorphisms of `exists_YAlgebra_equiv_totalStress` and `exists_YAlgebra_equiv_matterH0` map the conformal
 vector of the free field algebra to the class of the total conformal vector of the BRST complex. The free field algebra
 does not change under a simultaneous permutation of `ε₁, ε₂, ε₃` and of the labels, and the isomorphism maps `T` to `T`
-(`exists_triality_corner`). Here `Ψ = -ε₂/ε₁`.
+(`exists_triality_corner`). Here `Ψ = -ε₂/ε₁`. Creutzig and Linshaw suggested such a proof, arXiv:2005.10234, §1.
 -/
 
 @[expose] public section

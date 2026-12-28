@@ -13,8 +13,8 @@ import Mathlib.Tactic.Ring
 For a system of states `x_Λ` of a box model (`Yangian.BoxModel.IsStates`), with
 `e_j x_Λ = ∑_{s ∈ A(Λ)} sʲ a(Λ, s) x_{Λ+s}` and `f_j x_Λ = ∑_{s ∈ R(Λ)} sʲ b(Λ, s) x_{Λ-s}`, the field
 `IsStates.mul_eq` is **the crystal identity** `a(Λ, s) b(Λ + s, s) = -r_Λ(s)`, where `σ₃ r_Λ(s)` is the residue of
-the eigenvalue `ψ_Λ(u)` of `ψ(u)` at `u = s`. Its consequences are the identities of the amplitudes that
-Gaiotto–Rapčák, arXiv:2012.04118, §4.2 and Appendix A, require of a module of plane partitions.
+the eigenvalue `ψ_Λ(u)` of `ψ(u)` at `u = s`; see Procházka, arXiv:1512.07178, (4.45), and Gaiotto–Rapčák,
+arXiv:2012.04118, (4.21). The file also proves Procházka's identities (4.43), (4.44) and (4.46)–(4.48).
 Here `P₋(z) = (z - ε₁)(z - ε₂)(z - ε₃)` and `P₊(z) = (z + ε₁)(z + ε₂)(z + ε₃)`. The theorems `boxPsi_cons_rec`,
 `ef_diamond` and `exists_linearEquiv` assume `σ₃ ≠ 0`, and the last two also a base field of characteristic zero.
 

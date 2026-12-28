@@ -42,8 +42,8 @@ transforms `E_T` into the energy of the table plus `c₀'`. The map is injective
 `θ` is injective on the singular vectors. It is surjective: for an equivariant map `f` let `Φ_j` be the singular vector
 with `θ(Φ_j) = f(j)`. The vectors `X₍₀₎Φ_j - ∑_i σ(X)_{ij} Φ_i` and `E_TΦ_j - wΦ_j` are singular, since the zero modes
 and `E_T` preserve the singular vectors, and `θ` maps them to zero; so they are zero. This is the argument of
-`nonempty_homWeight_equiv`, for the module `T(A)` instead of a subspace of a vertex algebra. For `k = 0` there are no
-broken rows, so the weights of the source vanish and `biMaps` consists of the equivariant maps of the weight `w - c₀'`
+`nonempty_homWeight_equiv`, for the module `T(A)` instead of a subspace of a vertex algebra. For `k = 0` there is no
+right block, so the weights of the source vanish and `biMaps` consists of the equivariant maps of the weight `w - c₀'`
 (`srcWeightMaps_const`).
 
 The bounds are those of the two-sided table (`biMaps_eq_bot`, `finite_biMaps`, `finrank_biMaps_le`) for the diagram
@@ -260,7 +260,7 @@ include hΨ
 
 omit hΨ [Fintype I] [Finite J] in
 /-- **For `k = 0` the equivariant maps of the two-sided table are the equivariant maps of the weight `w`** from `σ` to
-`ρ ⊗ F`: there are no broken rows, so the weights of the source vanish. -/
+`ρ ⊗ F`: the right block is empty, so the weights of the source vanish. -/
 theorem biMaps_rowZero (σ : GlRep K p J') (w : ℤ) :
     biMaps (leftFlow (flowDiagram g) n 0) (rightFlow (flowDiagram g) n 0) ρ σ.rowZero w =
       weightMaps (lineOp (n + 0) (innerRep ρ))

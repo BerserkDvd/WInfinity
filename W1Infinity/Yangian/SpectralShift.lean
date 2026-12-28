@@ -17,8 +17,8 @@ import Mathlib.Tactic.Ring
 
 Let `M` be a module of `W1Inf R ε₁ ε₂ ψ`. The module shifted by the current `pJ` (`shiftModule`) is the space `M` with
 the fields `Y'(a, z) = Y(Δ(z)a, z)`, where `Δ(z) = exp(p ∑_{n ≥ 1} ((-1)^{n+1}/n) J₍ₙ₎ z⁻ⁿ)`; see `VertexModule.shift`.
-This file shows that the shift of the module is the spectral shift `u ↦ u - p` of the affine Yangian of `gl₁`. A prime
-denotes the operators of the shifted module, and `δ = δ_{n,0}`.
+This file shows that the shift of the module is the spectral shift `u ↦ u - p` of the affine Yangian, as in Procházka,
+arXiv:1512.07178, §2.3. A prime denotes the operators of the shifted module, and `δ = δ_{n,0}`.
 
 * `shift_modeJ`, `shift_modeL`, `shift_modeV`: `J'_n = J_n + pψ δ`, `L'_n = L_n + p J_n + (p²ψ/2) δ`,
   `V'_n = V_n + 2p L_n + p² J_n + (p³ψ/3) δ`.

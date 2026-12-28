@@ -14,7 +14,18 @@ conjecture (§1.1). Creutzig and Linshaw,
 [arXiv:2005.10234](https://arxiv.org/abs/2005.10234), Theorem 1.1 and
 Corollary 1.1, proved it for one-parameter families, that is for generic
 $\Psi$, if one label is zero. The library proves it for all labels and every
-irrational $\Psi$, with the conformal vector.
+irrational $\Psi$. The isomorphisms respect the conformal vectors.
+
+Two ideas of the proof are already in §1 of Creutzig and Linshaw. Algebras defined
+by free fields have the symmetry by construction, so it is enough to identify them
+with the reductions. For three nonzero labels one can use the invariant theory of
+Sergeev, [arXiv:math/9810113](https://arxiv.org/abs/math/9810113), because limits
+of the algebras consist of invariants in free fields. Gaiotto and Rapčák had
+conjectured that such invariants label the states (§9.2.3). The library compares
+the numbers of states in each weight. Explicit fields and maps to simpler algebras,
+such as the Miura map, give a lower bound for the reductions. The invariants of
+$\mathfrak{gl}(M|L)$ in free fields give the
+[upper bound](../W1Infinity/BRST/LevelLimit.lean).
 
 Work over a field $K$ containing $\mathbb Q$. The comparison requires
 $\Psi\in K$ outside the image of $\mathbb Q$. Algebraic irrational values
@@ -56,7 +67,10 @@ where all matrix units are selected. One cannot infer positive-degree
 vanishing for the absolute complex by dropping the zero-mode conditions.
 For Lie algebras this BRST form of a coset goes back to Karabali and
 Schnitzer, Nucl. Phys. B 329 (1990) 649, and Hwang and Rhedin,
-[arXiv:hep-th/9305174](https://arxiv.org/abs/hep-th/9305174).
+[arXiv:hep-th/9305174](https://arxiv.org/abs/hep-th/9305174). The cohomology of
+this complex is the super version of the relative semi-infinite cohomology of
+Feigin and of I. Frenkel, Garland and Zuckerman, Proc. Natl. Acad. Sci. USA 83
+(1986) 8442.
 
 The [comparison proof](../W1Infinity/BRST/Cohomology/Comparison.lean) uses
 local finiteness of the Sugawara operator and exclusion of eigenvalues
@@ -91,23 +105,28 @@ the space of degree $1/2$ is constrained, and the paper does not say which half
 selection of matrix units and both halves give isomorphic algebras.
 
 The quantum Drinfeld–Sokolov reduction is due to Feigin and Frenkel for the
-principal nilpotent element and to Kac, Roan and Wakimoto,
-[arXiv:math-ph/0302015](https://arxiv.org/abs/math-ph/0302015), for affine
-superalgebras. For the vanishing of its cohomology outside degree zero see
-Kac and Wakimoto, [arXiv:math-ph/0304011](https://arxiv.org/abs/math-ph/0304011),
-Theorem 4.1.
+principal nilpotent element. De Boer and Tjin treated all nilpotent elements of
+$\mathfrak{sl}_n$. For Lie superalgebras it was studied by Sevrin and Troost and by
+Kac, Roan and Wakimoto. These papers, and those on the vanishing of the cohomology
+outside degree zero, are listed under
+[where the results come from](../Reference.md#where-the-results-come-from).
 
-For irrational $\Psi$ the corner is a coset, and it agrees with the
-[free-field corner](Boxes.md). `exists_YAlgebra_equiv_brstCorner` gives an
-isomorphism that maps the conformal vector of the free fields to the class of
-the total stress tensor. So the corner algebras are quotients of
-$W_{1+\infty}$, as Procházka and Rapčák conjectured,
+For irrational $\Psi$ the corner is a coset, the commutant of the
+$\mathfrak{gl}(M|L)$ currents. Gaiotto and Rapčák write it in this form in §5.
+Creutzig and Linshaw take this as the definition. In their papers the corner
+algebras are called Y-algebras and are commutants in W-algebras of hook type. See
+[arXiv:2005.10234](https://arxiv.org/abs/2005.10234), (1.2), for a zero label, and
+Definition 2.1 of their paper with Kovalchuk, Song and Suh,
+[arXiv:2612.08865](https://arxiv.org/abs/2612.08865).
+
+The corner also agrees with the [free-field corner](Boxes.md).
+`exists_YAlgebra_equiv_brstCorner` gives an isomorphism that maps the conformal
+vector of the free fields to the class of the total stress tensor. So the corner
+algebras are quotients of $W_{1+\infty}$, as Procházka and Rapčák conjectured,
 [arXiv:1711.06888](https://arxiv.org/abs/1711.06888), §2.3. For generic $\Psi$
 this is in Corollary 1.1 of Creutzig and Linshaw if a label is zero, and in
-Creutzig, Kovalchuk, Linshaw, Song and Suh,
-[arXiv:2612.08865](https://arxiv.org/abs/2612.08865), Theorem 6.2, for all
-labels. The central charge calculation `brstVirasoro_centralCharge` alone
-needs only $\Psi\ne0,1$.
+Theorem 6.2 of their paper with Kovalchuk, Song and Suh for all labels. The central
+charge calculation `brstVirasoro_centralCharge` alone needs only $\Psi\ne0,1$.
 
 ## Exchange two labels
 
@@ -115,7 +134,10 @@ Swapping the first two roots takes $-\varepsilon_2/\varepsilon_1$ to
 $1/\Psi$. Swapping the last two takes it to $1-\Psi$. These exchanges
 generate all permutations. The second one can be read off from the
 definition. The first one is the conjecture. For $L=M=0$ it contains the
-duality of Feigin and Frenkel for $W_N$.
+duality of Feigin and Frenkel for $W_N$. Together the two exchanges give an
+isomorphism from $Y_{0,0,N}$ to $Y_{N,0,0}$. This is the coset realization of
+$W_N$, a theorem of Arakawa, Creutzig and Linshaw,
+[arXiv:1801.03822](https://arxiv.org/abs/1801.03822).
 
 On the free-field side $W_{1+\infty}$ is symmetric in the three roots. For
 $W_\infty$ this symmetry was found by Gaberdiel and Gopakumar,
@@ -135,6 +157,14 @@ example {K : Type*} [Field K] [Algebra ℚ K] {Ψ : K}
       (brstCorner 1 0 N Ψ⁻¹).carrier) :=
   (exists_brstCorner_equiv_inv h 0 1 N).nonempty
 ```
+
+For $N\ge2$ the two sides are, up to a Heisenberg factor, the commutants of a
+Heisenberg algebra in the subregular W-algebra of $\mathfrak{sl}_N$ and in the
+principal W-superalgebra of $\mathfrak{sl}(N|1)$. Feigin and Semikhatov,
+[arXiv:math/0401164](https://arxiv.org/abs/math/0401164), conjectured that these
+commutants are isomorphic. Creutzig, Genra and Nakatsuka,
+[arXiv:2005.10713](https://arxiv.org/abs/2005.10713), proved it, also by means of
+free fields.
 
 ## Modules from line operators
 
@@ -186,8 +216,10 @@ Otherwise Lean unfolds the whole construction and exceeds its time limit.
 For positive $L,M,N$ this does not cover all triples of diagrams. For
 $L=M=0$ the reduction with spectral flow and its duality are in Arakawa and
 Frenkel, [arXiv:1807.01536](https://arxiv.org/abs/1807.01536), §2.1 and
-Theorem 2.2. For the localization compare the twisting functors of Futorny
-and Křižka, [arXiv:2002.05586](https://arxiv.org/abs/2002.05586), §4.3.
+Theorem 2.2. The localization, modulo the original module, is a twisting functor.
+Arkhipov, [arXiv:q-alg/9605043](https://arxiv.org/abs/q-alg/9605043), §5.4,
+introduced such functors for affine Lie algebras. For their form as a localization
+see Futorny and Křižka, [arXiv:2002.05586](https://arxiv.org/abs/2002.05586), §4.3.
 
 For the BRST charge see Gaiotto and Rapčák,
 [equation (4.1)](https://arxiv.org/html/1703.00982v2#S4.E8), which has the

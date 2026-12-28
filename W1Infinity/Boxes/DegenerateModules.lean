@@ -35,9 +35,9 @@ of `legs Λ` (`hasAsymptotics_iff`).
   zeros and poles of the function that belongs to the set `legs Λ`.
 * `exists_basis_legs`: the module has a basis of joint eigenvectors of the `ψ_n`, labelled by the plane partitions `S`
   with the asymptotic Young diagrams `Λ` for which `S ∖ legs Λ` contains no box `b` with `σ₃ψ + h_b = 0`. The `e_j` add
-  and the `f_j` remove boxes. The eigenvalue of `L₀` exceeds that of the highest weight vector by the number of boxes of
-  `S ∖ legs Λ`. So the dimensions of the eigenspaces of `L₀` count these plane partitions (`finrank_eigenspace_legs`).
-  For the quantum toroidal algebra of `gl₁` such bases are due to Feigin, Jimbo, Miwa and Mukhin (arXiv:1110.5310, §3).
+  and the `f_j` remove boxes. Every added box raises the eigenvalue of `L₀` by one. So the character counts these plane
+  partitions (`finrank_eigenspace_legs`), as Procházka conjectured for generic parameters (arXiv:1512.07178, §5.1). For
+  the quantum toroidal algebra of `gl₁` such bases are due to Feigin, Jimbo, Miwa and Mukhin (arXiv:1110.5310, §3).
 
 **The corner algebras.** Let `N = (N₁, N₂, N₃)`.
 

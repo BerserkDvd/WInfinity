@@ -96,8 +96,12 @@ restrict the highest weights of a corner. They conjecture in
 [§4.4](https://arxiv.org/html/1808.08837v1#S4.SS4) that the product formula
 for $F$ describes all of these weights. For independent
 $\varepsilon_1,\varepsilon_2$ and algebraically closed $K$ this is the
-statement on common zeros above. Zhu's algebra, which they mention in §4.1,
-is not defined in the library. The remark on it in the Lean file is not
-formalized.
+statement on common zeros above.
+
+The zero modes act on highest weight vectors through Zhu's algebra. Linshaw,
+[arXiv:1710.02275](https://arxiv.org/abs/1710.02275), Theorem 5.4, proved that for
+the universal $W_\infty$ it is a polynomial algebra, so it is commutative for every
+quotient. Procházka and Rapčák use this in §4.1. Zhu's algebra is not defined in the
+library, so the remark on it in the Lean file is not formalized.
 
 [Parameter dictionary](../Reference.md) · [Corner modules](../Companion.md#corner-modules-and-asymptotic-diagrams)

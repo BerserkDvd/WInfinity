@@ -27,11 +27,11 @@ column to the first one, are the numbers `g_0 ≤ g_1 ≤ ⋯` of the flow. Let 
 `N - M - 1`. So `ν` is allowed if and only if `k = 0`. Let `k > 0`, `(N, L) ∉ l` and `(M, L) ∉ m`. For `L > 0` there is
 one more assumption: the cells `(M + k - 1, s)` with `s < L` belong to `m`. It says that the representation
 `μ ⊗ (k · str)` of `𝔤𝔩(M|L)` is of covariant type, where `μ` is the representation with the label `m`. The proof uses
-the theorem of `ConstantFlowLines`, which needs this assumption. If it is not satisfied, we do not know whether the
-module is a module of plane partitions. (In the smallest example, `(L, M, N) = (1, 1, 2)` with one cell in `ν` and
-`l = m = ∅`, the dimensions of the eigenspaces of `L₀` are `1, 3, 10, …`, but the numbers of the plane partitions with
-the asymptotic Young diagrams `(ν, ∅, ∅)` are `1, 2, 5, …`. These numbers come from a calculation, they are not proved
-in Lean.)
+the theorem of `ConstantFlowLines`, which needs this assumption. This file does not treat the case in which it is not
+satisfied. The smallest example is `(L, M, N) = (1, 1, 2)` with one cell in `ν` and `l = m = ∅`. Then `k = 1`, and the
+cell `(1, 0)` would have to belong to `m`. The isomorphism `Hook.flowLineCohomologyAddEquiv` with the cohomology for `ν`
+without its first `k` rows and for `μ ⊗ (k · str)` does not need the assumption. But without it `μ ⊗ (k · str)` is not
+of covariant type, and the theorem of `CornerFlowLines` does not apply.
 
 * `not_isCornerPlanePartitionModule_brstFlowLine_of_lt`: under these assumptions the module with the labels `(ν, l, m)`
   is not a module of plane partitions of `Y_{L,M,N}[Ψ]`.

@@ -24,7 +24,7 @@ products and the classification of conformal vertex algebras involve different d
 * In the same field setting, `wInfty_uniqueness` starts from a conformal vector `T`, a primary
   field `W` of weight three, charge conjugation and a basis of ordered derivative words in
   `T, W, W₍₁₎W, W₍₁₎(W₍₁₎W), …`. It determines the operator products and identifies the
-  algebra with a member of the family when the resulting `ρ` is nonzero. Compare Linshaw, arXiv:1710.02275v5, §5.
+  algebra with a member of the family when `ρ ≠ 0`. Linshaw, arXiv:1710.02275v5, §5, starts from such hypotheses.
 * Over a commutative ℚ-algebra, `wInfty_equiv_iff` requires equality of `σ₂ψ` and `σ₃²ψ³`
   and equality of the square classes of `ψ` and `ψ'` in the units. Over an algebraically
   closed field the square-class condition is automatic.

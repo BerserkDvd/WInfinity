@@ -19,7 +19,7 @@ elements in neighbouring rows and columns, and the commutators with `J₁`.
 **Theorem** (`LaxData.conserved`). These imply `b [t, ψ_n] = 0` for all `n`, where `ψ_n = [ad(t)ⁿ J₋₁, -J₁]`.
 
 The proof. The operators `ρᵏ(v wʲ) = ∑ᵢ (ρ k i j v) wⁱ` act on `M[w] = ℕ →₀ M` (`LaxData.op`). Their generating series
-`ℛ = ∑ₖ ρᵏ xᵏ` starts with `1`, so it has an inverse `Q`.
+`ℛ = ∑ₖ ρᵏ xᵏ` starts with `1`, so it has an inverse `Q`. For one boson see Nazarov and Sklyanin, arXiv:1309.6464, §6.
 
 1. The Lax equation reads `x[t, ℛ] = ℛP₊ - P₋ℛ`, hence `x[t, Q] = QP₋ - P₊Q`, where `P₊` does not lower the degree in
    `w` and `P₋` does not raise it. So the matrix elements `Q₀₀`, `Q₀₁` between the degrees `0` and `1` satisfy

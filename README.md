@@ -11,30 +11,80 @@ definitions to the proofs. Each includes a Lean example you can run on its own.
 Lean is a proof assistant, a program that checks every step of a proof. It has
 checked all proofs in this library, which use only
 [the standard axioms](#check-the-full-library). It cannot check that the
-definitions and statements mean what the guides say.
+definitions and statements mean what the guides say. [Authors](#authors) says who
+has checked this.
+
+The library is built on
+[Mathlib](https://github.com/leanprover-community/mathlib4), the mathematical
+library of the Lean community. For the general theory of vertex operator algebras
+over $\mathbb C$ in Lean see [LeanVOA](https://github.com/Fedor-Popov/Lean_VOA) by
+F. K. Popov and L. Rastelli ([arXiv:2611.06616](https://arxiv.org/abs/2611.06616)).
+WInfinity has a foundation of its own, because its parameters lie in an arbitrary
+commutative $\mathbb Q$-algebra.
 
 Read [From a product of currents to a forbidden box](Companion.md) for a
 continuous account of the argument, with links to the Lean statements.
 If you are reading a paper, the [parameter dictionary and theorem index](Reference.md)
 translate its notation and point to the corresponding results.
 
-The mathematics comes from many papers. Gaiotto and Rapčák
-([arXiv:1703.00982](https://arxiv.org/abs/1703.00982)) defined the corner
-algebras $Y_{L,M,N}[\Psi]$, which have three labels and a parameter. They
-conjectured triality, a symmetry that permutes the labels and changes $\Psi$
-accordingly. Creutzig and Linshaw
-([arXiv:2005.10234](https://arxiv.org/abs/2005.10234)) proved it for a zero
-label and generic $\Psi$. The universal algebra with two parameters was
-constructed by Linshaw ([arXiv:1710.02275](https://arxiv.org/abs/1710.02275)),
-without the current, and by Gaiotto, Rapčák and Zhou
-([arXiv:2309.16929](https://arxiv.org/abs/2309.16929)) with the Miura operators
-that the library also uses. The affine Yangian of $\mathfrak{gl}_1$ and its
-action on modules of W-algebras come from Schiffmann and Vasserot
-([arXiv:1202.2756](https://arxiv.org/abs/1202.2756)) and Maulik and Okounkov
-([arXiv:1211.1287](https://arxiv.org/abs/1211.1287)).
+## Sources
+
+The mathematics comes from many papers.
+
+* **Universal algebra.** Linshaw ([arXiv:1710.02275](https://arxiv.org/abs/1710.02275))
+  constructed the universal algebra with two parameters, without the current.
+  Gaiotto, Rapčák and Zhou ([arXiv:2309.16929](https://arxiv.org/abs/2309.16929))
+  constructed it with the current, from Miura operators, which go back to Fateev and
+  Lukyanov and which the library also uses. Procházka
+  ([arXiv:1411.7697](https://arxiv.org/abs/1411.7697)) had studied the operator
+  products of the coefficients of these operators and the continuation in the rank.
+* **Affine Yangian.** The affine Yangian of $\mathfrak{gl}_1$ and its action on
+  modules of W-algebras come from Schiffmann and Vasserot
+  ([arXiv:1202.2756](https://arxiv.org/abs/1202.2756)) and Maulik and Okounkov
+  ([arXiv:1211.1287](https://arxiv.org/abs/1211.1287)), who found them on the
+  cohomology of moduli spaces of instantons. The library uses the presentation that
+  Tsymbaliuk ([arXiv:1404.5240](https://arxiv.org/abs/1404.5240)) found with
+  B. Feigin.
+* **Plane partitions.** Feigin, Jimbo, Miwa and Mukhin
+  ([arXiv:1110.5310](https://arxiv.org/abs/1110.5310)) constructed modules with
+  bases of plane partitions, also with a forbidden box, for the quantum toroidal
+  algebra, a $q$-deformation of the affine Yangian. Procházka
+  ([arXiv:1512.07178](https://arxiv.org/abs/1512.07178)) described such modules for
+  the affine Yangian and related them to $W_{1+\infty}$.
+* **Corner algebras.** Gaiotto and Rapčák
+  ([arXiv:1703.00982](https://arxiv.org/abs/1703.00982)) defined the corner algebras
+  $Y_{L,M,N}[\Psi]$, also called Y-algebras, which have three labels and a
+  parameter. The definition uses the quantum Drinfeld–Sokolov reduction, which goes
+  back to Feigin and Frenkel. For Lie superalgebras it was studied by Sevrin and
+  Troost ([arXiv:hep-th/9306033](https://arxiv.org/abs/hep-th/9306033)) and by Kac,
+  Roan and Wakimoto ([arXiv:math-ph/0302015](https://arxiv.org/abs/math-ph/0302015)).
+  Gaiotto and Rapčák also suggested that the corner algebras are quotients of
+  $W_{1+\infty}$. Procházka and Rapčák
+  ([arXiv:1711.06888](https://arxiv.org/abs/1711.06888),
+  [arXiv:1808.08837](https://arxiv.org/abs/1808.08837)) made this a precise
+  conjecture and proposed a description of these algebras by free bosons. Such
+  free-field algebras had been studied by Bershtein, Feigin and Merzon
+  ([arXiv:1512.08779](https://arxiv.org/abs/1512.08779)) and by Litvinov and
+  Spodyneiko ([arXiv:1609.06271](https://arxiv.org/abs/1609.06271)).
+* **Triality.** Gaberdiel and Gopakumar
+  ([arXiv:1205.2472](https://arxiv.org/abs/1205.2472)) found this symmetry for
+  $W_\infty$. Gaiotto and Rapčák conjectured it for the corner algebras, where it
+  permutes the labels and changes $\Psi$ accordingly. Creutzig and Linshaw
+  ([arXiv:2005.10234](https://arxiv.org/abs/2005.10234)) proved it for a zero label
+  and generic $\Psi$. The introduction of their paper also contains two ideas on
+  which the proof in the library rests.
+
 [Where the results come from](Reference.md#where-the-results-come-from) lists
-the sources of each part and says what the library proves. WInfinity makes no
-claim of novelty, even where the list names no earlier proof.
+the sources of each part and says what the library proves.
+
+WInfinity is software infrastructure, not a paper. It was made to formalize known
+results. In the process some further proofs emerged, and some of them cover open
+conjectures. For example, Creutzig, Kovalchuk, Linshaw, Song and Suh
+([arXiv:2612.08865](https://arxiv.org/abs/2612.08865), §2.1) describe triality for
+three positive labels as open, and the library proves it at irrational $\Psi$.
+Lean has checked these proofs, but people have not yet understood them. So we do
+not present them as new scientific results, and we do not claim priority. If a
+proof on paper appears later, an acknowledgment of the library would be welcome.
 
 ## Choose a starting point
 
@@ -63,7 +113,7 @@ Try `first relation` or `ker_corner`.
 Install [Lean with elan](https://lean-lang.org/install/) and Git. Clone the
 repository, fetch the Mathlib cache and build the plane-partition module for
 the first calculation. This needs network access and about 12 GB of disk space,
-3 GB for Lean and most of the rest for its library Mathlib. The files
+3 GB for Lean and most of the rest for Mathlib. The files
 `lean-toolchain` and `lake-manifest.json` select version v4.36.0 of both.
 
 ```sh
@@ -175,7 +225,8 @@ Three boundaries are useful when reading the proofs.
   says which factors occur. A closed formula for their multiplicities is
   outside this theorem.
 * The [M2 homomorphism](W1Infinity/Yangian/Shifted/Homomorphism.lean) maps the
-  algebra of M2 branes to the affine Yangian. Its injectivity is not proved in
+  algebra of M2 branes, a version of the deformed double current algebra of
+  $\mathfrak{gl}_1$, to the affine Yangian. Its injectivity is not proved in
   this library. Over $\mathbb C[\varepsilon_1,\varepsilon_2]$ it follows from
   Gaiotto, Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929),
   Proposition 4.6.9.
@@ -186,10 +237,17 @@ Three boundaries are useful when reading the proofs.
 
 ## Authors
 
-Davide Gaiotto, Claude, ChatGPT and Gemini. The last three are AI systems.
+Davide Gaiotto, Claude, ChatGPT and Gemini. The last three are AI systems. They
+devised the proofs and wrote the Lean code and the texts. Davide Gaiotto started
+the project in order to formalize his papers with Miroslav Rapčák and Yehao Zhou,
+and guided the AI systems. He has neither written nor read any of the Lean code.
+Lean has checked every proof. Whether the definitions and statements mean what
+the texts say has so far been checked only by AI systems.
+
 To cite the library, use the entry in [CITATION.cff](CITATION.cff) and give the
 commit or the release tag that you used. For a mathematical result please cite
-its [sources](Reference.md#where-the-results-come-from) as well.
+its [sources](Reference.md#where-the-results-come-from) as well. If a source is
+missing or misquoted, please [tell us](CONTRIBUTING.md).
 
 Copyright 2026 Davide Gaiotto. WInfinity is distributed under the
 [Apache License 2.0](LICENSE).

@@ -23,7 +23,7 @@ of level `ψ₀`. In the twisted module `dualModule ε₁ ε₂ ψ₀ M` the ele
 * `IsHighestWeight.exists_dualModule`: let `v ≠ 0` be a highest weight vector of `M` with the function `ψ(u)`. Then
   `v` is a highest weight vector of the twisted module, with the function `ψ'(u) = 1/ψ(-u - σ₃ψ₀)`.
 * `IsHighestWeight.exists_dualModule_hasDivisor`: if `ψ(u)` has the zeros `z` and the poles `q`, then `ψ'(u)` has the
-  zeros `-q - σ₃ψ₀` and the poles `-z - σ₃ψ₀`.
+  zeros `-q - σ₃ψ₀` and the poles `-z - σ₃ψ₀`. Gaberdiel, Li, Peng and Zhang, arXiv:1711.07449, §3.2, proposed `ψ'`.
 
 *Proof.* On vectors that are annihilated by `J₂, J₃, …` the operator `t` of the twisted module is
 `t' = -t + σ₃J₋₁J₁ - σ₃ψ₀L₀ + (σ₃/6)J₀²`. Let `e_n v` be the vectors of level one, and let

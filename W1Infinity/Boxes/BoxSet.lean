@@ -26,8 +26,8 @@ direction `(1,1,1)`. The finite ones are the plane partitions.
   have different weights if `ε₁`, `ε₂` are linearly independent over `ℚ` (`BoxSet.eq_of_boxWeight_eq`).
 * `BoxSet.pole`: the number `1 + ∑ᵢ depth(b + eⱼ + eₖ) - ∑ᵢ depth(b + eᵢ)`, `{i, j, k} = {1, 2, 3}`. It depends only on
   the line of `b` (`BoxSet.pole_eq`). For a plane partition `S` and linearly independent `ε₁`, `ε₂` it is the order of
-  the pole of the function `u⁻¹ ∏_{c ∈ S} φ(u - h_c)` at the weight `h_b` of `b`. In `W1Infinity.Boxes.SkewModel` a
-  function with these poles is attached to an infinite set `S`.
+  the pole of the function `u⁻¹ ∏_{c ∈ S} φ(u - h_c)` at the weight `h_b` of `b`; compare the shell formula of Feigin,
+  Jimbo, Miwa and Mukhin, arXiv:1110.5310, §3.3. `W1Infinity.Boxes.SkewModel` has such a function for infinite `S`.
 * `BoxSet.pole_le_one`, `BoxSet.pole_eq_one_iff`: this number is at most one, and it is one if and only if the line
   contains a box that can be added or removed.
 

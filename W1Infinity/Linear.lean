@@ -13,10 +13,10 @@ import Mathlib.Tactic.Ring
 In a singular product `u_s₍ₙ₎u_t`, `n ≥ 0`, the coefficient of a monomial with `k ≥ 1` letters is divisible by
 `(ε₁ε₂)^(k-1)` (`pow_dvd_coeff`). Hence at `ε₁ = 0` or `ε₂ = 0` the operator products of the generators are linear: the
 span of the vacuum and of the fields `∂ʳu_s` is closed under all products `a₍ₙ₎b` with `n ≥ 0` (`linearPart_prod_mem`).
-So their modes and the central elements span a Lie algebra. For `ε₁ = 0` and invertible `ε₂` this is a central extension
-of the Lie algebra of differential operators on the circle, see Gaiotto, Rapčák and Zhou, arXiv:2309.16929v3,
-Proposition 4.9.1, and Procházka, arXiv:1512.07178, §3. This identification is not proved here. By triality the products
-are linear also at `ε₃ = 0`, for another set of generators (`exists_linear_generators`).
+So their modes and the central elements span a Lie algebra. For `ε₁ = 0` and invertible `ε₂` it is the linear `W_{1+∞}`
+of Pope, Romans and Shen (Phys. Lett. B 242 (1990) 401), a central extension of the differential operators on the
+circle: Gaiotto, Rapčák and Zhou, arXiv:2309.16929v3, Proposition 4.9.1, Procházka, arXiv:1512.07178, §3 (not proved
+here). By triality the products are linear also at `ε₃ = 0`, for another set of generators (`exists_linear_generators`).
 -/
 
 @[expose] public section

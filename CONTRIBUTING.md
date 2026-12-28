@@ -1,5 +1,15 @@
 # Contributing to WInfinity
 
+## Reporting an error or a missing credit
+
+This needs no Lean. Please open an
+[issue](https://github.com/DGaiotto/WInfinity/issues) if a Lean statement does not
+say what its comment or a guide says, if a definition differs from the literature,
+or if a result is credited to the wrong people or to nobody. Name the passage
+and, if you can, the paper.
+
+## Proposing a change
+
 A useful change can be a smaller import, a clearer hypothesis, a proof
 of a special case or an example that explains how two constructions meet.
 Describe the mathematical question and the declarations it affects.

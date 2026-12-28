@@ -34,7 +34,7 @@ weights. It is bijective, because Zhu's algebra is spanned by the ordered monomi
 `u_{s+1}`, and these classes are mapped to the variables `ω_s`. Zhu's algebra of `Y_{N₁N₂N₃}` is the quotient by the
 polynomials `P_x`, `x ∈ I_N`. If one of the numbers `N₁`, `N₂`, `N₃` is zero, the second statement determines it: it is
 the algebra of the polynomials in the coefficients of `∏ (u - z - εᵢ)/(u - z)`, regarded as functions of the positions
-`z`.
+`z`. For Zhu's algebra of the universal `W_∞` see A. Linshaw, arXiv:1710.02275, Theorem 5.4.
 
 *Proof of the first statement.* Let `M` be the irreducible module, `v` its highest weight vector, and `L₀v = cv`. Then
 `M` is the sum of the eigenspaces of `L₀` for `c, c + 1, c + 2, …`. The vectors in the eigenspace for `c + n` are called

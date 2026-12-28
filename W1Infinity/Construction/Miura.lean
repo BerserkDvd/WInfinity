@@ -563,7 +563,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
           simp only [Nat.add_sub_add_right]
           refine Finset.sum_congr rfl fun r _ => ?_
           rw [show (L₁ : 𝕜) - ((b + 1 : ℕ) : 𝕜) + 1 = (L₁ : 𝕜) - (b : 𝕜) by push_cast; ring]
-      -- Assemble all four blocks cleanly.
+      -- Assemble all four blocks.
       have hrearr :
           ∀ A B C D : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜,
             A + B - (C + D) = (A - D) + B - C := fun _ _ _ _ => by abel

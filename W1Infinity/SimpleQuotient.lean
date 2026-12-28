@@ -16,7 +16,7 @@ Over a field the null vectors of `W_{1+∞}` form the largest proper ideal, so e
 
 In the parametrization `(ε₁, ε₂, ε₃) = (-g, g+1, -1)`, `ψ = λ/(g(g+1))`, with `g ≠ 0, -1`, one has `λ = -ε₁ε₂ψ`. The
 exchange of `ε₂` and `ε₃`, followed by the rescaling of the parameters by `-1/(1+g)`, which restores `ε₃ = -1`, becomes
-the involution `(g, λ) ↦ (-g/(1+g), -λ/(1+g))` (`exchange_towers`).
+the involution `(g, λ) ↦ (-g/(1+g), -λ/(1+g))` (`nonempty_equiv_neg_div_add_one`).
 -/
 
 @[expose] public section
@@ -138,7 +138,7 @@ theorem not_isSimple_of_truncation (ε₁ ε₂ : Kˣ) (N : ℕ) : ¬ IsSimple K
 
 /-- **Triality in the parametrization by `(g, λ)`.** The algebras `W_{1+∞}` at `(-g, g+1, λ/(g(g+1)))` for `(g, λ)`
 and for `(-g/(1+g), -λ/(1+g))` are isomorphic. -/
-theorem exchange_towers {g : K} (hg : g ≠ 0) (hg1 : g + 1 ≠ 0) (lam : K) :
+theorem nonempty_equiv_neg_div_add_one {g : K} (hg : g ≠ 0) (hg1 : g + 1 ≠ 0) (lam : K) :
     Nonempty (VertexAlgEquiv K
       (W1Inf K (-(-g / (g + 1))) (-g / (g + 1) + 1) (-lam / (g + 1) / (-g / (g + 1) * (-g / (g + 1) + 1))))
       (W1Inf K (-g) (g + 1) (lam / (g * (g + 1))))) := by

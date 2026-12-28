@@ -18,9 +18,9 @@ For one even index the free fields are a current `h` and a pair `y`, `x` of symp
     W₀ = (∂²y x - 4 ∂y ∂x + y ∂²x)/2 + (3/2) (∂y y x² - y² ∂x x) + y³x³/3.
 
 * `T'` is a Virasoro field of central charge `-2`, and `W₀` is primary of weight three (`redT_redT`, `redT_redW`).
-* The products of `W₀` with itself are `W₀₍₅₎W₀ = -|0⟩`, `W₀₍₄₎W₀ = 0`, `W₀₍₃₎W₀ = 3T'` and
-  `W₀₍₁₎W₀ = 4 T'T' - (3/4) ∂²T'` (`redW_redW`). So the field of weight four is composite.
-* There is a relation of weight six, `8 T' ∂W₀ - 12 ∂T' W₀ = ∂³W₀` (`red_relation`).
+* `W₀` has the products `W₀₍₅₎W₀ = -|0⟩`, `W₀₍₄₎W₀ = 0`, `W₀₍₃₎W₀ = 3T'`, `W₀₍₁₎W₀ = 4 T'T' - (3/4) ∂²T'` (`redW_redW`).
+  So the field of weight four is composite. Up to scaling `W₀` this is `W₃` at `c = -2`: Wang, arXiv:q-alg/9708008.
+* A relation of weight six: `8 T' ∂W₀ - 12 ∂T' W₀ = ∂³W₀` (`red_relation`; see Wang, arXiv:q-alg/9708016, Lemma 2.1).
 * `T'` and `W₀` commute with `J` (`lineJ_red`). The explicit fields `T` and `V` are combinations of `T'`, `W₀` and the
   powers of `J`, where `e = 1/(ε₂ε₃)` is the level of `J` (`lineT_even`, `lineV_even`):
 

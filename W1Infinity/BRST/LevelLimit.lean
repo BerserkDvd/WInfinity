@@ -16,8 +16,8 @@ import Mathlib.Tactic.Ring
 # The limit of large level: bounds for the invariants
 
 Let `p` be the parities of a finite set of indices, `N` of them even and `L` odd. This file bounds the size of the
-invariants of `𝔤𝔩(N|L)` in algebras of free fields. The leading parts of the elements of the cosets are such invariants,
-so the bounds lead to upper bounds for the cosets.
+invariants of `𝔤𝔩(N|L)` in algebras of free fields. Leading parts of elements of the cosets are such invariants, so this
+bounds the size of the cosets. Creutzig and Linshaw proposed such a use of invariants, arXiv:2005.10234, §1.
 
 * `finrank_heisPairInv_le`: let `c_j` be `n` commuting currents of arbitrary levels, to which one assigns the conformal
   weights `1, …, n`, and let `y_a`, `x_a` be free pairs. Consider the invariants that are formed with the `c_j`, the

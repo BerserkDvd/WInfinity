@@ -464,7 +464,7 @@ theorem mutuallyLocal_deriv_left {p q : Parity} {A B : VField 𝕜 V}
 
 /-- **Dong's Lemma (`dongs_lemma`)**: if `A, B, C` are pairwise mutually local fields of parities
 `p, q, r`, then `prodField p q k A B` is mutually local with `C` for every `k : ℤ`.
-Proved cleanly via the three commuting shift-difference operators `Δ₃ = Δ₁ + Δ₂`. -/
+The proof uses the three commuting shift-difference operators `Δ₃ = Δ₁ + Δ₂`. -/
 theorem dongs_lemma {p q r : Parity} {A B C : VField 𝕜 V} (k : ℤ)
     (hAB : MutuallyLocal p q A B) (hAC : MutuallyLocal p r A C) (hBC : MutuallyLocal q r B C) :
     MutuallyLocal (p + q) r (prodField p q k A B) C := by

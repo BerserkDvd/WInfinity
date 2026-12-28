@@ -12,8 +12,8 @@ import Mathlib.Tactic.Module
 # The image of the algebra of M2 branes in the affine Yangian: the family and its first values
 
 Gaiotto and Rapčák (arXiv:2012.04118, (4.1), (4.2), (4.4)) send the generators of the algebra `A` of M2 branes to the
-affine Yangian `Y(σ₂, σ₃)` of `gl₁` by `t₀,₀ ↦ ψ₁`, `t₀,ₘ₊₁ ↦ -(1/m!) ad_{f₁}^m f₀`, `t₂,₀ ↦ [e₂, e₁]` (in (4.4) the
-sign of `t₂,₀` is opposite, but `-[e₂, e₁]` would force `ψ₁ = 0`). Since `[t₂,₀, t_{n,m+1}] = 2(m+1) t_{n+1,m}` in `A`,
+affine Yangian `Y(σ₂, σ₃)` of `gl₁` by `t₀,₀ ↦ ψ₁`, `t₀,ₘ₊₁ ↦ -(1/m!) ad_{f₁}^m f₀` and, up to sign, `t₂,₀ ↦ [e₂, e₁]`.
+The relation `[[t₂,₀, t₀,₁], t₀,₁] = 2t₀,₀` fixes the sign. Since `[t₂,₀, t_{n,m+1}] = 2(m+1) t_{n+1,m}` in `A`,
 these values determine the image of every generator. This file defines that family and computes its first members. The
 family satisfies all relations of `A` (`W1Infinity.Yangian.Shifted.m2Relations`, proved in the other files of this
 directory).
