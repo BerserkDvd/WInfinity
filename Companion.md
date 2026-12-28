@@ -1,0 +1,570 @@
+# From a product of currents to a forbidden box
+
+[WInfinity](README.md) · [Parameter dictionary](Reference.md) · [Worked examples](WorkedExamples.md) · [Import explorer](README.md#choose-a-starting-point)
+
+Why should the kernel of a homomorphism of vertex algebras be described
+by a single box? Start with three numbers $L,M,N$. They first count
+the factors in a product of free fields. They will reappear as the
+coordinates of a box, and finally as the ranks in a BRST reduction.
+The two routes to the corner meet in a conformal isomorphism.
+
+Read the sections in order for the argument, or search the explorer for a
+theorem. Each code link points to its Lean statement. Names below are relative
+to the namespace `W1Infinity`. The literature links say where a definition, a
+theorem or a conjecture comes from. The
+[last table](Reference.md#where-the-results-come-from) of the reference
+collects the sources.
+
+## Currents and free fields
+
+Work over a commutative $\mathbb Q$-algebra $R$. The coefficient
+$a_{(n)}b$ multiplies $z^{-n-1}$ in $Y(a,z)b$. Write $\partial$ for
+translation and $:ab:$ for $a_{(-1)}b$. A current $j$ of level $\kappa$
+has just one possible singular term in its self-product,
+$\kappa\mathbf1/z^2$. Substituting this in the mode commutator gives
+
+$$
+[j_m,j_n]=m\kappa\thinspace\delta_{m+n,0}\thinspace\mathrm{id}.
+$$
+
+In [`IsCurrent.comm_int`](W1Infinity/VertexAlgebra/Current.lean#L42) the binomial coefficient for the double pole
+is $m$. In the vacuum representation negative modes multiply by
+indeterminates, positive modes differentiate with the indicated factor
+and the zero mode vanishes. This polynomial description keeps its meaning
+at $\kappa=0$. Dividing by the level to construct a stress tensor would
+lose that specialization. See [the first guide](Guides/FreeFields.md)
+for the universal property and the oscillator calculation.
+
+## Miura interpolation and generation
+
+Write $\varepsilon_3=-\varepsilon_1-\varepsilon_2$,
+$\sigma_2=\sum_{i<j}\varepsilon_i\varepsilon_j$ and
+$\sigma_3=\varepsilon_1\varepsilon_2\varepsilon_3$. Let $\psi$ be the current
+level. First take $\varepsilon_1,\varepsilon_2$ invertible, put
+$\kappa_3=-1/(\varepsilon_1\varepsilon_2)$ and set $\psi=N\kappa_3$. Multiply
+the $N$ first-order Miura factors in order. Moving derivatives past the next
+current produces derivative corrections. The coefficient $U_s$ of spin $s$ has
+leading symbol proportional to the elementary symmetric polynomial of degree
+$s$ in the currents. This realization of $W_N$, the quantum Miura
+transformation, is due to Fateev and Lukyanov,
+Int. J. Mod. Phys. A 3 (1988) 507.
+
+Why can one vary $N$? At fixed weight, increasing the rank eventually leaves
+enough generators to distinguish all ordered monomials. From then on the
+coordinates of their products are the values at $\lambda=N$ of polynomials in
+$\alpha=\varepsilon_3/\varepsilon_1$ and
+$\lambda=-\varepsilon_1\varepsilon_2\psi$
+([`Construction.structure_constants_polynomial`](W1Infinity/Construction/Interpolation/Coordinates.lean#L376)). Infinitely many ranks
+determine each polynomial ([`Fock.wInfStructConst_unique`](W1Infinity/Construction/Interpolation/Constants.lean#L52)). Procházka,
+[arXiv:1411.7697](https://arxiv.org/abs/1411.7697), §3, studied these operator
+products and their continuation in $N$. Gaiotto, Rapčák and Zhou,
+[arXiv:2309.16929](https://arxiv.org/abs/2309.16929), proved for every matrix
+rank that the structure constants are polynomials, and constructed the
+universal algebra (Proposition 4.4.3 and Theorem 6). The library treats matrix
+rank one, with another proof of the polynomiality.
+
+There is a second issue. Substitution in these polynomials introduces
+denominators. After rescaling $U_s$ to
+$u_s=\varepsilon_1^{s-1}\varepsilon_2^{-1}U_s$, a power of $\varepsilon_1$
+clears them for singular products of generators
+([`exists_pow_mul_normConst_mem`](W1Infinity/Integral/Normalized.lean#L249)). Symmetry gives the other denominator
+bound. The two variables are relatively prime in the universal polynomial
+ring. The resulting [`latticeVertexAlgebra`](W1Infinity/Integral/Lattice.lean#L364) can be specialized to **any**
+$\varepsilon_1,\varepsilon_2,\psi$ in $R$. Gaiotto, Rapčák and Zhou have an
+integral form for every matrix rank, with coproduct and counit
+([§4.6](https://arxiv.org/html/2309.16929v3#S4.SS6)). They rescale by
+$\varepsilon_1^{s-1}$ only and use the parameter $-\varepsilon_2\psi$.
+
+In [`W1Inf`](W1Infinity/Definition.lean#L36), `gen s` denotes $u_{s+1}$. Ordered derivative words give a PBW
+basis ([`W1Inf.basis_eq_derivWord`](W1Infinity/Definition.lean#L214)). In particular the vacuum character is
+$\prod_{d\ge1}(1-q^d)^{-d}$, since in weight $d$ there is one letter from each
+spin $1,\ldots,d$. This is the first hint of plane partitions. The current
+$J=u_1$ has level $\psi$ ([`W1Inf.current_one`](W1Infinity/LowSpin.lean#L191)). The conformal vector in
+[`W1Inf.virasoro`](W1Infinity/LowSpin.lean#L318) is
+
+$$
+T=u_2-\tfrac12\varepsilon_1\varepsilon_2:JJ:
+-\tfrac12(\sigma_3\psi+\varepsilon_3)\partial J,\qquad
+c=-\sigma_2\psi-\sigma_3^2\psi^3.
+$$
+
+Strong generation allows derivatives and normal products. Ordinary vertex
+generation also allows singular products. With those products, $J,T$ and the
+distinguished spin-three field $V$ suffice. In [`W1Inf.spin3_gen_coeff`](W1Infinity/Generation.lean#L209) the
+new term in $V_{(1)}u_s$ is $(s+1)u_{s+1}$ beyond words of lower spin, so
+induction applies ([`W1Inf.eq_top_of_mem`](W1Infinity/Generation.lean#L373)).
+
+The permutations of $\varepsilon_1,\varepsilon_2,\varepsilon_3$ give
+isomorphisms that fix $J,T,V$. This property determines them
+([`W1Inf.triality_unique`](W1Infinity/Triality.lean#L456)), and they compose like the permutations
+([`W1Inf.triality_comp`](W1Infinity/Triality.lean#L463)). No irrationality enters here. For $W_\infty$ this
+triality was found by Gaberdiel and Gopakumar,
+[arXiv:1205.2472](https://arxiv.org/abs/1205.2472), §2.2.
+
+## The commutant and the recognition problem
+
+When $\psi$ is a unit, [`W1Inf.decoupleU1`](W1Infinity/WInfty.lean#L81) splits off the Heisenberg algebra.
+Its commutant $W_\infty$ has stress tensor
+$T'=T-:JJ:/(2\psi)$ of charge $c-1$. Two separate questions arise.
+
+**When are two commutants in this family conformally isomorphic?**
+By [`W1Inf.wInfty_equiv_iff_ope`](W1Infinity/WInftyClassification.lean#L71), precisely when $c-1$ and $\mu/\rho$ agree
+and $\psi'=s^2\psi$ for a unit $s$. Here $\mu,\rho$ are coefficients
+in the primary operator products and $2\psi\rho=1$. This chart includes
+$\mu=0$. At $\varepsilon_1=\varepsilon_2=0$ the two scalar coordinates
+alone cannot distinguish $\psi$ from $-\psi$ over an ordered field
+([`W1Inf.wInfty_zero_not_equiv_neg`](W1Infinity/WInftyClassification.lean#L89)). Over an algebraically closed field the
+square condition is automatic and every pair occurs ([`W1Inf.exists_opeCoordinates`](W1Infinity/WInftyClassification.lean#L120)).
+
+**How does one recognize the full algebra from abstract fields?**
+Linshaw, [arXiv:1710.02275](https://arxiv.org/abs/1710.02275), answered this
+question for the commutant. A universal algebra $\mathcal W(c,\lambda)$ with
+two parameters exists and is unique
+([Theorem 5.1](https://arxiv.org/html/1710.02275v5#S5.Thmthm1)). A simple
+vertex algebra generated by a conformal vector and a primary field of weight
+three, with the prescribed low operator products, is a simple quotient of it
+([Theorem 5.2](https://arxiv.org/html/1710.02275v5#S5.Thmthm2)).
+
+[`W1Inf.W1Inf_uniqueness`](W1Infinity/UniquenessU1.lean#L287) keeps the current. It assumes a basis and derives
+the products of the field of weight three. Take an algebraically closed field
+of characteristic zero. Assume a primary current $a$ of nonzero level
+$\kappa$, a conformal vector $\omega$ of charge $c$, a primary $w$ of weight
+three commuting with $a$, and a vertex endomorphism sending $(a,\omega,w)$ to
+$(-a,\omega,-w)$. Require a basis of derivative words in
+
+$$
+a,\quad \omega-:aa:/(2\kappa),\quad w,\quad w_{(1)}w,\quad
+w_{(1)}(w_{(1)}w),\ldots
+$$
+
+with every list of letters represented up to permutation. This is stronger
+than generation. The proof removes the current, recovers the operator
+products in the commutant, then restores the current. It produces
+$\mu,\rho$ and, **if $\rho\ne0$**, an equivalence identifying the stress
+tensor, $w$ and the current up to the stated rescaling of the current.
+The implication makes no classification claim for $\rho=0$.
+
+## Linshaw's normalization and the principal curve
+
+To compare a fixed field with
+[Linshaw, §5](https://arxiv.org/html/1710.02275v5#S5), choose $s$ with
+$s^2\mu=1$. Rescaling the spin-three field by $s$ gives Linshaw's parameter
+$\lambda=s^2\rho$, and $\lambda r=1$ for $r=\mu/\rho$
+([`W1Inf.linshaw_rescale`](W1Infinity/WInftyClassification.lean#L153)). Conversely, for any charge and any $\lambda\ne0$
+over an algebraically closed field of characteristic zero, one can choose
+parameters realizing these normalized products ([`W1Inf.exists_linshaw_ope`](W1Infinity/WInftyClassification.lean#L166)).
+
+What does finite Miura rank imply? Use the symmetric parameters
+$\lambda_i=-\varepsilon_j\varepsilon_k\psi$, for distinct $i,j,k$, of
+Procházka, [arXiv:1411.7697](https://arxiv.org/abs/1411.7697), (50)–(52). Here
+$n=\lambda_3$ is the rank variable. Put $c'=c-1$. Then
+$c'=\prod_i(\lambda_i-1)$ ([`W1Inf.centralCharge_eq_prod`](W1Infinity/Uniqueness.lean#L255)) and
+$r=\prod_i(\lambda_i-2)$ ([`W1Inf.muOf_eq_prod`](W1Infinity/Uniqueness.lean#L261)). Eliminating $\lambda_1$ and
+$\lambda_2$ gives
+
+$$
+(n-2)(3n^2-n-2+c'(n+2))=(n-1)(n+1)r.
+$$
+
+This holds even at $r=0$ ([`W1Inf.linshaw_principal_curve`](W1Infinity/WInftyClassification.lean#L177)). At integer rank
+$N\ge3$, multiplying by $\lambda$ when $\lambda r=1$ gives equation (7.7) of
+Linshaw ([`W1Inf.linshaw_polynomial`](W1Infinity/WInftyClassification.lean#L191)).
+[Theorem 7.4](https://arxiv.org/html/1710.02275v5#S7.Thmthm4) there also
+identifies the simple quotient on this curve with the principal W-algebra of
+$\mathfrak{sl}_N$. The Lean statement is only the equation. It neither
+identifies this quotient nor constructs an algebra over
+$\mathbb C[c',\lambda]$.
+
+## Affine Yangian and the M2 image
+
+The affine Yangian of $\mathfrak{gl}_1$ and its action on modules of
+W-algebras come from Schiffmann and Vasserot,
+[arXiv:1202.2756](https://arxiv.org/abs/1202.2756), and Maulik and Okounkov,
+[arXiv:1211.1287](https://arxiv.org/abs/1211.1287). Arbesfeld and Schiffmann,
+[arXiv:1209.0429](https://arxiv.org/abs/1209.0429), and Tsymbaliuk,
+[arXiv:1404.5240](https://arxiv.org/abs/1404.5240), §1.3, gave presentations.
+The library uses the second one, with generators $e_j,f_j,\psi_j$ for $j\ge0$.
+
+On a vertex module, [`W1Inf.yangian_relations`](W1Infinity/Yangian/Action.lean#L48) gives an affine Yangian action
+with $e_0=J_{-1}$, $f_0=-J_1$, $\psi_0=\psi\thinspace\mathrm{id}$,
+$\psi_1=J_0$ and $\psi_2=2L_0$, as in Procházka,
+[arXiv:1512.07178](https://arxiv.org/abs/1512.07178), §5.4. Indeed
+$[J_{-1},-J_1]=\psi\thinspace\mathrm{id}$. Higher generators come from
+commutators with a Hamiltonian. The [Yangian guide](Guides/Yangian.md)
+explains why the sums act on vectors.
+
+The algebra of M2 branes, with generators $t_{n,m}$, is the algebra
+$\mathsf A$ of Gaiotto and Rapčák,
+[arXiv:2012.04118](https://arxiv.org/abs/2012.04118), where it describes the
+local observables on these branes. Costello,
+[arXiv:1705.02500](https://arxiv.org/abs/1705.02500), had found algebras of
+this kind as algebras of operators on M2 branes. The algebra $\mathsf A$ is a
+deformed double current algebra of $\mathfrak{gl}_1$ (N. Guay). Gaiotto and
+Rapčák map it to the affine Yangian in
+[§4](https://arxiv.org/html/2012.04118v1#S4) and
+[Appendix A.7](https://arxiv.org/html/2012.04118v1#A1.SS7).
+
+[`Yangian.Shifted.m2ToYangian`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L63) is this map, up to one sign, for **arbitrary**
+$\sigma_2,\sigma_3\in R$. It sends $t_{0,0}$ to $\psi_1$, $t_{0,m+1}$ to
+$-(\mathrm{ad}\thinspace f_1)^mf_0/m!$ and $t_{2,0}$ to $[e_2,e_1]$. Recursion
+constructs the other modes. Checking the cubic relations is the main step in
+[`Yangian.Shifted.m2Relations`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L59). In their (4.4), which is (167) in
+the HTML version, the third value has the opposite sign. The relation
+$[[t_{2,0},t_{0,1}],t_{0,1}]=2t_{0,0}$ and the first two values determine the
+sign used here. Gaiotto, Rapčák and Zhou, (9.9), have the same map with $e_j$
+and $f_j$ exchanged, up to signs.
+
+Both papers list all $\psi_j$ among the generators of the image, in
+Appendix A.7 and in Proposition 9.2.2. This is right when $\psi_0$ is a
+number. Inside the Yangian $\psi_0$ is an independent central element, and the
+image does not contain it. Write $S$ for this image and $D$ for the shifted
+subalgebra generated by all the standard generators except $e_0$. Then
+
+$$
+S\subsetneq D=S[\psi_0]\subsetneq Y\qquad (R\ne0).
+$$
+
+See [`Yangian.Shifted.shifted_eq_range_sup`](W1Infinity/Yangian/Shifted/Image.lean#L112),
+[`Yangian.Shifted.m2_range_lt_shifted`](W1Infinity/Yangian/M2Vacuum.lean#L146) and
+[`Yangian.Shifted.shifted_lt_top`](W1Infinity/Yangian/MissingMode.lean#L248). In every representation with scalar
+$\psi_0$, including zero, $D$ and $S$ have the same image
+([`Yangian.Shifted.map_shifted_of_level`](W1Infinity/Yangian/Shifted/Image.lean#L123)). To test a vertex module map one
+must still check the extra creation mode ([`W1Inf.isHom_iff_m2`](W1Infinity/Yangian/M2Action.lean#L92)). The
+[vacuum projection](WorkedExamples.md) witnesses the obstruction
+([`W1Inf.exists_m2_endomorphism_not_isHom`](W1Infinity/Yangian/VacuumLine.lean#L94)).
+
+The library does not prove that `m2ToYangian` is injective. Over
+$\mathbb C[\varepsilon_1,\varepsilon_2]$ this follows from
+[Proposition 4.6.9](https://arxiv.org/html/2309.16929v3#S4.SS6.SSS9) of
+Gaiotto, Rapčák and Zhou. They prove that the map from the M2 algebra to the
+modes of $W_{1+\infty}$ is injective, and this map factors through the
+Yangian.
+
+## Highest weights and rational functions
+
+Let $K$ be a field of characteristic zero. No independence of the
+parameters is required yet. On a nonzero highest weight vector let
+$p_n$ be the eigenvalue of $\psi_n$. Every sequence with $p_0=\psi$
+occurs ([`W1Inf.exists_irreducible_of_psi`](W1Infinity/Yangian/Existence.lean#L219)). Two irreducible highest weight
+modules at this level are isomorphic exactly when the sequences agree
+([`W1Inf.IsHighestWeight.exists_linearEquiv_iff_highestPsi`](W1Infinity/Yangian/Classification.lean#L76)).
+
+A module is quasi-finite if it is a sum of finite-dimensional
+$L_0$-eigenspaces. Kac and Radul,
+[arXiv:hep-th/9308153](https://arxiv.org/abs/hep-th/9308153), introduced this
+notion and gave a criterion for $\sigma_3=0$, with another generating
+function. For the affine Yangian the criterion is in Procházka,
+[arXiv:1512.07178](https://arxiv.org/html/1512.07178v2#S4.SS1), §§4.1–4.2, and
+Tsymbaliuk, [arXiv:1404.5240](https://arxiv.org/abs/1404.5240),
+Proposition 4.11. For an **irreducible** module with a nonzero highest weight
+vector, quasi-finiteness is equivalent to rationality of
+$P(u)=\sum_{n\ge0}p_n u^{-n-1}$ ([`W1Inf.isQuasiFinite_iff_rational`](W1Infinity/Yangian/QuasiFinite.lean#L266)). The
+Lean theorem uses $\sum_{n\ge0}p_n y^n$. Substituting $y=u^{-1}$ and
+multiplying by $u^{-1}$ gives $P(u)$ and preserves rationality. To see why
+this test works, consider the first excited space. A dependence between the
+creation operators on the highest vector, tested against the lowering
+operators, gives a linear recurrence for the $p_n$. A denominator for the
+series gives a recurrence in return. Irreducibility and the mode relations
+propagate the bound to higher spaces.
+
+Frequently one uses $F(u)=1+\sigma_3P(u)$ instead. At $\sigma_3=0$
+this sends **every** sequence to $1$, even two with different $p_1$.
+It cannot classify the modules on that locus.
+
+## Plane partitions and ideals
+
+Assume now that $\varepsilon_1,\varepsilon_2$ are linearly independent
+over $\mathbb Q$. Equivalently, $\varepsilon_1\ne0$ and
+$\Psi=-\varepsilon_2/\varepsilon_1$ lies outside the image of $\mathbb Q$.
+All three roots are then nonzero. The level $\psi$ may still vanish.
+For a box $b=(i,j,k)$ with
+nonnegative coordinates put
+
+$$
+h_b=i\varepsilon_1+j\varepsilon_2+k\varepsilon_3,\qquad
+v_b=(i+1)(j+1)(k+1).
+$$
+
+A plane partition is a finite lower set of boxes. The vacuum has a basis
+indexed by **all** such partitions, at every level ([`W1Inf.boxBasis`](W1Infinity/Boxes/VacuumBasis.lean#L404)). The
+Yangian raises by adding a box and lowers by deleting a removable one. In
+[`W1Inf.exists_yangianF_boxState`](W1Infinity/Boxes/VacuumBasis.lean#L366) the coefficient for $f_r$ has the form
+$h_b^r C(\pi,b)$, where $C(\pi,b)=0$ exactly when $\sigma_3\psi+h_b=0$. Use
+$r=0$ to test deletion even at height zero. Modules with such bases were
+constructed by Feigin, Jimbo, Miwa and Mukhin,
+[arXiv:1110.5310](https://arxiv.org/abs/1110.5310), §3, for the quantum
+toroidal algebra of $\mathfrak{gl}_1$. For the affine Yangian see Procházka,
+[arXiv:1512.07178](https://arxiv.org/html/1512.07178v2#S4.SS3), §§4.3–4.4.
+
+When deletion of $b$ is blocked, the span $I_b$ of partitions
+**containing** it is stable. Conversely one separates joint eigenvectors
+and uses addition and deletion to classify the ideals ([`W1Inf.isIdeal_iff`](W1Infinity/Boxes/Ideals.lean#L223)).
+Equal heights imply that the coordinates differ by a common integer,
+since $h_b=(i-k)\varepsilon_1+(j-k)\varepsilon_2$. If no box solves
+$\sigma_3\psi+h_b=0$, the algebra is simple. Otherwise all solutions lie
+on one diagonal. Moving outward shrinks the ideal. The first box on this
+diagonal has a zero coordinate and gives the
+radical ([`W1Inf.rad_eq_boxIdeal`](W1Infinity/Boxes/Ideals.lean#L258)).
+
+## Corners and the first relation
+
+Gaiotto and Rapčák, [arXiv:1703.00982](https://arxiv.org/abs/1703.00982),
+defined the corner algebras $Y_{L,M,N}[\Psi]$ by the reduction in the
+[last section](#brst-cohomology-and-triality). They conjectured that the plane
+partitions which avoid one box count the states (§9.3), and suggested a
+relation to $W_{1+\infty}$ (§1.4). Procházka and Rapčák,
+[arXiv:1711.06888](https://arxiv.org/abs/1711.06888), §2.3, conjectured that
+the algebras are truncations of $W_{1+\infty}$. In
+[arXiv:1808.08837](https://arxiv.org/abs/1808.08837), §3, they described them
+by free fields and Miura operators. Bershtein, Feigin and Merzon,
+[arXiv:1512.08779](https://arxiv.org/abs/1512.08779), and Litvinov and
+Spodyneiko, [arXiv:1609.06271](https://arxiv.org/abs/1609.06271), had defined
+such free-field algebras by screening operators.
+
+We begin with the free fields. Take $b=(L,M,N)$ and choose the level by
+$\sigma_3\psi=-h_b$, the truncation curve (2.14) of arXiv:1711.06888. This
+says precisely that $\psi$ is the sum of the levels of $L,M,N$ bosons of the
+three kinds ([`W1Inf.sigma₃_mul_cornerLevel_add`](W1Infinity/Boxes/CornerKernel.lean#L229)). Their ordered free-field
+construction has image $Y_{L,M,N}$. The kernel is exactly $I_b$
+([`W1Inf.ker_corner`](W1Infinity/Boxes/CornerKernel.lean#L238)). Hence the quotient counts partitions **avoiding** $b$
+in each weight ([`W1Inf.finrank_corner`](W1Infinity/Boxes/CornerKernel.lean#L252)). The smallest partition containing
+it is its lower set, the full cuboid. This explains injectivity below weight
+$v_b$ ([`W1Inf.corner_injOn_wt`](W1Infinity/Boxes/CornerKernel.lean#L267)) and the single line of relations there
+([`W1Inf.ker_corner_inf_wt`](W1Infinity/Boxes/CornerKernel.lean#L279)). Gaiotto and Rapčák expect the first relation in
+this weight (§9.2.3).
+
+Every proper nonzero ideal arises from exactly one such triple
+([`W1Inf.IsIdeal.existsUnique_corner`](W1Infinity/Boxes/CornerQuotients.lean#L230)). There are surjections
+$Y_{L+r,M+r,N+r}\to Y_{L,M,N}$ for $r\ge0$ ([`W1Inf.exists_corner_tower`](W1Infinity/Boxes/CornerQuotients.lean#L207)).
+The corner is simple exactly when $LMN=0$
+([`W1Inf.isSimpleVertexAlgebra_YAlgebra_iff`](W1Infinity/Boxes/CornerQuotients.lean#L250)). Finite strong generation has
+the same criterion ([`W1Inf.exists_strongGenerators_iff`](W1Infinity/Boxes/StrongGenerators.lean#L546)). In this case the
+minimum number of strong generators is $v_b-1$
+([`W1Inf.isLeast_card_strongGenerators`](W1Infinity/Boxes/StrongGenerators.lean#L536)).
+
+For a zero label and generic $\Psi$, Creutzig and Linshaw,
+[arXiv:2005.10234](https://arxiv.org/abs/2005.10234), proved that the algebra
+defined by reduction is a simple quotient of $W_{1+\infty}$ on the truncation
+curve (Corollary 1.1) and has this number of strong generators (Theorems 6.1
+and 7.1). For all labels, again at generic $\Psi$, the quotient statement is
+Theorem 6.2 of Creutzig, Kovalchuk, Linshaw, Song and Suh,
+[arXiv:2612.08865](https://arxiv.org/abs/2612.08865). Procházka and Rapčák,
+[arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS3), §4.3, had
+proposed $v_b-1$ generators for all labels, assuming that the generator of spin
+$v_b$ has a nonzero coefficient in the first relation. For three positive labels
+this coefficient is zero ([`W1Inf.coeff_gen_eq_zero_of_corner_eq_zero`](W1Infinity/Boxes/StrongGenerators.lean#L437)), and
+no finite set of fields generates strongly. With all products allowed, the
+images of $J,T,V$ generate every corner.
+
+For the labels $(1,1,1)$ compare Gaiotto and Rapčák,
+[§7.3](https://arxiv.org/html/1703.00982v2#S7.SS3). The
+[small cases](WorkedExamples.md) show how a nontrivial corner of charge zero
+can have a one-dimensional simple quotient.
+
+## Determinant and special levels
+
+Which conclusions survive when heights collide? Work first over the universal
+polynomial ring. Remove the common polynomial content in
+$\varepsilon_1,\varepsilon_2$ from $\sigma_3\psi+h_b$ to obtain $f_b$. In
+weight $d$, [`W1Inf.exists_vacDet_eq`](W1Infinity/KacDeterminant/Factorization.lean#L323) factors the vacuum determinant as a
+nonzero rational scalar times a product of these $f_b$. Its multiset has
+support **exactly** the boxes with a zero coordinate and $v_b\le d$. The proof
+finds the roots over a function field, controls the leading coefficient and
+uses triality to exclude extra parameter factors. The multiplicities and
+scalar are left existential. Procházka,
+[arXiv:1411.7697](https://arxiv.org/abs/1411.7697), §4.2, computed the
+determinant up to weight eight and found these factors, with their
+multiplicities.
+
+After specialization to a characteristic-zero field with $\sigma_3\ne0$, the
+radical in weight $d$ is nonzero precisely when one of those boxes satisfies
+$\sigma_3\psi+h_b=0$ ([`W1Inf.rad_inf_wt_eq_bot_iff`](W1Infinity/KacDeterminant/NullVectors.lean#L79)). This works at rational
+$\Psi$ too. For example, take $(1,1,-2)$ and $\psi=1/2$. Both $(1,0,0)$ and
+$(0,1,0)$ meet the equation in weight two. The criterion detects a zero.
+Counting these boxes does not determine the dimension of the kernel.
+
+At $(a,-a,0)$ with $a\ne0$ put $c=a^2\psi$. For $c=N\ge0$ integral the first
+null has weight $N+1$, while for $c=-N$ with $N>0$ integral it has weight
+$(N+1)^2$. The respective boxes are $(0,0,N)$ and $(N,N,0)$. Other charges
+have no nulls ([`W1Inf.rad_inf_wt_eq_bot_iff_of_eps₃_eq_zero`](W1Infinity/KacDeterminant/LinearLimit.lean#L53)). In the
+literature this linear case is the vertex algebra of the central extension of
+the differential operators on the circle, and these facts are known. For
+integral charge and the weight $N+1$ see Frenkel, Kac, Radul and Wang,
+[arXiv:hep-th/9405121](https://arxiv.org/abs/hep-th/9405121), and Kac and
+Radul, [arXiv:hep-th/9512150](https://arxiv.org/abs/hep-th/9512150). For the
+weight $(N+1)^2$ see Linshaw,
+[arXiv:0811.4067](https://arxiv.org/abs/0811.4067).
+
+At the origin in the two parameters and $\psi\ne0$ the first null has weight
+six ([`W1Inf.rad_inf_wt_eq_bot_iff_of_eps_eq_zero`](W1Infinity/KacDeterminant/LinearLimit.lean#L144)). Specialize the factors
+**after** removing their content.
+
+## Corner modules and asymptotic diagrams
+
+Return to rationally independent parameters. For $b=(N_1,N_2,N_3)$
+consider the rational functions
+
+$$
+F(u)=\prod_{i=1}^3\prod_{r=1}^{N_i}
+\frac{u-x_{ir}-\varepsilon_i}{u-x_{ir}},\qquad x_{ir}\in K.
+$$
+
+The coefficient of $u^{-1}$ is $-h_b=\sigma_3\psi$, as required. Procházka and
+Rapčák, [arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS4), §4.4,
+conjectured that these functions parametrize the highest weights of the corner
+modules. Every such function occurs in an irreducible highest weight corner
+module ([`W1Inf.exists_corner_module_of_bosons`](W1Infinity/Boxes/CornerWeights.lean#L336)). Over an **algebraically
+closed** field the converse holds ([`W1Inf.exists_bosons_of_corner_module`](W1Infinity/Boxes/CornerWeights.lean#L359)).
+The invariant is the function. For instance, three consecutive shifts by the
+three roots telescope to $1$ because their sum is zero. Cancelling factors can
+change how many bosons are needed. Over an algebraically closed field the least
+triple determines the annihilator
+([`W1Inf.annihilator_eq_boxIdeal_iff`](W1Infinity/Boxes/CornerWeights.lean#L281)).
+
+A triple of Young diagrams fixes three infinite legs. For the associated
+highest weight, a corner module exists exactly when $b$ is outside the legs
+([`exists_corner_module_iff`](W1Infinity/Boxes/CornerModules.lean#L184)). Count only boxes added to the legs. For the
+irreducible module exclude the **first** nonnegative box on the diagonal of
+$b$ outside the legs ([`exists_basis_corner_module`](W1Infinity/Boxes/CornerModules.lean#L128)). When a coordinate of
+$b$ is zero this is $b$ itself. This qualification is essential already for
+three empty diagrams at $b=(1,1,1)$. For the quantum toroidal algebra these
+bases are due to Feigin, Jimbo, Miwa and Mukhin,
+[Theorem 3.1 and Proposition 3.2](https://arxiv.org/abs/1110.5310). Bershtein,
+Feigin and Merzon, [arXiv:1512.08779](https://arxiv.org/abs/1512.08779),
+computed the characters for a forbidden box with a zero coordinate.
+
+## Zero modes and polynomial equations
+
+There is also a test in the original generator eigenvalues $\omega_s$. For a
+state $x$ of weight $d$, the eigenvalue of $x_{(d-1)}$ on the highest vector
+is the value of a polynomial $P_x$ of weighted degree at most $d$
+([`W1Inf.zeroModePoly`](W1Infinity/Yangian/ZeroModes.lean#L186)). For example, inserting a current by normal ordering
+multiplies the value by $\omega_0$ ([`W1Inf.zeroMode_modeJ`](W1Infinity/Yangian/ZeroModes.lean#L240)). Compare the
+zero modes of null states in Procházka and Rapčák,
+[arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS3), §4.3.
+
+Over the original field $K$, with the independence and level conditions
+above, an irreducible highest weight module
+descends precisely when all $P_x$ for $x\in I_b$ vanish at its weights
+([`W1Inf.boxIdeal_le_annihilator_iff_zeroMode`](W1Infinity/Boxes/ZeroModeIdeal.lean#L94)).
+If a coordinate of $b$ vanishes, the polynomials obtained this way
+give the full vanishing ideal of the weights from bosons over $K$
+([`W1Inf.exists_zeroModePoly_eq_iff`](W1Infinity/Boxes/ZeroModeIdeal.lean#L140)).
+See [zero modes](Guides/ZeroModes.md) for the proof and a calculation.
+
+## BRST cohomology and triality
+
+A coset can be written as a BRST cohomology relative to the zero modes of the
+ghosts. For Lie algebras this goes back to Karabali and Schnitzer,
+Nucl. Phys. B 329 (1990) 649, and to Hwang and Rhedin,
+[arXiv:hep-th/9305174](https://arxiv.org/abs/hep-th/9305174). For
+$\mathfrak{gl}(M|L)$ let $d=M-L$. At parameter $k$ the invariant form is
+
+$$
+(k-d)\thinspace\mathrm{str}(xy)+\mathrm{str}(x)\thinspace\mathrm{str}(y).
+$$
+
+Take $k\notin\mathbb Q$, a vertex superalgebra $A$ with these currents, and a
+nonzero auxiliary algebra generated from its vacuum by negative current modes
+at parameter $-k$. Assume the
+[grading](W1Infinity/BRST/Cohomology/Graded.lean) on $A$ by nonnegative
+half-integers with finite-dimensional pieces, weight-one currents and integral
+diagonal zero-mode weights.
+
+In [`BRST.Cohomology.GlSuper.brst_main`](W1Infinity/BRST/Cohomology/Main.lean#L67) the map
+$v\mapsto[v\otimes\mathbf1\otimes\mathbf1]$ identifies the commutant in $A$
+with ghost-number-zero cohomology for every choice of relative matrix units.
+The comparison uses local finiteness and a spectral bound for the Sugawara
+operator. Negative ghost numbers vanish for every choice. Vanishing in **all**
+nonzero degrees is asserted for the fully relative complex.
+
+Now let $L,M,N$ be nonnegative integers. Gaiotto and Rapčák,
+[§5](https://arxiv.org/html/1703.00982v2#S5), define $Y_{L,M,N}[\Psi]$ by such
+a reduction with $k=\Psi-1$. The auxiliary algebra is the affine algebra of
+$\mathfrak{gl}(M|L)$ at parameter $1-\Psi$, and $A$ depends on the labels.
+
+* For $N=M+n$ with $n>0$ take the affine algebra of $\mathfrak{gl}(N|L)$ at
+  parameter $\Psi$. Then $A$ is its Drinfeld–Sokolov reduction for one Jordan
+  block of size $n$. For $n=1$ nothing is reduced.
+* For $N=M$ tensor the affine algebra of $\mathfrak{gl}(N|L)$ at parameter
+  $\Psi$ with $N$ pairs of symplectic bosons and $L$ complex fermions.
+* For $N<M$ exchange $M$ and $N$ everywhere and replace $\Psi$ by $1-\Psi$.
+
+The Drinfeld–Sokolov reduction is due to Feigin and Frenkel for the principal
+nilpotent and to Kac, Roan and Wakimoto,
+[arXiv:math-ph/0302015](https://arxiv.org/abs/math-ph/0302015), for affine
+superalgebras. Kac and Wakimoto,
+[arXiv:math-ph/0304011](https://arxiv.org/abs/math-ph/0304011),
+Theorem 4.1(c), proved that its cohomology vanishes outside degree zero, for
+simple Lie superalgebras and good gradings.
+
+The Lean definition [`BRST.brstCorner`](W1Infinity/BRST/Hook/BRSTCorner.lean#L124) is the ghost-number-zero cohomology
+of the fully relative complex. For three positive labels Gaiotto and Rapčák
+leave the zero modes of the ghosts open
+([§9.2](https://arxiv.org/html/1703.00982v2#S9.SS2)). For irrational $\Psi$ the
+theorem above shows that every choice gives the same algebra. The
+[BRST guide](Guides/BRST.md) has more on the construction.
+
+For every nonnegative triple and irrational
+$\Psi=-\varepsilon_2/\varepsilon_1$ there is an isomorphism with the
+free-field corner that preserves the conformal vector
+([`BRST.exists_YAlgebra_equiv_brstCorner`](W1Infinity/BRST/Hook/Triality.lean#L106)). So the algebra defined by
+reduction is a truncation of $W_{1+\infty}$, and the plane partitions that
+avoid $(L,M,N)$ count its states. Up to isomorphism the free-field side does
+not change when the pairs $(L,\varepsilon_1)$, $(M,\varepsilon_2)$,
+$(N,\varepsilon_3)$ are permuted. The exchanges of two neighbours give
+isomorphisms from $Y_{L,M,N}[\Psi]$ to the following algebras, again with the
+conformal vectors.
+
+| Labels | Parameter | Statement |
+| --- | --- | --- |
+| $(M,L,N)$ | $1/\Psi$ | [`BRST.exists_brstCorner_equiv_inv`](W1Infinity/BRST/Hook/Triality.lean#L167) |
+| $(L,N,M)$ | $1-\Psi$ | [`BRST.exists_brstCorner_equiv_one_sub`](W1Infinity/BRST/Hook/Triality.lean#L182) |
+
+These two exchanges generate all permutations. The first one is the main
+conjecture of Gaiotto and Rapčák
+([§1.1](https://arxiv.org/html/1703.00982v2#S1.SS1)). The second one can be
+read off from their definition. For a zero label and generic $\Psi$ triality
+is a theorem of Creutzig and Linshaw
+([Theorem 1.1](https://arxiv.org/html/2005.10234v4#S1.Thmthm1)). For $L=M=0$
+it contains Feigin–Frenkel duality.
+
+The charge formula ([`BRST.brstVirasoro_centralCharge`](W1Infinity/BRST/Hook/BRSTCorner.lean#L167)) is that of Gaiotto
+and Rapčák, [§9.1](https://arxiv.org/html/1703.00982v2#S9.SS1) and
+Appendix B.1. It needs only $\Psi\ne0,1$. Equality of charges would be
+insufficient for the isomorphisms.
+
+Line operators give modules of the corner algebras
+([§6.1](https://arxiv.org/html/1703.00982v2#S6.SS1)). Gaiotto and Rapčák label
+them by three diagrams and conjecture that the plane partitions with these legs
+that avoid $(L,M,N)$ count the states
+([§9.4](https://arxiv.org/html/1703.00982v2#S9.SS4)). For irrational $\Psi$ the
+library obtains modules with such bases by reduction.
+
+* If one of the diagrams is empty, take coefficients in Weyl modules, as
+  suggested in §6.1, and permute the labels if necessary
+  ([`BRST.exists_brstLine_of_legs`](W1Infinity/BRST/LineOperators/LineTriality.lean#L196)).
+* For three diagrams add a spectral flow to the Drinfeld–Sokolov reduction.
+  For $L=M=0$ this construction and its duality are in Arakawa and Frenkel,
+  [arXiv:1807.01536](https://arxiv.org/abs/1807.01536), §2.1 and Theorem 2.2.
+  The diagram of the first leg has to be
+  [narrow](Guides/BRST.md#modules-from-line-operators). Triality permutes the
+  labels if this holds before and after
+  ([`BRST.exists_brstFlowLine_equiv_permute`](W1Infinity/BRST/SpectralFlow/FlowLineTriality.lean#L173)). When $LMN=0$ one obtains
+  every module of plane partitions, up to triality
+  ([`BRST.exists_brstFlowLine_of_mul_eq_zero`](W1Infinity/BRST/SpectralFlow/FlowLineTriality.lean#L384)).
+* If $M<N$ and the diagram of the first leg has at most $N-M$ columns, one can
+  also apply a twisting functor to this reduction, as Futorny and Křižka,
+  [arXiv:2002.05586](https://arxiv.org/abs/2002.05586), §4.3, do for affine
+  Lie algebras. It gives the expected module if $(L,M,N)$ is the first box on
+  its diagonal outside the legs
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_tight`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L195)), or under one
+  inequality between the other two diagrams
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_rowLen`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L205)). Otherwise
+  the theorem assumes a condition at every step of an induction on the columns
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_cuts`](W1Infinity/BRST/SpectralFlow/Twist/TwistMissing.lean#L424)). The library
+  checks this condition for twenty labels.
+
+For three positive labels this does not realize all triples of diagrams.
+Gaiotto and Rapčák describe a module with three labels as a fusion product. The
+library does not construct fusion products.

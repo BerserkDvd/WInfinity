@@ -1,0 +1,40 @@
+name: Check WInfinity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh |
+            sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the required Mathlib cache
+        run: |
+          mapfile -t deps < <(grep -rhE --include='*.lean' '^(public )?import Mathlib\.' W1Infinity | awk '{print $NF}' | sort -u)
+          lake exe cache get "${deps[@]}"
+      - name: Build with warnings as errors
+        run: lake build --wfail W1Infinity
+      - name: Audit axioms
+        run: lake env lean -DwarningAsError=true W1Infinity/Audit.lean
+      - name: Check documentation examples separately
+        run: python3 -I check_examples.py
+      - name: Build a downstream Lake client
+        run: python3 -I check_downstream.py
