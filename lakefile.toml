@@ -1,0 +1,12 @@
+name = "WInfinity"
+version = "0.1.0"
+defaultTargets = ["W1Infinity"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "W1Infinity"
+leanOptions = { pp.unicode.fun = true, autoImplicit = false, relaxedAutoImplicit = false }

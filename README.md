@@ -1,2 +1,255 @@
 # WInfinity
-Material on the W_\infty chiral algebra
+
+A Lean 4 library for the vertex algebra $W_{1+\infty}$, its representations,
+and the commutant $W_\infty$ of its current.
+
+How can the coefficients of a finite differential operator describe an
+infinite vertex algebra? Why does forbidding one box in a plane partition
+give a quotient? The guides below follow these questions from the first
+definitions to the proofs. Each includes a Lean example you can run on its own.
+
+Lean is a proof assistant, a program that checks every step of a proof. It has
+checked all proofs in this library, which use only
+[the standard axioms](#check-the-full-library). It cannot check that the
+definitions and statements mean what the guides say. [Authors](#authors) says who
+has checked this.
+
+The library is built on
+[Mathlib](https://github.com/leanprover-community/mathlib4), the mathematical
+library of the Lean community. For the general theory of vertex operator algebras
+over $\mathbb C$ in Lean see [LeanVOA](https://github.com/Fedor-Popov/Lean_VOA) by
+F. K. Popov and L. Rastelli ([arXiv:2611.06616](https://arxiv.org/abs/2611.06616)).
+WInfinity has a foundation of its own, because its parameters lie in an arbitrary
+commutative $\mathbb Q$-algebra.
+
+Read [From a product of currents to a forbidden box](Companion.md) for a
+continuous account of the argument, with links to the Lean statements.
+If you are reading a paper, the [parameter dictionary and theorem index](Reference.md)
+translate its notation and point to the corresponding results.
+
+## Sources
+
+The mathematics comes from many papers.
+
+* **Universal algebra.** Linshaw ([arXiv:1710.02275](https://arxiv.org/abs/1710.02275))
+  constructed the universal algebra with two parameters, without the current.
+  Gaiotto, Rapčák and Zhou ([arXiv:2309.16929](https://arxiv.org/abs/2309.16929))
+  constructed it with the current, from Miura operators, which go back to Fateev and
+  Lukyanov and which the library also uses. Procházka
+  ([arXiv:1411.7697](https://arxiv.org/abs/1411.7697)) had studied the operator
+  products of the coefficients of these operators and the continuation in the rank.
+* **Affine Yangian.** The affine Yangian of $\mathfrak{gl}_1$ and its action on
+  modules of W-algebras come from Schiffmann and Vasserot
+  ([arXiv:1202.2756](https://arxiv.org/abs/1202.2756)) and Maulik and Okounkov
+  ([arXiv:1211.1287](https://arxiv.org/abs/1211.1287)), who found them on the
+  cohomology of moduli spaces of instantons. The library uses the presentation that
+  Tsymbaliuk ([arXiv:1404.5240](https://arxiv.org/abs/1404.5240)) found with
+  B. Feigin.
+* **Plane partitions.** Feigin, Jimbo, Miwa and Mukhin
+  ([arXiv:1110.5310](https://arxiv.org/abs/1110.5310)) constructed modules with
+  bases of plane partitions, also with a forbidden box, for the quantum toroidal
+  algebra, a $q$-deformation of the affine Yangian. Procházka
+  ([arXiv:1512.07178](https://arxiv.org/abs/1512.07178)) described such modules for
+  the affine Yangian and related them to $W_{1+\infty}$.
+* **Corner algebras.** Gaiotto and Rapčák
+  ([arXiv:1703.00982](https://arxiv.org/abs/1703.00982)) defined the corner algebras
+  $Y_{L,M,N}[\Psi]$, also called Y-algebras, which have three labels and a
+  parameter. The definition uses the quantum Drinfeld–Sokolov reduction, which goes
+  back to Feigin and Frenkel. For Lie superalgebras it was studied by Sevrin and
+  Troost ([arXiv:hep-th/9306033](https://arxiv.org/abs/hep-th/9306033)) and by Kac,
+  Roan and Wakimoto ([arXiv:math-ph/0302015](https://arxiv.org/abs/math-ph/0302015)).
+  Gaiotto and Rapčák also suggested that the corner algebras are quotients of
+  $W_{1+\infty}$. Procházka and Rapčák
+  ([arXiv:1711.06888](https://arxiv.org/abs/1711.06888),
+  [arXiv:1808.08837](https://arxiv.org/abs/1808.08837)) made this a precise
+  conjecture and proposed a description of these algebras by free bosons. Such
+  free-field algebras had been studied by Bershtein, Feigin and Merzon
+  ([arXiv:1512.08779](https://arxiv.org/abs/1512.08779)) and by Litvinov and
+  Spodyneiko ([arXiv:1609.06271](https://arxiv.org/abs/1609.06271)).
+* **Triality.** Gaberdiel and Gopakumar
+  ([arXiv:1205.2472](https://arxiv.org/abs/1205.2472)) found this symmetry for
+  $W_\infty$. Gaiotto and Rapčák conjectured it for the corner algebras, where it
+  permutes the labels and changes $\Psi$ accordingly. Creutzig and Linshaw
+  ([arXiv:2005.10234](https://arxiv.org/abs/2005.10234)) proved it for a zero label
+  and generic $\Psi$. The introduction of their paper also contains two ideas on
+  which the proof in the library rests.
+
+[Where the results come from](Reference.md#where-the-results-come-from) lists
+the sources of each part and says what the library proves.
+
+WInfinity is software infrastructure, not a paper. It was made to formalize known
+results. In the process some further proofs emerged, and some of them cover open
+conjectures. For example, Creutzig, Kovalchuk, Linshaw, Song and Suh
+([arXiv:2612.08865](https://arxiv.org/abs/2612.08865), §2.1) describe triality for
+three positive labels as open, and the library proves it at irrational $\Psi$.
+Lean has checked these proofs, but people have not yet understood them. So we do
+not present them as new scientific results, and we do not claim priority. If a
+proof on paper appears later, an acknowledgment of the library would be welcome.
+
+## Choose a starting point
+
+Each row lists the imports of the runnable examples in reading order.
+To try one block, build just the module in its `import` line.
+
+| Guide | A question to try | Example imports |
+| --- | --- | --- |
+| [1 · Vertex algebras and free fields](Guides/FreeFields.md) | What does a double pole tell us about oscillators? | `W1Infinity.Foundation.Basic`<br>`W1Infinity.VertexAlgebra.Current` |
+| [2 · Miura construction and recognition](Guides/Miura.md) | Which fields survive in two bosons? | `W1Infinity.Truncation` |
+| [3 · Affine Yangian and M2](Guides/Yangian.md) | Which mode is missing before we fix the level? | `W1Infinity.Yangian.Shifted.Image` |
+| [4 · Plane partitions and corner modules](Guides/Boxes.md) | At which weight does a forbidden box first matter? | `W1Infinity.Boxes.PlanePartition` |
+| [5 · BRST reduction and triality](Guides/BRST.md) | How do two corner labels exchange places? | `W1Infinity.BRST.Hook.Triality` |
+
+The short [zero-mode guide](Guides/ZeroModes.md) explains how to test
+whether a highest weight descends to a corner. Try
+[five worked examples](WorkedExamples.md), from a single free boson to a
+nonsimple corner, or follow the longer [examples](Examples.md). To trace an import,
+open the [dependency explorer](Imports.html) from your copy of the library in a
+browser. It works offline. Search by module, topic or declaration from the
+companion, inspect imports and users, or find a shortest path to a prerequisite.
+Try `first relation` or `ker_corner`.
+
+## Try one proof
+
+Install [Lean with elan](https://lean-lang.org/install/) and Git. Clone the
+repository, fetch the Mathlib cache and build the plane-partition module for
+the first calculation. This needs network access and about 12 GB of disk space,
+3 GB for Lean and most of the rest for Mathlib. The files
+`lean-toolchain` and `lake-manifest.json` select version v4.36.0 of both.
+
+```sh
+git clone https://github.com/DGaiotto/WInfinity
+cd WInfinity
+lake exe cache get
+lake build --wfail W1Infinity.Boxes.PlanePartition
+```
+
+Copy the entire Lean block from [guide 4](Guides/Boxes.md), including
+its `import` line, into `Try.lean` in this directory. Run `lake env lean Try.lean`.
+Success is silent. You have proved that any plane partition containing a
+box must contain at least as many boxes as the cuboid below it.
+
+## Check the full library
+
+The following commands build all modules, audit their axioms and test the
+documentation. Run them in the same directory, after `lake exe cache get`. The
+two checkers require Python 3.9 or later. On four cores the full build takes
+about 20 minutes. It needs about 3 GB more.
+
+```sh
+lake build --wfail W1Infinity
+lake env lean -DwarningAsError=true W1Infinity/Audit.lean
+python3 -I check_examples.py
+python3 -I check_downstream.py
+```
+
+The last command uses the Lake configuration below in a fresh project, with
+your copy of the library in place of the address. It checks the inherited
+revisions and compiles the sample proof and the five worked examples as
+separate client modules.
+
+[`W1Infinity`](W1Infinity.lean) imports the entire library.
+The separate [audit](W1Infinity/Audit.lean) traverses the declarations of
+the imported library and permits only `propext`, `Classical.choice` and
+`Quot.sound` as axioms. It prints the number of declarations and the statements
+of selected results. Any other axiom would appear as an error.
+
+## Use WInfinity in another project
+
+Create an empty directory. Save the line `leanprover/lean4:v4.36.0` in it as
+`lean-toolchain`, and the following as `lakefile.toml`.
+
+```toml
+name = "WInfinityClient"
+
+[[require]]
+name = "WInfinity"
+git = "https://github.com/DGaiotto/WInfinity"
+rev = "main"
+
+[[lean_lib]]
+name = "Client"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+```
+
+Save the following as `Client.lean`. It is the rank-three case of
+[Linshaw's polynomial](Reference.md#linshaws-coordinate). Here $c'$ is the
+central charge after removing the current. Substituting $N=3$ gives
+$\lambda(22+5c')=8$.
+
+```lean
+import W1Infinity.WInftyClassification
+
+open W1Infinity W1Inf
+
+example {K : Type*} [Field K] [Algebra ℚ K] (a b : K) (ψ : Kˣ) (lam : K)
+    (h : -a * b * (ψ : K) = 3) (hl : lam * normalizedMu a b ψ = 1) :
+    lam * (22 + 5 * (centralCharge a b (ψ : K) - 1)) = 8 := by
+  have p := linshaw_polynomial a b ψ 3 lam (by simpa using h) hl
+  norm_num at p
+  linear_combination p
+```
+
+Run these commands in the new directory. The first one also fetches the
+Mathlib cache, another 8 GB. Keep the generated `lake-manifest.json` with your
+project. It pins the revisions of the library and of its dependencies.
+
+```sh
+lake update
+lake build --wfail Client
+```
+
+In a project that exists already, add the `[[require]]` block and run
+`lake update WInfinity`. The project has to use Lean v4.36.0, and Mathlib
+v4.36.0 if it requires Mathlib itself.
+
+To change the library and your project together, put the path of your clone in
+place of the lines `git` and `rev`, for example `path = "../WInfinity"` for a
+clone next to the project. Then run `lake update` again. Without this, Lake
+continues to use the copy from GitHub. The package name is `WInfinity`. Lean
+imports begin with `W1Infinity`.
+
+## Parameters and scope
+
+Start with [`W1Inf R ε₁ ε₂ ψ`](W1Infinity/Definition.lean), where $R$
+is a commutative $\mathbb Q$-algebra. Set
+$\varepsilon_3=-\varepsilon_1-\varepsilon_2$. The current $J$ has level
+$\psi$. It splits off as a Heisenberg factor when $\psi$ is a unit,
+leaving its commutant [`wInfty`](W1Infinity/WInfty.lean). The full algebra
+exists even at level zero. For the free-field comparison with BRST corners,
+work over a characteristic-zero field with $\varepsilon_1\ne0$ and
+$\Psi=-\varepsilon_2/\varepsilon_1\notin\mathbb Q$.
+
+Three boundaries are useful when reading the proofs.
+
+* The theorem on the [vacuum determinant](W1Infinity/KacDeterminant/Factorization.lean)
+  says which factors occur. A closed formula for their multiplicities is
+  outside this theorem.
+* The [M2 homomorphism](W1Infinity/Yangian/Shifted/Homomorphism.lean) maps the
+  algebra of M2 branes, a version of the deformed double current algebra of
+  $\mathfrak{gl}_1$, to the affine Yangian. Its injectivity is not proved in
+  this library. Over $\mathbb C[\varepsilon_1,\varepsilon_2]$ it follows from
+  Gaiotto, Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929),
+  Proposition 4.6.9.
+* [Conformal triality](W1Infinity/BRST/Hook/Triality.lean), the conjecture of
+  Gaiotto and Rapčák, is proved for all nonnegative corner labels at irrational
+  $\Psi$. Rational values are not covered. The reductions of
+  [modules with three diagrams](Guides/BRST.md) have additional hypotheses.
+
+## Authors
+
+Davide Gaiotto, Claude, ChatGPT and Gemini. The last three are AI systems. They
+devised the proofs and wrote the Lean code and the texts. Davide Gaiotto started
+the project in order to formalize his papers with Miroslav Rapčák and Yehao Zhou,
+and guided the AI systems. He has neither written nor read any of the Lean code.
+Lean has checked every proof. Whether the definitions and statements mean what
+the texts say has so far been checked only by AI systems.
+
+To cite the library, use the entry in [CITATION.cff](CITATION.cff) and give the
+commit or the release tag that you used. For a mathematical result please cite
+its [sources](Reference.md#where-the-results-come-from) as well. If a source is
+missing or misquoted, please [tell us](CONTRIBUTING.md).
+
+Copyright 2026 Davide Gaiotto. WInfinity is distributed under the
+[Apache License 2.0](LICENSE).
+
+[Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

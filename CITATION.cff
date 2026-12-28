@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use WInfinity, please cite it as follows.
+type: software
+title: WInfinity
+version: 0.1.0
+abstract: >-
+  A Lean 4 library for the vertex algebra W_{1+∞}, its representations,
+  and the commutant W_∞ of its current.
+authors:
+  - family-names: Gaiotto
+    given-names: Davide
+  - name: Claude
+  - name: ChatGPT
+  - name: Gemini
+license: Apache-2.0
+repository-code: https://github.com/DGaiotto/WInfinity
