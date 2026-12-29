@@ -38,6 +38,31 @@ The mathematics comes from many papers.
   Lukyanov and which the library also uses. Procházka
   ([arXiv:1411.7697](https://arxiv.org/abs/1411.7697)) had studied the operator
   products of the coefficients of these operators and the continuation in the rank.
+* **Calogero Hamiltonians.** Procházka
+  ([arXiv:1903.10372](https://arxiv.org/abs/1903.10372)) obtained the integrals of
+  Calogero models from products of Miura operators. Gaiotto and Rapčák
+  ([arXiv:2012.04118](https://arxiv.org/abs/2012.04118)) found the Hamiltonian for
+  particles of three kinds, one for each kind of Miura operator. Gaiotto, Rapčák and
+  Zhou computed the vacuum correlators for one kind, and Gaiotto and Zeng
+  ([arXiv:2603.08783](https://arxiv.org/abs/2603.08783)) observed that a symmetry
+  that contains the Hamiltonian determines them.
+* **Degenerate fields.** Belavin, Polyakov and Zamolodchikov derived differential
+  equations for the correlators of these fields, Nucl. Phys. B 241 (1984) 333, and
+  Cardy ([arXiv:hep-th/0310291](https://arxiv.org/abs/hep-th/0310291)) related them to
+  Calogero models. Estienne, Bernevig and Santachiara
+  ([arXiv:1005.3475](https://arxiv.org/abs/1005.3475)) found an equation with two
+  Calogero Hamiltonians for fields of two types. Gaiotto and Rapčák found one condition
+  for degenerate fields and Miura operators, and Miura operators as products of two
+  degenerate fields. Gaiotto and Zeng used an equation with two Hamiltonians for the
+  four-point function of fields of one kind. Fateev and Litvinov
+  ([arXiv:0709.3806](https://arxiv.org/abs/0709.3806)) and Papadodimas and Raju
+  ([arXiv:1108.3077](https://arxiv.org/abs/1108.3077)) computed four-point functions
+  for $W_N$. Hornfeck
+  ([arXiv:hep-th/9307170](https://arxiv.org/abs/hep-th/9307170)) computed the first
+  charges of the simplest modules that such fields generate, for a class of W-algebras
+  that contains the $W_N$. Gaberdiel and Gopakumar
+  ([arXiv:1205.2472](https://arxiv.org/abs/1205.2472)) found for $W_\infty$ that the null
+  vectors determine all charges.
 * **Affine Yangian.** The affine Yangian of $\mathfrak{gl}_1$ and its action on
   modules of W-algebras come from Schiffmann and Vasserot
   ([arXiv:1202.2756](https://arxiv.org/abs/1202.2756)) and Maulik and Okounkov
@@ -95,9 +120,11 @@ To try one block, build just the module in its `import` line.
 | --- | --- | --- |
 | [1 · Vertex algebras and free fields](Guides/FreeFields.md) | What does a double pole tell us about oscillators? | `W1Infinity.Foundation.Basic`<br>`W1Infinity.VertexAlgebra.Current` |
 | [2 · Miura construction and recognition](Guides/Miura.md) | Which fields survive in two bosons? | `W1Infinity.Truncation` |
-| [3 · Affine Yangian and M2](Guides/Yangian.md) | Which mode is missing before we fix the level? | `W1Infinity.Yangian.Shifted.Image` |
-| [4 · Plane partitions and corner modules](Guides/Boxes.md) | At which weight does a forbidden box first matter? | `W1Infinity.Boxes.PlanePartition` |
-| [5 · BRST reduction and triality](Guides/BRST.md) | How do two corner labels exchange places? | `W1Infinity.BRST.Hook.Triality` |
+| [3 · Miura operators and the Calogero Hamiltonian](Guides/Calogero.md) | How does a Calogero Hamiltonian determine the vacuum correlators? | `W1Infinity.Calogero.Powers`<br>`W1Infinity.Calogero.Reconstruction` |
+| [4 · Degenerate fields on the sphere](Guides/DegenerateFields.md) | What do two pairs of degenerate fields see of each other? | `W1Infinity.Calogero.PairCorrelators`<br>`W1Infinity.Calogero.PairReconstruction`<br>`W1Infinity.Degenerate.ModuleReconstruction` |
+| [5 · Affine Yangian and M2](Guides/Yangian.md) | Which mode is missing before we fix the level? | `W1Infinity.Yangian.Shifted.Image` |
+| [6 · Plane partitions and corner modules](Guides/Boxes.md) | At which weight does a forbidden box first matter? | `W1Infinity.Boxes.PlanePartition` |
+| [7 · BRST reduction and triality](Guides/BRST.md) | How do two corner labels exchange places? | `W1Infinity.BRST.Hook.Triality` |
 
 The short [zero-mode guide](Guides/ZeroModes.md) explains how to test
 whether a highest weight descends to a corner. Try
@@ -123,7 +150,7 @@ lake exe cache get
 lake build --wfail W1Infinity.Boxes.PlanePartition
 ```
 
-Copy the entire Lean block from [guide 4](Guides/Boxes.md), including
+Copy the entire Lean block from [guide 6](Guides/Boxes.md), including
 its `import` line, into `Try.lean` in this directory. Run `lake env lean Try.lean`.
 Success is silent. You have proved that any plane partition containing a
 box must contain at least as many boxes as the cuboid below it.

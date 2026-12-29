@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.Yangian.Shifted.Horizontal
+public import W1Infinity.Yangian.Shifted.SerreSequence
 
+import W1Infinity.Yangian.Shifted.Raising
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
@@ -11,12 +12,10 @@ import Mathlib.Tactic.Module
 Let `a₀, a₁, a₂, …` satisfy the Serre relations (`W1Infinity.Yangian.Shifted.IsSerre`), write `φ = ad a₁` and
 `F_m = φ^m a₀`. This file computes the brackets of `a₂` and `a₃` with `F_m` as iterates of `φ` on a few fixed
 elements. These closed forms enter the bracket of `ψ₄` with the vertical modes
-(`W1Infinity.Yangian.Shifted.PsiFour`). It also contains general facts on the iterates `ad_x^m`, among them the
-Leibniz rule for products.
+(`W1Infinity.Yangian.Shifted.PsiFour`).
 
 ## Main statements
 
-* `adIter_mul`: `ad_x^k (y z) = ∑_i C(k, i) (ad_x^i y)(ad_x^{k-i} z)` in every ring.
 * `IsSerre.lie_two_adIter_eq`: `[a₂, F_k] = (k + 1) φ^k [a₂, a₀]`.
 * `IsSerre.lie_two_adIter_succ`: `[a₂, φ^{m+1} y] = φ^{m+1} [a₂, y] - (m + 1) φ^m [[a₁, a₂], y]` for every `y`.
 * `IsSerre.lie_lie_one_three_adIter`: `[[a₁, a₃], F_k] = -φ^{k+1} [a₃, a₀] - (k + 1) φ^k [a₂, [a₂, a₀]]`.
@@ -42,61 +41,6 @@ namespace W1Infinity.Yangian.Shifted
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {A : Type*} [Ring A] [Algebra R A]
-
-section Iterates
-
-omit [Algebra ℚ R]
-
-/-- `ad_x^m` is additive. -/
-theorem adIter_add (x y z : A) (m : ℕ) : adIter x m (y + z) = adIter x m y + adIter x m z := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [adIter, adIter, adIter, ih, lie_add]
-
-/-- `ad_x^m` commutes with subtraction. -/
-theorem adIter_sub (x y z : A) (m : ℕ) : adIter x m (y - z) = adIter x m y - adIter x m z := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [adIter, adIter, adIter, ih, lie_sub]
-
-/-- `ad_x^m 0 = 0`. -/
-theorem adIter_zero_right (x : A) (m : ℕ) : adIter x m (0 : A) = 0 := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [adIter, ih, lie_zero]
-
-/-- `ad_x^{m+1} y = ad_x^m [x, y]`. -/
-theorem adIter_succ' (x y : A) (m : ℕ) : adIter x (m + 1) y = adIter x m ⁅x, y⁆ := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [adIter, ih, adIter]
-
-/-- `ad_x^i ad_x^j y = ad_x^{i+j} y`. -/
-theorem adIter_adIter (x y : A) (i j : ℕ) : adIter x i (adIter x j y) = adIter x (i + j) y := by
-  induction i with
-  | zero => simp [adIter]
-  | succ i ih => rw [adIter, ih, show i + 1 + j = (i + j) + 1 by omega, adIter]
-
-/-- If `[x, z] = 0`, then `[z, ad_x^m y] = ad_x^m [z, y]`. -/
-theorem lie_adIter_of_commute (x y z : A) (hz : ⁅x, z⁆ = 0) (m : ℕ) : ⁅z, adIter x m y⁆ = adIter x m ⁅z, y⁆ := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [adIter, adIter, ← ih, leibniz_lie z x, ← lie_skew z x, hz, neg_zero, zero_lie, zero_add]
-
-/-- **The Leibniz rule for `ad_x^k` on products**: `ad_x^k (y z) = ∑_i C(k, i) (ad_x^i y) (ad_x^{k-i} z)`. -/
-theorem adIter_mul (x y z : A) (k : ℕ) : adIter x k (y * z) =
-    ∑ i ∈ Finset.range (k + 1), k.choose i • (adIter x i y * adIter x (k - i) z) := by
-  induction k with
-  | zero => simp [adIter]
-  | succ k ih =>
-    rw [Finset.sum_choose_succ_nsmul (fun i j => adIter x i y * adIter x j z), adIter, ih, lie_sum]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hik : i ≤ k := by simpa [Nat.lt_succ_iff] using hi
-    rw [lie_nsmul, lie_mul_eq, show k + 1 - i = (k - i) + 1 by omega, adIter, adIter, smul_add, add_comm]
-
-end Iterates
 
 section Letters
 

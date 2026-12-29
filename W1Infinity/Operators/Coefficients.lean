@@ -27,11 +27,13 @@ variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] {n : ℕ} {A : Type*}
 open PsiDS
 
 omit [Algebra ℚ 𝕜] in
+/-- The coefficients of a sum of two operators. -/
 theorem coeffMono_add (F G : PsiDS D) (α : Fin n → ℤ) :
     (F + G).coeffMono α = F.coeffMono α + G.coeffMono α := by
   unfold coeffMono
   rw [toHahn_add, HahnSeries.coeff_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
 
+/-- The coefficients of a finite sum of operators. -/
 theorem coeffMono_sum {ι : Type*} (s : Finset ι) (f : ι → PsiDS D) (α : Fin n → ℤ) :
     (∑ i ∈ s, f i).coeffMono α = ∑ i ∈ s, (f i).coeffMono α := by
   classical
@@ -42,6 +44,7 @@ theorem coeffMono_sum {ι : Type*} (s : Finset ι) (f : ι → PsiDS D) (α : Fi
     rw [toHahn_zero, HahnSeries.coeff_zero]; rfl
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, coeffMono_add, ih]
 
+/-- Multiplication by `∏ ∂ᵢ^βᵢ` from the right shifts the coefficients. -/
 theorem coeffMono_mul_xiPow (F : PsiDS D) (α β : Fin n → ℤ) :
     (F * xiPow β).coeffMono α = F.coeffMono (α - β) := by
   unfold coeffMono
@@ -150,6 +153,7 @@ theorem coeffMono_xi_mul (r : Fin n) (F : PsiDS D) (α : Fin n → ℤ) :
   rw [e]
 
 omit [Algebra ℚ 𝕜] in
+/-- The coefficients of the operator `1`. -/
 theorem coeffMono_one (α : Fin n → ℤ) : (1 : PsiDS D).coeffMono α = if α = 0 then 1 else 0 := by
   unfold coeffMono
   rw [toHahn_one]
@@ -164,6 +168,7 @@ theorem coeffMono_one (α : Fin n → ℤ) : (1 : PsiDS D).coeffMono α = if α 
     · rw [HahnSeries.coeff_single_of_ne h0]; rfl
 
 omit [Algebra ℚ 𝕜] in
+/-- The coefficients of the operator `f ∏ ∂ᵢ^βᵢ`. -/
 theorem coeffMono_singleMon (β : Fin n → ℤ) (f : A) (α : Fin n → ℤ) :
     (singleMon (D := D) β f).coeffMono α = if β = α then f else 0 := by
   unfold coeffMono

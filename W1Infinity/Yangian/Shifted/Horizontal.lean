@@ -93,13 +93,6 @@ section General
 variable {A : Type*} [Ring A] [Algebra R A]
 
 omit [Algebra ℚ R] in
-/-- `ad_x^m` is linear: `ad_x^m (c y) = c ad_x^m y`. -/
-theorem adIter_smul (x y : A) (c : R) (m : ℕ) : adIter x m (c • y) = c • adIter x m y := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [adIter, adIter, ih, lie_smul]
-
-omit [Algebra ℚ R] in
 /-- **The Leibniz rule for `ad_E^{k+2}`** when `ad_E³ x = 0`:
 `ad_E^{k+2} [x, y] = [x, ad_E^{k+2} y] + (k+2) [ad_E x, ad_E^{k+1} y] + C(k+2, 2) [ad_E² x, ad_E^k y]`. -/
 theorem adIter_lie_of_cube (E x y : A) (hx : ⁅E, ⁅E, ⁅E, x⁆⁆⁆ = 0) (k : ℕ) :

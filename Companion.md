@@ -105,6 +105,174 @@ isomorphisms that fix $J,T,V$. This property determines them
 triality was found by Gaberdiel and Gopakumar,
 [arXiv:1205.2472](https://arxiv.org/abs/1205.2472), §2.2.
 
+## Correlators and Calogero Hamiltonians
+
+Let $\varepsilon_3$ be a unit and normalize the Miura operator so that it begins
+with a power of $\partial$. Write $M(x)=\sum_sU_s(x)\partial^{\lambda-s}$ with
+$U_0=\mathbf1$. The vacuum correlator of $M(x_1),\ldots,M(x_n)$ is an operator in
+$n$ variables. For one boson Wick's theorem gives
+
+$$
+F_n(c)=\sum_{\mathrm{pairings}}\ \prod_{\mathrm{pairs}}\frac{c}{(x_i-x_j)^2}
+\prod_{\mathrm{others}}\partial_k,\qquad c=-\sigma_3/\varepsilon_3^3 .
+$$
+
+At the level $\psi$ the correlator is $F_n(c)^\lambda$ with
+$\lambda=-\varepsilon_1\varepsilon_2\psi$ ([`W1Inf.cor_tgen`](W1Infinity/Correlators/Miura.lean#L59),
+[`W1Inf.sphereCor_eq_coeff`](W1Infinity/Correlators/Pseudo.lean#L443)). This is Corollary 9
+of Gaiotto, Rapčák and Zhou,
+[arXiv:2309.16929](https://arxiv.org/abs/2309.16929), at matrix rank one.
+
+The same operator solves an equation. It commutes with the Calogero Hamiltonian
+$\sum_i\partial_i^2-c\sum_{i\ne j}(x_i-x_j)^{-2}$, and no other normalized
+operator with the exponent $\lambda$ does ([`Calogero.eq_wickPowerFactor_iff`](W1Infinity/Calogero/Powers.lean#L315)).
+*Normalized* means that the leading coefficient is one and that a coefficient
+with $s$ derivatives less is a homogeneous polynomial of degree $s$ in the
+$1/(x_i-x_j)$. This is automatic for fields of the right weights
+([`exists_rational_cor`](W1Infinity/Correlators/Rational.lean#L171)).
+
+Triality gives a Miura operator $M^{(k)}$ for each $\varepsilon_k$, with the
+exponent $\lambda_k=-\sigma_3\psi/\varepsilon_k$. Mix them freely, with the
+direction $k_i$ at $x_i$. If the $\varepsilon_{k_i}$ are units, the correlator is
+the only normalized operator with the exponents $\lambda_{k_i}$ that commutes with
+the Hamiltonian
+
+$$
+\sum_i\varepsilon_{k_i}\partial_i^2
++\sum_{i\ne j}\frac{\sigma_3}{\varepsilon_{k_i}\varepsilon_{k_j}}\frac{1}{(x_i-x_j)^2}
+$$
+
+of Gaiotto and Rapčák, [arXiv:2012.04118](https://arxiv.org/abs/2012.04118),
+(2.15) ([`Calogero.eq_miuraCorrelator_iff`](W1Infinity/Calogero/SphereCorrelators.lean#L138)).
+The level does not occur in it. So solutions at the levels $\psi$ and $\chi$
+compose to the solution at the level $\psi+\chi$
+([`Calogero.miuraCorrelator_add`](W1Infinity/Calogero/Coproduct.lean#L242)). In the
+algebra this is the coproduct, which composes two copies of $M^{(k)}$ for each $k$
+([`Calogero.coprod_miuraCoeff`](W1Infinity/Calogero/Coproduct.lean#L160)) and commutes
+with triality ([`Calogero.triality_coprod`](W1Infinity/Calogero/Coproduct.lean#L127)).
+
+Conversely, start with fields $U_s$ in any vertex algebra with a linear
+functional, take any exponent $\lambda$, and form $M(x)$ as above. If for every $n$
+the correlators are normalized and commute with the Hamiltonian for equal particles
+and $c=\beta(\beta-1)$, with $\beta$ and $\beta-1$ units, the fields generate
+$W_{1+\infty}$ with the parameters $(\beta,1-\beta,-1)$ and the level $\lambda/c$,
+up to null vectors
+([`Calogero.HasCalogeroCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/Reconstruction.lean#L143)).
+For one kind of particles Gaiotto and Zeng,
+[arXiv:2603.08783](https://arxiv.org/abs/2603.08783), §3.3, had observed that the
+correlators commute with the Hamiltonian, and that a larger symmetry determines
+them. [Guide 3](Guides/Calogero.md) begins with two points.
+
+## Degenerate fields and pairs
+
+A Miura operator has an integral kernel. The kernel of $\partial^\alpha$ is a multiple
+of $(x'-x)^{-1-\alpha}$, so the one of $M^{(k)}$ is, up to a constant,
+
+$$
+(x'-x)^{-1-\lambda_k}\sum_{d\ge0}W_d(x)(x'-x)^d,\qquad
+W_d=\frac{U_d^{(k)}}{\lambda_k(\lambda_k-1)\cdots(\lambda_k-d+1)} .
+$$
+
+Gaiotto and Rapčák, [arXiv:2012.04118](https://arxiv.org/abs/2012.04118), §3.4,
+recognize in it, for one free boson, the product of two degenerate fields
+$\varphi_k^-(x)$ and $\varphi_k^+(x')$ of the charges $\mp1/\varepsilon_k$ and the weight
+$(1+\lambda_k)/2$, in the channel of the vacuum. Gaiotto and Zeng,
+[arXiv:2603.08783](https://arxiv.org/abs/2603.08783), (3.19)–(3.21), state this for all
+three kinds. In Lean the fields are operators between modules at any level, with
+prescribed commutators with $J$ and with the mode $V_{(0)}$ of the field $V$ of spin
+three. If their product begins with the identity, it gives the Miura operator on every
+module ([`Degenerate.fusion_eq_miuraField`](W1Infinity/Degenerate/MiuraPairs.lean#L424)),
+and its coefficients are the fields $W_d$, if $1+\lambda_k$ is not one of the numbers
+$0,1,2,\ldots$
+([`Degenerate.fusion_eq_pairField`](W1Infinity/Degenerate/PairFields.lean#L49)).
+
+Let $1+\lambda_k$ be different from $0,1,2,\ldots$ An operator commutes with the
+Hamiltonian if and only if its kernel $G(x,x')$ satisfies $H_xG=H_{x'}G$, with one copy
+of the Hamiltonian for each half of the points
+([`Calogero.commutesWith_ofFam_iff`](W1Infinity/Calogero/PairKernel.lean#L289)). Call $G$
+normalized if the operator is. The correlator of $n$ pairs of degenerate fields, of any
+kinds, is the only normalized solution of this equation
+([`Calogero.eq_pairCorrelator_iff`](W1Infinity/Calogero/PairCorrelators.lean#L138),
+[`Degenerate.coeff_expand_pairCorrelator`](W1Infinity/Degenerate/PairFields.lean#L85)).
+For two pairs it is an explicit function of the cross ratio
+$\eta=(x_1'-x_1)(x_2'-x_2)/((x_1-x_2)(x_1'-x_2'))$, up to the two-point functions:
+
+$$
+{}_2F_1\Bigl(-\frac{\varepsilon_{k+1}}{\varepsilon_k},-\frac{\varepsilon_{k+2}}{\varepsilon_k};
+-\lambda_k;\eta\Bigr)\quad\text{for equal kinds},\qquad
+1-\frac{\eta}{\lambda_j}\quad\text{for different kinds},
+$$
+
+where $j$ is the direction that does not occur
+([`Calogero.pairCorrelator_two_same`](W1Infinity/Calogero/FourPoint.lean#L95),
+[`Calogero.pairCorrelator_two_ne`](W1Infinity/Calogero/FourPoint.lean#L124)). For $W_N$
+such functions are known: Fateev and Litvinov,
+[arXiv:0709.3806](https://arxiv.org/abs/0709.3806), (2.35)–(2.41), treat four-point
+functions with a degenerate field at every central charge, and Papadodimas and Raju,
+[arXiv:1108.3077](https://arxiv.org/abs/1108.3077), §3.1, give explicit formulas for the
+minimal models. Gaiotto and Zeng, §3.3, derived the differential equation of the first
+function from $H_xG=H_{x'}G$. The expansion of the second pair in $x_2'-x_2$ gives the
+correlators of the currents $U_s^{(l)}$ between two degenerate fields.
+
+The converse holds for pairs, too. Take the coefficients of the product of two fields
+with the exponent $\lambda$, where $1+\lambda$ is not one of the numbers $0,1,2,\ldots$
+Suppose that for every $n$ the correlator of $n$ such products is normalized and
+satisfies $H_xG=H_{x'}G$ for equal particles and $c=\beta(\beta-1)$, with $\beta$ and
+$\beta-1$ units. Then the coefficients generate $W_{1+\infty}$ with the parameters $(\beta,1-\beta,-1)$ and the
+level $\lambda/c$, up to null vectors
+([`Calogero.HasPairCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/PairReconstruction.lean#L99)).
+
+The correlators also determine the modules that degenerate fields generate, up to null
+vectors. For every vertex algebra, the matrix elements of products of generating fields
+between a vector and a functional determine the module generated by the vector, up to the
+vectors $x$ with $\chi(a_{(n)}x)=0$ for all $a$ and $n$, where $\chi$ is the functional
+([`VertexModule.exists_equiv_nullQuotient`](W1Infinity/VertexAlgebra/ModuleRadical.lean#L149)).
+For $W_{1+\infty}$ much less is enough. The modes $J_m$, $m>0$, annihilate the vector
+$\varphi_k^\mp(0)|0\rangle$, it has the charge $\mp1/\varepsilon_k$, and it satisfies one
+linear relation at level two. This implies that it is a highest weight vector for the
+fields of all spins
+([`Degenerate.IsEndVector.exists_isHighestWeight`](W1Infinity/Degenerate/HighestWeights.lean#L279)).
+On $\varphi_k^-(0)|0\rangle$ all weights for the currents of another kind are zero, except
+for the charge
+([`Degenerate.IsEndVector.act_miuraField_left`](W1Infinity/Degenerate/CurrentWeights.lean#L361)).
+The weights are the coefficients of four-point functions. Let $\varphi_l^-(x)\varphi_l^+(x')$
+be a pair of another kind $l$ with $1+\lambda_l$ different from $0,1,2,\ldots$ In the
+function $1-\eta/\lambda_j$ let the first point of the pair of the kind $k$ be $0$ and the
+second one $\infty$. An irreducible module is the one of $\varphi_k^-$ if and only if this is
+the expectation value of the product in its highest weight vector, without the power of
+$x'-x$. With $0$ and $\infty$ exchanged the same is true for $\varphi_k^+$
+([`W1Inf.IsHighestWeight.isEndVector_left_iff`](W1Infinity/Degenerate/ModuleReconstruction.lean#L232),
+[`W1Inf.IsHighestWeight.isEndVector_right_iff`](W1Infinity/Degenerate/ModuleReconstruction.lean#L251)).
+For irrational $\varepsilon_2/\varepsilon_1$ the irreducible module of $\varphi_k^-$ has a
+basis labelled by plane partitions with one box at infinity in the direction $k$, at
+generic levels by all of them
+([`Degenerate.IsEndVector.exists_basis`](W1Infinity/Degenerate/PlanePartitions.lean#L127)).
+Hornfeck, [arXiv:hep-th/9307170](https://arxiv.org/abs/hep-th/9307170), §3, computed the
+charges of spin three, four and five of such modules. Gaberdiel and Gopakumar,
+[arXiv:1205.2472](https://arxiv.org/abs/1205.2472), §3.1 and Appendix B, found for
+$W_\infty$ that the null vectors determine all charges.
+
+Degenerate fields need not come in pairs. For any product of fields $\varphi^-$,
+$\varphi^+$ and Miura operators the commutator with $V_{(0)}$ is given by two
+Hamiltonians, up to terms with the current that vanish between vacua. One acts on the
+positions of the $\varphi^-$ and, from the left, on the Miura operators. The other one
+acts on the positions of the $\varphi^+$ and, from the right, on the Miura operators
+([`Degenerate.IsInsertion.family`](W1Infinity/Degenerate/InsertionProducts.lean#L162)).
+For fields of two types in $W_N$ an equation with two Calogero Hamiltonians is due to
+Estienne, Bernevig and Santachiara, [arXiv:1005.3475](https://arxiv.org/abs/1005.3475),
+(45). The Hamiltonian belongs to a representation of the algebra of M2 branes. For
+products applied to the vacuum the action from the left, on the points and on the module,
+agrees with the action of the same element from the right, for the whole algebra
+([`Degenerate.leftHom_junction`](W1Infinity/Degenerate/Junctions.lean#L724)). Gaiotto and
+Rapčák conjecture such a formula for degenerate fields of all three kinds, (4.28).
+
+The coproduct has a counterpart, too. Let a Miura operator of finite order in the first
+tensor factor act on the position of a field $\varphi^-$ in the second one. The result is
+a field $\varphi^-$ of the tensor product
+([`Degenerate.isInsertion_composeLeft`](W1Infinity/Degenerate/LineComposition.lean#L340)).
+For $\varphi^+$ the two factors are exchanged. This is a case of the composition (3.23) of
+Gaiotto and Rapčák. [Guide 4](Guides/DegenerateFields.md) starts with one boson.
+
 ## The commutant and the recognition problem
 
 When $\psi$ is a unit, [`W1Inf.decoupleU1`](W1Infinity/WInfty.lean#L81) splits off the Heisenberg algebra.
@@ -213,16 +381,16 @@ and map it to the affine Yangian in
 $\sigma_2,\sigma_3\in R$. It sends $t_{0,0}$ to $\psi_1$, $t_{0,m+1}$ to
 $-(\mathrm{ad}\thinspace f_1)^mf_0/m!$ and $t_{2,0}$ to $[e_2,e_1]$. Recursion
 constructs the other modes. Checking the cubic relations is the main step in
-[`Yangian.Shifted.m2Relations`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L59). In their (4.4), which is (167) in
-the HTML version, the third value has the opposite sign. The relation
+[`Yangian.Shifted.m2Relations`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L59). Compare their (4.4), which is
+(167) in the HTML version. The relation
 $[[t_{2,0},t_{0,1}],t_{0,1}]=2t_{0,0}$ and the first two values determine the
-sign used here. Gaiotto, Rapčák and Zhou, (9.9), have the same map with $e_j$
-and $f_j$ exchanged, up to signs.
+sign of the third one. Gaiotto, Rapčák and Zhou, (9.9), have the same map with
+$e_j$ and $f_j$ exchanged, up to signs.
 
 Both papers list all $\psi_j$ among the generators of the image, in
-Appendix A.7 and in Proposition 9.2.2. This is right when $\psi_0$ is a
-number. Inside the Yangian $\psi_0$ is an independent central element, and the
-image does not contain it. Write $S$ for this image and $D$ for the
+Appendix A.7 and in Proposition 9.2.2. If $\psi_0$ is a number, the image
+contains all of them. Inside the Yangian $\psi_0$ is an independent central
+element, and the image does not contain it. Write $S$ for this image and $D$ for the
 subalgebra generated by all the standard generators except $e_0$. Shifted affine
 Yangians of $\mathfrak{gl}_1$ come from Kodera and Nakajima,
 [arXiv:1608.00875](https://arxiv.org/abs/1608.00875), §6(v). In their affine
@@ -376,7 +544,7 @@ can have a one-dimensional simple quotient.
 Which conclusions survive when heights collide? Work first over the universal
 polynomial ring. Remove the common polynomial content in
 $\varepsilon_1,\varepsilon_2$ from $\sigma_3\psi+h_b$ to obtain $f_b$. In
-weight $d$, [`W1Inf.exists_vacDet_eq`](W1Infinity/KacDeterminant/Factorization.lean#L323) factors the vacuum determinant as a
+weight $d$, [`W1Inf.exists_vacDet_eq`](W1Infinity/KacDeterminant/Factorization.lean#L273) factors the vacuum determinant as a
 nonzero rational scalar times a product of these $f_b$. Its multiset has
 support **exactly** the boxes with a zero coordinate and $v_b\le d$. The proof
 finds the roots over a function field, controls the leading coefficient and

@@ -375,6 +375,17 @@ theorem hasAsymptotics_iff {S : BoxSet} : S.HasAsymptotics Λ ↔ ∃ T : SkewPa
 theorem hasAsymptotics_legs (Λ : Fin 3 → YoungDiagram) : (legs Λ).HasAsymptotics Λ :=
   hasAsymptotics_iff.mpr ⟨∅, BoxSet.ext (Set.ext fun b => ⟨fun h => h.resolve_right (Finset.notMem_empty b), .inl⟩)⟩
 
+/-- The triple of Young diagrams with `D` in the direction `i` and no boxes in the other two directions. -/
+def oneLeg (i : Fin 3) (D : YoungDiagram) : Fin 3 → YoungDiagram := fun l => if l = i then D else ⊥
+
+/-- A box `x` belongs to the leg in the direction `i` over `D` if and only if `(x (i+1), x (i+2)) ∈ D`. -/
+theorem mem_legs_oneLeg {i : Fin 3} {D : YoungDiagram} {x : Box} :
+    x ∈ (legs (oneLeg i D)).boxes ↔ (x (i + 1), x (i + 2)) ∈ D := by
+  refine ⟨fun ⟨l, hl⟩ => ?_, fun h => ⟨i, by simpa [oneLeg] using h⟩⟩
+  obtain rfl | h := eq_or_ne l i
+  · simpa [oneLeg] using hl
+  · simp [oneLeg, h] at hl
+
 /-- **The rows of the three legs.** The legs are filled one after the other. The row over the cell `(m, l)` of `Λ 0`
 starts at the box `(0, m, l)`. The row over the cell `(l, a)` of `Λ 1` starts at the first box `(a, m, l)`,
 `m = 0, 1, …`, that does not belong to the first leg, and the row over the cell `(a, m)` of `Λ 2` starts at the first

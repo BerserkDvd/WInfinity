@@ -100,6 +100,30 @@ theorem heisenberg_rad {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeisenbergV
   exact MultiHeisenbergVOA.ext (MvPolynomial.ext _ _ fun m => by
     rw [key _ m rfl y hy]; rfl)
 
+/-- A vector of the algebra of free bosons of nonzero level is zero if all modes `J⁽ⁱ⁾₍q₎`, `q ≥ 0`, annihilate it and
+its vacuum coefficient vanishes. -/
+theorem eq_zero_of_prod_boson {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeisenbergVOA K L κ}
+    (h : ∀ (i : Fin L) (q : ℕ), prod (𝕜 := K) q (MultiHeisenbergVOA.J i) y = 0)
+    (h0 : MultiHeisenbergVOA.counit y = 0) : y = 0 := by
+  have _ : CharZero K := algebraRat.charZero K
+  suffices H : ∀ m, y.val.coeff m = 0 from MultiHeisenbergVOA.ext (MvPolynomial.ext _ _ fun m => by rw [H]; rfl)
+  intro m
+  by_cases hm : m = 0
+  · rw [counit_eq] at h0
+    rw [hm]
+    exact h0
+  · obtain ⟨⟨i, r⟩, hp⟩ : ∃ p, m p ≠ 0 := by
+      by_contra hc
+      push Not at hc
+      exact hm (Finsupp.ext hc)
+    have hm' : m - Finsupp.single (i, r) 1 + Finsupp.single (i, r) 1 = m := Finsupp.sub_add_single_one_cancel hp
+    have h1 := congrArg (fun y => (MultiHeisenbergVOA.val y).coeff (m - Finsupp.single (i, r) 1)) (h i (r + 1))
+    rw [Nat.cast_succ, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_pos_val, MvPolynomial.coeff_smul,
+      MvPolynomial.coeff_pderiv, hm', smul_eq_mul] at h1
+    have h2 : (((r + 1 : ℕ) : K) * κ) ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero r)) hκ
+    have h3 : (((m - Finsupp.single (i, r) 1 : (Fin L × ℕ) →₀ ℕ) (i, r) : ℕ) : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero _
+    exact (mul_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left h2)).resolve_right h3
+
 end Heisenberg
 
 namespace W1Inf
@@ -529,6 +553,15 @@ theorem oneBoson_spin3 : oneBoson hψ hc (spin3 ε₁ ε₂ ψ) = (third K * ψ�
     prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
       (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) :=
   (oneBoson_isGraph hψ hc).hom_eq (spin3_pair_mem hψ hc)
+
+/-- The homomorphism to one free boson preserves the vacuum coefficient. -/
+theorem counit_oneBoson (x : W1Inf K ε₁ ε₂ ψ) :
+    MultiHeisenbergVOA.counit (oneBoson hψ hc x) = vacCoeff K ε₁ ε₂ ψ x := by
+  obtain ⟨z, hz, hz'⟩ := (oneBoson_isGraph hψ hc).hom_mem x
+  have h1 := currentPairs_matching.agree _ hz
+  have h2 := apply_eq_zero_of_mem_rad hz'
+  rw [map_sub, sub_eq_zero] at h2
+  exact h1.symm.trans h2.symm
 
 end Hom
 

@@ -2,20 +2,59 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.Tactic.Module
+import Mathlib.Tactic.Ring
 
 /-!
 # Invariant subspaces and sums of eigenvectors
 
-A stable subspace separates eigenvectors of different eigenvalues (`mem_of_add_mem`).
-For one operator the proof passes to the quotient by the subspace. For several operators one
-can remove a term by subtracting an eigenvalue (`smul_mem_of_sum_mem`). This proves
-`linearIndepOn_of_eigenvalues` for families of nonzero joint eigenvectors.
-The coordinate functionals of a linearly independent family extend to the ambient vector
-space by a left inverse of the linear combination map (`exists_dual`).
+Let an operator act on subspaces `S 0, S 1, …` by the numbers `h, h + 1, …`. An eigenvector in the sum of these
+subspaces with the eigenvalue `h` lies in `S 0`, and there is none with an eigenvalue `h - k`, `k = 1, 2, …`
+(`mem_of_mem_iSup_eigenspace`). This holds for modules over a commutative `ℚ`-algebra. A stable subspace separates
+eigenvectors of different eigenvalues (`mem_of_add_mem`). For one operator the proof passes to the quotient by the
+subspace. For several operators one can remove a term by subtracting an eigenvalue (`smul_mem_of_sum_mem`). This proves
+`linearIndepOn_of_eigenvalues` for families of nonzero joint eigenvectors. The coordinate functionals of a linearly
+independent family extend to the ambient vector space by a left inverse of the linear combination map (`exists_dual`).
 -/
 
 @[expose] public section
+
+namespace W1Infinity
+
+/-- **Eigenvectors in a sum of eigenspaces.** Let `T` act on `S n` by the number `h + n`, `n = 0, 1, 2, …`. A vector of
+`∑ₙ S n` with the eigenvalue `h - k`, `k ∈ ℕ`, belongs to `S 0`, and it vanishes for `k ≠ 0`. -/
+theorem mem_of_mem_iSup_eigenspace {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M]
+    {T : Module.End R M} {h : R} {S : ℕ → Submodule R M} (hS : ∀ n, ∀ x ∈ S n, T x = (h + n) • x) {k : ℕ} {x : M}
+    (hx : x ∈ ⨆ n, S n) (hk : T x = (h - k) • x) : x ∈ S 0 ∧ (k ≠ 0 → x = 0) := by
+  obtain ⟨f, hf, rfl⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ _).mp hx
+  -- a polynomial that vanishes at the eigenvalues `h + n`, `n ≠ 0`, which occur
+  let P : Polynomial R := ∏ n ∈ f.support.erase 0, (Polynomial.X - Polynomial.C (h + n))
+  have hP : ∀ μ : R, P.eval μ = ∏ n ∈ f.support.erase 0, (μ - (h + n)) := fun μ => by
+    simp only [P, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
+  have unit : ∀ n : ℕ, n ≠ 0 → IsUnit (n : R) := fun n hn => by
+    simpa using (Nat.cast_ne_zero (R := ℚ).mpr hn).isUnit.map (algebraMap ℚ R)
+  have h1 : ∀ n ∈ f.support, n ≠ 0 → Polynomial.aeval T P (f n) = 0 := fun n hn h0 => by
+    rw [Module.End.aeval_apply_of_mem_apply_eq_smul (hS n _ (hf n)), hP,
+      Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨h0, hn⟩) (sub_self _), zero_smul]
+  have h2 : Polynomial.aeval T P (f.sum fun _ x => x) = Polynomial.aeval T P (f 0) := by
+    rw [Finsupp.sum, map_sum]
+    exact Finset.sum_eq_single 0 h1 fun h => by rw [Finsupp.notMem_support_iff.mp h, map_zero]
+  have h3 := hS 0 _ (hf 0)
+  rw [Nat.cast_zero, add_zero] at h3
+  rw [Module.End.aeval_apply_of_mem_apply_eq_smul hk, Module.End.aeval_apply_of_mem_apply_eq_smul h3] at h2
+  have u : IsUnit (P.eval (h - k)) := by
+    rw [hP]
+    refine IsUnit.prod_iff.mpr fun n hn => ?_
+    have := (unit (k + n) (by have := (Finset.mem_erase.mp hn).1; omega)).neg
+    rwa [show -((k + n : ℕ) : R) = h - k - (h + n) by push_cast; ring] at this
+  have h4 : f.sum (fun _ x => x) ∈ S 0 := (Submodule.smul_mem_iff_of_isUnit _ u).mp (h2 ▸ Submodule.smul_mem _ _ (hf 0))
+  refine ⟨h4, fun h0 => ?_⟩
+  have h5 := hS 0 _ h4
+  rw [hk, Nat.cast_zero, add_zero, ← sub_eq_zero, ← sub_smul, show h - k - h = -(k : R) by ring] at h5
+  exact (unit k h0).neg.smul_eq_zero.mp h5
+
+end W1Infinity
 
 namespace W1Infinity.W1Inf.IrreducibleModule
 

@@ -27,6 +27,7 @@ public import W1Infinity.VertexAlgebra.Generated
 public import W1Infinity.VertexAlgebra.Graph
 public import W1Infinity.VertexAlgebra.Heisenberg
 public import W1Infinity.VertexAlgebra.Module
+public import W1Infinity.VertexAlgebra.ModuleRestriction
 public import W1Infinity.VertexAlgebra.ModuleShift
 public import W1Infinity.VertexAlgebra.ModuleTensor
 public import W1Infinity.VertexAlgebra.Quotient
@@ -94,14 +95,18 @@ example := @descPoch
 example := @descPoch_zero
 example := @descPoch_one
 example := @descPoch_succ
+example := @descPoch_eq_eval_descPochhammer
+example := @descPoch_add_nat
 example := @descPoch_neg
 example := @invFact
+example := @invFact_mul_choose
 example := @genChoose
 example := @genChoose_zero_right
 example := @genChoose_one_right
 example := @genChoose_zero_succ
 example := @genChoose_natCast
 example := @genChoose_succ_succ
+example := @genChoose_neg
 
 -- `W1Infinity.Foundation.Basic`
 example := @Parity.even
@@ -113,6 +118,7 @@ example := @intSign_mul_self
 example := @invFact
 example := @invFact_zero
 example := @invFact_mul_fact
+example := @fact_mul_invFact
 example := @invFact_succ_mul
 example := @genChoose_neg_one
 example := @finiteSum
@@ -153,6 +159,7 @@ example := @VertexSuperAlgebra.prod_neg_two_vac
 example := @VertexAlgHom.toLinearMap
 
 -- `W1Infinity.Foundation.RationalScalars`
+example := @map_ratAlgebraMap
 example := @ratInv
 example := @half
 example := @third
@@ -164,6 +171,10 @@ example := @two_mul_half
 example := @map_ratInv
 example := @map_half
 example := @map_third
+example := @isUnit_natCast_of_pos
+example := @eq_zero_of_natCast_smul
+example := @mem_of_natCast_smul_mem
+example := @eq_zero_of_eq_neg
 
 -- `W1Infinity.VertexAlgebra.Basic`
 example := @finiteSum_mem
@@ -313,6 +324,7 @@ example := @prod_pair
 example := @IsGraph
 example := @IsGraph.hom
 example := @IsGraph.hom_eq
+example := @IsGraph.hom_mem
 example := @modeWord_pair
 example := @derivWord_pair
 example := @homOfPoles
@@ -506,6 +518,7 @@ example := @annWord_smul
 example := @IsNil.mono
 example := @IsNil.add
 example := @IsNil.smul
+example := @IsNil.create
 
 -- `W1Infinity.VertexAlgebra.Decoupling`
 example := @decouplingHom
@@ -565,6 +578,7 @@ example := @VertexModule.act
 example := @VertexModule.truncation
 example := @VertexModule.vac_neg_one
 example := @VertexModule.vac_ne
+example := @VertexModule.truncation_nat
 example := @VertexModule.comm_formula
 example := @VertexModule.comm_formula_nat
 example := @VertexModule.iterate_formula
@@ -579,6 +593,12 @@ example := @VertexModule.adjoint
 example := @VertexModule.adjoint_act
 example := @VertexModule.comap
 
+-- `W1Infinity.VertexAlgebra.ModuleRestriction`
+example := @VertexModule.IsHomOver
+example := @VertexModule.pullback
+example := @VertexModule.pullback_act
+example := @VertexModule.isHomOver_iff
+
 -- `W1Infinity.VertexAlgebra.ModuleShift`
 example := @shiftCoeff
 example := @ModuleShift.shiftCoeff_zero
@@ -590,8 +610,11 @@ example := @ModuleShift.prod_zero_smul
 example := @ModuleShift.exists_isNil_smul
 example := @VertexModule.shift
 example := @VertexModule.shift_act_eq_sum
+example := @VertexModule.shift_act_of_linear
+example := @VertexModule.shift_smul_act_self
 
 -- `W1Infinity.VertexAlgebra.ModuleTensor`
+example := @ModeFamily.finiteSum_eq_finsum
 example := @VertexModule.TensorAux.prod_tmul_finsum
 example := @VertexModule.tensor
 example := @VertexModule.tensor_act_tmul
@@ -628,6 +651,7 @@ example := @VertexModule.isHom_mkQ
 example := @VertexModule.isHom_fst
 example := @VertexModule.isHom_snd
 example := @VertexModule.isHom_inl
+example := @VertexModule.exists_linearEquiv_of_ker_eq
 example := @VertexModule.generated
 example := @VertexModule.act_mem_generated
 example := @VertexModule.self_mem_generated
@@ -649,8 +673,10 @@ example := @VertexModule.IsIrreducible.exists_isHom
 
 -- `W1Infinity.Correlators.Correlator`
 example := @cor
+example := @head_cor
 example := @modes
 example := @coeff_cor
+example := @cor_smul
 example := @cor_update_add
 example := @cor_update_smul
 example := @cor_T
@@ -664,20 +690,25 @@ example := @Ser.coeff_zero
 example := @Ser.coeff_add
 example := @Ser.coeff_const_mul
 example := @Ser.toHahn
+example := @Ser.toHahn_injective
 example := @Ser.hahnVar
 example := @Ser.hahnPoly
 
 -- `W1Infinity.Correlators.Laurent`
 example := @Laurent.IsDer.map_one
 example := @Laurent.IsDer.map_inv
+example := @Laurent.coeff_mul_sum
+example := @Laurent.X
 
 -- `W1Infinity.Correlators.Reconstruction`
 example := @modes_smul
+example := @SameCorrelators
 example := @existsUnique_hom_of_cor
 example := @exists_equiv_of_cor
 
 -- `W1Infinity.Correlators.Series`
 example := @Ser
+example := @Ser.out
 example := @Ser.head
 example := @Ser.ext_head
 example := @Ser.coeff
@@ -688,6 +719,10 @@ example := @Ser.const_succ
 example := @Ser.x
 example := @Ser.D
 example := @Ser.map
+example := @Ser.x_zero
+example := @Ser.x_succ
+example := @Ser.out_lift
+example := @Ser.head_add
 example := @Ser.head_zero
 example := @Ser.head_sum
 example := @Ser.head_lift_mul

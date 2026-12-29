@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 5 of 5
+[WInfinity](../README.md) / 7 of 7
 
 # BRST reduction and triality
 

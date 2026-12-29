@@ -171,11 +171,50 @@ example {A : Type*} [CommRing A] {n : ℕ} (f g : Configuration.ConfigRing n A)
 #check @nonPos_correlatorFactor
 #check @W1Inf.sphereCor_eq_coeff
 #check @W1Inf.eq_correlatorFactor_iff
+#check @exists_rational_cor
+#check @cor_insert_vac
+#check @Calogero.eq_of_commutesWith
+#check @Calogero.commutesWith_of_isMiura
+#check @Calogero.eq_miuraCorrelator_iff
+#check @Calogero.miuraCorrelator_perm
+#check @Calogero.miuraCorrelator_const
+#check @Calogero.miuraCorrelator_add
+#check @Calogero.triality_coprod
+#check @Calogero.coprod_miuraCoeff
+#check @Calogero.eq_wickPowerFactor_iff
+#check @Calogero.HasCalogeroCorrelators.generatesSimpleQuotient
+#check @Calogero.HasCalogeroCorrelators.existsUnique_hom
+#check @Calogero.HasCalogeroCorrelators.tensor
 example (c lam : R) {n : ℕ} {B : W1Infinity.Algebra.MultivarPsiDO n R} (h : NonPos B)
     (he : ∀ s, coeffFam B s = coeffFam (wickPowerFactor n c lam) s) :
     B = wickPowerFactor n c lam := h.ext (nonPos_correlatorFactor c lam) he
 example (lam : R) : NonPos (wickPowerFactor 0 (0 : R) lam) :=
   nonPos_correlatorFactor 0 lam
+
+#check @hypergeometricSeries
+#check @taylorHom
+#check @FormalCalculus.symbolHom
+#check @FormalCalculus.coeff_subst_crossRatio_succ
+#check @Exponential.isExponential_vertexOp
+#check @Yangian.Shifted.IsM2Action.of_low
+#check @Yangian.Particles.IsCurrentAction.particle
+#check @Calogero.eq_pairCorrelator_iff
+#check @Calogero.pairCorrelator_two_same
+#check @Calogero.pairCorrelator_two_ne
+#check @Calogero.pairCorrelator_current_ne
+#check @Calogero.HasPairCorrelators.generatesSimpleQuotient
+#check @Degenerate.IsInsertion.family
+#check @Degenerate.correlator_chainOp
+#check @Degenerate.fusion_eq_pairField
+#check @Degenerate.leftHom_junction
+#check @Degenerate.isInsertion_composeLeft
+#check @Degenerate.threeKindsCorrelator_mul
+#check @VertexModule.exists_equiv_nullQuotient
+#check @Degenerate.IsEndVector.exists_isHighestWeight
+#check @W1Inf.IsHighestWeight.exists_linearEquiv_of_fourPoint
+#check @W1Inf.IsHighestWeight.isEndVector_left_iff
+#check @Degenerate.IsEndVector.exists_basis
+example (a b : ℚ) : (hypergeometricSeries a b (1 / 2)).coeff 0 = 1 := coeff_zero_hypergeometricSeries a b _
 
 #check @BRST.Cohomology.GlSuper.brst_main
 #check @BRST.exists_YAlgebra_equiv_brstCorner
