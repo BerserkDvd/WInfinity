@@ -29,6 +29,7 @@ The diagrams show selected paths. Prefix a label with `W1Infinity.` to get the i
 flowchart TD
     W["Definition"] --> C["Coproduct"]
     C --> S["Correlators.SphereReconstruction"]
+    S --> Q["Calogero.Reconstruction"]
     C --> A["Yangian.Action"]
     Y["Yangian.AffineYangian"] --> A
     Y --> M["Yangian.Shifted.Modes"]
@@ -411,4 +412,5 @@ basis data. The classification of members of the family alone does not give reco
 | Which factors occur in the vacuum Gram determinant? | [Factorization](W1Infinity/KacDeterminant/Factorization.lean) determines the support. The formula leaves multiplicities unspecified. |
 | When is the full algebra simple? | [Vacuum radical](W1Infinity/NullVectors.lean) and [generic simplicity](W1Infinity/Generic.lean). Over rings with zero divisors the weightwise criterion needs multiplication by the specialized discriminant to be injective. |
 | What does the sphere formula determine? | [Reconstruction](W1Infinity/Correlators/SphereReconstruction.lean) and [uniqueness](W1Infinity/Correlators/SphereUniqueness.lean) |
+| Which operators commute with a Calogero Hamiltonian? | [Uniqueness](W1Infinity/Calogero/Uniqueness.lean), [correlators of Miura operators](W1Infinity/Calogero/SphereCorrelators.lean) and [reconstruction](W1Infinity/Calogero/Reconstruction.lean) |
 | What does relative BRST reduction recover? | [Cohomology](W1Infinity/BRST/Cohomology/Main.lean), [conformal triality](W1Infinity/BRST/Hook/Triality.lean) and [line modules](W1Infinity/BRST/LineOperators/LineTriality.lean) |

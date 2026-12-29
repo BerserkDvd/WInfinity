@@ -93,17 +93,6 @@ theorem mem_prism {i : Fin 3} {R : ℕ} {D : YoungDiagram} {x : Box} :
 theorem size_prism (i : Fin 3) (R : ℕ) (D : YoungDiagram) : (prism i R D).size = R * D.card := by
   rw [PlanePartition.size, prism, Finset.card_map, Finset.card_product, Finset.card_range]
 
-/-- The triple of Young diagrams with `D` in the direction `i` and no boxes in the other two directions. -/
-def oneLeg (i : Fin 3) (D : YoungDiagram) : Fin 3 → YoungDiagram := fun l => if l = i then D else ⊥
-
-/-- A box `x` belongs to the leg in the direction `i` over `D` if and only if `(x (i+1), x (i+2)) ∈ D`. -/
-theorem mem_legs_oneLeg {i : Fin 3} {D : YoungDiagram} {x : Box} :
-    x ∈ (legs (oneLeg i D)).boxes ↔ (x (i + 1), x (i + 2)) ∈ D := by
-  refine ⟨fun ⟨l, hl⟩ => ?_, fun h => ⟨i, by simpa [oneLeg] using h⟩⟩
-  obtain rfl | h := eq_or_ne l i
-  · simpa [oneLeg] using hl
-  · simp [oneLeg, h] at hl
-
 omit [Algebra ℚ K] in
 /-- The charge of the module with one leg is `-|D|/εᵢ`. -/
 theorem legsCharge_oneLeg (i : Fin 3) (D : YoungDiagram) :

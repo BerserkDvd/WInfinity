@@ -9,8 +9,8 @@ public import W1Infinity.Yangian.Intertwine
 # The elements of the affine Yangian that the algebra of M2 branes uses, on modules of `W_{1+∞}`
 
 Gaiotto and Rapčák (arXiv:2012.04118, §4) embed the algebra `A` of M2 branes into the affine Yangian at a fixed number
-`ψ₀` by `t₀,₀ ↦ ψ₁`, `t₀,ₘ₊₁ ↦ w1Mode m = -(1/m!) ad_{f₁}^m f₀`, `t₂,₀ ↦ [e₂, e₁]` (their (4.4) has the opposite
-sign, see `W1Infinity.Yangian.Shifted.Family`). Here we compute how these elements act. On every module of `W_{1+∞}`
+`ψ₀` by `t₀,₀ ↦ ψ₁`, `t₀,ₘ₊₁ ↦ w1Mode m = -(1/m!) ad_{f₁}^m f₀`, `t₂,₀ ↦ [e₂, e₁]` (compare their (4.4); for the
+sign see `W1Infinity.Yangian.Shifted.Family`). Here we compute how these elements act. On every module of `W_{1+∞}`
 they act as `J₀`, `J_{m+1}` and `energyOp = V₋₂ + σ₃ ∑_{m ≥ 0} (m+1) J₋ₘ₋₂ Jₘ`, the values of the map of `A` to the
 modes of `W_{1+∞}` (`Δ_{W∞}` of Gaiotto–Rapčák, `Ψ_∞` of Gaiotto–Rapčák–Zhou, arXiv:2309.16929, at matrix rank one;
 a comparison of formulas, not formalized). In the conventions of Gaiotto–Rapčák–Zhou, (9.9), the embedding sends

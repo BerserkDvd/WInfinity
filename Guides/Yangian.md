@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 3 of 5
+[WInfinity](../README.md) / 5 of 7
 
 # The affine Yangian and the M2 algebra
 
@@ -60,11 +60,10 @@ show that the $u_{0,m}$ commute. The recursion propagates the
 low-degree brackets, and [`m2Mode_cubic`](../W1Infinity/Yangian/Shifted/Homomorphism.lean)
 supplies the higher relation. This produces `m2ToYangian`.
 
-The map is in §4 and Appendix A.7 of Gaiotto and Rapčák. The values above are
-their (4.1), (4.2) and (4.4), except for one sign. In (4.4) they have
-$t_{2,0}\mapsto-E$. With $t_{0,0}\mapsto\psi_1$ the M2 relation
-$[[t_{2,0},t_{0,1}],t_{0,1}]=2t_{0,0}$ gives the sign used here, because
-$[[E,f_0],f_0]=2\psi_1$. Gaiotto, Rapčák and Zhou, (9.9), have the same map
+The map is in §4 and Appendix A.7 of Gaiotto and Rapčák. Compare the values above
+with their (4.1), (4.2) and (4.4). The M2 relation
+$[[t_{2,0},t_{0,1}],t_{0,1}]=2t_{0,0}$ with $t_{0,0}\mapsto\psi_1$ fixes the sign of
+the value on $t_{2,0}$, because $[[E,f_0],f_0]=2\psi_1$. Gaiotto, Rapčák and Zhou, (9.9), have the same map
 with $e_j$ and $f_j$ exchanged, up to signs.
 
 ## Compare the images
@@ -95,8 +94,8 @@ makes these tests precise.
 
 Gaiotto and Rapčák (Appendix A.7) and Gaiotto, Rapčák and Zhou
 (Proposition 9.2.2) count every $\psi_j$ among the generators of the image.
-This is right when $\psi_0$ is a number. Inside $Y$ it is an independent
-central element, and one has to adjoin it.
+If $\psi_0$ is a number, the image contains all of them. Inside $Y$ it is an
+independent central element, and one has to adjoin it.
 
 **This library does not prove that the M2 map is injective.** Over
 $\mathbb C[\varepsilon_1,\varepsilon_2]$, with $\sigma_2,\sigma_3$ the
@@ -135,4 +134,4 @@ in print is Theorem 3.2 of Arbesfeld and Schiffmann,
 here with B. Feigin (Remark 1.2 of his paper). All sources are listed under
 [where the results come from](../Reference.md#where-the-results-come-from).
 
-[Previous · Miura](Miura.md) · [Next · Plane partitions](Boxes.md)
+[Previous · Degenerate fields](DegenerateFields.md) · [Next · Plane partitions](Boxes.md)

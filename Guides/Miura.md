@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 2 of 5
+[WInfinity](../README.md) / 2 of 7
 
 # The Miura construction and recognition
 
@@ -157,4 +157,4 @@ Linshaw's parameter $\lambda$ corresponds to $\rho/\mu$ when $\mu$
 is invertible. The [parameter dictionary](../Reference.md#linshaws-coordinate)
 derives the principal curve and explains what happens at $\mu=0$.
 
-[Previous · Free fields](FreeFields.md) · [Next · The affine Yangian](Yangian.md)
+[Previous · Free fields](FreeFields.md) · [Next · The Calogero Hamiltonian](Calogero.md)

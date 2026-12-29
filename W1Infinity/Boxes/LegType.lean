@@ -107,27 +107,6 @@ end Yangian
 
 open Yangian (word)
 
-/-! ### Quotients of a module -/
-
-/-- Two quotients of a module by the same submodule are isomorphic. -/
-theorem VertexModule.exists_linearEquiv_of_ker_eq {R V M M₁ M₂ : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V]
-    [Module R V] [VertexAlgebra R V] [AddCommGroup M] [Module R M] [VertexModule R V M] [AddCommGroup M₁] [Module R M₁]
-    [VertexModule R V M₁] [AddCommGroup M₂] [Module R M₂] [VertexModule R V M₂] {f₁ : M →ₗ[R] M₁} {f₂ : M →ₗ[R] M₂}
-    (hf₁ : IsHom R V f₁) (hf₂ : IsHom R V f₂) (hs₁ : Function.Surjective f₁) (hs₂ : Function.Surjective f₂)
-    (h : LinearMap.ker f₁ = LinearMap.ker f₂) :
-    ∃ e : M₁ ≃ₗ[R] M₂, IsHom R V (e : M₁ →ₗ[R] M₂) ∧ ∀ x, e (f₁ x) = f₂ x := by
-  let e := (f₁.quotKerEquivOfSurjective hs₁).symm.trans
-    ((Submodule.quotEquivOfEq _ _ h).trans (f₂.quotKerEquivOfSurjective hs₂))
-  have he : ∀ x, e (f₁ x) = f₂ x := fun x => by
-    have h1 : (f₁.quotKerEquivOfSurjective hs₁).symm (f₁ x) = Submodule.Quotient.mk x :=
-      (LinearEquiv.symm_apply_eq _).mpr rfl
-    simp only [e, LinearEquiv.trans_apply, h1, Submodule.quotEquivOfEq_mk]
-    rfl
-  refine ⟨e, fun n a y => ?_, he⟩
-  obtain ⟨x, rfl⟩ := hs₁ y
-  change e (VertexModule.act n a (f₁ x)) = VertexModule.act n a (e (f₁ x))
-  rw [← hf₁, he, he, hf₂]
-
 /-! ### Leg type -/
 
 section LegType

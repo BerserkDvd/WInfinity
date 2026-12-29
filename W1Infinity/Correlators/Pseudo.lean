@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.Operators.Coefficients
 public import W1Infinity.Correlators.MatchingOperator
 public import W1Infinity.Correlators.Matchings
 public import W1Infinity.Correlators.Miura
+public import W1Infinity.Operators.NonPositive
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -33,14 +33,6 @@ section OneBoson
 variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] {n : ℕ}
 
 open PsiDS
-
-/-- The coefficients of `∏ ∂ᵢ^{-sᵢ}`. -/
-def coeffFam (B : MultivarPsiDO n 𝕜) (s : Fin n → ℕ) : ConfigRing n 𝕜 :=
-  B.coeffMono fun i => -(s i : ℤ)
-
-/-- No positive powers of the derivatives occur. -/
-def NonPos (B : MultivarPsiDO n 𝕜) : Prop :=
-  ∀ (β : Fin n → ℤ) (k : Fin n), 0 < β k → B.coeffMono β = 0
 
 /-- The product of the derivatives at the unpaired points of a list. -/
 def derivProd (χ : Fin n → Bool) : List (Fin n) → MultivarPsiDO n 𝕜
@@ -262,6 +254,7 @@ theorem coeffFam_pow (c : 𝕜) (N : ℕ) :
     rw [e]
     exact ⟨nonPos_step ih.1 c, by rw [coeffFam_step ih.1, ih.2]; rfl⟩
 
+/-- For a natural number `λ = N` the power is the usual one. -/
 theorem miuraCorrelatorFactor_natCast (c : 𝕜) (N : ℕ) : wickPowerFactor n c (N : 𝕜) =
     wickOperator n c ^ N * L0Pow (-(N : ℤ)) :=
   fractionalPowFactor_nat (wickOperator_isMonic c) N
@@ -277,24 +270,6 @@ theorem nonPos_correlatorFactor (c lam : 𝕜) : NonPos (wickPowerFactor n c lam
   intro α i hi
   exact coeffMono_fractionalPowFactor_eq_zero (wickOperator_isMonic c) α
     (fun k => (coeffFam_pow c k).1 α i hi) lam
-
-omit [Algebra ℚ 𝕜] in
-/-- On operators supported in the nonpositive orthant, the natural-indexed
-coefficient family recovers the entire operator. -/
-theorem NonPos.ext {F G : MultivarPsiDO n 𝕜} (hF : NonPos F) (hG : NonPos G)
-    (h : ∀ s, coeffFam F s = coeffFam G s) : F = G := by
-  apply ext_coeffMono
-  intro α
-  by_cases hp : ∃ i, 0 < α i
-  · obtain ⟨i, hi⟩ := hp
-    rw [hF α i hi, hG α i hi]
-  · push Not at hp
-    have he : (fun i => -(((-α i).toNat : ℕ) : ℤ)) = α := by
-      funext i
-      rw [Int.toNat_of_nonneg (neg_nonneg.mpr (hp i)), neg_neg]
-    have hs := h (fun i => (-α i).toNat)
-    unfold coeffFam at hs
-    rwa [he] at hs
 
 /-- **The coefficients of the `λ`-th power.** -/
 theorem coeffFam_correlatorFactor (c lam : 𝕜) (s : Fin n → ℕ) :

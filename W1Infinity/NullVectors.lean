@@ -177,6 +177,7 @@ theorem paramHom_discriminant (d : ℕ) : paramHom ε₁ ε₂ ψ (discriminant 
   ext i j
   exact paramHom_pairing _ _
 
+/-- The discriminant in weight `d` is not the zero polynomial. -/
 theorem discriminant_ne_zero (d : ℕ) : discriminant d ≠ 0 := fun h => by
   classical
   have h1 := paramHom_discriminant (ε₁ := ((1 : ℚˣ) : ℚ)) (ε₂ := ((-1 : ℚˣ) : ℚ)) (ψ := d * level₃ 1 (-1)) d
