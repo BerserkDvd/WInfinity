@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.SymbolCoeff
 public import W1Infinity.WInfty
-public import W1Infinity.VertexAlgebra.DecouplingBasis
+public import VertexAlgebraTools.FreeBosons.DecouplingBasis
 public import W1Infinity.VertexAlgebra.SpinContent
 
 import Mathlib.Tactic.LinearCombination
@@ -25,8 +25,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 

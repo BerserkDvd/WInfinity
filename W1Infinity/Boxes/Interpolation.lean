@@ -44,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open MvPolynomial (eval)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ : K} (hε : LinearIndependent ℚ ![ε₁, ε₂])

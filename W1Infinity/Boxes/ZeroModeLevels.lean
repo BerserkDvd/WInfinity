@@ -43,9 +43,8 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 open PowerSeries (C X)
-open Yangian (psiSeries)
 open scoped TensorProduct
 
 universe u
@@ -124,7 +123,8 @@ theorem psi_tensor_vacuum (P : PointedModule ε₁ ε₂ ψ) (χ : K) : (1 + C (
   -- the function of the vacuum module of level `χ`, with the argument `u + σ₃ψ`
   have h := (RationalModules.hasZerosPoles_ite (sigma₃ ε₁ ε₂) χ).shiftSeq (-(sigma₃ ε₁ ε₂ * ψ))
   simp only [RationalModules.HasZerosPoles, List.map_singleton, List.prod_singleton, zero_add, map_add, map_neg] at h
-  rw [PointedModule.psi_tensor, Yangian.series_mulSeq, funext (PointedModule.psi_vacuum (χ := χ)), mul_add, map_add]
+  rw [PointedModule.psi_tensor, GeneratingFunctions.series_mulSeq, funext (PointedModule.psi_vacuum (χ := χ)), mul_add,
+    map_add]
   linear_combination psiSeries (sigma₃ ε₁ ε₂) P.psi * h
 
 /-- **The values of zero modes on box states do not depend on the level.** Consider highest weight vectors of the levels
@@ -143,7 +143,7 @@ theorem zeroMode_boxState_eq (hε : LinearIndependent ℚ ![ε₁, ε₂]) {ψ �
     simpa using congrArg PowerSeries.constantCoeff h0
   -- the vector `v ⊗ |0⟩` has the weights `ω`
   obtain rfl : (P.tensor (PointedModule.vacuum ε₁ ε₂ χ)).weights = ω :=
-    highestPsi_injective ε₁ ε₂ (ψ' + χ) (Yangian.psiSeries_injective (sigma₃_ne_zero_of_independent hε)
+    highestPsi_injective ε₁ ε₂ (ψ' + χ) (GeneratingFunctions.psiSeries_injective (sigma₃_ne_zero_of_independent hε)
       (mul_left_cancel₀ h0 ((psi_tensor_vacuum P χ).trans h.symm)))
   rw [zeroMode_tensor_vacuum, map_boxState hε (levelChange_vac ε₁ ε₂ ψ' χ) (levelChange_yangianE ε₁ ε₂ ψ' χ)]
 

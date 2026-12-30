@@ -1,11 +1,10 @@
 module
 
 public import W1Infinity.BRST.Hook.HatCharge
-public import W1Infinity.BRST.Hook.HatLie
-public import W1Infinity.BRST.LineSystems
-public import W1Infinity.BRST.Symbols
+public import VertexAlgebraTools.LeadingTerms.Ranks
 
-import W1Infinity.BRST.Hook.HattedCharge
+import VertexAlgebraTools.BRST.DrinfeldSokolovCharge
+import W1Infinity.BRST.LineSystems
 import Mathlib.Tactic.Ring
 
 /-!
@@ -39,8 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl glForm glCurrents)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glForm glCurrents)
 open Module.End (eigenspace mem_eigenspace_iff)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
@@ -187,7 +186,7 @@ theorem hat_sub_curr_mem (x : Row n I × Row n I) :
   by_cases h : (gl K (rowParity (n := n) p)).f x i.1 j.1 = 0
   · rw [h, zero_smul]; exact zero_mem _
   · refine Submodule.smul_mem _ _ ?_
-    rw [Cohomology.GhostFields.E, ← complexHom_b, ← complexHom_c]
+    rw [GhostFields.E, ← complexHom_b, ← complexHom_c]
     refine lowRank_mono p q Ψ ?_ (mode_mem p q Ψ _ _ (by norm_num))
     have h1 := deg_of_ne_zero p q h
     have h2 := deg_lt q x

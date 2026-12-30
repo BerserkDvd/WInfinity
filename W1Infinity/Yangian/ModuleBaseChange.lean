@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.ModuleRestriction
+public import VertexAlgebraTools.Modules.Pullback
 public import W1Infinity.Yangian.FullyFaithful
 public import W1Infinity.Yangian.Specialization
 
@@ -23,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexModule Yangian.AffineYangian
+open VertexAlgebraTools VertexModule Yangian.AffineYangian
 
 variable {R S : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S]
   (g : R →+* S) (ε₁ ε₂ ψ : R)
@@ -68,7 +68,7 @@ theorem pullback_yangianT (v : N) :
   let := Module.compHom N g
   have hs (r : R) (w : N) : r • w = g r • w := rfl
   simp only [yangianT, Yangian.hamiltonian, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, Yangian.bilocal, Yangian.locSum_apply, mul_apply_eq_comp, hs, map_half,
+    LinearMap.sub_apply, Yangian.bilocal, VertexAlgebraTools.locSum_apply, mul_apply_eq_comp, hs, map_ratHalf,
     map_mul, map_ratInv, map_sigma₃, map_add, map_natCast, map_one, pullback_modeJ, pullback_modeL,
     pullback_modeV]
 

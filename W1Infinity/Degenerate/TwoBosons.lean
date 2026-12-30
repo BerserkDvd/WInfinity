@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.Degenerate.LineComposition
 public import W1Infinity.Degenerate.SurfaceLines
+public import VertexAlgebraTools.Modules.MatrixCoefficients
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
@@ -48,9 +49,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero Exponential FormalCalculus
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero ExponentialFields FormalCalculus
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open Yangian.Shifted
 open scoped TensorProduct
 open Finset (range)
@@ -292,10 +292,6 @@ section Correlator
 
 variable {K : Type v} [Field K] [Algebra ℚ K]
 
-/-- The product of two linear functionals, as a functional on the tensor product. -/
-def tensorFunctional {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N] (f : M →ₗ[K] K)
-    (g : N →ₗ[K] K) : M ⊗[K] N →ₗ[K] K := LinearMap.mul' K K ∘ₗ TensorProduct.map f g
-
 omit [Algebra ℚ K] in
 /-- The composition of a Miura operator with a field, if the matrix element of the field is the constant function `1`:
 only the coefficient without derivatives contributes. -/
@@ -304,9 +300,9 @@ theorem tensorFunctional_composeLeft {M₁ N₁ M₂ N₂ : Type*} [AddCommGroup
     {c : ℤ × ℕ → M₁ →ₗ[K] N₁}
     (hc : ∀ s, IsBoundedField fun i => c (i, s)) {φ : ℤ → M₂ →ₗ[K] N₂} (hφ : IsBoundedField φ) (f : N₁ →ₗ[K] K)
     (g : N₂ →ₗ[K] K) (v : M₁) {w : M₂} (hg : ∀ i, g (φ i w) = if i = 0 then 1 else 0) (d : ℤ) :
-    tensorFunctional f g (composeLeft ε 0 n c hc φ hφ d (v ⊗ₜ w)) = f (c (d, n) v) := by
+    VertexModule.tensorFunctional f g (composeLeft ε 0 n c hc φ hφ d (v ⊗ₜ w)) = f (c (d, n) v) := by
   have h1 := congrArg (fun Ψ => HahnSeries.coeff Ψ d) (mapCoeff_symbolApply (B := TensorProduct.mk K N₁ N₂)
-    (B' := LinearMap.mul K K) (f := f) (g := g) (h := tensorFunctional f g) (-ε) 0 n (fun x y => rfl)
+    (B' := LinearMap.mul K K) (f := f) (g := g) (h := VertexModule.tensorFunctional f g) (-ε) 0 n (fun x y => rfl)
     (crossComp LinearMap.id c hc v) (fieldComp LinearMap.id φ hφ w))
   have h2 : mapCoeff g (fieldComp LinearMap.id φ hφ w) = HahnSeries.single 0 1 :=
     HahnSeries.ext (funext fun i => by
@@ -400,7 +396,7 @@ variable {ε : Fin 3 → K} (hs : ∑ i, ε i = 0) {ψ χ : K} (hψ : ψ ≠ 0) 
 order. The first two lines are fields on a boson of the kind `k₂`, and the third one crosses this boson and ends on
 another boson. This is the coefficient of `x₀^(a-1) x₁^b x₂^d`. -/
 def threeKindsCorrelator (k₀ k₁ k₂ : Fin 3) (a b d : ℤ) : K :=
-  tensorFunctional (fockCovac hψ hc (0 + -(ε k₁)⁻¹ + -(ε k₀)⁻¹)) (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹))
+  VertexModule.tensorFunctional (fockCovac hψ hc (0 + -(ε k₁)⁻¹ + -(ε k₀)⁻¹)) (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹))
     ((fockField hψ hc (0 + -(ε k₁)⁻¹) (-(ε k₀)⁻¹) a).rTensor _ ((fockField hψ hc 0 (-(ε k₁)⁻¹) b).rTensor _
       (composeLeft (ε k₂) 0 1 (fockMiura hs hψ hc 0 k₂) (isBoundedField_fockMiura hs hψ hc 0)
         (fockField hχ hcχ 0 (-(ε k₂)⁻¹)) (isBoundedField_fockField hχ hcχ 0 _) d
@@ -428,9 +424,10 @@ theorem threeKindsCorrelator_eq {k₀ k₁ k₂ : Fin 3} (h01 : k₀ ≠ k₁) (
   -- the two fields on the first boson as one functional
   let F : FockSpace hψ hc 0 →ₗ[K] K := fockCovac hψ hc (0 + -(ε k₁)⁻¹ + -(ε k₀)⁻¹) ∘ₗ
     fockField hψ hc (0 + -(ε k₁)⁻¹) (-(ε k₀)⁻¹) a ∘ₗ fockField hψ hc 0 (-(ε k₁)⁻¹) b
-  have e1 : tensorFunctional (fockCovac hψ hc (0 + -(ε k₁)⁻¹ + -(ε k₀)⁻¹)) (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹)) ∘ₗ
+  have e1 : VertexModule.tensorFunctional (fockCovac hψ hc (0 + -(ε k₁)⁻¹ + -(ε k₀)⁻¹))
+      (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹)) ∘ₗ
       (fockField hψ hc (0 + -(ε k₁)⁻¹) (-(ε k₀)⁻¹) a).rTensor _ ∘ₗ (fockField hψ hc 0 (-(ε k₁)⁻¹) b).rTensor _ =
-        tensorFunctional F (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹)) := TensorProduct.ext' fun x y => rfl
+        VertexModule.tensorFunctional F (fockCovac hχ hcχ (0 + -(ε k₂)⁻¹)) := TensorProduct.ext' fun x y => rfl
   have e2 : threeKindsCorrelator hs hψ hc hχ hcχ k₀ k₁ k₂ a b d =
       F (fockMiura hs hψ hc 0 k₂ (d, 1) (fockVac hψ hc 0)) :=
     (LinearMap.congr_fun e1 _).trans (tensorFunctional_composeLeft (ε k₂) 1 _ _ F _ _

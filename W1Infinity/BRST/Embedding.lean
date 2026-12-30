@@ -37,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 open scoped TensorProduct
 
 namespace OneCalc
@@ -158,11 +158,11 @@ private theorem freeFields_tensor (p : I → Parity) {Ψ : K} (h0 : Ψ ≠ 0) {j
     FreeFields (W := H ⊗[K] Matter p Ψ) p Ψ (-Ψ • j ⊗ₜ[K] vac (𝕜 := K)) (fun x => vac (𝕜 := K) ⊗ₜ[K] matterCurr p Ψ x)
       fun a => vac (𝕜 := K) ⊗ₜ[K] matterPair p Ψ a := by
   have h1 := heisOPE_smul (κ' := Ψ) (r := -Ψ)
-    (hj.map (CosetInvariants.tensorInlHom (𝕜 := K) (V := H) (W := Matter p Ψ))) (by field_simp)
-  have h2 := (matter_hasOPE p Ψ).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := H))
+    (hj.map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := H) (W := Matter p Ψ))) (by field_simp)
+  have h2 := (matter_hasOPE p Ψ).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := H))
   have h3 := h1.sum h2 fun a b n => by
     rw [map_smul, LinearMap.smul_apply]
-    exact (congrArg _ (CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _)).trans (smul_zero _)
+    exact (congrArg _ (VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _)).trans (smul_zero _)
   refine (congrArg (HasOPE _) (funext fun x => ?_)).mp h3
   rcases x with _ | _ | _ <;> rfl
 
@@ -198,12 +198,12 @@ theorem exists_embedding (p : I → Parity) {Ψ : K} (h0 : Ψ ≠ 0) (h1 : Ψ �
   have HF := freeFields_tensor p h0 hj
   have h2 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
   have : CharZero K := algebraRat.charZero K
-  have e2 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have e2 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have e12 : algebraMap ℚ K (1 / 12) = 1 / 12 := by simp
   let r := (freeCurrent_hasOPE HF).lift
   have hr : ∀ x, r (curr (oneParity p) (Ψ - sdim K (oneParity p)) 1 x) = _ := (freeCurrent_hasOPE HF).lift_gen
   -- the elements of the case `N = M` lie in the second factor
-  let inr := CosetInvariants.tensorInrHom (𝕜 := K) (V := H) (W := Matter p Ψ)
+  let inr := VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := H) (W := Matter p Ψ)
   have eJ : matterJ' K Ψ (fun x => vac (𝕜 := K) (V := H) ⊗ₜ[K] matterCurr p Ψ x)
       (fun a => vac (𝕜 := K) ⊗ₜ[K] matterPair p Ψ a) =
       vac (𝕜 := K) ⊗ₜ[K] matterJ' K Ψ (matterCurr p Ψ) (matterPair p Ψ) := (map_matterJ' inr Ψ _ _).symm
@@ -228,8 +228,8 @@ theorem exists_embedding (p : I → Parity) {Ψ : K} (h0 : Ψ ≠ 0) (h1 : Ψ �
     rw [oneT'_freeCurrent HF, eJ, eT, cosetJ, cosetT]
     generalize matterJ' K Ψ (matterCurr p Ψ) (matterPair p Ψ) = J'
     generalize matterT' K p Ψ (matterCurr p Ψ) (matterPair p Ψ) = T'
-    simp only [map_smul, LinearMap.smul_apply, CosetInvariants.tensor_prod_vac_right_tmul, T_tmul_vac, T_vac_tmul, copT,
-      TensorProduct.tmul_smul, e2, t, ← TensorProduct.smul_tmul']
+    simp only [map_smul, LinearMap.smul_apply, VertexAlgebraTools.tensor_prod_vac_right_tmul, T_tmul_vac, T_vac_tmul,
+      copT, TensorProduct.tmul_smul, e2, t, ← TensorProduct.smul_tmul']
     match_scalars <;> field_simp
   · rw [oneV, map_smul, map_oneV']
     simp only [hr]
@@ -237,7 +237,7 @@ theorem exists_embedding (p : I → Parity) {Ψ : K} (h0 : Ψ ≠ 0) (h1 : Ψ �
     generalize matterJ' K Ψ (matterCurr p Ψ) (matterPair p Ψ) = J'
     generalize matterT' K p Ψ (matterCurr p Ψ) (matterPair p Ψ) = T'
     generalize matterV' K p Ψ (matterCurr p Ψ) (matterPair p Ψ) = V'
-    simp only [map_smul, LinearMap.smul_apply, CosetInvariants.tensor_prod_vac_right_tmul, prod_vac_neg_one,
+    simp only [map_smul, LinearMap.smul_apply, VertexAlgebraTools.tensor_prod_vac_right_tmul, prod_vac_neg_one,
       T_tmul_vac, T_vac_tmul, copV, TensorProduct.tmul_smul, e2, e12, t, v, ← TensorProduct.smul_tmul']
     match_scalars <;> field_simp <;> ring
 

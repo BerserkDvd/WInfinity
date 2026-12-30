@@ -2,10 +2,8 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineSubstitution
-public import W1Infinity.BRST.LineOperators.LeadingTerms.HomWeights
 public import W1Infinity.BRST.LineOperators.Count.EquivariantMaps
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -42,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} {n : ℕ} {p : I → Parity}

@@ -2,10 +2,31 @@ module
 
 public import W1Infinity.MiuraFields
 public import W1Infinity.SymbolCoeff
-public import W1Infinity.VertexAlgebra.Closure
 
 /-!
 # Vacuum functional and generation by Miura fields
+
+The Miura operator of `W_{1+∞}` has the coefficients `tgen 0 = |0⟩` and `tgen s = ε₁ε₂ u_s` for `s ≥ 1`, where `u_s` is
+the generator of spin `s` (`W1Infinity.MiuraFields`). This file contains two facts that are needed for the vacuum
+correlators of these fields: the vacuum functional of `W_{1+∞}` agrees with the one of free bosons, and the fields
+generate the algebra.
+
+* `counit_toFock`: let `ε₁` and `ε₂` be units of a commutative `ℚ`-algebra, and let `ψ = -N/(ε₁ε₂)` with a natural
+  number `N`. For every `x` in `W_{1+∞}` the coefficient of the vacuum in `x` is equal to the constant term of the image
+  of `x` in the Fock space of `N` free bosons, whose elements are polynomials in the creation modes. So the realization
+  `toFock` (`W1Infinity.FreeBosons`) preserves vacuum expectation values.
+* `vertexClosure_gen`: the fields `u₁, u₂, …` generate the vertex algebra `W_{1+∞}`, over every commutative `ℚ`-algebra
+  and for all parameters `ε₁, ε₂, ψ`.
+* `vertexClosure_tgen`: the fields `tgen s` generate it if `ε₁ε₂` is a unit. The condition is due to the factor `ε₁ε₂`
+  in `tgen s`.
+
+The proof of the first statement uses symbols, the polynomials that remain if all derivatives of the bosons are set to
+zero (`W1Infinity.Symbol`). A state and its symbol have the same constant term (`counit_eq_constantCoeff`). The symbol
+of the image of `x` is a polynomial `f` in the elementary symmetric polynomials. These have no constant term, so the
+symbol has the same constant term as `f` (`constantCoeff_esymmSubst`), and this is the coefficient of the vacuum in `x`
+(`constantCoeff_symPoly`, `W1Infinity.SymbolCoeff`).
+
+The correlators are computed in `W1Infinity.Correlators.MiuraSeries`.
 -/
 
 @[expose] public section
@@ -14,8 +35,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 universe u
 
@@ -27,9 +47,9 @@ variable {R : Type u} [CommRing R] [Algebra ℚ R]
 
 omit [Algebra ℚ R] in
 /-- The functional on the Fock space in terms of symbols. -/
-theorem counit_eq_constantCoeff {N : ℕ} {φ : R} (v : MultiHeisenbergVOA R N φ) :
-    MultiHeisenbergVOA.counit v = MvPolynomial.constantCoeff (symbol v) := by
-  rw [MultiHeisenbergVOA.counit_apply, symbol_apply]
+theorem counit_eq_constantCoeff {N : ℕ} {φ : R} (v : FreeBosons R N φ) :
+    FreeBosons.counit v = MvPolynomial.constantCoeff (symbol v) := by
+  rw [FreeBosons.counit_apply, symbol_apply]
   have h : (MvPolynomial.aeval (0 : Fin N × ℕ → R)) =
       (MvPolynomial.aeval (0 : Fin N → R)).comp (symHom R N) := by
     apply MvPolynomial.algHom_ext
@@ -42,6 +62,8 @@ theorem counit_eq_constantCoeff {N : ℕ} {φ : R} (v : MultiHeisenbergVOA R N �
   rfl
 
 omit [Algebra ℚ R] in
+/-- The substitution `xᵢ ↦ eᵢ₊₁` of the elementary symmetric polynomials for the variables (`esymmSubst`) does not
+change the constant term of a polynomial, because the `eᵢ₊₁` have no constant term. -/
 theorem constantCoeff_esymmSubst {N : ℕ} (f : MvPolynomial (Fin N) R) :
     MvPolynomial.constantCoeff (esymmSubst R N f) = MvPolynomial.constantCoeff f := by
   have h : (MvPolynomial.constantCoeff (σ := Fin N) (R := R)).comp (esymmSubst R N).toRingHom =
@@ -64,7 +86,7 @@ theorem constantCoeff_esymmSubst {N : ℕ} (f : MvPolynomial (Fin N) R) :
 
 /-- The free-field realization preserves the vacuum expectation value. -/
 theorem counit_toFock (ε₁ ε₂ : Rˣ) (N : ℕ) (x : W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) :
-    MultiHeisenbergVOA.counit (toFock ε₁ ε₂ N x) = vacCoeff R _ _ _ x := by
+    FreeBosons.counit (toFock ε₁ ε₂ N x) = vacCoeff R _ _ _ x := by
   rw [counit_eq_constantCoeff, ← esymmSubst_symPoly, constantCoeff_esymmSubst, constantCoeff_symPoly]
   rfl
 

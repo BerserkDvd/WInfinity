@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.NullVectors
-public import W1Infinity.Scaling
 public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -9,6 +8,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import W1Infinity.Scaling
 
 /-!
 # `W_{1+∞}` is simple at generic parameters
@@ -24,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 

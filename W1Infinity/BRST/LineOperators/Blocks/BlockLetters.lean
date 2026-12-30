@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Blocks.BlockImages
-public import W1Infinity.BRST.Representations.BlockTypes
+public import VertexAlgebraTools.Representations.BlockTypes
 public import W1Infinity.BRST.LineOperators.Blocks.MatterModules
-public import W1Infinity.BRST.Weyl.TensorLetters
 public import W1Infinity.BRST.Restriction.BlockTotals
 public import W1Infinity.BRST.Restriction.Coproduct
+
+import W1Infinity.BRST.LineOperators.Blocks.BlockImages
 
 /-!
 # The free field realization for two blocks, with letters
@@ -46,8 +46,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE MatterFields Restriction
-open Cohomology (tmulSpan tmul_mem_tmulSpan stab tmul_mem_stab)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE MatterFields FreePairs W1Infinity.BRST.Restriction
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -60,17 +59,17 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ J J₁ J₂ : Type*}
   (ρ₁ : GlRep K p₁ J₁) (ρ₂ : GlRep K p₂ J₂)
 
 /-- **The free pairs `a_ib`, `s_bi` times the matter algebras with letters of the two blocks.** -/
-abbrev BlockExt : Type _ := Pairs K (pairPar p₁ p₂) ⊗[K] (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂)
+abbrev BlockExt : Type _ := FreePairs K (pairPar p₁ p₂) ⊗[K] (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂)
 
 /-- The inclusion of the algebra without letters. -/
-def blockIncl : VertexAlgHom K (Pairs K (pairPar p₁ p₂) ⊗[K] (Matter p₁ Ψ ⊗[K] Matter p₂ Ψ)) (BlockExt Ψ ρ₁ ρ₂) :=
+def blockIncl : VertexAlgHom K (FreePairs K (pairPar p₁ p₂) ⊗[K] (Matter p₁ Ψ ⊗[K] Matter p₂ Ψ)) (BlockExt Ψ ρ₁ ρ₂) :=
   superTensorHom (VertexAlgHom.id _) (superTensorHom (matterIncl Ψ ρ₁) (matterIncl Ψ ρ₂))
 
 /-- **The module for the two blocks**: the free pairs times the matter modules of `ρ₁` and `ρ₂`. -/
 def blockModule : Submodule K (BlockExt Ψ ρ₁ ρ₂) := tmulSpan ⊤ (tmulSpan (matterModule Ψ ρ₁) (matterModule Ψ ρ₂))
 
 /-- The modes of the elements of the algebra without letters preserve this module. -/
-private theorem blockIncl_mem_stab (u : Pairs K (pairPar p₁ p₂) ⊗[K] (Matter p₁ Ψ ⊗[K] Matter p₂ Ψ)) :
+private theorem blockIncl_mem_stab (u : FreePairs K (pairPar p₁ p₂) ⊗[K] (Matter p₁ Ψ ⊗[K] Matter p₂ Ψ)) :
     blockIncl Ψ ρ₁ ρ₂ u ∈ stab (blockModule Ψ ρ₁ ρ₂) := by
   have h : ∀ u : Matter p₁ Ψ ⊗[K] Matter p₂ Ψ, superTensorHom (matterIncl Ψ ρ₁) (matterIncl Ψ ρ₂) u ∈
       stab (tmulSpan (matterModule Ψ ρ₁) (matterModule Ψ ρ₂)) := fun u => by
@@ -82,7 +81,8 @@ private theorem blockIncl_mem_stab (u : Pairs K (pairPar p₁ p₂) ⊗[K] (Matt
   induction u using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
   | tmul u v =>
-    exact tmul_mem_stab Cohomology.isGradedSubspace_top (Cohomology.tmulSpan_graded (matterModule_graded Ψ ρ₁)
+    exact tmul_mem_stab VertexAlgebraTools.isSuperSubspace_top
+      (VertexAlgebraTools.tmulSpan_graded (matterModule_graded Ψ ρ₁)
       (matterModule_graded Ψ ρ₂)) (fun _ _ _ => Submodule.mem_top) (h v)
 
 variable (e : I ≃ I₁ ⊕ I₂) (hp : ∀ a, p a = Sum.elim p₁ p₂ (e a))
@@ -103,7 +103,7 @@ variable (p₁ p₂) in
 theorem blockTotal₁_twoMatter (b c : I₁) :
     blockTotal₁ K (twoMatter p₁ p₂ Ψ) b c = totalCurrent p₁ Ψ (b, c) ⊗ₜ[K] vac (𝕜 := K) := by
   rw [totalCurrent_eq]
-  refine Eq.trans ?_ (map_add (CosetInvariants.tensorInlHom (𝕜 := K) (V := Matter p₁ Ψ) (W := Matter p₂ Ψ)) _ _).symm
+  refine Eq.trans ?_ (map_add (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := Matter p₁ Ψ) (W := Matter p₂ Ψ)) _ _).symm
   rw [VertexAlgHom.map_prod]
   rfl
 
@@ -112,12 +112,12 @@ variable (p₁ p₂) in
 theorem blockTotal₂_twoMatter (i j : I₂) :
     blockTotal₂ K (twoMatter p₁ p₂ Ψ) i j = vac (𝕜 := K) ⊗ₜ[K] totalCurrent p₂ Ψ (i, j) := by
   rw [totalCurrent_eq]
-  refine Eq.trans ?_ (map_add (CosetInvariants.tensorInrHom (𝕜 := K) (V := Matter p₁ Ψ) (W := Matter p₂ Ψ)) _ _).symm
+  refine Eq.trans ?_ (map_add (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := Matter p₁ Ψ) (W := Matter p₂ Ψ)) _ _).symm
   rw [VertexAlgHom.map_prod]
   rfl
 
 /-- The inclusion on the free pairs. -/
-private theorem blockIncl_inl (a : Pairs K (pairPar p₁ p₂)) :
+private theorem blockIncl_inl (a : FreePairs K (pairPar p₁ p₂)) :
     blockIncl Ψ ρ₁ ρ₂ (a ⊗ₜ vac (𝕜 := K)) = a ⊗ₜ vac (𝕜 := K) := by
   change a ⊗ₜ superTensorHom (matterIncl Ψ ρ₁) (matterIncl Ψ ρ₂) (vac (𝕜 := K)) = _
   rw [VertexAlgHom.map_vac]
@@ -185,7 +185,7 @@ private theorem isEnergy_blockEnergy : IsEnergy (blockEnergy Ψ ρ₁ ρ₂) :=
   ((pairWeightX K _).isEnergy rfl).tensor (isEnergy_twoEnergy Ψ ρ₁ ρ₂)
 
 /-- The energy of a vector of the free pairs. -/
-private theorem blockEnergy_inl (a : Pairs K (pairPar p₁ p₂)) : blockEnergy Ψ ρ₁ ρ₂ (a ⊗ₜ vac (𝕜 := K)) =
+private theorem blockEnergy_inl (a : FreePairs K (pairPar p₁ p₂)) : blockEnergy Ψ ρ₁ ρ₂ (a ⊗ₜ vac (𝕜 := K)) =
     (pairWeightX K (pairPar p₁ p₂)).energy a ⊗ₜ vac (𝕜 := K) := by
   rw [blockEnergy, tensorSum_tmul, (isEnergy_twoEnergy Ψ ρ₁ ρ₂).map_vac, TensorProduct.tmul_zero, add_zero]
 
@@ -254,7 +254,7 @@ private def twoTop : (J₁ × J₂ →₀ K) →ₗ[K] MatterExt Ψ ρ₁ ⊗[K]
 
 /-- The value of the embedding on `u₁ ⊗ u₂`. -/
 private theorem twoTop_pair (u₁ : J₁ →₀ K) (u₂ : J₂ →₀ K) :
-    twoTop Ψ ρ₁ ρ₂ (pair u₁ u₂) = matterLetter Ψ ρ₁ u₁ ⊗ₜ matterLetter Ψ ρ₂ u₂ := tmulMap_pair ..
+    twoTop Ψ ρ₁ ρ₂ (coordTensor u₁ u₂) = matterLetter Ψ ρ₁ u₁ ⊗ₜ matterLetter Ψ ρ₂ u₂ := tmulMap_coordTensor ..
 
 /-- The embedding is injective. -/
 private theorem twoTop_injective : Function.Injective (twoTop Ψ ρ₁ ρ₂) :=
@@ -267,13 +267,13 @@ private theorem twoTop_mem (u : J₁ × J₂ →₀ K) : twoTop Ψ ρ₁ ρ₂ u
   | zero => rw [map_zero, map_zero]; exact ⟨zero_mem _, rfl⟩
   | add u v hu hv => rw [map_add, map_add, hu.2, hv.2, add_zero]; exact ⟨add_mem hu.1 hv.1, rfl⟩
   | single j c =>
-    rw [show Finsupp.single j c = pair (Finsupp.single j.1 c) (Finsupp.single j.2 1) by rw [pair_single, mul_one],
-      twoTop_pair, twoEnergy, tensorSum_tmul, matterEnergy_matterLetter, matterEnergy_matterLetter,
+    rw [show Finsupp.single j c = coordTensor (Finsupp.single j.1 c) (Finsupp.single j.2 1) by rw [coordTensor_single,
+      mul_one], twoTop_pair, twoEnergy, tensorSum_tmul, matterEnergy_matterLetter, matterEnergy_matterLetter,
       TensorProduct.zero_tmul, TensorProduct.tmul_zero, add_zero]
     exact ⟨tmul_mem_tmulSpan (matterLetter_mem _ _ _) (matterLetter_mem _ _ _), rfl⟩
 
 /-- **The copy of `ρ₁ ⊗ ρ₂` in the module for the two blocks**: the vectors `|0⟩ ⊗ u₁ ⊗ u₂`. -/
-private def blockTop : (J₁ × J₂ →₀ K) →ₗ[K] BlockExt Ψ ρ₁ ρ₂ := vacMap (Pairs K (pairPar p₁ p₂)) (twoTop Ψ ρ₁ ρ₂)
+private def blockTop : (J₁ × J₂ →₀ K) →ₗ[K] BlockExt Ψ ρ₁ ρ₂ := vacMap (FreePairs K (pairPar p₁ p₂)) (twoTop Ψ ρ₁ ρ₂)
 
 /-- The values of the embedding. -/
 private theorem blockTop_apply (u : J₁ × J₂ →₀ K) : blockTop Ψ ρ₁ ρ₂ u = vac (𝕜 := K) ⊗ₜ twoTop Ψ ρ₁ ρ₂ u :=
@@ -317,15 +317,16 @@ private theorem blockTotal_lowest {t : BlockExt Ψ ρ₁ ρ₂} (ht : t ∈ bloc
   have h : ∀ a, proj (𝕜 := K) ((pairOPE K p).par a) (blockExtHom Ψ ρ₁ ρ₂ e hp (matterPair p Ψ a)) =
       blockExtHom Ψ ρ₁ ρ₂ e hp (matterPair p Ψ a) := fun a => by
     rw [← VertexAlgHom.map_proj]
-    exact congrArg _ (((CosetInvariants.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := Pairs K p)).map_proj _ _).symm.trans
+    exact congrArg _
+      (((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := FreePairs K p)).map_proj _ _).symm.trans
       (congrArg _ ((gen_hasOPE (pairOPE K p)).homog a)))
-  have h1 := Cohomology.normal_of_killed (h (.inr x.1)) (h (.inl x.2)) (blockPair_lowest e hp ht _)
+  have h1 := VertexAlgebraTools.normal_of_killed (h (.inr x.1)) (h (.inl x.2)) (blockPair_lowest e hp ht _)
     (blockPair_lowest e hp ht _) 0
   rw [totalCurrent_eq, map_add, map_add, LinearMap.add_apply, VertexAlgHom.map_prod]
   exact (congrArg (_ + ·) h1).trans (add_zero _)
 
 /-- The lowest vectors are stable under the zero modes of the currents. -/
-private theorem blockLowest_invariant : Invariant (fun x : I × I => prod (𝕜 := K) 0
+private theorem blockLowest_invariant : IsInvariantUnder (fun x : I × I => prod (𝕜 := K) 0
     (blockExtHom Ψ ρ₁ ρ₂ e hp (matterCurr p Ψ x))) (blockLowest Ψ ρ₁ ρ₂) := fun x t ht => by
   refine mem_blockLowest.mpr ⟨blockExtHom_mem_stab Ψ ρ₁ ρ₂ e hp _ 0 t (mem_blockLowest.mp ht).1, ?_⟩
   have h := (isEnergy_blockEnergy Ψ ρ₁ ρ₂).prod_eq (a := 2) (b := 0) (by
@@ -339,15 +340,16 @@ private theorem blockLowest_invariant : Invariant (fun x : I × I => prod (𝕜 
 /-- The nonnegative modes of the free pairs annihilate the vectors `|0⟩ ⊗ c`. -/
 private theorem pairs_prod_vac (a : (I₂ × I₁) ⊕ (I₂ × I₁)) (n : ℕ) (c : MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :
     prod (𝕜 := K) (n : ℤ) (Voa.gen (pairOPE K (pairPar p₁ p₂)) a ⊗ₜ[K] vac (𝕜 := K)) (vac (𝕜 := K) ⊗ₜ[K] c) = 0 := by
-  rw [CosetInvariants.tensor_prod_vac_right_tmul, prod_vac_nonneg _ _ (Int.natCast_nonneg n), TensorProduct.zero_tmul]
+  rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, prod_vac_nonneg _ _ (Int.natCast_nonneg n),
+    TensorProduct.zero_tmul]
 
 /-- The zero modes of normal ordered products of two of the free pairs annihilate the vectors `|0⟩ ⊗ c`. -/
 private theorem pairs_normal_vac (a b : (I₂ × I₁) ⊕ (I₂ × I₁)) (c : MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :
     prod (𝕜 := K) 0 (prod (𝕜 := K) (-1) (Voa.gen (pairOPE K (pairPar p₁ p₂)) a ⊗ₜ[K] vac (𝕜 := K))
       (Voa.gen (pairOPE K (pairPar p₁ p₂)) b ⊗ₜ[K] vac (𝕜 := K))) (vac (𝕜 := K) ⊗ₜ[K] c) = 0 := by
   have h := (gen_hasOPE (pairOPE K (pairPar p₁ p₂))).map
-    (CosetInvariants.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂))
-  exact Cohomology.normal_of_killed (h.homog a) (h.homog b) (fun n => pairs_prod_vac a n c)
+    (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂))
+  exact VertexAlgebraTools.normal_of_killed (h.homog a) (h.homog b) (fun n => pairs_prod_vac a n c)
     (fun n => pairs_prod_vac b n c) 0
 
 /-- **The zero modes of the currents of the two blocks** act on the copy of `ρ₁ ⊗ ρ₂` by the two representations. -/
@@ -355,9 +357,9 @@ private theorem blockTop_levi (x : (I₁ × I₁) ⊕ (I₂ × I₂)) (u : J₁ 
     prod (𝕜 := K) 0 (blockExtHom Ψ ρ₁ ρ₂ e hp (matterCurr p Ψ (leviUnit e x))) (blockTop Ψ ρ₁ ρ₂ u) =
       blockTop Ψ ρ₁ ρ₂ (ρ₁.outerOp ρ₂ x u) := by
   have hr : ∀ c c' : MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂,
-      prod (𝕜 := K) 0 (vac (𝕜 := K) (V := Pairs K (pairPar p₁ p₂)) ⊗ₜ[K] c) (vac (𝕜 := K) ⊗ₜ[K] c') =
+      prod (𝕜 := K) 0 (vac (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂)) ⊗ₜ[K] c) (vac (𝕜 := K) ⊗ₜ[K] c') =
         vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) 0 c c' := fun c c' =>
-    ((CosetInvariants.tensorInrHom (𝕜 := K) (V := Pairs K (pairPar p₁ p₂))).map_prod 0 c c').symm
+    ((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂))).map_prod 0 c c').symm
   rw [← blockTotal_lowest e hp (blockTop_mem Ψ ρ₁ ρ₂ u)]
   rcases x with ⟨b, c⟩ | ⟨i, j⟩
   · rw [leviUnit, Sum.elim_inl, blockExtHom_total₁, map_add, LinearMap.add_apply, map_sum, LinearMap.sum_apply,
@@ -380,11 +382,12 @@ private theorem blockTop_lower (i : I₂) (b : I₁) (u : J₁ × J₂ →₀ K)
 modes of the currents `A_ib` act on the lowest vectors, up to a sign, as derivatives with respect to the letters
 `s_bi₍₋₁₎`. -/
 private theorem exists_blockTop_mem {S : Submodule K (BlockExt Ψ ρ₁ ρ₂)} (hS : S ≤ blockLowest Ψ ρ₁ ρ₂)
-    (hinv : Invariant (fun x : I × I => prod (𝕜 := K) 0 (blockExtHom Ψ ρ₁ ρ₂ e hp (matterCurr p Ψ x))) S) (h0 : S ≠ ⊥) :
+    (hinv : IsInvariantUnder (fun x : I × I => prod (𝕜 := K) 0 (blockExtHom Ψ ρ₁ ρ₂ e hp (matterCurr p Ψ x))) S)
+      (h0 : S ≠ ⊥) :
     ∃ u, u ≠ 0 ∧ blockTop Ψ ρ₁ ρ₂ u ∈ S := by
   have : CharZero K := algebraRat.charZero K
   have h := (gen_hasOPE (pairOPE K (pairPar p₁ p₂))).map
-    (CosetInvariants.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂))
+    (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂))
   -- the space `S` is stable under all annihilation operators of the free pairs
   have hstab : ∀ a : ((I₂ × I₁) ⊕ (I₂ × I₁)) × ℕ, a ∈ Set.univ → ∀ t ∈ S,
       prod (𝕜 := K) (a.2 : ℤ) (Voa.gen (pairOPE K (pairPar p₁ p₂)) a.1 ⊗ₜ[K] vac (𝕜 := K)) t ∈ S := by
@@ -409,7 +412,7 @@ private theorem exists_blockTop_mem {S : Submodule K (BlockExt Ψ ρ₁ ρ₂)} 
       rw [prod_blockLowest_eq_zero h1 (hS ht) (by omega)]
       exact zero_mem _
   obtain ⟨t, ht, ht0, h1⟩ := exists_killed_pairs h (by
-    rw [show pairEnergy K (pairPar p₁ p₂) (fun a => CosetInvariants.tensorInlHom (𝕜 := K)
+    rw [show pairEnergy K (pairPar p₁ p₂) (fun a => VertexAlgebraTools.tensorInlHom (𝕜 := K)
       (W := MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) (Voa.gen (pairOPE K (pairPar p₁ p₂)) a)) = _ from pairEnergy_inl,
       pairEnergy_gen]
     exact iSup_eigenspace_tensorSum (pairWeight _).iSup_wtSpace iSup_eigenspace_zero) Set.univ hstab h0

@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.Calogero.TwoPairs
-public import W1Infinity.Foundation.Hypergeometric
+public import W1Infinity.Calogero.PairCorrelators
+public import VertexAlgebraTools.DifferentialOperators.TwoPairs
+public import VertexAlgebraTools.Series.Hypergeometric
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -38,8 +39,8 @@ of the differences, the functions of `η` above, for `λ₁ = N`, `λ₂ = N/(κ
 kind Gaiotto and Zeng, arXiv:2603.08783, derive the differential equation of the hypergeometric function from
 `H_x G = H_{x'} G`, see their (3.29)–(3.31).
 
-*Proof.* The functions of `W1Infinity.Calogero.TwoPairs` are normalized solutions of `H_x G = H_{x'} G`, and there is
-only one (`eq_pairCorrelator_iff`). -/
+*Proof.* The functions of `VertexAlgebraTools.DifferentialOperators.TwoPairs` are normalized solutions of
+`H_x G = H_{x'} G`, and there is only one (`eq_pairCorrelator_iff`). -/
 
 @[expose] public section
 
@@ -47,8 +48,8 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open FormalCalculus
-open W1Infinity.Configuration MvPowerSeries
+open VertexAlgebraTools Calogero FormalCalculus
+open MvPowerSeries
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 

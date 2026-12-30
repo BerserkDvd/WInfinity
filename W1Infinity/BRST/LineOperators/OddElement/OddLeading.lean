@@ -41,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Matrix units with two indices outside of the smaller index set -/
@@ -301,7 +301,7 @@ theorem oddRestr_zeroMode {θ : NegExt q Ψ ρ →ₗ[K] (J →₀ K) ⊗[K] Lin
   have h1 : ∀ t : T ⊕ T, (.inr t : WithPairs I T) ∉ Set.range (Sum.inl : I → WithPairs I T) := by
     rintro t ⟨a, ha⟩
     exact Sum.inl_ne_inr ha
-  rw [oddCurr, map_sum, Cohomology.prod_sum_left, map_sum, map_sum]
+  rw [oddCurr, map_sum, VertexAlgebraTools.prod_sum_left, map_sum, map_sum]
   refine Finset.sum_eq_zero fun t _ => (congrArg (oddRestr ρ) (hθ _ y)).trans ?_
   refine lineRestr_lineOp_eq_zero _ _ _ (fun j a => hρ j (.inr a)) (fun i a ha => ?_)
     (fun h => Sum.inl_ne_inr (Sum.inr_injective h)) (h1 _) (h1 _) _
@@ -312,7 +312,7 @@ theorem oddRestr_zeroMode {θ : NegExt q Ψ ρ →ₗ[K] (J →₀ K) ⊗[K] Lin
 /-- **The leading terms and the reduction.** Let all weights of `ρ` be at most zero. If the vector `x` reduces to `u`,
 then the leading terms of `u` are the images of the leading terms of `x` under the projection `κ`. -/
 theorem hookLeading_of_reduces {x : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)}
-    (h : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) x u) :
+    (h : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) x u) :
     oddRestr ρ (hookLeading q Ψ ρ x) = hookLeading q Ψ (hookZeroPart ρ) u := by
   obtain ⟨y, rfl⟩ := h
   rw [map_add, map_add, oddRestr_zeroMode hρ (hookLeading_zeroMode q Ψ ρ), add_zero, oddRestr_hookLeading_negExtIncl]

@@ -4,6 +4,7 @@ public import W1Infinity.Boxes.LegWeights
 public import W1Infinity.Boxes.LegZeros
 public import W1Infinity.Boxes.Slices
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -58,7 +59,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open BoxSet
+open VertexAlgebraTools BoxSet
 
 /-! ### Two finite sums -/
 
@@ -467,8 +468,8 @@ theorem legsWeight_cut {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ : K} (
   -- compare the eigenvalues of `ψ₂` for the two sides of `mulSeq_legsSeq`
   have h := congrFun (mulSeq_legsSeq hε Λ hψ χ) 2
   obtain ⟨e0, e1, e2⟩ := Yangian.boxPsi_low hσ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a)) ((missingBoxes Λ a).weights ε₁ ε₂)
-  simp only [Yangian.mulSeq, Yangian.shiftSeq, Finset.sum_range_succ, Finset.sum_range_zero, e0, e1, e2,
-    SkewPartition.card_weights, legsSeq_zero hσ, legsSeq_one _ _ hσ, legsSeq_two _ _ hσ h20] at h
+  simp only [GeneratingFunctions.mulSeq, GeneratingFunctions.shiftSeq, Finset.sum_range_succ, Finset.sum_range_zero, e0,
+    e1, e2, SkewPartition.card_weights, legsSeq_zero hσ, legsSeq_one _ _ hσ, legsSeq_two _ _ hσ h20] at h
   simp at h
   refine mul_left_cancel₀ h20 ?_
   field_simp

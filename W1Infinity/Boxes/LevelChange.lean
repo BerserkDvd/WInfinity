@@ -4,6 +4,7 @@ public import W1Infinity.Yangian.Levels
 public import W1Infinity.Yangian.TensorAction
 
 import Mathlib.Tactic.Ring
+import W1Infinity.StressWeights
 
 /-!
 # The vacuum modules of different levels
@@ -38,8 +39,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 attribute [local instance] VertexModule.adjoint
@@ -50,27 +50,9 @@ section Weight
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {d : ℕ} {x : W1Inf R ε₁ ε₂ ψ}
 
-/-- The operator `L₀ = T₍₁₎` multiplies the coefficient of a basis monomial by its weight. -/
-theorem stress_one_coeff (x : W1Inf R ε₁ ε₂ ψ) (m : WMonomial) :
-    (prod (𝕜 := R) 1 (stress ε₁ ε₂ ψ) x).coeff m = (wMonWeight m : R) * x.coeff m := by
-  induction x using homogeneous_induction with
-  | h0 => rw [map_zero]; exact (mul_zero _).symm
-  | hadd x y hx hy => rw [map_add]; exact (congrArg₂ (· + ·) hx hy).trans (mul_add _ _ _).symm
-  | hhom d x hx =>
-    rw [stress_one ε₁ ε₂ ψ hx]
-    change (d : R) * x.coeff m = _
-    by_cases h : x.coeff m = 0
-    · rw [h, mul_zero, mul_zero]
-    · rw [Nat.cast_injective (R := ℤ) (hx m h)]
-
 /-- A vector has the conformal weight `d` if and only if it is an eigenvector of `L₀` with the eigenvalue `d`. -/
-theorem mem_wt_iff_stress_one : x ∈ wt R ε₁ ε₂ ψ d ↔ prod (𝕜 := R) 1 (stress ε₁ ε₂ ψ) x = (d : R) • x := by
-  refine ⟨stress_one ε₁ ε₂ ψ, fun h m hm => ?_⟩
-  have h1 : (wMonWeight m : R) * x.coeff m = d * x.coeff m :=
-    (stress_one_coeff x m).symm.trans (congrArg (fun y => y.coeff m) h)
-  have h2 : ((wMonWeight m : ℚ) - d) • x.coeff m = 0 := by
-    rw [Algebra.smul_def, map_sub, map_natCast, map_natCast, sub_mul, h1, sub_self]
-  exact_mod_cast sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hm)
+theorem mem_wt_iff_stress_one : x ∈ wt R ε₁ ε₂ ψ d ↔ prod (𝕜 := R) 1 (stress ε₁ ε₂ ψ) x = (d : R) • x :=
+  ⟨stress_one ε₁ ε₂ ψ, mem_wt_of_stress_one⟩
 
 /-- `J_n` lowers the conformal weight by `n`. -/
 theorem modeJ_mem_wt (hx : x ∈ wt R ε₁ ε₂ ψ d) (n : ℤ) :

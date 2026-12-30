@@ -6,7 +6,7 @@ public import W1Infinity.Yangian.TensorAction
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import W1Infinity.VertexAlgebra.TensorHom
+import VertexAlgebraTools.Modules.TensorHomomorphisms
 
 /-!
 # Associativity of the tensor product of modules
@@ -36,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock
 open VertexModule (IsHom IsSubmodule)
 open scoped TensorProduct
 open Finset (range)
@@ -89,8 +89,8 @@ theorem assoc_yangianT (u : (M ⊗[R] N) ⊗[R] P) :
         yangianT_tmul ε₁ ε₂ ψ χ x y h1 h2, yangianT_tmul ε₁ ε₂ ψ (χ + κ) x (y ⊗ₜ z) (K := B) h1
         (fun m hm => by rw [modeJ_tmul, h2 m hm, h3 m hm, TensorProduct.zero_tmul, TensorProduct.tmul_zero, add_zero]),
         yangianT_tmul ε₁ ε₂ χ κ y z h2 h3]
-      have h6 : 3 * ratInv R 6 = half R := by
-        rw [ratInv, half, ← map_ofNat (algebraMap ℚ R) 3, ← map_mul]
+      have h6 : 3 * ratInv R 6 = ratHalf R := by
+        rw [ratInv, ratHalf, ← map_ofNat (algebraMap ℚ R) 3, ← map_mul]
         norm_num
       simp only [modeJ_tmul, modeL_tmul, map_add, map_sub, map_smul, map_sum, TensorProduct.add_tmul,
         TensorProduct.sub_tmul, TensorProduct.tmul_add, TensorProduct.tmul_sub, TensorProduct.sum_tmul,

@@ -27,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 /-- `σ₃ = ε₁ε₂ε₃` is not zero in `ℚ[ε₁, ε₂]`: its value at `ε₁ = ε₂ = 1` is `-2`. -/
 theorem sigma₃_biPar_ne_zero : sigma₃ BiPar.e₁ BiPar.e₂ ≠ 0 := by

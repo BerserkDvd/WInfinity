@@ -26,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 
 namespace MatterFields
 
@@ -151,7 +151,7 @@ theorem val_T : (matterTFormula E d).val R φ = matterT' K p Ψ A ψ := by
 /-- The value of `matterVFormula` is `2 matterV'`. -/
 theorem val_V : (matterVFormula E d).val R φ = (2 : K) • matterV' K p Ψ A ψ := by
   eval_formula [matterVFormula, matterV', signIx, hΨ, hd, h0, h.sum, h.curr, h.y, h.x, h.sign, smul_add, smul_sub,
-    smul_smul, ← mul_assoc, mul_comm (2 : K) (oneHalf K), oneHalf_mul_two, one_mul, pow_two]
+    smul_smul, ← mul_assoc, mul_comm (2 : K) (ratHalf K), ratHalf_mul_two, one_mul, pow_two]
 
 end MatterExpr.Represents
 

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.SubstitutionOperators
 
-import Mathlib.LinearAlgebra.TensorProduct.Tower
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -37,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [DecidableEq I] {n : ℕ} {p : I → Parity}

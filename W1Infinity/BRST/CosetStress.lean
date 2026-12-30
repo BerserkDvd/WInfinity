@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.CosetVirasoro
+public import VertexAlgebraTools.Conformal.Cosets
 public import W1Infinity.BRST.CosetCohomology
 public import W1Infinity.BRST.MatterStress
 public import W1Infinity.LowSpin
@@ -37,7 +37,7 @@ is a Drinfeld–Sokolov reduction. The corresponding statements are in `W1Infini
 *Proof.* The first statement is an identity between normal ordered products (`W1Infinity.BRST.StressFormulas`). The
 second one follows from it, because `T` commutes with the currents (`cosetT_mem`, `oneT_mem`). For the same reason the
 currents have the same products with `ω` as with `Ω`, so they are primary. The last statement holds for every matter
-algebra with a vector `ω` for which the currents are primary (`Cohomology.Embedding.class_conformalVector`): the sum of
+algebra with a vector `ω` for which the currents are primary (`MatterEmbedding.class_conformalVector`): the sum of
 `Ω` and of the conformal vectors of the other two factors is a coboundary.
 -/
 
@@ -47,9 +47,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents complexEmbedding ghostFields)
-open Cohomology.GlSuper (gl glForm glData level)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glForm glData glForm_add_glForm_neg)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I]
@@ -67,7 +66,7 @@ theorem oneCurrents_glStress (a : I × I) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) ((oneCurrents p Ψ).X a) (glStress (oneParity p) Ψ) =
       if n = 1 then (oneCurrents p Ψ).X a else 0 := by
   rw [glStress_eq _ h0]
-  exact (vglCurrents (oneParity p) Ψ).X_Ω _ (Cohomology.GlSuper.isShift_glForm _ _ Ψ) (some a.1, some a.2) n
+  exact (vglCurrents (oneParity p) Ψ).X_Ω _ (GeneralLinear.isSugawaraForm_glForm _ _ Ψ) (some a.1, some a.2) n
 
 variable (h1 : Ψ ≠ 1)
 
@@ -97,7 +96,7 @@ algebra `V^Ψ(𝔤𝔩(N|L)) ⊗ Sb`: `X₍₁₎ω = X`, and `X₍ₙ₎ω = 0`
 theorem matterCurrents_matterStress (a : I × I) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) ((matterCurrents p Ψ).X a) (matterStress p Ψ) =
       if n = 1 then (matterCurrents p Ψ).X a else 0 :=
-  (matterCurrents p Ψ).primary_of_sub_mem _ (Cohomology.GlSuper.isShift_glForm _ _ (Ψ - 1))
+  (matterCurrents p Ψ).primary_of_sub_mem _ (GeneralLinear.isSugawaraForm_glForm _ _ (Ψ - 1))
       (cosetT_eq p h0 h1 ▸ cosetT_mem p) a n
 
 end Identities
@@ -113,12 +112,12 @@ def commutantVirasoro {G W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAl
     (ht : t ∈ (commutant K h.homog).carrier) (e : t = v.omega - h.lift u.omega) :
     VirasoroElement K (commutant K h.homog).carrier :=
   -- the commutant of the family is the commutant of the image of the vertex superalgebra of `D`
-  have hc : ∀ w, w ∈ commutantOfSubalgebra K (CosetInvariants.VertexAlgHom.rangeSubva h.lift) ↔
+  have hc : ∀ w, w ∈ commutantOfSubalgebra K (VertexAlgHom.rangeSubva h.lift) ↔
       w ∈ (commutant K h.homog).carrier := fun w => by
     rw [mem_commutant_iff_lift]
     exact ⟨fun hw v n => hw _ ⟨v, rfl⟩ n, by rintro hw _ ⟨v, rfl⟩ n; exact hw v n⟩
-  let g := CosetInvariants.gkoCosetVirasoro h.lift v u (e ▸ (hc t).mpr ht)
-  have hg : ∀ a b : (commutantOfSubalgebra K (CosetInvariants.VertexAlgHom.rangeSubva h.lift)).carrier, a = b →
+  let g := VertexAlgebraTools.gkoCosetVirasoro h.lift v u (e ▸ (hc t).mpr ht)
+  have hg : ∀ a b : (commutantOfSubalgebra K (VertexAlgHom.rangeSubva h.lift)).carrier, a = b →
     a.1 = b.1 := fun _ _ => congrArg Subtype.val
   { omega := ⟨t, ht⟩
     centralCharge := v.centralCharge - u.centralCharge
@@ -133,8 +132,9 @@ def commutantVirasoro {G W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAl
 /-- The homomorphism that is defined by a family of currents maps the conformal vector of `V^k(𝔤𝔩(N|L))` to the Sugawara
 vector of the currents. -/
 private theorem lift_glStress {p : I → Parity} {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
-    {k : K} (hk : k ≠ 0) {φ : I × I → W} (h : HasOPE (glOPE p (k - sdim K p) 1) φ) {κ : Cohomology.Form (gl K p)}
-    (X : Currents κ W) (hX : X.X = φ) : h.lift (glStress p k) = X.Ω (levelInverse p hk) := by
+    {k : K} (hk : k ≠ 0) {φ : I × I → W} (h : HasOPE (glOPE p (k - sdim K p) 1) φ)
+      {κ : VertexAlgebraTools.InvariantForm (gl K p)}
+    (X : AffineCurrents κ W) (hX : X.X = φ) : h.lift (glStress p k) = X.Ω (levelInverse p hk) := by
   rw [Ω_levelInverse, hX, glStress]
   simp only [casimirVector, map_smul, map_sum, VertexAlgHom.map_prod, HasOPE.lift_gen]
 
@@ -227,8 +227,8 @@ def ghostVirasoro : VirasoroElement K (Ghosts K p) :=
 algebra. -/
 def totalVirasoro {Ψ : K} (h1 : Ψ ≠ 1) (v : VirasoroElement K A) :
     VirasoroElement K (A ⊗[K] (VGl p (1 - Ψ) ⊗[K] Ghosts K p)) :=
-  CosetInvariants.tensorVirasoro v
-    (CosetInvariants.tensorVirasoro (glVirasoro p (sub_ne_zero.mpr h1.symm)) (ghostVirasoro p))
+  VertexAlgebraTools.tensorVirasoro v
+    (VertexAlgebraTools.tensorVirasoro (glVirasoro p (sub_ne_zero.mpr h1.symm)) (ghostVirasoro p))
 
 /-- The conformal vector of `totalVirasoro` is the total conformal vector `totalStress`. -/
 theorem totalVirasoro_omega {Ψ : K} (h1 : Ψ ≠ 1) (v : VirasoroElement K A) :
@@ -245,35 +245,35 @@ theorem totalVirasoro_centralCharge {Ψ : K} (h1 : Ψ ≠ 1) (v : VirasoroElemen
   field_simp
   ring
 
-variable {p} {Ψ : K} (h1 : Ψ ≠ 1) (X : Currents (glForm K p (Ψ - 1 - sdim K p) 1) A)
+variable {p} {Ψ : K} (h1 : Ψ ≠ 1) (X : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) A)
 
 /-- The inverse of the difference of the forms of the two families of currents in the BRST complex. -/
-private def diffInverse : Cohomology.Inverse ((glForm K p (Ψ - 1 - sdim K p) 1).sub
+private def diffInverse : VertexAlgebraTools.InverseForm ((glForm K p (Ψ - 1 - sdim K p) 1).sub
     (glForm K p (-(Ψ - 1) - sdim K p) 1)) :=
   (levelInverse p (sub_ne_zero.mpr h1)).congr fun a b => by
-    simp only [Cohomology.Form.sub, Cohomology.GlSuper.glForm]; ring
+    simp only [InvariantForm.sub, GeneralLinear.glForm]; ring
 
-/-- The total conformal vector in the form in which it occurs in `Cohomology.Embedding.class_conformalVector`. -/
-private theorem totalStress_eq (ω : A) : totalStress p Ψ ω = CosetInvariants.tensorInlHom ω +
+/-- The total conformal vector in the form in which it occurs in `MatterEmbedding.class_conformalVector`. -/
+private theorem totalStress_eq (ω : A) : totalStress p Ψ ω = VertexAlgebraTools.tensorInlHom ω +
     (glData X (auxCurrents p Ψ)).X₂.Ω (diffInverse h1).neg + (glData X (auxCurrents p Ψ)).F.Ω := by
   have h2 : (auxCurrents p Ψ).Ω (diffInverse h1).neg = glStress p (1 - Ψ) := by
     have h3 : (auxCurrents p Ψ).Ω (diffInverse h1).neg =
         -(auxCurrents p Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1)) := by
-      simp only [Currents.Ω, Cohomology.Inverse.neg, neg_smul, Finset.sum_neg_distrib]
+      simp only [AffineCurrents.Ω, InverseForm.neg, neg_smul, Finset.sum_neg_distrib]
       rfl
     rw [h3, Ω_levelInverse, ← neg_smul, glStress, show (2 * (1 - Ψ))⁻¹ = -(2 * (Ψ - 1))⁻¹ by rw [← inv_neg]; ring]
     rfl
   have h3 : (glData X (auxCurrents p Ψ)).X₂.Ω (diffInverse h1).neg =
-      CosetInvariants.tensorInrHom (CosetInvariants.tensorInlHom (glStress p (1 - Ψ))) := by
+      VertexAlgebraTools.tensorInrHom (VertexAlgebraTools.tensorInlHom (glStress p (1 - Ψ))) := by
     rw [← h2]
-    simp only [Currents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
+    simp only [AffineCurrents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
     rfl
   have h4 : (glData X (auxCurrents p Ψ)).F.Ω =
-      CosetInvariants.tensorInrHom (CosetInvariants.tensorInrHom (ghostFields (gl K p)).Ω) := by
-    simp only [Cohomology.GhostFields.Ω, map_neg, map_sum, VertexAlgHom.map_prod, VertexAlgHom.map_T]
+      VertexAlgebraTools.tensorInrHom (VertexAlgebraTools.tensorInrHom (ghostFields (gl K p)).Ω) := by
+    simp only [GhostFields.Ω, map_neg, map_sum, VertexAlgHom.map_prod, VertexAlgHom.map_T]
     rfl
   rw [h3, h4]
-  exact (congrArg (CosetInvariants.tensorInlHom ω + ·) (map_add CosetInvariants.tensorInrHom _ _)).trans
+  exact (congrArg (VertexAlgebraTools.tensorInlHom ω + ·) (map_add VertexAlgebraTools.tensorInrHom _ _)).trans
     (add_assoc _ _ _).symm
 
 variable {ω : A} (hω : ∀ (a : I × I) (n : ℕ), prod (𝕜 := K) (n : ℤ) (X.X a) ω = if n = 1 then X.X a else 0)
@@ -285,7 +285,8 @@ include h1 X hω
 `Ψ - 1` that are primary fields of the weight one for the vector `ω`. Then the total conformal vector for `ω` is a
 cocycle of the BRST complex relative to every set `J` of matrix units. -/
 theorem totalStress_mem_cocycles : totalStress p Ψ ω ∈ (glData X (auxCurrents p Ψ)).matter.cocycles J 0 := by
-  obtain ⟨-, hz, -⟩ := (complexEmbedding X (auxCurrents p Ψ) (level K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
+  obtain ⟨-, hz, -⟩ :=
+    (complexEmbedding X (auxCurrents p Ψ) (glForm_add_glForm_neg K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
     (auxCurrents_gen p Ψ)).class_conformalVector (diffInverse h1) J (fun a => hω a 0) (fun a => hω a 1)
     fun a n hn => (hω a n).trans (ite_eq_right (by omega))
   rw [totalStress_eq h1 X]
@@ -297,10 +298,11 @@ theorem totalStress_mem_cocycles : totalStress p Ψ ω ∈ (glData X (auxCurrent
 the class of the total conformal vector for `ω`. -/
 theorem toCohomology_eq_class_totalStress {t : A} (ht : t ∈ (commutant K X.par).carrier)
     (e : t = ω - X.Ω (levelInverse p (sub_ne_zero.mpr h1))) :
-    (complexEmbedding X (auxCurrents p Ψ) (level K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
+    (complexEmbedding X (auxCurrents p Ψ) (glForm_add_glForm_neg K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
       (auxCurrents_gen p Ψ)).toCohomology J ⟨t, ht⟩ = (glData X (auxCurrents p Ψ)).matter.cohomologyClass J
         ⟨totalStress p Ψ ω, totalStress_mem_cocycles h1 X hω J⟩ := by
-  obtain ⟨_, _, h⟩ := (complexEmbedding X (auxCurrents p Ψ) (level K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
+  obtain ⟨_, _, h⟩ :=
+    (complexEmbedding X (auxCurrents p Ψ) (glForm_add_glForm_neg K p (Ψ - 1)) (glOPE_isLie p _ _).vac_ne_zero
     (auxCurrents_gen p Ψ)).class_conformalVector (diffInverse h1) J (fun a => hω a 0) (fun a => hω a 1)
     fun a n hn => (hω a n).trans (ite_eq_right (by omega))
   subst e

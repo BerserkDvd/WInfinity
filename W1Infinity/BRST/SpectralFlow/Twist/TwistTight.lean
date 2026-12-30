@@ -1,23 +1,13 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistInjective
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistInjectiveRow
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistBounds
-public import W1Infinity.Boxes.IrreducibleCuts
 public import W1Infinity.Boxes.LineAssembly
 
-import W1Infinity.Boxes.FlowCuts
-import W1Infinity.BRST.LineOperators.Columns.MiuraFields
-import W1Infinity.BRST.LineOperators.Columns.RemoveColumn
 import W1Infinity.BRST.LineOperators.LineFamily
-import W1Infinity.BRST.LineOperators.LineRepresentations
 import W1Infinity.BRST.LineOperators.LineTheorem
-import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
-import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
-import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import W1Infinity.BRST.Representations.BlockTypes
-import W1Infinity.BRST.Representations.GlRow
 import W1Infinity.BRST.SpectralFlow.Columns.FlowBoson
+import W1Infinity.BRST.SpectralFlow.Twist.TwistInjectiveRow
 
 /-!
 # The modules with the twist for tight boxes
@@ -67,7 +57,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 
 /-! ### The hypothesis on the line spaces -/
 

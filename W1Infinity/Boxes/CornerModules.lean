@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.Boxes.LegWeights
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.ExactAnnihilator
 import W1Infinity.Yangian.Classification
 
@@ -45,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf BoxSet
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsIrreducible IsHom annihilator)
 
 universe u

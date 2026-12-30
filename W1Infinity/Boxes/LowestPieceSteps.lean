@@ -53,7 +53,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsHom)
 open scoped TensorProduct
 
@@ -65,16 +65,32 @@ def rowLegs (ν l m : List ℕ) (hν : ν.SortedGE := by decide) (hl : l.SortedG
     (hm : m.SortedGE := by decide) : Fin 3 → YoungDiagram :=
   ![YoungDiagram.ofRowLens ν hν, YoungDiagram.ofRowLens l hl, (YoungDiagram.ofRowLens m hm).transpose]
 
+/-! ### The first box on a line -/
+
+/-- If the box `(m, 0, 0)` lies outside of `S`, then it is the first box outside of `S` on the line of `(m+1, 1, 1)`. -/
+private theorem firstOutside_succ {S : BoxSet} {m : ℕ} (h : ![m, 0, 0] ∉ S.boxes) :
+    S.firstOutside ![m + 1, 1, 1] = ![m, 0, 0] := by
+  rw [show (![m + 1, 1, 1] : Box) = ![m, 0, 0] + 1 from funext fun i => by fin_cases i <;> rfl]
+  exact BoxSet.firstOutside_add_one h ⟨1, rfl⟩
+
+/-- If `S` contains the box `(1, 0, 0)` and not the box `(2, 1, 1)`, then `(2, 1, 1)` is the first box outside of `S` on
+the line of `(3, 2, 2)`. -/
+private theorem firstOutside_322 {S : BoxSet} (h : ![2, 1, 1] ∉ S.boxes) (h' : ![1, 0, 0] ∈ S.boxes) :
+    S.firstOutside ![3, 2, 2] = ![2, 1, 1] := by
+  rw [show (![3, 2, 2] : Box) = ![2, 1, 1] + 1 by decide]
+  refine BoxSet.firstOutside_add_one_of_eq (BoxSet.firstOutside_eq_self_iff.mpr ⟨h, fun c hc => ?_⟩)
+  obtain rfl : c = ![1, 0, 0] := funext fun i => by have := hc i; fin_cases i <;> simp at this ⊢ <;> omega
+  exact h'
+
 /-! ### The conditions on the poles -/
+
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `∅`, `(2, 1)ᵗ` with `N₂ = (3, 1, 1)`: one
 missing box, at most 3 plane partitions with one box. -/
 theorem cutPolesCondition_312_1_0_21 : CutPolesCondition (rowLegs [1] [] [2, 1]) ![0, 0, 1] ![3, 1, 1] :=
   cutPolesCondition_of_size_one (N₀ := ![2, 0, 0]) (k := 3)
     (card_states_one_le [![0, 2, 0], ![1, 1, 0], ![2, 0, 1]] (by decide +kernel))
     (missingBoxes_size_eq [![0, 1, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![3, 1, 1] : Box) = ![2, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     (by rw [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq, legsRows_eq]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `∅`, `(2, 1, 1)ᵗ` with `N₂ = (3, 1, 1)`: two
@@ -83,9 +99,7 @@ theorem cutPolesCondition_312_1_0_211 : CutPolesCondition (rowLegs [1] [] [2, 1,
   cutPolesCondition_of_size_two (N₀ := ![2, 0, 0]) (k := 3)
     (card_states_one_le [![0, 3, 0], ![1, 1, 0], ![2, 0, 1]] (by decide +kernel))
     (missingBoxes_size_eq [![0, 1, 0], ![0, 2, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![3, 1, 1] : Box) = ![2, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     [![0, 3, 0], ![1, 1, 0], ![2, 0, 1], ![3, 0, 0]] (by decide +kernel) [![0, 1, 0]] (by decide +kernel)
     (by simp only [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq]; decide +kernel)
     (by simp only [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq]; decide +kernel)
@@ -96,9 +110,7 @@ theorem cutPolesCondition_312_1_0_22 : CutPolesCondition (rowLegs [1] [] [2, 2])
   cutPolesCondition_of_size_two (N₀ := ![2, 0, 0]) (k := 3)
     (card_states_one_le [![0, 2, 0], ![2, 0, 1], ![2, 1, 0]] (by decide +kernel))
     (missingBoxes_size_eq [![0, 1, 0], ![1, 1, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![3, 1, 1] : Box) = ![2, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     [![0, 2, 0], ![2, 0, 1], ![2, 1, 0], ![3, 0, 0]] (by decide +kernel) [![0, 1, 0]] (by decide +kernel)
     (by simp only [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq]; decide +kernel)
     (by simp only [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq]; decide +kernel)
@@ -109,9 +121,7 @@ theorem cutPolesCondition_312_1_11_22 : CutPolesCondition (rowLegs [1] [1, 1] [2
   cutPolesCondition_of_size_one (N₀ := ![2, 0, 0]) (k := 4)
     (card_states_one_le [![0, 2, 2], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]] (by decide +kernel))
     (missingBoxes_size_eq [![1, 1, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![3, 1, 1] : Box) = ![2, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     (by rw [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq, legsRows_eq]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `(1, 1, 1)`, `(2, 2)ᵗ` with `N₂ = (3, 1, 1)`:
@@ -120,9 +130,7 @@ theorem cutPolesCondition_312_1_111_22 : CutPolesCondition (rowLegs [1] [1, 1, 1
   cutPolesCondition_of_size_one (N₀ := ![2, 0, 0]) (k := 4)
     (card_states_one_le [![0, 2, 3], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]] (by decide +kernel))
     (missingBoxes_size_eq [![1, 1, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![3, 1, 1] : Box) = ![2, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     (by rw [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq, legsRows_eq]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `∅`, `(3, 1)ᵗ` with `N₂ = (4, 1, 1)`: one
@@ -131,9 +139,7 @@ theorem cutPolesCondition_412_1_0_31 : CutPolesCondition (rowLegs [1] [] [3, 1])
   cutPolesCondition_of_size_one (N₀ := ![3, 0, 0]) (k := 3)
     (card_states_one_le [![0, 2, 0], ![1, 1, 0], ![3, 0, 1]] (by decide +kernel))
     (missingBoxes_size_eq [![0, 1, 0]] (by decide) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show (![4, 1, 1] : Box) = ![3, 0, 0] + 1 by decide]
-      exact BoxSet.firstOutside_add_one (by rw [mem_legs_iff_legsMem]; decide +kernel) ⟨1, rfl⟩)
+    (firstOutside_succ (by rw [mem_legs_iff_legsMem]; decide +kernel))
     (by rw [cutPoleCount, reducedPoles, cutZeros, cutPoles, legsRows_eq, legsRows_eq]; decide +kernel)
 
 /-! ### The cuts with fewer missing boxes than boxes below `N₀` -/
@@ -141,13 +147,8 @@ theorem cutPolesCondition_412_1_0_31 : CutPolesCondition (rowLegs [1] [] [3, 1])
 /-- The first box on the line of `N₂ = (3,2,2)` outside of the inner legs of the cut at `(0,0,1)` of the legs `(1)`,
 `(1)`, `(2,2)ᵗ` is `(2,1,1)`. -/
 theorem firstOutside_323_1_1_22 :
-    (legs (innerLegs (rowLegs [1] [1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] := by
-  rw [show (![3, 2, 2] : Box) = ![2, 1, 1] + 1 by decide]
-  refine BoxSet.firstOutside_add_one_of_eq (BoxSet.firstOutside_eq_self_iff.mpr
-    ⟨by rw [mem_legs_iff_legsMem]; decide +kernel, fun c hc => ?_⟩)
-  obtain rfl : c = ![1, 0, 0] := funext fun i => by have := hc i; fin_cases i <;> simp at this ⊢ <;> omega
-  rw [mem_legs_iff_legsMem]
-  decide +kernel
+    (legs (innerLegs (rowLegs [1] [1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] :=
+  firstOutside_322 (by rw [mem_legs_iff_legsMem]; decide +kernel) (by rw [mem_legs_iff_legsMem]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `(1)`, `(2,2)ᵗ` with `N₂ = (3,2,2)`: one
 missing box, and no candidate, since `(2,1,1)` cannot be added to the inner legs. -/
@@ -159,13 +160,8 @@ theorem cutPolesCondition_323_1_1_22 : CutPolesCondition (rowLegs [1] [1] [2, 2]
 /-- The first box on the line of `N₂ = (3,2,2)` outside of the inner legs of the cut at `(0,0,1)` of the legs `(1)`,
 `(1,1)`, `(2,2)ᵗ` is `(2,1,1)`. -/
 theorem firstOutside_323_1_11_22 :
-    (legs (innerLegs (rowLegs [1] [1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] := by
-  rw [show (![3, 2, 2] : Box) = ![2, 1, 1] + 1 by decide]
-  refine BoxSet.firstOutside_add_one_of_eq (BoxSet.firstOutside_eq_self_iff.mpr
-    ⟨by rw [mem_legs_iff_legsMem]; decide +kernel, fun c hc => ?_⟩)
-  obtain rfl : c = ![1, 0, 0] := funext fun i => by have := hc i; fin_cases i <;> simp at this ⊢ <;> omega
-  rw [mem_legs_iff_legsMem]
-  decide +kernel
+    (legs (innerLegs (rowLegs [1] [1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] :=
+  firstOutside_322 (by rw [mem_legs_iff_legsMem]; decide +kernel) (by rw [mem_legs_iff_legsMem]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `(1,1)`, `(2,2)ᵗ` with `N₂ = (3,2,2)`: one
 missing box, and no candidate, since `(2,1,1)` cannot be added to the inner legs. -/
@@ -177,13 +173,8 @@ theorem cutPolesCondition_323_1_11_22 : CutPolesCondition (rowLegs [1] [1, 1] [2
 /-- The first box on the line of `N₂ = (3,2,2)` outside of the inner legs of the cut at `(0,0,1)` of the legs `(1)`,
 `(1,1,1)`, `(2,2)ᵗ` is `(2,1,1)`. -/
 theorem firstOutside_323_1_111_22 :
-    (legs (innerLegs (rowLegs [1] [1, 1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] := by
-  rw [show (![3, 2, 2] : Box) = ![2, 1, 1] + 1 by decide]
-  refine BoxSet.firstOutside_add_one_of_eq (BoxSet.firstOutside_eq_self_iff.mpr
-    ⟨by rw [mem_legs_iff_legsMem]; decide +kernel, fun c hc => ?_⟩)
-  obtain rfl : c = ![1, 0, 0] := funext fun i => by have := hc i; fin_cases i <;> simp at this ⊢ <;> omega
-  rw [mem_legs_iff_legsMem]
-  decide +kernel
+    (legs (innerLegs (rowLegs [1] [1, 1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] :=
+  firstOutside_322 (by rw [mem_legs_iff_legsMem]; decide +kernel) (by rw [mem_legs_iff_legsMem]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `(1,1,1)`, `(2,2)ᵗ` with `N₂ = (3,2,2)`: one
 missing box, and no candidate, since `(2,1,1)` cannot be added to the inner legs. -/
@@ -195,13 +186,8 @@ theorem cutPolesCondition_323_1_111_22 : CutPolesCondition (rowLegs [1] [1, 1, 1
 /-- The first box on the line of `N₂ = (3,2,2)` outside of the inner legs of the cut at `(0,0,1)` of the legs `(1)`,
 `(1,1,1,1)`, `(2,2)ᵗ` is `(2,1,1)`. -/
 theorem firstOutside_323_1_1111_22 :
-    (legs (innerLegs (rowLegs [1] [1, 1, 1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] := by
-  rw [show (![3, 2, 2] : Box) = ![2, 1, 1] + 1 by decide]
-  refine BoxSet.firstOutside_add_one_of_eq (BoxSet.firstOutside_eq_self_iff.mpr
-    ⟨by rw [mem_legs_iff_legsMem]; decide +kernel, fun c hc => ?_⟩)
-  obtain rfl : c = ![1, 0, 0] := funext fun i => by have := hc i; fin_cases i <;> simp at this ⊢ <;> omega
-  rw [mem_legs_iff_legsMem]
-  decide +kernel
+    (legs (innerLegs (rowLegs [1] [1, 1, 1, 1] [2, 2]) ![0, 0, 1])).firstOutside ![3, 2, 2] = ![2, 1, 1] :=
+  firstOutside_322 (by rw [mem_legs_iff_legsMem]; decide +kernel) (by rw [mem_legs_iff_legsMem]; decide +kernel)
 
 /-- The condition on the poles for the cut at `(0,0,1)` of the legs `(1)`, `(1,1,1,1)`, `(2,2)ᵗ` with `N₂ = (3,2,2)`:
 one missing box, and no candidate, since `(2,1,1)` cannot be added to the inner legs. -/

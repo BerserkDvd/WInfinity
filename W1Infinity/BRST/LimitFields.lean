@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.InvariantBilinears
+public import VertexAlgebraTools.FreePairs.InvariantBilinears
 public import W1Infinity.BRST.LineSums
 
 import Mathlib.Tactic.FinCases
@@ -27,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.LevelLimit
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The triples at `ε₁ = 0` -/
 
@@ -53,10 +53,10 @@ private theorem lines_zero (ε₂ e : R) : ∀ (n : ℕ) (p : Fin n → Parity) 
 
 /-- The triple for one index at `ε₁ = 0`, `ε₂ = -1`, `1/(ε₂ε₃) = -1`, if the current is zero. -/
 private theorem line_zero (q : Parity) (y x : W) (i : Fin 3) : line q (0 : R) (-1) (-1) 0 y x i =
-    ![y ⊙ x, oneHalf R • (∂ y ⊙ x - y ⊙ ∂ x),
+    ![y ⊙ x, ratHalf R • (∂ y ⊙ x - y ⊙ ∂ x),
       algebraMap ℚ R (1 / 6) • (∂ (∂ y) ⊙ x - (4 : R) • ∂ y ⊙ ∂ x + y ⊙ ∂ (∂ x))] i := by
-  have h : oneHalf R * (2 * (-1) ^ 3) = -1 := by
-    linear_combination -(oneHalf_add_oneHalf (R := R))
+  have h : ratHalf R * (2 * (-1) ^ 3) = -1 := by
+    linear_combination -(ratHalf_add_ratHalf (R := R))
   fin_cases i
   · simp [line, lineJ]
   · simp [line, lineT]
@@ -154,9 +154,9 @@ theorem map_lines {U : Type*} [AddCommGroup U] [Module F U] [VertexSuperAlgebra 
 theorem limit_lines {U : Type*} [AddCommGroup U] [Module K U] [VertexSuperAlgebra K U] {Φ : W →ₛₗ[f] U}
     (hΦ : IsSemilinearHom Φ) {χ : Fin n ⊕ Fin n → U} (hφ : ∀ a, Φ (φ a) = Sum.elim (fun _ => 0) χ a) :
     Φ (lines r (-1) e n p φ 0) = ∑ a, prod (𝕜 := K) (-1) (χ (.inr a)) (χ (.inl a)) ∧
-      Φ (lines r (-1) e n p φ 2) = algebraMap ℚ K (1 / 6) • InvariantBilinears.spinThree K χ := by
+      Φ (lines r (-1) e n p φ 2) = algebraMap ℚ K (1 / 6) • FreePairs.spinThree K χ := by
   simp only [LevelLimit.map_lines hΦ, P.f_r, P.f_e, map_neg, map_one, lines_zero, hφ, Sum.elim_inl, Sum.elim_inr,
-    line_zero, InvariantBilinears.spinThree, Finset.smul_sum]
+    line_zero, FreePairs.spinThree, Finset.smul_sum]
   exact ⟨rfl, rfl⟩
 
 omit [Algebra ℚ R] [Algebra ℚ K] in

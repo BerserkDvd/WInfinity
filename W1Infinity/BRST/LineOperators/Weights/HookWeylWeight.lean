@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.Hook.ExtWeight
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -37,11 +36,12 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-- **The energy operator preserves the Weyl module**, for all conformal weights of the generators and of the letters.
 -/
-theorem LinearOPE.Weight.energy_mem_weyl {K G J : Type*} [CommRing K] [Algebra ℚ K] {D : LinearOPE K G}
+theorem _root_.VertexAlgebraTools.LinearOPE.Weight.energy_mem_weyl {K G J : Type*} [CommRing K] [Algebra ℚ K]
+    {D : LinearOPE K G}
     {τ : LetterRep D J} (w : Weight (D.extend τ)) {v : (D.extend τ).Voa} (hv : v ∈ weyl τ) : w.energy v ∈ weyl τ := by
   refine (weyl_le τ (S := weyl τ ⊓ (weyl τ).comap w.energy) (fun j => ⟨letterVec_mem_weyl τ j, ?_⟩)
     (fun a m v _ hv => ⟨op_mem_weyl τ a m hv.1, ?_⟩) hv).2
@@ -52,7 +52,7 @@ theorem LinearOPE.Weight.energy_mem_weyl {K G J : Type*} [CommRing K] [Algebra �
 
 namespace Hook
 
-open Cohomology.GlSuper (diagWt Graded)
+open GeneralLinear (diagWt Graded)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

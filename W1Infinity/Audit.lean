@@ -18,33 +18,13 @@ open Lean Elab Command in
   if n == 0 then logError "No library declarations found"
   logInfo m!"Audited {n} declarations"
 
-open W1Infinity
-#check @tensorHomEquiv
-#check @existsUnique_tensor_hom_iff
-#check @existsUnique_hom_of_cor
-#check @VertexModule.pullback
-#check @VertexModule.isHomOver_iff
-#check @VertexModule.IsHomOver.comp
-#check @VertexModule.shift
-#check @VertexModule.shift_act_self
+open VertexAlgebraTools W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexSuperAlgebra
 open scoped TensorProduct
-variable {R U W V : Type*} [CommRing R] [Algebra ℚ R]
-  [AddCommGroup U] [Module R U] [VertexAlgebra R U]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W]
-  [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-example (φ : VertexAlgHom R (U ⊗[R] W) V) (u : U) :
-    (tensorHomEquiv R U W V φ).val.1 u = φ (u ⊗ₜ[R] vac (𝕜 := R)) := by
-  change (φ.comp (tensorInl R U W)) u = _
-  rw [hom_comp_apply, tensorInl_apply]
-example (f : VertexAlgHom R U V) (g : VertexAlgHom R W V)
-    (h : ∀ (u : U) (w : W) (n : ℕ), prod (𝕜 := R) n (f u) (g w) = 0) :
-    ((tensorHomEquiv R U W V).symm ⟨(f, g), h⟩).comp (tensorInr R U W) = g := by
-  change (mulHom f g h).comp (tensorInr R U W) = g
-  simp
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
 
-open W1Infinity Yangian Yangian.Shifted
+open GeneratingFunctions W1Infinity.Yangian Yangian.Shifted
 #check @AffineYangian.lift
 #check @M2.lift_t
 #check @M2.hom_ext_generators
@@ -62,25 +42,19 @@ open W1Infinity Yangian Yangian.Shifted
 #check @specialize_m2ToYangian_eq_zero
 #check @adjoin_four_eq_top
 #check @boxWeight_eq_iff
-#check @Ser.toHahn_injective
-#check @Ser.toHahn_localization
 
 open W1Infinity.Fock
-#check @decoupling
-#check @commutantBasis
-#check @bosonRescaleEquiv_J
-#check @bosonTensorEquiv
 example {L : ℕ} {b : Fin L → V} (h : IsBosonFamily b (0 : R)) (i : Fin L) :
-    (bosonHomEquiv R V L 0).symm ⟨b, h⟩ (MultiHeisenbergVOA.J i) = b i := by
+    (bosonHomEquiv R V L 0).symm ⟨b, h⟩ (FreeBosons.J i) = b i := by
   change bosonHom h _ = _
   simp
-example (κ : R) (φ ψ : VertexAlgHom R (MultiHeisenbergVOA R 0 κ) V) : φ = ψ :=
+example (κ : R) (φ ψ : VertexAlgHom R (FreeBosons R 0 κ) V) : φ = ψ :=
   bosonHom_ext fun i => Fin.elim0 i
-example (L M : ℕ) (κ : R) (z : MultiHeisenbergVOA R L κ ⊗[R] MultiHeisenbergVOA R M κ) :
+example (L M : ℕ) (κ : R) (z : FreeBosons R L κ ⊗[R] FreeBosons R M κ) :
     bosonSplit L M κ (bosonTensorEquiv L M κ z) = z := by simp
 example (M : ℕ) (j : Fin M) :
-    bosonSplit 0 M (0 : R) (MultiHeisenbergVOA.J (Fin.natAdd 0 j)) =
-      vac (𝕜 := R) ⊗ₜ[R] MultiHeisenbergVOA.J j := by rw [bosonSplit_right]
+    bosonSplit 0 M (0 : R) (FreeBosons.J (Fin.natAdd 0 j)) =
+      vac (𝕜 := R) ⊗ₜ[R] FreeBosons.J j := by rw [bosonSplit_right]
 
 #check @FiniteMiura.basis
 #check @FiniteMiura.basis_word
@@ -147,9 +121,6 @@ example (e₁ e₂ ψ : R) (M : Type*) [AddCommGroup M] [Module R M]
 example {K : Type*} [Field K] [Algebra ℚ K] [IsAlgClosed K] (ψ : Kˣ) (c : K) :
     ∃ a b : K, centralCharge a b (ψ : K) - 1 = c ∧ W1Inf.normalizedMu a b ψ = 0 :=
   W1Inf.exists_opeCoordinates ψ c 0
-#check @coeff_polyExpand
-#check @localization_expand_injective
-#check @Ser.hahnExpansion_injective
 #check @W1Inf.eq_sphereCor_iff
 #check @W1Inf.existsUnique_sphereCor
 #check @W1Inf.exists_equiv_nullQuotient_of_sphereCor
@@ -160,20 +131,14 @@ example {K : Type*} [Field K] [Algebra ℚ K] [IsAlgClosed K] (ψ : Kˣ) (c : K)
 #check @W1Inf.character_generic
 #check @exists_corner_module_iff
 #check @exists_equiv_of_permute
-example {A : Type*} [CommRing A] {n : ℕ} (f g : Configuration.ConfigRing n A)
+example {A : Type*} [CommRing A] {n : ℕ} (f g : VertexAlgebraTools.ConfigRing n A)
     (h : ∀ e, Ser.coeff (expand A n f) e = Ser.coeff (expand A n g) e) : f = g :=
   (eq_iff_expand_coeff f g).mpr h
 
-#check @monic_of_top_term
-#check @monic_of_permutations
-#check @coeffMono_fractionalPowFactor_eq_zero
 #check @wickOperator_isMonic
 #check @nonPos_correlatorFactor
 #check @W1Inf.sphereCor_eq_coeff
 #check @W1Inf.eq_correlatorFactor_iff
-#check @exists_rational_cor
-#check @cor_insert_vac
-#check @Calogero.eq_of_commutesWith
 #check @Calogero.commutesWith_of_isMiura
 #check @Calogero.eq_miuraCorrelator_iff
 #check @Calogero.miuraCorrelator_perm
@@ -185,17 +150,12 @@ example {A : Type*} [CommRing A] {n : ℕ} (f g : Configuration.ConfigRing n A)
 #check @Calogero.HasCalogeroCorrelators.generatesSimpleQuotient
 #check @Calogero.HasCalogeroCorrelators.existsUnique_hom
 #check @Calogero.HasCalogeroCorrelators.tensor
-example (c lam : R) {n : ℕ} {B : W1Infinity.Algebra.MultivarPsiDO n R} (h : NonPos B)
+example (c lam : R) {n : ℕ} {B : VertexAlgebraTools.MultivarPsiDO n R} (h : NonPos B)
     (he : ∀ s, coeffFam B s = coeffFam (wickPowerFactor n c lam) s) :
     B = wickPowerFactor n c lam := h.ext (nonPos_correlatorFactor c lam) he
 example (lam : R) : NonPos (wickPowerFactor 0 (0 : R) lam) :=
   nonPos_correlatorFactor 0 lam
 
-#check @hypergeometricSeries
-#check @taylorHom
-#check @FormalCalculus.symbolHom
-#check @FormalCalculus.coeff_subst_crossRatio_succ
-#check @Exponential.isExponential_vertexOp
 #check @Yangian.Shifted.IsM2Action.of_low
 #check @Yangian.Particles.IsCurrentAction.particle
 #check @Calogero.eq_pairCorrelator_iff
@@ -209,14 +169,12 @@ example (lam : R) : NonPos (wickPowerFactor 0 (0 : R) lam) :=
 #check @Degenerate.leftHom_junction
 #check @Degenerate.isInsertion_composeLeft
 #check @Degenerate.threeKindsCorrelator_mul
-#check @VertexModule.exists_equiv_nullQuotient
 #check @Degenerate.IsEndVector.exists_isHighestWeight
 #check @W1Inf.IsHighestWeight.exists_linearEquiv_of_fourPoint
 #check @W1Inf.IsHighestWeight.isEndVector_left_iff
 #check @Degenerate.IsEndVector.exists_basis
 example (a b : ℚ) : (hypergeometricSeries a b (1 / 2)).coeff 0 = 1 := coeff_zero_hypergeometricSeries a b _
 
-#check @BRST.Cohomology.GlSuper.brst_main
 #check @BRST.exists_YAlgebra_equiv_brstCorner
 #check @BRST.exists_matterH0_equiv_brstCorner
 #check @BRST.exists_hookBRSTH0_equiv_brstCorner
@@ -227,17 +185,14 @@ example (a b : ℚ) : (hypergeometricSeries a b (1 / 2)).coeff 0 = 1 := coeff_ze
 #check @BRST.isCornerPlanePartitionModule_twistFlowLine_of_cuts
 #check @BRST.isCornerPlanePartitionModule_twistFlowLine_of_mem_twistMissingLabels
 
-open W1Infinity
 #check @Yangian.Relations.psi_polyOp_E
 #check @Yangian.BoxModel.exists_isStates
 #check @Yangian.BoxModel.IsStates.exists_linearEquiv
 #check @Yangian.exists_state_of_finrank
-#check @JointEigenbasis.inf_iSup_le
 #check @planePartitionModel_mem
 #check @BoxSet.exists_hasBoxDivisor
 #check @pole_legs_injective
 
-open W1Infinity.Yangian W1Infinity.Yangian.Shifted
 #check @shifted_le_iff
 #check @specialize_mem_shifted
 #check @m2ToYangian

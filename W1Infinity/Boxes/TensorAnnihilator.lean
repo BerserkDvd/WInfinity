@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.Boxes.CornerCoproduct
-public import W1Infinity.VertexAlgebra.AnnihilatorTensor
+public import VertexAlgebraTools.Modules.MatrixCoefficients
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Yangian.Classification
 
@@ -40,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 open VertexModule (IsIrreducible IsHom annihilator mem_annihilator tensorFunctional tensorFunctional_tmul)
 open IrreducibleModule
 open scoped TensorProduct

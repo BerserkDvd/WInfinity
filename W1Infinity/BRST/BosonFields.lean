@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineSystems
 public import W1Infinity.Boxes.BosonModules
-public import W1Infinity.VertexAlgebra.Generated
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -43,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.LevelLimit
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The recursion -/
 
@@ -107,7 +106,7 @@ end Fields
 
 section Hom
 
-open W1Inf W1Infinity.Fock
+open GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 
 variable {F : Type*} [Field F] [Algebra ℚ F]
 
@@ -119,36 +118,36 @@ variable {A : Type*} [AddCommGroup A] [Module F A] [VertexAlgebra F A]
 bosons of this level. -/
 private theorem exists_heisenberg_hom {n : ℕ} {κ : F} {j : Fin n → A} (hj : ∀ i i' (k : ℕ),
       prod (𝕜 := F) (k : ℤ) (j i) (j i') = (if k = 1 ∧ i = i' then κ else 0) • vac (𝕜 := F)) :
-    ∃ G : VertexAlgHom F (MultiHeisenbergVOA F n κ) A, ∀ i, G (MultiHeisenbergVOA.J i) = j i := by
-  have hp : PoleBound F (fun i => (MultiHeisenbergVOA.J (κ := κ) i, j i)) fun _ => 1 := by
+    ∃ G : VertexAlgHom F (FreeBosons F n κ) A, ∀ i, G (FreeBosons.J i) = j i := by
+  have hp : PoleBound F (fun i => (FreeBosons.J (κ := κ) i, j i)) fun _ => 1 := by
     refine ⟨fun _ => Nat.one_pos, fun i i' k => ?_⟩
-    have h : prod (𝕜 := F) (k : ℤ) (MultiHeisenbergVOA.J (κ := κ) i) (MultiHeisenbergVOA.J i') =
+    have h : prod (𝕜 := F) (k : ℤ) (FreeBosons.J (κ := κ) i) (FreeBosons.J i') =
         (if k = 1 ∧ i = i' then κ else 0) • vac (𝕜 := F) := by
       rcases k with _ | _ | k
-      · exact (MultiHeisenbergVOA.J_prod_zero i i').trans (by simp)
-      · exact (MultiHeisenbergVOA.J_prod_one i i').trans (by simp)
-      · exact (MultiHeisenbergVOA.J_prod_ge_two i i' (by push_cast; omega)).trans (by simp)
-    rw [show prod (𝕜 := F) (k : ℤ) (MultiHeisenbergVOA.J (κ := κ) i, j i) (MultiHeisenbergVOA.J i', j i') =
+      · exact (FreeBosons.J_prod_zero i i').trans (by simp)
+      · exact (FreeBosons.J_prod_one i i').trans (by simp)
+      · exact (FreeBosons.J_prod_ge_two i i' (by push_cast; omega)).trans (by simp)
+    rw [show prod (𝕜 := F) (k : ℤ) (FreeBosons.J (κ := κ) i, j i) (FreeBosons.J i', j i') =
       (if k = 1 ∧ i = i' then κ else 0) • vac (𝕜 := F) from Prod.ext h (hj i i' k)]
     exact Submodule.smul_mem _ _ vac_mem_wordSpan
   exact ⟨homOfPoles (bosonBasis n κ) letterList bosonBasis_apply exists_perm_letterList hp, homOfPoles_gen _ _ _ _ hp⟩
 
 /-- A homomorphism from the algebra of `n` free bosons maps the fields `miura` to the fields `bosonFields`. -/
-private theorem hom_miura {p q κ : F} (hκ : p * κ = -1) : ∀ {n : ℕ} (G : VertexAlgHom F (MultiHeisenbergVOA F n κ) A)
-    (m : ℕ), G (miura p q κ n (m + 1)) = bosonFields p q n (fun i => G (MultiHeisenbergVOA.J i)) m
+private theorem hom_miura {p q κ : F} (hκ : p * κ = -1) : ∀ {n : ℕ} (G : VertexAlgHom F (FreeBosons F n κ) A)
+    (m : ℕ), G (miura p q κ n (m + 1)) = bosonFields p q n (fun i => G (FreeBosons.J i)) m
   | 0, G, _ => map_zero G
   | n + 1, G, m => by
-    have ih : ∀ m, G (MultiHeisenbergVOA.embedSucc (miura p q κ n (m + 1))) =
-        bosonFields p q n (fun i => G (MultiHeisenbergVOA.J i.succ)) m := fun m => by
-      refine (hom_miura hκ (G.comp MultiHeisenbergVOA.embedSucc) m).trans ?_
+    have ih : ∀ m, G (FreeBosons.embedSucc (miura p q κ n (m + 1))) =
+        bosonFields p q n (fun i => G (FreeBosons.J i.succ)) m := fun m => by
+      refine (hom_miura hκ (G.comp FreeBosons.embedSucc) m).trans ?_
       congr 1
       funext i
-      rw [hom_comp_apply, MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_J]
+      rw [hom_comp_apply, FreeBosons.embedSucc_apply, FreeBosons.renameBosons_J]
     rw [miura_succ_succ, map_sub, map_add, map_smul, map_smul, G.map_prod, G.map_T, ih]
     rcases m with _ | m
     · rw [miura_zero, map_neg, map_smul, VertexAlgHom.map_vac, map_neg, map_smul, G.map_vac, map_neg, map_neg, map_smul,
         map_smul, T_vac, prod_neg_one_vac, bosonFields]
-      linear_combination (norm := module) -hκ • G (MultiHeisenbergVOA.J 0)
+      linear_combination (norm := module) -hκ • G (FreeBosons.J 0)
     · rw [ih, bosonFields]
 
 end Even

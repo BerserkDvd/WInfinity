@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.Yangian.Particles.Functions
-public import W1Infinity.FormalCalculus.Symbols
+public import VertexAlgebraTools.DifferentialOperators.ModuleSymbols
 
+import VertexAlgebraTools.Algebra.SumsAndBinomials
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -39,9 +40,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open FormalCalculus Shifted
-open W1Infinity.VOA Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools FormalCalculus Shifted
+open Filter
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing

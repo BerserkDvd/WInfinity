@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.Fields
-public import W1Infinity.BRST.LineOperators.Weights.TopModes
+public import VertexAlgebraTools.Modules.ZeroModes
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
@@ -19,9 +19,9 @@ vectors `Ω_c`, `c = 0, 1, 2, …`, on which `a₍₀₎` is a number `α` and t
   annihilate the vectors `Ω_c`.
 * `spinThree_x`: the same with `x₍₋₁₎Ω_c = Ω_{c+1}` and `y₍₀₎Ω_c = -cΩ_{c-1}`.
 
-*Proof.* By the rules for zero modes (`IsTopLetter.mul`) the zero mode of a normal ordered monomial in `a`, `y`, `x` and
-their derivatives is a product of the operators `a₍₀₎`, `y₍₋₁₎`, `x₍₀₎` in the first case. For example the zero mode of
-`y ∂x` is `-y₍₋₁₎x₍₀₎`, and the zero mode of `∂y x` is zero. On `Ω_c` such a product with `r` factors `y₍₋₁₎` and `r`
+*Proof.* By the rules for zero modes (`HasOnlyZeroMode.mul`) the zero mode of a normal ordered monomial in `a`, `y`, `x`
+and their derivatives is a product of the operators `a₍₀₎`, `y₍₋₁₎`, `x₍₀₎` in the first case. For example the zero mode
+of `y ∂x` is `-y₍₋₁₎x₍₀₎`, and the zero mode of `∂y x` is zero. On `Ω_c` such a product with `r` factors `y₍₋₁₎` and `r`
 factors `x₍₀₎` is the number `c(c - 1)⋯(c - r + 1)`.
 -/
 
@@ -31,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {K A : Type*} [Field K] [Algebra ℚ K] [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
   {S : Submodule K A} {a y x : A} {k l : ℕ} {D Y X : Module.End K A}
@@ -51,7 +51,7 @@ theorem matterV'_unique {I : Type*} [Fintype I] [Unique I] {p : I → Parity} (h
     (F : I × I → A) (φ : I ⊕ I → A) : matterV' K p Ψ F φ =
       spinThree Ψ (F (default, default)) (φ (.inr default)) (φ (.inl default)) := by
   have : CharZero K := algebraRat.charZero K
-  have h1 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have h1 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have h2 : sdim K p = 1 := by simp [sdim, hp, sgn_even]
   have h3 : sg K p default default = 1 := by simp [sg, hp]
   rw [matterV', spinThree]
@@ -59,7 +59,7 @@ theorem matterV'_unique {I : Type*} [Fintype I] [Unique I] {p : I → Parity} (h
   match_scalars <;> field_simp <;> ring
 
 /-- The zero mode of a normal ordered product of a field of the weight `h` with the zero mode `E` and of a field with
-the zero mode `F`, see `IsTopLetter.mul`. -/
+the zero mode `F`, see `HasOnlyZeroMode.mul`. -/
 private abbrev top (h : ℕ) (E F : Module.End K A) : Module.End K A := if h = 0 then E * F else F * E
 
 /-- The zero mode of `spinThree` in terms of the zero modes `D`, `Y`, `X` of `a`, `y`, `x`, where `y`, `x` have the
@@ -76,24 +76,25 @@ private def spinThreeTop (Ψ : K) (k l : ℕ) (D Y X : Module.End K A) : Module.
 
 /-- **The zero mode of the field of spin three on lowest vectors** as an operator, for a current `a` and a pair `y`, `x`
 with the weights `k`, `l`, `k + l = 1`. -/
-private theorem top_spinThree (Ψ : K) (ha : IsTopLetter S a 1 D) (hy : IsTopLetter S y k Y) (hx : IsTopLetter S x l X)
-    (h : k + l = 1) : IsTop S (spinThree Ψ a y x) 3 (spinThreeTop Ψ k l D Y X) :=
-  ((((((((ha.mul (ha.mul ha.isTop)).smul 2).add
-    (((ha.mul (ha.mul (hy.mul hx.isTop))).cast (by omega)).smul (6 * Ψ))).add
-    (((ha.mul (hy.mul (hy.mul (hx.mul hx.isTop)))).cast (by omega)).smul (6 * Ψ))).add
-    ((((ha.mul (hy.derivative.mul hx.isTop)).cast (k := 3) (by omega)).sub
-      ((ha.mul (hy.mul hx.derivative.isTop)).cast (by omega))).smul (6 * Ψ * (2 - Ψ)))).add
-    (((hy.mul (hy.mul (hy.mul (hx.mul (hx.mul hx.isTop))))).cast (by omega)).smul (2 * Ψ))).add
-    ((((hy.derivative.mul (hy.mul (hx.mul hx.isTop))).cast (k := 3) (by omega)).sub
-      ((hy.mul (hy.mul (hx.derivative.mul hx.isTop))).cast (by omega))).smul (3 * Ψ * (3 - Ψ)))).add
-    (((((hy.derivative.derivative.mul hx.isTop).cast (k := 3) (by omega)).sub
-      (((hy.derivative.mul hx.derivative.isTop).cast (by omega)).smul 4)).add
-        ((hy.mul hx.derivative.derivative.isTop).cast (by omega))).smul (Ψ * (3 - 3 * Ψ + Ψ ^ 2))))
+private theorem top_spinThree (Ψ : K) (ha : HasOnlyZeroMode S a 1 D) (hy : HasOnlyZeroMode S y k Y)
+    (hx : HasOnlyZeroMode S x l X)
+    (h : k + l = 1) : HasZeroMode S (spinThree Ψ a y x) 3 (spinThreeTop Ψ k l D Y X) :=
+  ((((((((ha.mul (ha.mul ha.hasZeroMode)).smul 2).add
+    (((ha.mul (ha.mul (hy.mul hx.hasZeroMode))).cast (by omega)).smul (6 * Ψ))).add
+    (((ha.mul (hy.mul (hy.mul (hx.mul hx.hasZeroMode)))).cast (by omega)).smul (6 * Ψ))).add
+    ((((ha.mul (hy.derivative.mul hx.hasZeroMode)).cast (k := 3) (by omega)).sub
+      ((ha.mul (hy.mul hx.derivative.hasZeroMode)).cast (by omega))).smul (6 * Ψ * (2 - Ψ)))).add
+    (((hy.mul (hy.mul (hy.mul (hx.mul (hx.mul hx.hasZeroMode))))).cast (by omega)).smul (2 * Ψ))).add
+    ((((hy.derivative.mul (hy.mul (hx.mul hx.hasZeroMode))).cast (k := 3) (by omega)).sub
+      ((hy.mul (hy.mul (hx.derivative.mul hx.hasZeroMode))).cast (by omega))).smul (3 * Ψ * (3 - Ψ)))).add
+    (((((hy.derivative.derivative.mul hx.hasZeroMode).cast (k := 3) (by omega)).sub
+      (((hy.derivative.mul hx.derivative.hasZeroMode).cast (by omega)).smul 4)).add
+        ((hy.mul hx.derivative.derivative.hasZeroMode).cast (by omega))).smul (Ψ * (3 - 3 * Ψ + Ψ ^ 2))))
 
 /-- **The zero mode of the field of spin three on the vectors `Ω_c = (y₍₋₁₎)^c Ω₀`.** Let `a₍₀₎Ω_c = αΩ_c`,
 `y₍₋₁₎Ω_c = Ω_{c+1}`, `x₍₀₎Ω_c = cΩ_{c-1}`, and let the other nonnegative modes of the three fields annihilate the
 vectors. -/
-theorem spinThree_y (Ψ : K) (ha : IsTopLetter S a 1 D) (hy : IsTopLetter S y 0 Y) (hx : IsTopLetter S x 1 X)
+theorem spinThree_y (Ψ : K) (ha : HasOnlyZeroMode S a 1 D) (hy : HasOnlyZeroMode S y 0 Y) (hx : HasOnlyZeroMode S x 1 X)
     {Ω : ℕ → A} (hΩ : ∀ c, Ω c ∈ S) {α : K} (hD : ∀ c, D (Ω c) = α • Ω c) (hY : ∀ c, Y (Ω c) = Ω (c + 1))
     (h0 : X (Ω 0) = 0) (hX : ∀ c : ℕ, X (Ω (c + 1)) = ((c : K) + 1) • Ω c) (c : ℕ) :
     prod (𝕜 := K) 2 (spinThree Ψ a y x) (Ω c) = (2 * α ^ 3 + 6 * Ψ * α ^ 2 * c + 6 * Ψ * α * (c * (c - 1)) +
@@ -113,7 +114,7 @@ theorem spinThree_y (Ψ : K) (ha : IsTopLetter S a 1 D) (hy : IsTopLetter S y 0 
 `x₍₋₁₎Ω_c = Ω_{c+1}`, `y₍₀₎Ω_c = -cΩ_{c-1}`, and let the other nonnegative modes of the three fields annihilate the
 vectors.
 -/
-theorem spinThree_x (Ψ : K) (ha : IsTopLetter S a 1 D) (hy : IsTopLetter S y 1 Y) (hx : IsTopLetter S x 0 X)
+theorem spinThree_x (Ψ : K) (ha : HasOnlyZeroMode S a 1 D) (hy : HasOnlyZeroMode S y 1 Y) (hx : HasOnlyZeroMode S x 0 X)
     {Ω : ℕ → A} (hΩ : ∀ c, Ω c ∈ S) {α : K} (hD : ∀ c, D (Ω c) = α • Ω c) (hX : ∀ c, X (Ω c) = Ω (c + 1))
     (h0 : Y (Ω 0) = 0) (hY : ∀ c : ℕ, Y (Ω (c + 1)) = (-((c : K) + 1)) • Ω c) (c : ℕ) :
     prod (𝕜 := K) 2 (spinThree Ψ a y x) (Ω c) = (2 * α ^ 3 - 6 * Ψ * α ^ 2 * c + 6 * Ψ * α * (c * (c - 1)) +

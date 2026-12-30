@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistOneColumn
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 
@@ -34,12 +33,12 @@ the letter of a top vector, so the nonnegative modes of `y_a` annihilate `f(t₀
 the letter of `t₀` by `w`, and `h` acts by `w` on the Weyl module of `ρ₁` (`sum_prod_neg_weyl`), so `N f(t₀) = 0`.
 Since `[N₍₀₎, x_u(n)] = -x_u(n)` and the modes `x_u(n)`, `n ≥ 0`, commute with the modes `y_b(k)`, `k ≥ 0`, up to
 signs, the vectors without letters `x` on which `N` has a negative eigenvalue form a space stable under these modes. A
-nonzero vector of it annihilated by all `x_u(n)` would have `N = 0` by `Cohomology.normal_of_killed`; by
+nonzero vector of it annihilated by all `x_u(n)` would have `N = 0` by `normal_of_killed`; by
 `exists_killed_pairs` the space is zero, and it contains `x_u(n) f(t₀)`. The even `x_c(m)` commute with the odd fields
-`y_a` (`Cohomology.comm_one`). In the twist of the free fields the operators of the data are `1 ⊗ 1 ⊗ y_c(-m-1)`
+`y_a` (`comm_one`). In the twist of the free fields the operators of the data are `1 ⊗ 1 ⊗ y_c(-m-1)`
 (`towerE_rowData`), and the modes `1 ⊗ 1 ⊗ x_c(m)` are dual to them and locally nilpotent, so
-`Twisting.towerDiv_one_ne_zero` applies. The maps after `rowTwist` in `rowTheta` are isomorphisms and tensor products
-of injective maps.
+`ModeLocalization.towerDiv_one_ne_zero` applies. The maps after `rowTwist` in `rowTheta` are isomorphisms and tensor
+products of injective maps.
 -/
 
 @[expose] public section
@@ -50,7 +49,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -91,13 +90,13 @@ theorem pair_x_eq_zero_of_number (htop : ⨆ n : ℕ, eigenspace (pairEnergy K q
     rw [Finset.sum_congr rfl fun b _ => e b, Finset.sum_ite_eq' Finset.univ u, ite_eq_left (Finset.mem_univ u)]
   have hcomm : ∀ u (m : ℤ) v, prod (𝕜 := K) 0 Nv (prod (𝕜 := K) m (ψ (.inl u)) v) =
       prod (𝕜 := K) m (ψ (.inl u)) (prod (𝕜 := K) 0 Nv v) - prod (𝕜 := K) m (ψ (.inl u)) v := fun u m v => by
-    rw [Cohomology.even_deriv hNe, hNx, map_neg, LinearMap.neg_apply]
+    rw [VertexAlgebraTools.even_deriv hNe, hNx, map_neg, LinearMap.neg_apply]
     abel
   -- the modes `y_b₍ₖ₎` and `x_u₍ₙ₎` with `k, n ≥ 0` supercommute
   have hyx : ∀ b u (k m : ℕ) v, prod (𝕜 := K) (k : ℤ) (ψ (.inr b)) (prod (𝕜 := K) (m : ℤ) (ψ (.inl u)) v) =
       Parity.koszulSign K (q b) (q u) • prod (𝕜 := K) (m : ℤ) (ψ (.inl u)) (prod (𝕜 := K) (k : ℤ) (ψ (.inr b)) v) :=
     fun b u k m v => by
-      have e := Cohomology.comm_one (h.homog (.inr b)) (h.homog (.inl u)) (fun j hj => by
+      have e := VertexAlgebraTools.comm_one (h.homog (.inr b)) (h.homog (.inl u)) (fun j hj => by
         rw [pair_yx h, ite_eq_right (by omega)]) (k : ℤ) (m : ℤ) v
       have e0 := pair_yx h b u 0
       rw [Nat.cast_zero] at e0
@@ -137,7 +136,7 @@ theorem pair_x_eq_zero_of_number (htop : ⨆ n : ℕ, eigenspace (pairEnergy K q
     have hN0 : prod (𝕜 := K) 0 Nv t = 0 := by
       rw [hNv, map_sum, LinearMap.sum_apply]
       refine Finset.sum_eq_zero fun b _ => ?_
-      have := Cohomology.normal_of_killed (h.homog (.inr b)) (h.homog (.inl b)) ((hX t).mp htX b)
+      have := VertexAlgebraTools.normal_of_killed (h.homog (.inr b)) (h.homog (.inl b)) ((hX t).mp htX b)
         (fun j => hkill ⟨.inl b, j⟩ ⟨b, rfl⟩) 0
       exact this
     have h1 : t ∈ eigenspace (prod (𝕜 := K) 0 Nv) 0 := mem_eigenspace_iff.mpr (by rw [hN0, zero_smul])
@@ -281,8 +280,8 @@ def rowPairField (a : I ⊕ I) : RowExt Ψ ρ₁ ρ₂ := vac (𝕜 := K) ⊗ₜ
 /-- The fields `x_a`, `y_a` in the algebra of the free fields with letters have the operator products of the free
 pairs. -/
 theorem rowPairField_hasOPE : HasOPE (pairOPE K p) (rowPairField Ψ ρ₁ ρ₂) :=
-  ((gen_hasOPE (pairOPE K p)).map (CosetInvariants.tensorInrHom (𝕜 := K)
-    (V := ρ₂.Ext (Ψ - sdim K p) 1))).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁))
+  ((gen_hasOPE (pairOPE K p)).map (VertexAlgebraTools.tensorInrHom (𝕜 := K)
+    (V := ρ₂.Ext (Ψ - sdim K p) 1))).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁))
 
 /-- The images of the fields of the pairs of the matter algebra. -/
 theorem rowIncl_matterPair (a : I ⊕ I) :
@@ -296,7 +295,7 @@ theorem iSup_eigenspace_pairEnergy_rowPairField :
     ⨆ n : ℕ, eigenspace (pairEnergy K p (rowPairField Ψ ρ₁ ρ₂)) (n : K) = ⊤ := by
   have : CharZero K := algebraRat.charZero K
   have h₂ : HasOPE (pairOPE K p) fun a => vac (𝕜 := K) (V := ρ₂.Ext (Ψ - sdim K p) 1) ⊗ₜ[K] Voa.gen (pairOPE K p) a :=
-    (gen_hasOPE (pairOPE K p)).map (CosetInvariants.tensorInrHom (𝕜 := K))
+    (gen_hasOPE (pairOPE K p)).map (VertexAlgebraTools.tensorInrHom (𝕜 := K))
   have hE : pairEnergy K p (rowPairField Ψ ρ₁ ρ₂) = tensorSum (0 : Module.End K (NegExt (0 : Fin 1) Ψ ρ₁))
       (tensorSum (0 : Module.End K (ρ₂.Ext (Ψ - sdim K p) 1)) (pairWeight p).energy) := by
     change pairEnergy K p (fun a => vac (𝕜 := K) ⊗ₜ[K] (vac (𝕜 := K) ⊗ₜ[K] Voa.gen (pairOPE K p) a)) = _
@@ -387,7 +386,7 @@ theorem prod_rowNumber_rowLift_letter {t : J →₀ K} {w : ℤ} (ht : ρ.op (.i
       (negIncl (0 : Fin 1) Ψ ρ₁ (neg p₀ (0 : Fin 1) Ψ (.inl 0) (.inl 0)) ⊗ₜ vac (𝕜 := K))) (w : K))).mpr ?_ hmem)
     rintro _ ⟨v, hv, v', -, rfl⟩
     refine mem_eigenspace_iff.mpr ?_
-    rw [CosetInvariants.tensor_prod_vac_right_tmul, TensorProduct.smul_tmul']
+    rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, TensorProduct.smul_tmul']
     congr 1
     have := sum_prod_neg_weyl (ρ := ρ₁) (e := w) (fun j => by simp [Fintype.sum_sum_type, hw j]) hv
     simpa [Fintype.sum_sum_type] using this
@@ -429,7 +428,7 @@ theorem prod_rowPairField_x_rowLift_lowestClosed {t : J →₀ K} (ht : IsTwistT
       rw [negWordOp_cons, rowLift_op, hy]
       change prod (𝕜 := K) _ _ (prod (𝕜 := K) y.2 (rowExtHom Ψ ρ₁ ρ₂ (rootCurr p (0 : Fin 1) Ψ a)) _) = 0
       rw [rowExtHom_rootCurr]
-      have e := Cohomology.comm_one (h.homog (.inl c)) (h.homog (.inr a)) (fun j hj => by
+      have e := VertexAlgebraTools.comm_one (h.homog (.inl c)) (h.homog (.inr a)) (fun j hj => by
         rw [pair_xy h, ite_eq_right (by omega)]) (m : ℤ) y.2
           (rowLift Ψ hb (negWordOp (0 : Fin 1) Ψ ρ L (letterMap (negRep (0 : Fin 1) Ψ ρ) t)))
       have e0 := pair_xy h c a 0
@@ -449,18 +448,18 @@ section Tower
 variable {Ψ : K} {α : ℕ} {ρ₁ : GlRep K (rowParity (n := 1) p₀) J₁} {ρ₂ : GlRep K p J₂}
 
 /-- The modes of `1 ⊗ 1 ⊗ b` for an even `b` act on the third factor of the three factors of the free fields. -/
-theorem rowBundled_act_vac_vac_tmul {b : Pairs K p} (hb : proj (𝕜 := K) Parity.even b = b) (n : ℤ)
-    (x : (flowBundled (0 : Fin 1) ![α] Ψ ρ₁).carrier) (y : ρ₂.weylModule Ψ) (z : Pairs K p) :
+theorem rowBundled_act_vac_vac_tmul {b : FreePairs K p} (hb : proj (𝕜 := K) Parity.even b = b) (n : ℤ)
+    (x : (flowBundled (0 : Fin 1) ![α] Ψ ρ₁).carrier) (y : ρ₂.weylModule Ψ) (z : FreePairs K p) :
     (rowBundled Ψ ρ₂ α ρ₁).mod.act n (vac (𝕜 := K) ⊗ₜ (vac (𝕜 := K) ⊗ₜ b)) (x ⊗ₜ (y ⊗ₜ z)) =
       x ⊗ₜ (y ⊗ₜ (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod.act n b z) := by
-  refine (Cohomology.VertexSuperModule.tensor_act_inr (flowBundled (0 : Fin 1) ![α] Ψ ρ₁).sign
-    ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod n (Twisting.proj_vac_tmul hb) x
+  refine (VertexSuperModule.tensor_act_inr (flowBundled (0 : Fin 1) ![α] Ψ ρ₁).sign
+    ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod n (ModeLocalization.proj_vac_tmul hb) x
       (y ⊗ₜ z)).trans (congrArg₂ (· ⊗ₜ ·) rfl ?_)
-  exact (Cohomology.VertexSuperModule.tensor_act_inr (weylModuleSign Ψ ρ₂)
+  exact (VertexSuperModule.tensor_act_inr (weylModuleSign Ψ ρ₂)
     (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod n hb y z).trans (congrArg₂ (· ⊗ₜ ·) rfl rfl)
 
 /-- The modes of `1 ⊗ 1 ⊗ b` for an even `b` are `1 ⊗ 1 ⊗ b₍ₙ₎`. -/
-theorem rowBundled_act_vac_vac {b : Pairs K p} (hb : proj (𝕜 := K) Parity.even b = b) (n : ℤ) :
+theorem rowBundled_act_vac_vac {b : FreePairs K p} (hb : proj (𝕜 := K) Parity.even b = b) (n : ℤ) :
     (rowBundled Ψ ρ₂ α ρ₁).mod.act n (vac (𝕜 := K) ⊗ₜ (vac (𝕜 := K) ⊗ₜ b)) =
       LinearMap.lTensor _ (LinearMap.lTensor _ ((pairFlowModule (K := K) p fun _ => (α : ℤ)).mod.act n b)) :=
   tensor_tensor_ext fun x y z => (rowBundled_act_vac_vac_tmul hb n x y z).trans (by
@@ -474,22 +473,23 @@ theorem length_rowData : (rowData (p := p) p₀ Ψ α).length = (yData (K := K) 
 
 /-- **The operators of the twist data of the free fields** are the operators `1 ⊗ 1 ⊗ y_c(-m-1)` of the pairs. -/
 theorem towerE_rowData (j : Fin (rowData p₀ Ψ α).length) :
-    Twisting.towerE (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) j =
-      LinearMap.lTensor _ (LinearMap.lTensor _ (Twisting.towerE (yData (K := K) p fun _ => α)
+    ModeLocalization.towerE (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) j =
+      LinearMap.lTensor _ (LinearMap.lTensor _ (ModeLocalization.towerE (yData (K := K) p fun _ => α)
         (pairFlowModule (K := K) p fun _ => (α : ℤ)) (j.cast (length_rowData p₀ Ψ)))) := by
-  have e : (rowData p₀ Ψ α).get j = Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)
-      (Twisting.TwistDatum.inr (VGl p Ψ) ((yData (K := K) p fun _ => α).get (j.cast (length_rowData p₀ Ψ)))) := by
+  have e : (rowData p₀ Ψ α).get j = ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)
+      (ModeLocalization.TwistDatum.inr (VGl p Ψ) ((yData (K := K) p fun _ => α).get (j.cast (length_rowData p₀ Ψ)))) :=
+        by
     simp [rowData, List.get_eq_getElem]
-  rw [Twisting.towerE, e]
+  rw [ModeLocalization.towerE, e]
   exact rowBundled_act_vac_vac ((yData (K := K) p fun _ => α).get _).even _
 
 /-- **The twist of the free fields does not annihilate `e^{-1} u`** if the modes `x_c(m)` of the pairs, for even `c`
 and `0 ≤ m < α`, annihilate `u ≠ 0`: these modes are dual to the operators `y_c(-m-1)` of the data and locally nilpotent
-(`Twisting.towerDiv_one_ne_zero`). -/
+(`ModeLocalization.towerDiv_one_ne_zero`). -/
 theorem towerDiv_rowData_ne_zero {u : (rowBundled Ψ ρ₂ α ρ₁).carrier}
     (hu : ∀ c, p c = Parity.even → ∀ m : ℕ, m < α →
       LinearMap.lTensor _ (LinearMap.lTensor _ (Voa.op (pairOPE K p) (.inl c) (m : ℤ))) u = 0) (hu0 : u ≠ 0) :
-    Twisting.towerDiv (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) 1 u ≠ 0 := by
+    ModeLocalization.towerDiv (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) 1 u ≠ 0 := by
   have T : IsPairTower p (fun _ => (α : ℤ)) (yData (K := K) p fun _ => α) := yTower (p := p) fun _ => α
   let e : Fin (rowData (p := p) p₀ Ψ α).length → Fin (yData (K := K) p fun _ => α).length :=
     Fin.cast (length_rowData p₀ Ψ)
@@ -502,7 +502,7 @@ theorem towerDiv_rowData_ne_zero {u : (rowBundled Ψ ρ₂ α ρ₁).carrier}
         LinearMap.lTensor _ (LinearMap.lTensor _ (Voa.op (pairOPE K p) (.inl (T.c (e i))) (T.m (e i)))) := fun i => by
     rw [rowBundled_act_vac_vac (hx i), T.act_inl]
     rfl
-  refine Twisting.towerDiv_one_ne_zero (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) (fun i => (T.m (e i) : ℤ) - α)
+  refine ModeLocalization.towerDiv_one_ne_zero (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) (fun i => (T.m (e i) : ℤ) - α)
     (fun i => vac (𝕜 := K) ⊗ₜ (vac (𝕜 := K) ⊗ₜ Voa.gen (pairOPE K p) (.inl (T.c (e i)))))
     (fun i j => if i = j then 1 else 0) (fun i j => ?_) (fun i => ite_eq_left rfl) (fun i j hij => ite_eq_right hij)
     (fun i x => ?_) u (fun i => ?_) hu0
@@ -539,8 +539,8 @@ theorem prod_rowPairField_eq {a : I ⊕ I} (ha : proj (𝕜 := K) Parity.even (V
     prod (𝕜 := K) n (rowPairField Ψ ρ₁ ρ₂ a) =
       LinearMap.lTensor _ (LinearMap.lTensor _ (Voa.op (pairOPE K p) a n)) := by
   refine tensor_tensor_ext fun x y z => ?_
-  rw [rowPairField, CosetInvariants.tensor_prod_vac_left_even_tmul _ (Twisting.proj_vac_tmul ha),
-    CosetInvariants.tensor_prod_vac_left_even_tmul _ ha, Voa.prod_gen]
+  rw [rowPairField, VertexAlgebraTools.tensor_prod_vac_left_even_tmul _ (ModeLocalization.proj_vac_tmul ha),
+    VertexAlgebraTools.tensor_prod_vac_left_even_tmul _ ha, Voa.prod_gen]
   rfl
 
 /-- **`rowTheta` vanishes only where the twist of the free field realization vanishes**: it is the twist followed by
@@ -556,10 +556,10 @@ theorem rowTwist_eq_zero_of_rowTheta {v : (twistFlowModule (0 : Fin 1) rfl Ψ ![
     (TensorProduct.map_injective_of_flat_flat _ _ (Submodule.injective_subtype (ρ₂.weylModule Ψ))
       (rowPairEquiv (p := p) α).symm.injective)) _ h
   have h2 := (injective_iff_map_eq_zero _).mp (Module.Flat.lTensor_preserves_injective_linearMap _
-    (Twisting.twistTensorEquiv (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
+    (ModeLocalization.twistTensorEquiv (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
       (pairFlowModule (K := K) p fun _ => (α : ℤ))).injective) _ h1
-  exact (injective_iff_map_eq_zero _).mp (Twisting.twistTensorEquiv
-    ((yData (K := K) p fun _ => α).map (Twisting.TwistDatum.inr (VGl p Ψ))) (flowBundled (0 : Fin 1) ![α] Ψ ρ₁)
+  exact (injective_iff_map_eq_zero _).mp (ModeLocalization.twistTensorEquiv
+    ((yData (K := K) p fun _ => α).map (ModeLocalization.TwistDatum.inr (VGl p Ψ))) (flowBundled (0 : Fin 1) ![α] Ψ ρ₁)
       ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ)))).injective _ h2
 
 end Final

@@ -26,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I T : Type*} [Fintype I] [Fintype T] {n : ℕ}
 
@@ -36,7 +36,7 @@ omit [Fintype I] [Fintype T] in
 /-- The normal ordered product of two sums. -/
 private theorem prod_sum_sum {ι W : Type*} [Fintype ι] [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
     (x y : ι → W) : prod (𝕜 := K) (-1) (∑ a, x a) (∑ b, y b) = ∑ a, ∑ b, prod (𝕜 := K) (-1) (x a) (y b) := by
-  rw [Cohomology.prod_sum_left]
+  rw [VertexAlgebraTools.prod_sum_left]
   exact Finset.sum_congr rfl fun a _ => map_sum _ _ _
 
 namespace MatrixReduces
@@ -47,7 +47,7 @@ variable {V V' : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V] [
 
 /-- Traces with a sum over the index set, without the rows of the block. -/
 private theorem innerTrace (hB : MatrixReduces f d p π .even B B') :
-    Reduces f d (∑ a : WithPairs I T, B (.inr a) (.inr a)) (∑ a : I, B' (.inr a) (.inr a)) := by
+    ReducesModExact f d (∑ a : WithPairs I T, B (.inr a) (.inr a)) (∑ a : I, B' (.inr a) (.inr a)) := by
   have h1 := hB.trace (c := Sum.elim (fun _ => 0) fun _ => 1) fun t => by simp
   have h2 : ∀ i : Fin n, (Sum.elim (fun _ => (0 : K)) (fun _ => 1) (oldRow (I := I) (T := T) (.inl i)) : K) = 0 :=
     fun _ => rfl
@@ -107,7 +107,7 @@ theorem neg_matrixReduces : MatrixReduces (negOPE_isSublist (T := T) p q Ψ).hom
     (neg (pairsParity p) q Ψ) (neg p q Ψ) where
   par := neg_homog (pairsParity p) q Ψ
   zeroMode := oddCurr_neg p q Ψ
-  reduces r s := negAlgebra_hom_neg (T := T) p q Ψ r s ▸ Reduces.of_hom _
+  reduces r s := negAlgebra_hom_neg (T := T) p q Ψ r s ▸ ReducesModExact.of_hom _
 
 /-! ### The fields of the column `q` -/
 
@@ -120,7 +120,7 @@ variable {V V' : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V] [
 omit [DecidableEq I] [DecidableEq T] in
 /-- The first field of the column `q`. -/
 private theorem reduces_oneJ' (hB : MatrixReduces f d p .even .even B B') :
-    Reduces f d (oneJ' K Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
+    ReducesModExact f d (oneJ' K Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
       (oneJ' K Ψ fun x => B' (blockRow q x.1) (blockRow q x.2)) :=
   hB.innerTrace.sub ((hB.reduces (.inl q) (.inl q)).smul _)
 
@@ -130,7 +130,7 @@ include h
 omit [DecidableEq I] [DecidableEq T] in
 /-- The second field of the column `q`. -/
 private theorem reduces_oneT' (hB : MatrixReduces f d p .even .even B B') :
-    Reduces f d (oneT' K (pairsParity p) Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
+    ReducesModExact f d (oneT' K (pairsParity p) Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
       (oneT' K p Ψ fun x => B' (blockRow q x.1) (blockRow q x.2)) := by
   have hu := hB.reduces (.inl q) (.inl q)
   unfold oneT'
@@ -141,7 +141,7 @@ private theorem reduces_oneT' (hB : MatrixReduces f d p .even .even B B') :
 omit [DecidableEq I] [DecidableEq T] in
 /-- The third field of the column `q`. -/
 private theorem reduces_oneV' (hB : MatrixReduces f d p .even .even B B') :
-    Reduces f d (oneV' K (pairsParity p) Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
+    ReducesModExact f d (oneV' K (pairsParity p) Ψ fun x => B (blockRow q x.1) (blockRow q x.2))
       (oneV' K p Ψ fun x => B' (blockRow q x.1) (blockRow q x.2)) := by
   have hu := hB.reduces (.inl q) (.inl q)
   have h1 := (hB.innerLoop h (hB.innerLoop h hB (-1)) (-1)).innerTrace
@@ -164,8 +164,8 @@ private theorem reduces_oneV' (hB : MatrixReduces f d p .even .even B B') :
 
 omit [Fintype I] [Fintype T] [DecidableEq I] [DecidableEq T] in
 /-- The fields of a free boson. -/
-private theorem reduces_boson (c : K) {j : V} {j' : V'} (hj : Reduces f d j j') (k : Fin 3) :
-    Reduces f d (boson c j k) (boson c j' k) := by
+private theorem reduces_boson (c : K) {j : V} {j' : V'} (hj : ReducesModExact f d j j') (k : Fin 3) :
+    ReducesModExact f d (boson c j k) (boson c j' k) := by
   fin_cases k
   · exact hj
   · exact (h.reduces_prod hj hj (-1)).smul _
@@ -174,7 +174,7 @@ private theorem reduces_boson (c : K) {j : V} {j' : V'} (hj : Reduces f d j j') 
 omit [DecidableEq I] [DecidableEq T] in
 /-- The fields of a column. -/
 private theorem reduces_tripleOf (hB : MatrixReduces f d p .even .even B B') (i : ℕ) (k : Fin 3) :
-    Reduces f d (tripleOf (pairsParity p) q Ψ B i k) (tripleOf p q Ψ B' i k) := by
+    ReducesModExact f d (tripleOf (pairsParity p) q Ψ B i k) (tripleOf p q Ψ B' i k) := by
   unfold tripleOf
   split_ifs with h1 h2
   · fin_cases k
@@ -182,13 +182,13 @@ private theorem reduces_tripleOf (hB : MatrixReduces f d p .even .even B B') (i 
     · exact (reduces_oneT' q Ψ h hB).smul _
     · exact (reduces_oneV' q Ψ h hB).smul _
   · exact reduces_boson h Ψ ((hB.reduces (.inl ⟨i, h2⟩) (.inl ⟨i, h2⟩)).smul _) k
-  · exact reduces_boson h Ψ (Reduces.zero.smul _) k
+  · exact reduces_boson h Ψ (ReducesModExact.zero.smul _) k
 
 omit [Fintype I] [Fintype T] [DecidableEq I] [DecidableEq T] in
 /-- The sum of two triples in the sense of the coproduct formula. -/
 private theorem reduces_join (s ψ χ : K) {t₁ t₂ : Fin 3 → V} {t₁' t₂' : Fin 3 → V'}
-    (h₁ : ∀ k, Reduces f d (t₁ k) (t₁' k)) (h₂ : ∀ k, Reduces f d (t₂ k) (t₂' k)) (k : Fin 3) :
-    Reduces f d (join s ψ χ t₁ t₂ k) (join s ψ χ t₁' t₂' k) := by
+    (h₁ : ∀ k, ReducesModExact f d (t₁ k) (t₁' k)) (h₂ : ∀ k, ReducesModExact f d (t₂ k) (t₂' k)) (k : Fin 3) :
+    ReducesModExact f d (join s ψ χ t₁ t₂ k) (join s ψ χ t₁' t₂' k) := by
   fin_cases k
   · exact (h₁ 0).add (h₂ 0)
   · exact (((h₁ 1).add (h₂ 1)).add ((h₂ 0).T.smul _)).sub ((h₁ 0).T.smul _)
@@ -199,10 +199,10 @@ private theorem reduces_join (s ψ χ : K) {t₁ t₂ : Fin 3 → V} {t₁' t₂
 omit [Fintype I] [Fintype T] [DecidableEq I] [DecidableEq T] in
 /-- The sum of several triples in the sense of the coproduct formula. -/
 private theorem reduces_joinAll (s : K) (ψ : ℕ → K) {t : ℕ → Fin 3 → V} {t' : ℕ → Fin 3 → V'}
-    (ht : ∀ i k, Reduces f d (t i k) (t' i k)) (m : ℕ) (k : Fin 3) :
-    Reduces f d (joinAll s ψ t m k) (joinAll s ψ t' m k) := by
+    (ht : ∀ i k, ReducesModExact f d (t i k) (t' i k)) (m : ℕ) (k : Fin 3) :
+    ReducesModExact f d (joinAll s ψ t m k) (joinAll s ψ t' m k) := by
   induction m generalizing k with
-  | zero => exact Reduces.zero
+  | zero => exact ReducesModExact.zero
   | succ m ih => exact reduces_join h s _ _ (ht m) ih k
 
 end Fields
@@ -217,15 +217,15 @@ private theorem columnLevel_pairsParity : columnLevel (pairsParity (T := T) p) q
   rw [sdim_pairsParity]
 
 /-- The currents with two rows of the block. -/
-private theorem reduces_entC (i j : ℕ) : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
+private theorem reduces_entC (i j : ℕ) : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
     (entC (pairsParity p) q Ψ i j) (entC p q Ψ i j) := by
   unfold entC
   split_ifs with h1
   · exact (neg_matrixReduces p q Ψ).reduces (.inl ⟨i, h1.1⟩) (.inl ⟨j, h1.2⟩)
-  · exact Reduces.zero
+  · exact ReducesModExact.zero
 
 /-- The sums over the index set in the field `V`. -/
-private theorem reduces_entR_entL (i j : ℕ) : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
+private theorem reduces_entR_entL (i j : ℕ) : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
     (∑ a, sgn K (pairsParity p a) • prod (𝕜 := K) (-1) (entR (pairsParity p) q Ψ i a) (entL (pairsParity p) q Ψ a j))
     (∑ a, sgn K (p a) • prod (𝕜 := K) (-1) (entR p q Ψ i a) (entL p q Ψ a j)) := by
   have h := (negAlgebra_isReduction (T := T) p q Ψ).toIsOddCharge
@@ -236,46 +236,47 @@ private theorem reduces_entR_entL (i j : ℕ) : Reduces (negOPE_isSublist (T := 
     · simp only [dite_eq_left hi, dite_eq_left hj, sgn_eq]
       exact (hB.innerLoop h hB (-1)).reduces (.inl ⟨i, hi⟩) (.inl ⟨j, hj⟩)
     · simp only [dite_eq_right hj, map_zero, smul_zero, Finset.sum_const_zero]
-      exact Reduces.zero
+      exact ReducesModExact.zero
   · simp only [dite_eq_right hi, map_zero, LinearMap.zero_apply, smul_zero, Finset.sum_const_zero]
-    exact Reduces.zero
+    exact ReducesModExact.zero
 
 /-- **The fields `J`, `T`, `V` for the index set with additional pairs reduce to the fields for the index set `I`**: the
 difference of a field for the larger index set and of the image of the field for `I` is of the form `Dy`, where `D` is
 the zero mode of the odd current. -/
-theorem reduces_hookField (k : Fin 3) : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
+theorem reduces_hookField (k : Fin 3) : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
     (hookField (pairsParity p) q Ψ k) (hookField p q Ψ k) := by
   have h := (negAlgebra_isReduction (T := T) p q Ψ).toIsOddCharge
   have hB := neg_matrixReduces (T := T) p q Ψ
   have hC := reduces_entC (T := T) p q Ψ
-  refine Reduces.add ?_ ?_
+  refine ReducesModExact.add ?_ ?_
   · unfold columnsTriple columnTriple
     rw [columnLevel_pairsParity]
     exact reduces_joinAll h _ _ (reduces_tripleOf q Ψ h hB) n k
   · fin_cases k
-    · exact Reduces.zero
-    · exact (Reduces.sum _ fun i _ => hC (i + 1) i).smul _
-    · change Reduces _ _ (liftV (pairsParity p) q Ψ) (liftV p q Ψ)
+    · exact ReducesModExact.zero
+    · exact (ReducesModExact.sum _ fun i _ => hC (i + 1) i).smul _
+    · change ReducesModExact _ _ (liftV (pairsParity p) q Ψ) (liftV p q Ψ)
       have h1 : ∀ i, liftCoeff (pairsParity (T := T) p) q Ψ i = liftCoeff p q Ψ i := fun i => by
         unfold liftCoeff; rw [sdim_pairsParity]
       have h2 := reduces_entR_entL (T := T) p q Ψ
-      have h3 : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
+      have h3 : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
           (∑ a, sgn K (pairsParity p a) • ((if (q : ℕ) = 0 then 0 else prod (𝕜 := K) (-1)
             (entR (pairsParity p) q Ψ q a) (entL (pairsParity p) q Ψ a (q - 1))) + prod (𝕜 := K) (-1)
               (entR (pairsParity p) q Ψ (q + 1) a) (entL (pairsParity p) q Ψ a q)))
           (∑ a, sgn K (p a) • ((if (q : ℕ) = 0 then 0 else prod (𝕜 := K) (-1) (entR p q Ψ q a)
             (entL p q Ψ a (q - 1))) + prod (𝕜 := K) (-1) (entR p q Ψ (q + 1) a) (entL p q Ψ a q))) := by
         simp only [smul_add, Finset.sum_add_distrib]
-        refine Reduces.add ?_ (h2 _ _)
+        refine ReducesModExact.add ?_ (h2 _ _)
         by_cases h0 : (q : ℕ) = 0
         · simp only [ite_eq_left h0, smul_zero, Finset.sum_const_zero]
-          exact Reduces.zero
+          exact ReducesModExact.zero
         · simp only [ite_eq_right h0]
           exact h2 _ _
       unfold liftV
       simp only [h1]
-      exact ((((Reduces.sum _ fun i _ => hC (i + 2) i).sub (Reduces.sum _ fun i _ => h.reduces_prod (hC (i + 1) i)
+      exact ((((ReducesModExact.sum _ fun i _ => hC (i + 2) i).sub
+        (ReducesModExact.sum _ fun i _ => h.reduces_prod (hC (i + 1) i)
         ((hC i i).add (hC (i + 1) (i + 1))) (-1))).sub h3).add
-          (Reduces.sum _ fun i _ => (hC (i + 1) i).T.smul _)).smul _
+          (ReducesModExact.sum _ fun i _ => (hC (i + 1) i).T.smul _)).smul _
 
 end W1Infinity.BRST.Hook

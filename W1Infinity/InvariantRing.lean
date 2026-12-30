@@ -22,8 +22,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 open MvPolynomial (X C esymm psum rename)
 
@@ -69,17 +68,17 @@ theorem par3Hom_ext {S : Type*} [CommRing S] [Algebra ℚ S] {f g : Par3 →+* S
   · exact h
 
 /-- The mean of the three variables. -/
-def mean : Par3 := third Par3 * ∑ i, X i
+def mean : Par3 := ratThird Par3 * ∑ i, X i
 
 theorem three_mul_mean : 3 * mean = ∑ i, (X i : Par3) := by
   unfold mean
-  linear_combination (∑ i, (X i : Par3)) * three_mul_third (R := Par3)
+  linear_combination (∑ i, (X i : Par3)) * three_mul_ratThird (R := Par3)
 
 theorem rename_mean (π : Equiv.Perm (Fin 3)) : rename π mean = mean := by
   unfold mean
   rw [map_mul, map_sum]
-  have h1 : rename π (third Par3) = third Par3 :=
-    map_third (R := Par3) (S := Par3) (rename (R := Polynomial ℚ) π).toRingHom
+  have h1 : rename π (ratThird Par3) = ratThird Par3 :=
+    map_ratThird (R := Par3) (S := Par3) (rename (R := Polynomial ℚ) π).toRingHom
   rw [h1]
   congr 1
   simp only [MvPolynomial.rename_X]
@@ -160,23 +159,23 @@ theorem restrictPar_esymm_two : restrictPar (esymm (Fin 3) (Polynomial ℚ) 2) =
   have h1 := congrArg restrictPar (psum_two_eq (R := Polynomial ℚ) 3)
   rw [restrictPar_psum, map_sub, map_pow, map_mul, restrictPar_esymm_one, map_ofNat] at h1
   have h2 := sigma₂_eq_sum univEps sum_univEps
-  have h3 := two_mul_half (R := Par)
+  have h3 := two_mul_ratHalf (R := Par)
   change sigma₂ Par.e₁ Par.e₂ = _ at h2
   rw [h2]
-  linear_combination (half Par) * h1 - restrictPar (esymm (Fin 3) (Polynomial ℚ) 2) * h3
+  linear_combination (ratHalf Par) * h1 - restrictPar (esymm (Fin 3) (Polynomial ℚ) 2) * h3
 
 theorem restrictPar_esymm_three : restrictPar (esymm (Fin 3) (Polynomial ℚ) 3) =
     sigma₃ Par.e₁ Par.e₂ := by
   have h1 := congrArg restrictPar (psum_three (R := Polynomial ℚ) 3)
   rw [restrictPar_psum, map_add, map_sub, map_mul, map_mul, map_mul, map_pow, restrictPar_esymm_one,
     map_ofNat, Fin.sum_univ_three] at h1
-  have h3 := three_mul_third (R := Par)
+  have h3 := three_mul_ratThird (R := Par)
   have h4 : univEps 0 ^ 3 + univEps 1 ^ 3 + univEps 2 ^ 3 = 3 * sigma₃ Par.e₁ Par.e₂ := by
     change Par.e₁ ^ 3 + Par.e₂ ^ 3 + (-Par.e₁ - Par.e₂) ^ 3 = _
     unfold sigma₃ eps₃
     ring
   rw [h4] at h1
-  linear_combination (-third Par) * h1 +
+  linear_combination (-ratThird Par) * h1 +
     (sigma₃ Par.e₁ Par.e₂ - restrictPar (esymm (Fin 3) (Polynomial ℚ) 3)) * h3
 
 /-- `x₁ ↦ 0`, `x₂ ↦ σ₂`, `x₃ ↦ σ₃` as variables of `ℚ[σ₂, σ₃, ψ]`. -/
@@ -227,13 +226,13 @@ theorem exists_symInc_eq {p : Par} (h : ∀ π, permRing π p = p) : ∃ q, symI
 /-- The polynomials that express `σ₂`, `σ₃` of `xᵢ - mean` through the elementary symmetric
 polynomials. -/
 def shiftPar : Par →+* Par3 :=
-  paramHom (X 1 - third Par3 * X 0 ^ 2)
-    (X 2 - third Par3 * (X 0 * X 1) + 2 * third Par3 ^ 3 * X 0 ^ 3) (C Polynomial.X)
+  paramHom (X 1 - ratThird Par3 * X 0 ^ 2)
+    (X 2 - ratThird Par3 * (X 0 * X 1) + 2 * ratThird Par3 ^ 3 * X 0 ^ 3) (C Polynomial.X)
 
 theorem liftPar_symInc (q : Par) :
     liftPar (symInc q) = esymmSubst (Polynomial ℚ) 3 (shiftPar q) := by
-  have ht : esymmSubst (Polynomial ℚ) 3 (third Par3) = third Par3 :=
-    map_third (esymmSubst (Polynomial ℚ) 3).toRingHom
+  have ht : esymmSubst (Polynomial ℚ) 3 (ratThird Par3) = ratThird Par3 :=
+    map_ratThird (esymmSubst (Polynomial ℚ) 3).toRingHom
   have hX : ∀ i : Fin 3, esymmSubst (Polynomial ℚ) 3 (X i) =
       esymm (Fin 3) (Polynomial ℚ) (i + 1) := fun i => by rw [esymmSubst, MvPolynomial.aeval_X]
   have h1 : esymm (Fin 3) (Polynomial ℚ) 1 = X 0 + X 1 + X 2 := by
@@ -241,17 +240,17 @@ theorem liftPar_symInc (q : Par) :
   have h2 := psum_two_eq (R := Polynomial ℚ) 3
   have h3 := psum_three (R := Polynomial ℚ) 3
   rw [psum, Fin.sum_univ_three, h1] at h2 h3
-  have a2 := two_mul_half (R := Par3)
-  have a3 := three_mul_third (R := Par3)
+  have a2 := two_mul_ratHalf (R := Par3)
+  have a3 := three_mul_ratThird (R := Par3)
   -- the elementary symmetric polynomials in three variables
   have e2 : esymm (Fin 3) (Polynomial ℚ) 2 = X 0 * X 1 + X 1 * X 2 + X 2 * X 0 := by
-    linear_combination (half Par3) * h2 - (esymm (Fin 3) (Polynomial ℚ) 2 -
+    linear_combination (ratHalf Par3) * h2 - (esymm (Fin 3) (Polynomial ℚ) 2 -
       (X 0 * X 1 + X 1 * X 2 + X 2 * X 0)) * a2
   have e3 : esymm (Fin 3) (Polynomial ℚ) 3 = X 0 * X 1 * X 2 := by
     rw [e2] at h3
-    linear_combination (-third Par3) * h3 - (esymm (Fin 3) (Polynomial ℚ) 3 -
+    linear_combination (-ratThird Par3) * h3 - (esymm (Fin 3) (Polynomial ℚ) 3 -
       X 0 * X 1 * X 2) * a3
-  have hm : mean = third Par3 * (X 0 + X 1 + X 2) := by unfold mean; rw [Fin.sum_univ_three]
+  have hm : mean = ratThird Par3 * (X 0 + X 1 + X 2) := by unfold mean; rw [Fin.sum_univ_three]
   have h : liftPar.comp symInc = (esymmSubst (Polynomial ℚ) 3).toRingHom.comp shiftPar := by
     refine parHom_ext ?_ ?_ ?_
     · change liftPar (symInc Par.e₁) = esymmSubst (Polynomial ℚ) 3 (shiftPar Par.e₁)
@@ -259,21 +258,21 @@ theorem liftPar_symInc (q : Par) :
       rw [paramHom_e₁, paramHom_e₁, map_sigma₂, map_sub, map_mul, map_pow, ht, hX, hX]
       unfold liftPar
       rw [paramHom_e₁, paramHom_e₂]
-      change _ = esymm (Fin 3) (Polynomial ℚ) 2 - third Par3 * esymm (Fin 3) (Polynomial ℚ) 1 ^ 2
+      change _ = esymm (Fin 3) (Polynomial ℚ) 2 - ratThird Par3 * esymm (Fin 3) (Polynomial ℚ) 1 ^ 2
       rw [e2, h1, hm]
       unfold sigma₂ eps₃
-      linear_combination ((X 0 + X 1 + X 2) * (X 0 + X 1) - third Par3 * (X 0 + X 1 + X 2) ^ 2 : Par3) * a3
+      linear_combination ((X 0 + X 1 + X 2) * (X 0 + X 1) - ratThird Par3 * (X 0 + X 1 + X 2) ^ 2 : Par3) * a3
     · change liftPar (symInc Par.e₂) = esymmSubst (Polynomial ℚ) 3 (shiftPar Par.e₂)
       unfold symInc shiftPar
       rw [paramHom_e₂, paramHom_e₂, map_sigma₃, map_add, map_sub, map_mul, map_mul, map_mul, map_mul,
         map_pow, map_pow, map_ofNat, ht, hX, hX, hX]
       unfold liftPar
       rw [paramHom_e₁, paramHom_e₂]
-      change _ = esymm (Fin 3) (Polynomial ℚ) 3 - third Par3 * (esymm (Fin 3) (Polynomial ℚ) 1 *
-        esymm (Fin 3) (Polynomial ℚ) 2) + 2 * third Par3 ^ 3 * esymm (Fin 3) (Polynomial ℚ) 1 ^ 3
+      change _ = esymm (Fin 3) (Polynomial ℚ) 3 - ratThird Par3 * (esymm (Fin 3) (Polynomial ℚ) 1 *
+        esymm (Fin 3) (Polynomial ℚ) 2) + 2 * ratThird Par3 ^ 3 * esymm (Fin 3) (Polynomial ℚ) 1 ^ 3
       rw [e2, e3, h1, hm]
       unfold sigma₃ eps₃
-      generalize third Par3 = t at a3
+      generalize ratThird Par3 = t at a3
       linear_combination ((X 0 - t * (X 0 + X 1 + X 2)) * (X 1 - t * (X 0 + X 1 + X 2)) *
         (X 0 + X 1 + X 2) - t ^ 2 * (X 0 + X 1 + X 2) ^ 3 : Par3) * a3
     · change liftPar (symInc Par.ψ) = esymmSubst (Polynomial ℚ) 3 (shiftPar Par.ψ)

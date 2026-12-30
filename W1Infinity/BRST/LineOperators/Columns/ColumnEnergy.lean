@@ -1,11 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 public import W1Infinity.BRST.LineOperators.Columns.WeylWeights
 public import W1Infinity.BRST.LineOperators.Weights.HookWeylStress
 
 import W1Infinity.BRST.Hook.StressWeight
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -46,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -177,7 +175,7 @@ theorem two_columnL_closedWeyl [Finite J] (h0 : Ψ ≠ 0) {c : K} (hc : ∀ v, �
   set C₀ : ℤ := (exists_letterCol_bound q ρ).choose
   let w := hookExtWeight q Ψ ρ (letterRank q ρ) hk
   have h1 := two_columnStress_one q ρ w rfl (fun _ => rfl) hc he hk h0 hv
-  rw [map_sum (negIncl q Ψ ρ), Cohomology.prod_sum_left]
+  rw [map_sum (negIncl q Ψ ρ), VertexAlgebraTools.prod_sum_left]
   exact two_columnL_of_two_columnStress q ρ w rfl (fun _ => rfl) he hk h0 hv.1 h1
 
 end W1Infinity.BRST.Hook

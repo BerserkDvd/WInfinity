@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Representations.GlAddStr
+public import VertexAlgebraTools.Representations.SupertraceTwist
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowComplex
 
 /-!
@@ -36,9 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 namespace Hook
 

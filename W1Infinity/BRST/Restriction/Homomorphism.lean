@@ -1,8 +1,8 @@
 module
 
-public import W1Infinity.BRST.Cohomology.Quotient
+public import VertexAlgebraTools.Constructions.SuperQuotients
 public import W1Infinity.BRST.Restriction.BlockMap
-public import W1Infinity.BRST.Restriction.Projection
+public import VertexAlgebraTools.FreePairs.Projection
 
 /-!
 # The restriction homomorphism
@@ -13,14 +13,14 @@ be free pairs, where `i ∈ I₂` and `b ∈ I₁`.
 
 * `matterHom`: a system of currents and pairs in a vertex superalgebra defines a homomorphism from the algebra
   `V^Ψ(𝔤𝔩(I)) ⊗ Sb(I)`.
-* `blockHom : V^Ψ(𝔤𝔩(I)) ⊗ Sb(I) → Pairs ⊗ C` is the homomorphism that belongs to the free field realization for two
+* `blockHom : V^Ψ(𝔤𝔩(I)) ⊗ Sb(I) → FreePairs ⊗ C` is the homomorphism that belongs to the free field realization for two
   blocks. It maps the total current `D_ib` to `(-1)^{|i|} a_ib` (`blockHom_total`).
-* `restrict` is the composition of `blockHom` with the projection `Pairs ⊗ C → C` that annihilates the creation
+* `restrict` is the composition of `blockHom` with the projection `FreePairs ⊗ C → C` that annihilates the creation
   operators of the pairs (`killPairs`). It is a linear map.
 * `restrictHom`: on the coset this linear map is a homomorphism of vertex superalgebras.
 
 *Proof of the last statement.* A vector of the coset is annihilated by the modes `D_ib₍ₙ₎`, `n ≥ 0`, so its image in
-`Pairs ⊗ C` is annihilated by the modes `a_ib₍ₙ₎` (`blockHom_commute`). The projection respects the products of such
+`FreePairs ⊗ C` is annihilated by the modes `a_ib₍ₙ₎` (`blockHom_commute`). The projection respects the products of such
 vectors (`killPairs_prod`).
 -/
 
@@ -30,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc MatterFields
+open VertexAlgebraTools FreePairs VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc MatterFields
 open scoped TensorProduct
 
 /-! ### Homomorphisms from the matter algebra -/
@@ -42,7 +42,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [Decidabl
 
 /-- **The universal property of `V^Ψ(𝔤𝔩(N|L)) ⊗ Sb`**: a family of currents and pairs defines a homomorphism. -/
 def matterHom (h : HasOPE (matterOPE p Ψ) φ) : VertexAlgHom K (Matter p Ψ) W :=
-  h.lift.comp (Cohomology.inverseHom (toTensor _ _) (tensorEquiv _ _).bijective)
+  h.lift.comp (VertexAlgebraTools.inverseHom (toTensor _ _) (tensorEquiv _ _).bijective)
 
 /-- The homomorphism maps the generators to the given vectors. -/
 theorem matterHom_gen (h : HasOPE (matterOPE p Ψ) φ) (x : (I × I) ⊕ (I ⊕ I)) :
@@ -51,7 +51,8 @@ theorem matterHom_gen (h : HasOPE (matterOPE p Ψ) φ) (x : (I × I) ⊕ (I ⊕ 
     rcases x with x | x
     · exact (toTensor_inl _ _ x).symm
     · exact (toTensor_inr _ _ x).symm
-  have h1 := Cohomology.inverseHom_apply (toTensor (glOPE p (Ψ - sdim K p) 1) (pairOPE K p)) (tensorEquiv _ _).bijective
+  have h1 := VertexAlgebraTools.inverseHom_apply (toTensor (glOPE p (Ψ - sdim K p) 1) (pairOPE K p))
+    (tensorEquiv _ _).bijective
     (Voa.gen _ x)
   exact (congrArg h.lift ((congrArg _ e).trans h1)).trans (h.lift_gen x)
 
@@ -66,22 +67,22 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ : Type*} [Fintype I]
   [AddCommGroup C] [Module K C] [VertexSuperAlgebra K C] {τ : BlockGen I₁ I₂ → C}
 
 variable (K p₁ p₂) in
-/-- The free fields in `Pairs ⊗ C`: the pairs `a_ib = x_(i,b)`, `s_bi = y_(i,b)` in the first factor, and the currents
-and pairs of the two blocks in the second factor. -/
-def freeFields (τ : BlockGen I₁ I₂ → C) : FreeGen I₁ I₂ → Pairs K (pairPar p₁ p₂) ⊗[K] C :=
+/-- The free fields in `FreePairs ⊗ C`: the pairs `a_ib = x_(i,b)`, `s_bi = y_(i,b)` in the first factor, and the
+currents and pairs of the two blocks in the second factor. -/
+def freeFields (τ : BlockGen I₁ I₂ → C) : FreeGen I₁ I₂ → FreePairs K (pairPar p₁ p₂) ⊗[K] C :=
   Sum.elim (fun g => Voa.gen (pairOPE K (pairPar p₁ p₂)) g ⊗ₜ vac (𝕜 := K)) fun g => vac (𝕜 := K) ⊗ₜ τ g
 
 /-- The operator products of the free fields. -/
 theorem freeFields_hasOPE (hτ : HasOPE (blockOPE p₁ p₂ Ψ) τ) : HasOPE (freeOPE p₁ p₂ Ψ) (freeFields K p₁ p₂ τ) :=
-  ((gen_hasOPE (pairOPE K (pairPar p₁ p₂))).map CosetInvariants.tensorInlHom).sum
-    (hτ.map CosetInvariants.tensorInrHom)
-    fun _ _ n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+  ((gen_hasOPE (pairOPE K (pairPar p₁ p₂))).map VertexAlgebraTools.tensorInlHom).sum
+    (hτ.map VertexAlgebraTools.tensorInrHom)
+    fun _ _ n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
 
 variable (hτ : HasOPE (blockOPE p₁ p₂ Ψ) τ) (e : I ≃ I₁ ⊕ I₂) (hp : ∀ a, p a = Sum.elim p₁ p₂ (e a))
 
 /-- **The homomorphism to the free fields** for a decomposition `e : I ≃ I₁ ⊕ I₂` of the set of indices in two blocks.
 -/
-def blockHom : VertexAlgHom K (Matter p Ψ) (Pairs K (pairPar p₁ p₂) ⊗[K] C) :=
+def blockHom : VertexAlgHom K (Matter p Ψ) (FreePairs K (pairPar p₁ p₂) ⊗[K] C) :=
   matterHom (blockImage_hasOPE (freeFields_hasOPE hτ) e hp)
 
 /-- The images of the currents and pairs. -/
@@ -129,7 +130,7 @@ def restrictHom : VertexAlgHom K (cornerCoset p Ψ).carrier C where
   map_T' x := by
     have h := killPairs_prod (pairPar p₁ p₂) (blockHom_commute hτ e hp x.2)
       (fun j n => prod_vac_nonneg (n : ℤ) _ (Int.natCast_nonneg n)) (-2)
-    rw [prod_neg_two_vac, CosetInvariants.tensor_vac_eq, killPairs_inr, prod_neg_two_vac] at h
+    rw [prod_neg_two_vac, VertexAlgebraTools.tensor_vac_eq, killPairs_inr, prod_neg_two_vac] at h
     change killPairs _ (blockHom hτ e hp (T (𝕜 := K) x.1)) = T (𝕜 := K) (killPairs _ (blockHom hτ e hp x.1))
     rw [VertexAlgHom.map_T, h]
   map_prod' n x y := by

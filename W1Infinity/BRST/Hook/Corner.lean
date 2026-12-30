@@ -4,8 +4,6 @@ public import W1Infinity.BRST.Corner
 public import W1Infinity.BRST.Hook.HookCohomology
 public import W1Infinity.BRST.Hook.Quotient
 
-import W1Infinity.SimpleQuotient
-
 /-!
 # The corner algebras by Drinfeld-Sokolov and BRST reduction
 
@@ -37,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 universe u
 

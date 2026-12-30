@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.BRST.Lines
 
-import W1Infinity.BRST.CreationOperators
+import VertexAlgebraTools.LeadingTerms.CreationOperators
 import W1Infinity.BRST.LineSystems
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
@@ -35,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {J I : Type*} [DecidableEq J] [DecidableEq I] {κ : J → K}
   {p : I → Parity} {n : ℕ}

@@ -24,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 open MvPolynomial (X C pderiv esymm psum rename)
 
@@ -167,8 +166,8 @@ theorem symbol_spin3_mul (y : W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) :
     symbol (toFock ε₁ ε₂ N (prod (𝕜 := R) 1 (spin3 (ε₁ : R) ε₂ _) y)) =
       (-(ε₁ * ε₂ : R)) • sqDeriv R N (symbol (toFock ε₁ ε₂ N y)) := by
   rw [VertexAlgHom.map_prod, symbol_one, symbol_spin3]
-  have h3 : (3 : MvPolynomial (Fin N) R) * C (third R) = 1 := by
-    rw [← map_ofNat C 3, ← map_mul, three_mul_third, map_one]
+  have h3 : (3 : MvPolynomial (Fin N) R) * C (ratThird R) = 1 := by
+    rw [← map_ofNat C 3, ← map_mul, three_mul_ratThird, map_one]
   have hp : C (ε₁ : R) * C (ε₂ : R) * C (level₃ ε₁ ε₂) = (-1 : MvPolynomial (Fin N) R) := by
     rw [← map_mul, ← map_mul, mul_level₃, map_neg, map_one]
   unfold sqDeriv
@@ -177,7 +176,7 @@ theorem symbol_spin3_mul (y : W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) :
   rw [Derivation.map_smul, pderiv_psum_three]
   simp only [MvPolynomial.smul_eq_C_mul, map_mul, map_pow, map_neg]
   linear_combination (C (ε₁ : R) * C (ε₂ : R) * X i ^ 2 *
-    pderiv i (symbol (toFock ε₁ ε₂ N y)) * 3 * C (third R)) * hp -
+    pderiv i (symbol (toFock ε₁ ε₂ N y)) * 3 * C (ratThird R)) * hp -
     (C (ε₁ : R) * C (ε₂ : R) * X i ^ 2 * pderiv i (symbol (toFock ε₁ ε₂ N y))) * h3
 
 omit [Algebra ℚ R] in
@@ -207,16 +206,16 @@ theorem symbol_invGen : ∀ s : ℕ, symbol (toFock ε₁ ε₂ N (invGen (ε₁
     change symbol (toFock ε₁ ε₂ N (stress (ε₁ : R) ε₂ _)) =
       ((-(ε₁ * ε₂ : R)) ^ 1 * ratInv R 2) • psum (Fin N) R 2
     unfold stress
-    rw [← half_eq_ratInv, psum_two_eq]
+    rw [← ratHalf_eq_ratInv, psum_two_eq]
     simp only [map_sub, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T, symbol_mul, symbol_T,
       smul_zero, sub_zero, symbol_toFock_gen]
-    have h2 : (2 : MvPolynomial (Fin N) R) * C (half R) = 1 := by
-      rw [← map_ofNat C 2, ← map_mul, two_mul_half, map_one]
+    have h2 : (2 : MvPolynomial (Fin N) R) * C (ratHalf R) = 1 := by
+      rw [← map_ofNat C 2, ← map_mul, two_mul_ratHalf, map_one]
     simp only [MvPolynomial.smul_eq_C_mul, map_mul, map_pow, map_neg]
     linear_combination (-(C (ε₁ : R) * C (ε₂ : R) * esymm (Fin N) R 2)) * h2
   | 2 => by
     change symbol (toFock ε₁ ε₂ N (spin3 (ε₁ : R) ε₂ _)) = _
-    rw [symbol_spin3, neg_sq, third_eq_ratInv]
+    rw [symbol_spin3, neg_sq, ratThird_eq_ratInv]
   | s + 3 => by
     rw [invGen_succ, map_smul, map_smul, symbol_spin3_mul, symbol_invGen (s + 2)]
     have h1 : sqDeriv R N (((-(ε₁ * ε₂ : R)) ^ (s + 2) * ratInv R (s + 2 + 1)) •

@@ -2,9 +2,8 @@ module
 
 public import W1Infinity.BRST.Hook.Hat
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplit
-public import W1Infinity.BRST.Weyl.Sublists
-public import W1Infinity.BRST.Sum
-public import W1Infinity.BRST.TensorHom
+public import VertexAlgebraTools.WeylModules.Sublists
+public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
 
 /-!
 # The projection to two groups of columns
@@ -36,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace Hook
@@ -84,12 +83,12 @@ private theorem columnDim_inr (r : Row n₂ I₂) :
 
 /-- The structure constants of the bracket of matrix units. -/
 private theorem f_eq {R : Type*} [Fintype R] [DecidableEq R] (p : R → Parity) (x y z : R × R) :
-    (Cohomology.GlSuper.gl K p).f x y z = (if x.2 = y.1 ∧ x.1 = z.1 ∧ y.2 = z.2 then 1 else 0) -
+    (GeneralLinear.gl K p).f x y z = (if x.2 = y.1 ∧ x.1 = z.1 ∧ y.2 = z.2 then 1 else 0) -
       Parity.koszulSign K (p x.1 + p x.2) (p y.1 + p y.2) * if y.2 = x.1 ∧ y.1 = z.1 ∧ x.2 = z.2 then 1 else 0 := rfl
 
 /-- The matrix units in a bracket. -/
 private theorem of_f_ne_zero {R : Type*} [Fintype R] [DecidableEq R] {p : R → Parity} {x y z : R × R}
-    (h : (Cohomology.GlSuper.gl K p).f x y z ≠ 0) :
+    (h : (GeneralLinear.gl K p).f x y z ≠ 0) :
     x.2 = y.1 ∧ x.1 = z.1 ∧ y.2 = z.2 ∨ y.2 = x.1 ∧ y.1 = z.1 ∧ x.2 = z.2 := by
   by_contra h1
   rw [not_or] at h1
@@ -102,16 +101,16 @@ private theorem rows_eq (x y : Row n₁ I₁ ⊕ Row n₂ I₂) : (S.rows x = S.
 
 omit [Fintype I₂] [DecidableEq I₂] in
 /-- The brackets of the matrix units of the first group. -/
-private theorem f_inl (a b c d e f : Row n₁ I₁) : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f
+private theorem f_inl (a b c d e f : Row n₁ I₁) : (GeneralLinear.gl K (rowParity (n := n) p)).f
     (S.rows (.inl a), S.rows (.inl b)) (S.rows (.inl c), S.rows (.inl d)) (S.rows (.inl e), S.rows (.inl f)) =
-      (Cohomology.GlSuper.gl K (rowParity (n := n₁) p₁)).f (a, b) (c, d) (e, f) := by
+      (GeneralLinear.gl K (rowParity (n := n₁) p₁)).f (a, b) (c, d) (e, f) := by
   simp only [f_eq, S.rows_eq, Sum.inl.injEq, S.par_inl]
 
 omit [Fintype I₁] [DecidableEq I₁] in
 /-- The brackets of the matrix units of the second group. -/
-private theorem f_inr (a b c d e f : Row n₂ I₂) : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f
+private theorem f_inr (a b c d e f : Row n₂ I₂) : (GeneralLinear.gl K (rowParity (n := n) p)).f
     (S.rows (.inr a), S.rows (.inr b)) (S.rows (.inr c), S.rows (.inr d)) (S.rows (.inr e), S.rows (.inr f)) =
-      (Cohomology.GlSuper.gl K (rowParity (n := n₂) p₂)).f (a, b) (c, d) (e, f) := by
+      (GeneralLinear.gl K (rowParity (n := n₂) p₂)).f (a, b) (c, d) (e, f) := by
   simp only [f_eq, S.rows_eq, Sum.inr.injEq, S.par_inr]
 
 section Coefficients
@@ -120,9 +119,9 @@ variable (Ψ : K)
 
 /-- The coefficients of the hatted currents in the product of two hatted currents. -/
 private theorem lin_inl_inl_inl (x y z : Neg I q) :
-    (extOPE p q Ψ).lin (.inl x) (.inl y) (.inl z) = (Cohomology.GlSuper.gl K (rowParity p)).f x.1 y.1 z.1 :=
+    (extOPE p q Ψ).lin (.inl x) (.inl y) (.inl z) = (GeneralLinear.gl K (rowParity p)).f x.1 y.1 z.1 :=
   (Finsupp.mapDomain_apply_of_injective Sum.inl_injective _ _).trans
-    (Cohomology.GlSuper.glBracket_apply K (rowParity (n := n) p) x.1 y.1 z.1)
+    (GeneralLinear.glBracket_apply K (rowParity (n := n) p) x.1 y.1 z.1)
 
 /-- The product of two hatted currents contains no ghosts. -/
 private theorem lin_inl_inl_inr (x y : Neg I q) (a : Pos I q) :
@@ -138,25 +137,25 @@ private theorem range_of_lin_ne_zero {x y z : Neg I q ⊕ Pos I q} (h : (extOPE 
         (n₂ ≤ col q (rowPair x).1 ↔ n₂ ≤ col q (rowPair z).1)) := by
   simp only [S.mem_range_gen]
   -- the columns of the rows of three matrix units, where the third one occurs in the bracket of the other two
-  have key : ∀ x y z : Row n I × Row n I, (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f x y z ≠ 0 →
+  have key : ∀ x y z : Row n I × Row n I, (GeneralLinear.gl K (rowParity (n := n) p)).f x y z ≠ 0 →
       ((col q x.2 : ℕ) = col q y.1 ∧ (col q x.1 : ℕ) = col q z.1 ∧ (col q y.2 : ℕ) = col q z.2) ∨
         (col q y.2 : ℕ) = col q x.1 ∧ (col q y.1 : ℕ) = col q z.1 ∧ (col q x.2 : ℕ) = col q z.2 := fun x y z h => by
     rcases of_f_ne_zero h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
     · exact Or.inl ⟨by rw [h1], by rw [h2], by rw [h3]⟩
     · exact Or.inr ⟨by rw [h1], by rw [h2], by rw [h3]⟩
   rcases x with ⟨x, hx⟩ | ⟨x, hx⟩ <;> rcases y with ⟨y, hy⟩ | ⟨y, hy⟩ <;> rcases z with ⟨z, hz⟩ | ⟨z, hz⟩
-  · have h' : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f x y z ≠ 0 := fun h0 => h
+  · have h' : (GeneralLinear.gl K (rowParity (n := n) p)).f x y z ≠ 0 := fun h0 => h
       ((lin_inl_inl_inl Ψ ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩).trans h0)
     unfold deg at hx hy hz
     rcases key _ _ _ h' with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ <;> dsimp only [rowPair, Sum.elim_inl] <;> omega
   · exact absurd (lin_inl_inl_inr Ψ _ _ _) h
   · exact absurd rfl h
-  · have h' : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f x z y ≠ 0 := fun h0 => h
+  · have h' : (GeneralLinear.gl K (rowParity (n := n) p)).f x z y ≠ 0 := fun h0 => h
       ((congrArg (fun t => -(_ * t)) h0).trans (by rw [mul_zero, _root_.neg_zero]))
     unfold deg at hx hy hz
     rcases key _ _ _ h' with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ <;> dsimp only [rowPair, Sum.elim_inl, Sum.elim_inr] <;> omega
   · exact absurd rfl h
-  · have h' : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f y z x ≠ 0 := fun h0 => h
+  · have h' : (GeneralLinear.gl K (rowParity (n := n) p)).f y z x ≠ 0 := fun h0 => h
       ((congrArg (fun t => _ * t) h0).trans (mul_zero _))
     unfold deg at hx hy hz
     rcases key _ _ _ h' with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ <;> dsimp only [rowPair, Sum.elim_inl, Sum.elim_inr] <;> omega
@@ -314,8 +313,8 @@ variable [Algebra ℚ K] {Ψ : K} {W₁ W₂ : Type*} [AddCommGroup W₁] [Modul
 /-- The fields for the projection to the two groups: `φ₁(a) ⊗ 1` for a generator `a` of the first group, `1 ⊗ φ₂(b)` for
 a generator `b` of the second group, and zero for the other generators. -/
 def family (φ₁ : Neg I₁ q₁ ⊕ Pos I₁ q₁ → W₁) (φ₂ : Neg I₂ q₂ ⊕ Pos I₂ q₂ → W₂) : Neg I q ⊕ Pos I q → W₁ ⊗[K] W₂ :=
-  Function.extend S.gen (Sum.elim (fun a => CosetInvariants.tensorInlHom (𝕜 := K) (φ₁ a))
-    fun b => CosetInvariants.tensorInrHom (𝕜 := K) (φ₂ b)) 0
+  Function.extend S.gen (Sum.elim (fun a => VertexAlgebraTools.tensorInlHom (𝕜 := K) (φ₁ a))
+    fun b => VertexAlgebraTools.tensorInrHom (𝕜 := K) (φ₂ b)) 0
 
 /-- **The projection to the two groups of columns.** If the fields `φ₁` and `φ₂` have the operator products of the
 hatted currents and the ghosts of the two groups, then the fields `φ₁(a) ⊗ 1` and `1 ⊗ φ₂(b)`, together with zero for
@@ -324,9 +323,9 @@ columns. -/
 theorem hasOPE (h₁ : HasOPE (extOPE p₁ q₁ Ψ) φ₁) (h₂ : HasOPE (extOPE p₂ q₂ Ψ) φ₂) :
     HasOPE (extOPE p q Ψ) (S.family (K := K) φ₁ φ₂) := by
   have h : HasOPE ((extOPE p₁ q₁ Ψ).sum (extOPE p₂ q₂ Ψ))
-      (Sum.elim (fun a => CosetInvariants.tensorInlHom (𝕜 := K) (W := W₂) (φ₁ a))
-        fun b => CosetInvariants.tensorInrHom (𝕜 := K) (V := W₁) (φ₂ b)) :=
-    (h₁.map _).sum (h₂.map _) fun a b n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+      (Sum.elim (fun a => VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := W₂) (φ₁ a))
+        fun b => VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := W₁) (φ₂ b)) :=
+    (h₁.map _).sum (h₂.map _) fun a b n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
   refine (S.gen_isSublist Ψ).extendZero S.gen_injective (fun x y c hxy => ?_) (fun _ _ _ => rfl) (fun x y hxy => ?_) h
   · -- a generator of one of the groups occurs only in the products of two generators of this group
     by_contra h3
@@ -343,13 +342,13 @@ theorem hasOPE (h₁ : HasOPE (extOPE p₁ q₁ Ψ) φ₁) (h₂ : HasOPE (extOP
 omit [Fintype I] [DecidableEq I] [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] in
 /-- The field for a generator of the first group. -/
 theorem family_inl (a : Neg I₁ q₁ ⊕ Pos I₁ q₁) :
-    S.family (K := K) φ₁ φ₂ (S.gen (.inl a)) = CosetInvariants.tensorInlHom (𝕜 := K) (φ₁ a) :=
+    S.family (K := K) φ₁ φ₂ (S.gen (.inl a)) = VertexAlgebraTools.tensorInlHom (𝕜 := K) (φ₁ a) :=
   S.gen_injective.extend_apply _ _ (.inl a)
 
 omit [Fintype I] [DecidableEq I] [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] in
 /-- The field for a generator of the second group. -/
 theorem family_inr (b : Neg I₂ q₂ ⊕ Pos I₂ q₂) :
-    S.family (K := K) φ₁ φ₂ (S.gen (.inr b)) = CosetInvariants.tensorInrHom (𝕜 := K) (φ₂ b) :=
+    S.family (K := K) φ₁ φ₂ (S.gen (.inr b)) = VertexAlgebraTools.tensorInrHom (𝕜 := K) (φ₂ b) :=
   S.gen_injective.extend_apply _ _ (.inr b)
 
 omit [Fintype I] [DecidableEq I] [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] in

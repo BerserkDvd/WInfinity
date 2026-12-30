@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.Degenerate.Insertions
-public import W1Infinity.VertexAlgebra.ExponentialFields
+public import VertexAlgebraTools.Modules.ExponentialFields
 
-import W1Infinity.Foundation.FiniteSums
+import VertexAlgebraTools.Algebra.FiniteSums
 import Mathlib.Algebra.FiniteSupport.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
@@ -36,9 +36,9 @@ be an exponential field of charge `q = -1/ε`, respectively `q = 1/ε`. It satis
 `ψε(ε - σ₃ψ) = 1`. For a boson of the kind `j` we have `σ₃ψ = -ε_j`, and the condition holds for `ε = ε_k` with
 `k ≠ j`.
 
-*Proof.* The commutator with `V₋₂` is `(q :J²φ: + q² (∂J₋φ + φ∂J₊))/ψ²` (`Exponential.IsExponential.cube_comm`), the
-commutator with the quadratic part of `E` is `σ₃q (∂J₋φ - φ∂J₊)`, and `∂²φ` is known from `kinetic_eq`. The sum is
-compared with the right-hand side.
+*Proof.* The commutator with `V₋₂` is `(q :J²φ: + q² (∂J₋φ + φ∂J₊))/ψ²` (`ExponentialFields.IsExponential.cube_comm`),
+the commutator with the quadratic part of `E` is `σ₃q (∂J₋φ - φ∂J₊)`, and `∂²φ` is known from `second_deriv_eq`. The sum
+is compared with the right-hand side.
 
 The vertex operators are those of Gaiotto and Rapčák, arXiv:2012.04118, §2.4, and the conditions are their (3.2) for the
 generators `t₀,ₙ` and `t₂,₀`.
@@ -50,7 +50,7 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open W1Infinity.VOA W1Infinity.Fock W1Inf Filter Exponential
+open VertexAlgebraTools W1Infinity.Fock GeneratingFunctions W1Infinity.W1Inf Filter ExponentialFields
 open Finset (range)
 
 /-! ### The data of the two ends -/
@@ -89,15 +89,6 @@ def rightEnd (ε ε' s : R) : LineData R (ℤ →₀ R) where
   kinetic := ε • secondDeriv s
   potential := 0
 
-variable {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-
-/-- A field with the coefficients `φᵢ` as a map on test functions. -/
-def fieldOp {I : Type*} (φ : I → M →ₗ[R] N) : (I →₀ R) →ₗ[R] M →ₗ[R] N := Finsupp.linearCombination R φ
-
-/-- The operator of a field on a basis vector is a coefficient of the field. -/
-@[simp] theorem fieldOp_single {I : Type*} (φ : I → M →ₗ[R] N) (i : I) (c : R) :
-    fieldOp φ (Finsupp.single i c) = c • φ i := Finsupp.linearCombination_single R c i
-
 end Data
 
 section Conditions
@@ -117,30 +108,10 @@ theorem isInsertion_iff_single {I : Type*} {d : LineData R (I →₀ R)} {O : (I
           ∑ m ∈ range k, ((m : R) + 1) • (O (d.potential m (Finsupp.single i 1)) v - (2 * sigma₃ ε₁ ε₂) •
             (modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) (O (d.left m (Finsupp.single i 1)) v) -
               O (d.right (-(m : ℤ) - 2) (Finsupp.single i 1)) (modeJ ε₁ ε₂ ψ M m v))) := by
-  refine ⟨fun h => ⟨fun n i v => h.current n _ v, fun i v => h.energy _ v⟩, fun ⟨h, h'⟩ => ⟨fun n f v => ?_,
-      fun f v => ?_⟩⟩
-  · induction f using Finsupp.induction_linear with
-    | zero => simp
-    | add f g hf hg =>
-      simp only [map_add, LinearMap.add_apply, hf, hg]
-      abel
-    | single i c =>
-      rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single]
-      simp only [map_smul, LinearMap.smul_apply, h, smul_sub]
-  · induction f using Finsupp.induction_linear with
-    | zero => simp
-    | add f g hf hg =>
-      filter_upwards [hf, hg] with k hf hg
-      simp only [map_add, LinearMap.add_apply, hf, hg, smul_add, smul_sub, Finset.sum_add_distrib,
-        Finset.sum_sub_distrib]
-      abel
-    | single i c =>
-      filter_upwards [h' i v] with k hk
-      rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single]
-      simp only [map_smul, LinearMap.smul_apply, hk, smul_add, Finset.smul_sum]
-      congr 1
-      refine Finset.sum_congr rfl fun m _ => ?_
-      module
+  rw [isInsertion_iff_general, VertexAlgebraTools.isInsertion_iff_single]
+  exact and_congr ⟨fun h n i v => (current_iff_general n _ v).mpr (h () n i v), fun h _ n i v =>
+      (current_iff_general n _ v).mp (h n i v)⟩
+    ⟨fun h i v => (energy_iff_general _ v).mpr (h () i v), fun h _ i v => (energy_iff_general _ v).mp (h i v)⟩
 
 /-- The conditions for a field `φ⁻`, a line that ends from the left. -/
 theorem isInsertion_leftEnd_iff {ε ε' s : R} {φ : ℤ → M →ₗ[R] N} :
@@ -197,9 +168,18 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R}
 /-- The quadratic part of `energyOp` as a sum over the natural numbers. -/
 theorem energyOp_apply (v : M) : energyOp ε₁ ε₂ ψ M v = modeV ε₁ ε₂ ψ M (-2) v + sigma₃ ε₁ ε₂ •
     ∑ᶠ m : ℕ, ((m : R) + 1) • modeJ ε₁ ε₂ ψ M (-2 - m) (modeJ ε₁ ε₂ ψ M m v) := by
-  rw [energyOp, LinearMap.add_apply, LinearMap.smul_apply, Yangian.quadSum, Yangian.locSum_apply,
-    ModeFamily.finiteSum_eq_finsum]
+  rw [energyOp, LinearMap.add_apply, LinearMap.smul_apply, Yangian.quadSum, VertexAlgebraTools.locSum_apply,
+    MathlibComparison.finiteSum_eq_finsum]
   simp only [LinearMap.smul_apply, mul_apply_eq_comp, zero_add]
+
+/-- The operator `energyOp = V₋₂ + σ₃ ∑_{m ≥ 0} (m+1) J₋ₘ₋₂J_m` with finite sums: on every vector the partial sums
+become constant. -/
+theorem eventually_energyOp (v : M) : ∀ᶠ k : ℕ in atTop, energyOp ε₁ ε₂ ψ M v = modeV ε₁ ε₂ ψ M (-2) v +
+    sigma₃ ε₁ ε₂ • ∑ m ∈ range k, ((m : R) + 1) • modeJ ε₁ ε₂ ψ M (-(m : ℤ) - 2) (modeJ ε₁ ε₂ ψ M m v) := by
+  obtain ⟨K, hK⟩ := smooth_modeJ ε₁ ε₂ ψ M v
+  filter_upwards [eventually_ge_atTop K] with k hk
+  rw [energyOp_apply, finsum_eq_sum_range k fun m hm => by rw [hK _ (by omega), map_zero, smul_zero]]
+  simp only [neg_sub_comm (2 : ℤ)]
 
 variable {ψ' q s : R} {φ : ℤ → M →ₗ[R] N}
 
@@ -207,8 +187,8 @@ variable {ψ' q s : R} {φ : ℤ → M →ₗ[R] N}
 `U = ∑ (m+1) J₋ₘ₋₂ φ_{i-m} v` and `W = ∑ (m+1) φ_{i+m+2} J_m v` it is
 `(q :J²φ: + q² (U - W))/ψ² + σ₃q (U + W)`, and `ψ²∂²φ = q² :J²φ: + qψ (U - W)`. -/
 theorem energyOp_exponential (hψ : ψ' * ψ = 1)
-    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
-    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
+    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
+    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
     (h : IsExponential (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) ψ q s φ) (i : ℤ) (v : M) :
     ∃ U W C : N, (∀ᶠ k : ℕ in atTop,
         U = ∑ m ∈ range k, ((m : R) + 1) • modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) (φ (i - m) v)) ∧
@@ -253,11 +233,11 @@ theorem energyOp_exponential (hψ : ψ' * ψ = 1)
   · have h1 := h.cube_comm hA hB i v
     have hd : derivTerm (R := R) (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) φ i v = ∑ᶠ m, u m - ∑ᶠ m, w m := rfl
     rw [energyOp_apply, energyOp_apply, hM, hN, hquad, h1, hd, map_add, map_smul, map_smul]
-    have h3 := three_mul_third (R := R)
+    have h3 := three_mul_ratThird (R := R)
     linear_combination (norm := module) (h3 * (ψ' ^ 2 * q)) • normal (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N)
       (normal (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) fun i => φ i) i v +
         (h3 * (ψ' ^ 2 * q ^ 2)) • (∑ᶠ m, u m - ∑ᶠ m, w m)
-  · have h1 := h.kinetic_eq hA i v
+  · have h1 := h.second_deriv_eq hA i v
     have hd : derivTerm (R := R) (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) φ i v = ∑ᶠ m, u m - ∑ᶠ m, w m := rfl
     rw [hd] at h1
     have e : ψ' ^ 2 * ψ ^ 2 = 1 := by rw [← mul_pow, hψ, one_pow]
@@ -278,8 +258,8 @@ theorem parameter_identity (hψ : ψ' * ψ = 1) (hε : ε' * ε = 1) (hc : ψ * 
 spin three is `J³/(3ψ²)`. -/
 theorem isInsertion_leftEnd_of_isExponential (hψ : ψ' * ψ = 1) (hε : ε' * ε = 1)
     (hc : ψ * ε * (ε - sigma₃ ε₁ ε₂ * ψ) = 1)
-    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
-    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
+    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
+    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
     (h : IsExponential (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) ψ (-ε') s φ) :
     IsInsertion ε₁ ε₂ ψ (leftEnd ε ε' s) (fieldOp φ) := by
   rw [isInsertion_leftEnd_iff]
@@ -294,8 +274,8 @@ theorem isInsertion_leftEnd_of_isExponential (hψ : ψ' * ψ = 1) (hε : ε' * �
 spin three is `J³/(3ψ²)`. -/
 theorem isInsertion_rightEnd_of_isExponential (hψ : ψ' * ψ = 1) (hε : ε' * ε = 1)
     (hc : ψ * ε * (ε - sigma₃ ε₁ ε₂ * ψ) = 1)
-    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
-    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (third R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
+    (hM : ∀ v, modeV ε₁ ε₂ ψ M (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ M) v)
+    (hN : ∀ v, modeV ε₁ ε₂ ψ N (-2) v = (ratThird R * ψ' ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ N) v)
     (h : IsExponential (modeJ ε₁ ε₂ ψ M) (modeJ ε₁ ε₂ ψ N) ψ ε' s φ) :
     IsInsertion ε₁ ε₂ ψ (rightEnd ε ε' s) (fieldOp φ) := by
   rw [isInsertion_rightEnd_iff]

@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.CornerLines
 public import W1Infinity.BRST.LineOperators.CornerPlanePartitions
 
-import W1Infinity.Boxes.CornerQuotients
-
 /-!
 # The algebra `Y_{L,M,N}[Ψ]` for an arbitrary column of the good grading
 
@@ -35,7 +33,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 

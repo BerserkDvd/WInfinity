@@ -41,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
-open W1Infinity.Yangian.AffineYangian
+open VertexAlgebraTools W1Infinity.Yangian.AffineYangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -142,7 +142,7 @@ theorem shiftVertical : ShiftVertical σ₂ σ₃ := by
     push_cast at h
     rwa [show (n : R) + 1 + 1 = (n : R) + 2 by ring] at h
   have c0 := succ_mul_inv_factorial (R := R) n
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (n + 3)) (by omega) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2 * (n + 3)) (by omega) ?_
   rw [show 𝐯 (n + 3) = vert σ₂ σ₃ (n + 2) from rfl, vert, lie_neg, lie_smul, hE] at hr
   rw [show 𝐯 (n + 1) = vert σ₂ σ₃ n from rfl, vert, smul_add, smul_smul, lie_neg, lie_smul]
   simp only [mul_neg, mul_smul_comm]

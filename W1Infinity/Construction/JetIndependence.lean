@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.MultiHeisenberg
+public import VertexAlgebraTools.FreeBosons.Definition
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.Algebra.Polynomial.Roots
@@ -15,6 +15,28 @@ import Mathlib.Tactic.Positivity
 
 /-!
 # Algebraic independence of the jets of elementary symmetric functions
+
+Let `x_{i,r}`, `0 ≤ i < L`, `r ≥ 0`, be variables over `ℚ` with the derivation `T x_{i,r} = (r+1) x_{i,r+1}`, and write
+`x_i` for `x_{i,0}`. The *jets* of a polynomial `q` in `x_0, …, x_{L-1}` are the polynomials `Tʳ q`, `r ≥ 0`.
+
+* `jet_esymm_algIndep`: the jets `Tʳ e_s`, `1 ≤ s ≤ L`, `r ≥ 0`, of the elementary symmetric polynomials `e_s` in the
+  `x_i` are algebraically independent over `ℚ`. In other words, the homomorphism of algebras `jetEsymmHom L` with
+  `x_{s,r} ↦ Tʳ e_{s+1}` is injective.
+
+The proof uses the *jet order* of a polynomial, the largest `r` of a variable `x_{i,r}` in it. `JetLt N p` says that the
+jet order of `p` is less than `N`.
+
+* `T_poly_iter_rename_zero_top`: for `r ≥ 1` the jet `Tʳ q` is `r! ∑ᵢ (∂q/∂x_i) x_{i,r}` plus a polynomial of jet order
+  less than `r`.
+* `lagrange_inv_jacobian`: the matrix of the derivatives `∂e_s/∂x_i` has an inverse over the field of rational functions
+  in the `x_i`. The inverse is found by Lagrange interpolation.
+
+So over this field the jets `T^R e_s` can replace the variables `x_{i,R}`. An algebraic relation between the jets, with
+the largest order `R`, is a polynomial in the `T^R e_s`, and its coefficients are relations of smaller order. The
+theorem follows by induction on `R`. For `R = 0` it is the algebraic independence of the `e_s`.
+
+The base field is `ℚ`. The consequence for free bosons over a commutative `ℚ`-algebra is in
+`W1Infinity.Construction.FixedRank`.
 -/
 
 @[expose] public section
@@ -23,12 +45,14 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section JetAlgIndep
 
-/-- Predicate asserting every variable `(i, r)` occurring in `p` has jet order `r < N`. -/
+/-- The condition that the jet order of the polynomial `p` is less than `N`: all variables `x_{i,r}` that occur in `p`
+have `r < N`. For `N = 0` this means that `p` is constant. -/
 def JetLt {L : ℕ} {R : Type*} [CommSemiring R] (N : ℕ) (p : MvPolynomial (Fin L × ℕ) R) : Prop :=
   ∀ v ∈ p.vars, v.2 < N
 
@@ -118,25 +142,25 @@ private theorem JetLt_X_pow {L N : ℕ} (a : Fin L × ℕ) (ha : a.2 < N) (n : �
   | succ n ih => rw [pow_succ]; exact JetLt_mul ih (JetLt_X a.1 ha)
 
 private theorem JetLt_T_poly_X_pow {L N : ℕ} (a : Fin L × ℕ) (ha : a.2 < N) (n : ℕ) :
-    JetLt (N + 1) (MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L
+    JetLt (N + 1) (FreeBosons.T_poly (𝕜 := ℚ) L
       ((MvPolynomial.X a : MvPolynomial (Fin L × ℕ) ℚ) ^ n)) := by
   induction n with
-  | zero => simp [MultiHeisenbergVOA.T_poly_one, JetLt_zero]
+  | zero => simp [FreeBosons.T_poly_one, JetLt_zero]
   | succ n ihn =>
-    rw [pow_succ, MultiHeisenbergVOA.T_poly_mul]
+    rw [pow_succ, FreeBosons.T_poly_mul]
     refine JetLt_add (JetLt_mul ihn (JetLt_X a.1 (by omega))) ?_
     rcases a with ⟨i, r⟩
-    rw [MultiHeisenbergVOA.T_poly_X]
+    rw [FreeBosons.T_poly_X]
     exact JetLt_mul (JetLt_X_pow (i, r) (by omega) n) (JetLt_smul _ (JetLt_X i (by omega)))
 
 private theorem JetLt_T_poly_monomial {L N : ℕ} (μ : (Fin L × ℕ) →₀ ℕ) (c : ℚ)
     (hμ : ∀ x ∈ μ.support, x.2 < N) :
-    JetLt (N + 1) (MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L (MvPolynomial.monomial μ c)) := by
+    JetLt (N + 1) (FreeBosons.T_poly (𝕜 := ℚ) L (MvPolynomial.monomial μ c)) := by
   revert c
   induction μ using Finsupp.induction with
   | zero =>
     intro c
-    rw [MvPolynomial.monomial_zero', MultiHeisenbergVOA.T_poly_C]
+    rw [MvPolynomial.monomial_zero', FreeBosons.T_poly_C]
     exact JetLt_zero _
   | single_add a k ν ha hk ih =>
     intro c
@@ -150,7 +174,7 @@ private theorem JetLt_T_poly_monomial {L N : ℕ} (μ : (Fin L × ℕ) →₀ �
     have hsplit : MvPolynomial.monomial (Finsupp.single a k + ν) c =
         (MvPolynomial.X a) ^ k * MvPolynomial.monomial ν c := by
       rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial, one_mul]
-    rw [hsplit, MultiHeisenbergVOA.T_poly_mul]
+    rw [hsplit, FreeBosons.T_poly_mul]
     have hmon_jet : JetLt (N + 1) (MvPolynomial.monomial ν c) := by
       intro v hv
       rcases (MvPolynomial.mem_vars_iff_mem_support v).mp hv with ⟨w, hw, hvw⟩
@@ -164,27 +188,29 @@ private theorem JetLt_T_poly_monomial {L N : ℕ} (μ : (Fin L × ℕ) →₀ �
     exact JetLt_add (JetLt_mul (JetLt_T_poly_X_pow a ha_lt k) hmon_jet)
       (JetLt_mul (JetLt_X_pow a (by omega) k) (ih hν_lt c))
 
+/-- The derivation `T` with `T x_{i,r} = (r+1) x_{i,r+1}` raises the jet order at most by one: if all variables
+`x_{i,r}` in `p` have `r < N`, then all variables `x_{i,r}` in `T p` have `r < N + 1`. -/
 theorem JetLt_T_poly {L : ℕ} {N : ℕ} {p : MvPolynomial (Fin L × ℕ) ℚ} (hp : JetLt N p) :
-    JetLt (N + 1) (MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L p) := by
+    JetLt (N + 1) (FreeBosons.T_poly (𝕜 := ℚ) L p) := by
   classical
   rw [p.as_sum, map_sum]
   refine JetLt_sum p.support _ fun m hm =>
     JetLt_T_poly_monomial m (p.coeff m) fun x hx =>
       hp x ((MvPolynomial.mem_vars_iff_mem_support x).mpr ⟨m, hm, hx⟩)
 
-/-- First derivative of a jet-order-0 polynomial `rename (·, 0) q`:
-$T_{\mathrm{poly}}(q(X_{\bullet, 0})) = \sum_{i : \mathrm{Fin}\,L} (\partial_i q)(X_{\bullet, 0}) \, X_{(i, 1)}$. -/
+/-- The first jet of a polynomial `q` in the variables `x_i = x_{i,0}` over `ℚ`: `T q = ∑ᵢ (∂q/∂x_i) x_{i,1}`, where `T`
+is the derivation with `T x_{i,r} = (r+1) x_{i,r+1}`. -/
 theorem T_poly_rename_zero {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
-    MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) =
+    FreeBosons.T_poly (𝕜 := ℚ) L (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) =
       ∑ i : Fin L, MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q) *
         MvPolynomial.X (i, 1) := by
   induction q using MvPolynomial.induction_on with
-  | C a => simp [MultiHeisenbergVOA.T_poly_C]
+  | C a => simp [FreeBosons.T_poly_C]
   | add f g hf hg =>
     simp only [map_add, hf, hg, add_mul, Finset.sum_add_distrib]
   | mul_X f k hf =>
-    simp only [map_mul, MvPolynomial.rename_X, MultiHeisenbergVOA.T_poly_mul,
-      MultiHeisenbergVOA.T_poly_X, hf, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X,
+    simp only [map_mul, MvPolynomial.rename_X, FreeBosons.T_poly_mul,
+      FreeBosons.T_poly_X, hf, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X,
       Pi.single_apply, map_add, Finset.sum_mul, add_mul, Finset.sum_add_distrib]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => by ring
@@ -194,14 +220,16 @@ theorem T_poly_rename_zero {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
         rw [ite_eq_right (Ne.symm hik), map_zero, mul_zero, zero_mul]
       · intro hk; exact absurd (Finset.mem_univ k) hk
 
-/-- **Top Jet-Order Decomposition of `T_poly^r (rename (·, 0) q)`** for all `r ≥ 1`:
-$$T_{\mathrm{poly}}^r\bigl(q(X_{\bullet, 0})\bigr) =
-  r! \sum_{i : \mathrm{Fin}\,L} (\partial_i q)(X_{\bullet, 0})\, X_{(i, r)} + g$$
-where `JetLt r g` (all variables in `g` have jet order `< r`). -/
+/-- The variables of the highest order in the jets of a polynomial `q` in the variables `x_i = x_{i,0}` over `ℚ`. Let
+`T` be the derivation with `T x_{i,r} = (r+1) x_{i,r+1}`. For every `r ≥ 1`
+
+`Tʳ q = r! ∑ᵢ (∂q/∂x_i) x_{i,r} + g`,
+
+where the polynomial `g` contains only variables `x_{i,k}` with `k < r`. -/
 theorem T_poly_iter_rename_zero_top {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
     ∀ r : ℕ, 1 ≤ r →
       ∃ g : MvPolynomial (Fin L × ℕ) ℚ, JetLt r g ∧
-        ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r])
+        ((FreeBosons.T_poly (𝕜 := ℚ) L)^[r])
           (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) =
         (r.factorial : ℚ) • (∑ i : Fin L,
           MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q) *
@@ -218,10 +246,10 @@ theorem T_poly_iter_rename_zero_top {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
       obtain ⟨g, hg_jet, hg_eq⟩ := ih (by omega)
       let g' : MvPolynomial (Fin L × ℕ) ℚ :=
         ((r'' + 1).factorial : ℚ) • (∑ i : Fin L,
-          MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L
+          FreeBosons.T_poly (𝕜 := ℚ) L
             (MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q)) *
             MvPolynomial.X (i, r'' + 1)) +
-        MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L g
+        FreeBosons.T_poly (𝕜 := ℚ) L g
       have hg'_jet : JetLt (r'' + 2) g' := by
         refine JetLt_add (JetLt_smul _ (JetLt_sum Finset.univ _ fun i _ => ?_))
           (JetLt_T_poly hg_jet)
@@ -230,17 +258,17 @@ theorem T_poly_iter_rename_zero_top {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
       refine ⟨g', hg'_jet, ?_⟩
       rw [Function.iterate_succ_apply', hg_eq, map_add, map_smul, map_sum]
       have hterm : ∀ i : Fin L,
-          MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L
+          FreeBosons.T_poly (𝕜 := ℚ) L
             (MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q) *
               MvPolynomial.X (i, r'' + 1)) =
-          MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L
+          FreeBosons.T_poly (𝕜 := ℚ) L
             (MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q)) *
               MvPolynomial.X (i, r'' + 1) +
           ((r'' + 2 : ℕ) : ℚ) •
             (MvPolynomial.rename (fun j : Fin L => (j, 0)) (MvPolynomial.pderiv i q) *
               MvPolynomial.X (i, r'' + 2)) := by
         intro i
-        rw [MultiHeisenbergVOA.T_poly_mul, MultiHeisenbergVOA.T_poly_X, mul_smul_comm]
+        rw [FreeBosons.T_poly_mul, FreeBosons.T_poly_X, mul_smul_comm]
       simp_rw [hterm, Finset.sum_add_distrib, ← Finset.smul_sum, smul_add, smul_smul]
       have hfac : ((r'' + 1).factorial : ℚ) * ((r'' + 2 : ℕ) : ℚ) =
           ((r'' + 1 + 1).factorial : ℚ) := by
@@ -248,8 +276,9 @@ theorem T_poly_iter_rename_zero_top {L : ℕ} (q : MvPolynomial (Fin L) ℚ) :
       rw [hfac]
       dsimp only [g']; abel
 
-/-- Explicit formula for `pderiv i (esymm (Fin L) ℚ (s + 1))`:
-sum of products of `s` distinct variables chosen from `univ.erase i`. -/
+/-- The partial derivative of the elementary symmetric polynomial `e_{s+1}` in `x_0, …, x_{L-1}` with respect to `x_i`
+is the elementary symmetric polynomial `e_s` in the other variables, that is, the sum of all products of `s`
+different variables among them. -/
 theorem pderiv_esymm_eq {L : ℕ} (i : Fin L) (s : ℕ) :
     MvPolynomial.pderiv i (MvPolynomial.esymm (Fin L) ℚ (s + 1)) =
       ∑ t ∈ (Finset.univ.erase i).powersetCard s, ∏ k ∈ t, MvPolynomial.X k := by
@@ -287,8 +316,9 @@ theorem pderiv_esymm_eq {L : ℕ} (i : Fin L) (s : ℕ) :
         Finset.notMem_erase i t (vars_prod_X_subset (t.erase i) hv)
     rw [hzero, mul_zero, add_zero]
 
-/-- Coefficient of $X^{|S| - j}$ in $\prod_{k \in S} (X + f(k))$ equals the $j$-th elementary
-symmetric sum $\sum_{t \in \mathcal{P}_j(S)} \prod_{k \in t} f(k)$. -/
+/-- The coefficients of a product of linear polynomials over a commutative ring. Let `S` be a finite set and `f(k)` an
+element of the ring for every `k ∈ S`. For `j ≤ |S|` the coefficient of `X^{|S|-j}` in `∏_{k ∈ S} (X + f(k))` is the
+`j`-th elementary symmetric polynomial in the elements `f(k)`. -/
 theorem coeff_prod_X_add_C {ι R : Type*} [CommRing R] [DecidableEq ι]
     (S : Finset ι) (f : ι → R) :
     ∀ j ≤ S.card,
@@ -369,10 +399,9 @@ theorem coeff_prod_X_add_C {ι R : Type*} [CommRing R] [DecidableEq ι]
           rw [Finset.mem_powersetCard] at ht
           rw [Finset.prod_insert (fun h => ha (ht.1 h))]
 
-/-- **Lagrange Inversion of the Elementary-Symmetric Jacobian Matrix** in
-`K := FractionRing (MvPolynomial (Fin L) ℚ)`:
-there exists an explicit matrix `invJ : Fin L → Fin L → K` such that
-$\sum_{i : \mathrm{Fin}\,L} (\partial_i e_{s+1}) \cdot \mathrm{invJ}_{i, m} = \delta_{s, m}$. -/
+/-- The matrix of the partial derivatives `∂e_{s+1}/∂x_i`, `0 ≤ s, i < L`, of the elementary symmetric polynomials in
+`x_0, …, x_{L-1}` has an inverse over the field of the rational functions in these variables over `ℚ`: there is a
+matrix `N` with `∑ᵢ (∂e_{s+1}/∂x_i) N_{i,m} = δ_{s,m}`. The proof finds it by Lagrange interpolation. -/
 theorem lagrange_inv_jacobian (L : ℕ) :
     ∃ invJ : Fin L → Fin L → FractionRing (MvPolynomial (Fin L) ℚ),
       ∀ s m : Fin L,
@@ -475,15 +504,19 @@ theorem lagrange_inv_jacobian (L : ℕ) :
   · rw [ite_eq_left hsm, ite_eq_left (hiff.mpr hsm)]
   · rw [ite_eq_right hsm, ite_eq_right (fun h => hsm (hiff.mp h))]
 
-/-- The `ℚ`-algebra homomorphism sending `X (s, r) ↦ T_poly^r (esymm (Fin L) ℚ (s + 1))`. -/
+/-- The homomorphism of `ℚ`-algebras from the polynomials in the variables `x_{s,r}`, `0 ≤ s < L`, `r ≥ 0`, to
+polynomials in the same variables that takes `x_{s,r}` to the jet `Tʳ e_{s+1}`. Here `e_{s+1}` is the elementary
+symmetric polynomial in `x_{0,0}, …, x_{L-1,0}`, and `T` is the derivation with `T x_{i,r} = (r+1) x_{i,r+1}`. -/
 def jetEsymmHom (L : ℕ) : MvPolynomial (Fin L × ℕ) ℚ →ₐ[ℚ] MvPolynomial (Fin L × ℕ) ℚ :=
   MvPolynomial.aeval fun p : Fin L × ℕ =>
-    ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[p.2])
+    ((FreeBosons.T_poly (𝕜 := ℚ) L)^[p.2])
       (MvPolynomial.rename (fun i : Fin L => (i, 0))
         (MvPolynomial.esymm (Fin L) ℚ (p.1.1 + 1)))
 
-/-- **Algebraic Independence of Jet-Space Elementary Symmetric Polynomials**
-$\{T_{\mathrm{poly}}^r e_{s+1}(X_{\bullet, 0}) : 0 \le s < L,\; r \in \mathbb{N}\}$ over `ℚ`. -/
+/-- **Algebraic independence of the jets.** Let `e_1, …, e_L` be the elementary symmetric polynomials in the variables
+`x_{0,0}, …, x_{L-1,0}`, and let `T` be the derivation with `T x_{i,r} = (r+1) x_{i,r+1}`. The jets `Tʳ e_s`,
+`1 ≤ s ≤ L`, `r ≥ 0`, are algebraically independent over `ℚ`. In other words, the homomorphism `jetEsymmHom L` is
+injective. -/
 theorem jet_esymm_algIndep (L : ℕ) : Function.Injective (jetEsymmHom L) := by
   have hker : ∀ (R : ℕ) (Q : MvPolynomial (Fin L × ℕ) ℚ),
       JetLt R Q → jetEsymmHom L Q = 0 → Q = 0 := by
@@ -799,7 +832,7 @@ theorem jet_esymm_algIndep (L : ℕ) : Function.Injective (jetEsymmHom L) := by
                   simp only [jetEsymmHom, MvPolynomial.aeval_X]
                   have hr : r < R := by omega
                   have hstep : ∀ k, JetLt (k + 1)
-                      (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[k])
+                      (((FreeBosons.T_poly (𝕜 := ℚ) L)^[k])
                         (MvPolynomial.rename (fun i : Fin L => (i, 0))
                           (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1)))) := by
                     intro k; induction k with

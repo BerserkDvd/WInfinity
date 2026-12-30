@@ -1,10 +1,7 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Finprod
 public import W1Infinity.Boxes.Slices
 
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 
 /-!
@@ -51,7 +48,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Finset
+open VertexAlgebraTools Finset
 
 variable {l m : YoungDiagram}
 

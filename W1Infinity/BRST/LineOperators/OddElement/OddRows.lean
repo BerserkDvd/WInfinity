@@ -1,8 +1,8 @@
 module
 
 public import W1Infinity.BRST.Hook.Hat
-public import W1Infinity.BRST.LineOperators.OddElement.OddHomotopy
-public import W1Infinity.BRST.Weyl.Sublists
+public import VertexAlgebraTools.LeadingTerms.GeneratorHomotopies
+public import VertexAlgebraTools.WeylModules.Sublists
 
 /-!
 # Additional pairs of an even and an odd index
@@ -30,8 +30,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 /-! ### The indices -/
 
@@ -294,8 +294,8 @@ theorem extOPE_isSublist :
       (gl K (rowParity (n := n) (pairsParity (T := T) p))).f (negMap q x).1 i.1 (posMap q a).1 = 0 := fun x a => by
     constructor
     · intro i
-      refine (Cohomology.GlSuper.glBracket_apply K _ _ _ _).symm.trans
-        (Eq.trans ?_ (Cohomology.GlSuper.glBracket_apply K _ _ _ _))
+      refine (GeneralLinear.glBracket_apply K _ _ _ _).symm.trans
+        (Eq.trans ?_ (GeneralLinear.glBracket_apply K _ _ _ _))
       change glBracket _ (oldRow x.1.1, oldRow x.1.2) (oldRow i.1.1, oldRow i.1.2)
         (oldRow a.1.1, oldRow a.1.2) = _
       rw [glBracket_oldRow]
@@ -305,7 +305,7 @@ theorem extOPE_isSublist :
     · intro i hi
       by_contra h0
       have h1 : (posMap q a).1 ∈ (glBracket (R := K) (rowParity (n := n) (pairsParity p)) (negMap q x).1 i.1).support :=
-        Finsupp.mem_support_iff.mpr ((Cohomology.GlSuper.glBracket_apply K _ _ _ _).trans_ne h0)
+        Finsupp.mem_support_iff.mpr ((GeneralLinear.glBracket_apply K _ _ _ _).trans_ne h0)
       refine hi (mem_range_posMap.mpr ?_)
       rcases mem_support_glBracket h1 with ⟨h2, h3⟩ | ⟨h2, h3⟩
       · have h4 := (Prod.ext_iff.mp h3).2

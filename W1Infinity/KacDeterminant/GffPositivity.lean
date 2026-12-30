@@ -4,6 +4,8 @@ public import W1Infinity.NullVectors
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Algebra.Order.Star.Rat
 
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -50,7 +52,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Fock Matrix
+open VertexAlgebraTools W1Infinity.Fock Matrix
 
 /-! ### The kernel and the matrix -/
 

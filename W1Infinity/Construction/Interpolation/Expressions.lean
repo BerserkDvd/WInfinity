@@ -10,6 +10,31 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Ordered sums for products of Miura monomials
+
+The Miura fields of `L` free bosons of level `α + 1` are sums over increasing tuples of bosons. This file describes such
+sums by finite data that do not depend on `L`. A *term* (`PolyOrdTerm`) consists of a number `k`, of `k` monomials
+`μ_a ≠ 1` in the modes of one boson, its *shapes*, and of a polynomial `P` with rational coefficients. Its value
+(`evalTerm`) is
+
+`∑_{0 ≤ i_0 < ⋯ < i_{k-1} < L} P(α, L, i_0, …, i_{k-1}) ∏_a μ_a(J_{i_a})`,
+
+for every rational number `α` and every natural number `L`. An *ordered-index expression* (`PolyOrdExpr`), below called
+expression, is a finite list of terms, and its value `evalExpr E α L` is the sum of their values.
+
+* `evalExpr_prodExpr`: for every integer `n` the product `u₍ₙ₎v` of the values of two expressions is the value of an
+  expression (`prodExpr`), which is the same for all `α` and `L`. The translation `T` has the same property
+  (`evalExpr_T_expr`).
+* `evalExpr_miuraUExpr`, `evalExpr_pbwExpr`: every Miura field and every Miura monomial is the value of an expression.
+* `embedShape_eq_iff`: a product `∏_a μ_a(J_{i_a})` with increasing indices and shapes different from `1` determines its
+  indices and its shapes. So the coefficients of the value of an expression can be read off.
+
+For the product of two terms, two increasing tuples with `k₁` and `k₂` entries are merged to one in all possible ways,
+where entries may coincide (`sum_prod_orderedTuples`). The product of the two monomials is then computed in the
+`k ≤ k₁ + k₂` bosons that occur. A boson that does not occur in the result is summed out by Faulhaber's formula
+(`contractTerm`).
+
+That the structure constants are polynomials in `α` and `L` is derived in
+`W1Infinity.Construction.Interpolation.Coordinates`.
 -/
 
 @[expose] public section
@@ -18,8 +43,9 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section PolyOrdSection
 
@@ -78,12 +104,15 @@ private theorem list_map_toList_sum {α M : Type*} [AddCommMonoid M] (s : Finset
     (s.toList.map F).sum = ∑ x ∈ s, F x := by
   rw [Finset.sum_eq_multiset_sum, ← Finset.coe_toList s, Multiset.map_coe, Multiset.sum_coe]
 
-/-- Embed a tuple of single-boson mode exponents `shape : Fin k → (ℕ →₀ ℕ)` into
-`MultiHeisenbergVOA` monomial exponents `(Fin L × ℕ) →₀ ℕ` along `f : Fin k → Fin L`. -/
+/-- The monomial `∏_a μ_a(J_{f(a)})` in the creation modes of `L` bosons, for a tuple `f(0), …, f(k-1)` of bosons and
+monomials `μ_0, …, μ_{k-1}` in the creation modes `J₍₋₁₋ᵣ₎`, `r ≥ 0`, of one boson, called shapes. In Lean all
+monomials are given by their exponents. -/
 def embedShape {k L : ℕ} (f : Fin k → Fin L) (shape : Fin k → (ℕ →₀ ℕ)) :
     (Fin L × ℕ) →₀ ℕ :=
   ∑ a : Fin k, (shape a).mapDomain (fun r => (f a, r))
 
+/-- If the bosons `f(0), …, f(k-1)` are different, the mode with the index `-1 - r` of the boson `f(a)` has the same
+exponent in the monomial `∏_a μ_a(J_{f(a)})` as the mode with the index `-1 - r` in the shape `μ_a`. -/
 theorem embedShape_apply_of_inj {k L : ℕ} {f : Fin k → Fin L} (hf : Function.Injective f)
     (shape : Fin k → (ℕ →₀ ℕ)) (a : Fin k) (r : ℕ) :
     embedShape f shape (f a, r) = shape a r := by
@@ -98,6 +127,7 @@ theorem embedShape_apply_of_inj {k L : ℕ} {f : Fin k → Fin L} (hf : Function
     exact hba (hf (Prod.mk.inj hs).1)
   · intro h; exact absurd (Finset.mem_univ a) h
 
+/-- The modes of a boson that is not one of the `f(a)` do not occur in the monomial `∏_a μ_a(J_{f(a)})`. -/
 theorem embedShape_apply_of_notMem {k L : ℕ} (f : Fin k → Fin L)
     (shape : Fin k → (ℕ →₀ ℕ)) {i : Fin L} (hi : ∀ a : Fin k, f a ≠ i) (r : ℕ) :
     embedShape f shape (i, r) = 0 := by
@@ -109,6 +139,8 @@ theorem embedShape_apply_of_notMem {k L : ℕ} (f : Fin k → Fin L)
   rcases Finset.mem_image.mp hmem with ⟨s, _, hs⟩
   exact hi a (Prod.mk.inj hs).1
 
+/-- Two maps of the bosons can be carried out one after the other: the monomial `∏_a μ_a(J_{f(g(a))})` arises from
+`∏_a μ_a(J_{g(a)})` if every boson `b` is replaced by `f(b)`. -/
 theorem embedShape_comp {k₁ k₂ L : ℕ} (f : Fin k₂ → Fin L) (g : Fin k₁ → Fin k₂)
     (shape : Fin k₁ → (ℕ →₀ ℕ)) :
     embedShape (f ∘ g) shape =
@@ -118,6 +150,8 @@ theorem embedShape_comp {k₁ k₂ L : ℕ} (f : Fin k₂ → Fin L) (g : Fin k�
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [← Finsupp.mapDomain_comp]; rfl
 
+/-- A shape that is equal to `1` can be removed from the monomial `∏_a μ_a(J_{f(a)})`, together with the corresponding
+boson. -/
 theorem embedShape_erase_zero {k L : ℕ} (f : Fin (k + 1) → Fin L) (r : Fin (k + 1))
     {shape : Fin (k + 1) → (ℕ →₀ ℕ)} (h0 : shape r = 0) :
     embedShape f shape = embedShape (f ∘ r.succAbove) (shape ∘ r.succAbove) := by
@@ -125,10 +159,12 @@ theorem embedShape_erase_zero {k L : ℕ} (f : Fin (k + 1) → Fin L) (r : Fin (
   rw [Fin.sum_univ_succAbove _ r, h0, Finsupp.mapDomain_zero, zero_add]
   rfl
 
-/-- Active boson index set of a multi-boson monomial `m : (Fin L × ℕ) →₀ ℕ`. -/
+/-- The set of the bosons that occur in a monomial in the modes of `L` bosons. -/
 def activeBosons {L : ℕ} (m : (Fin L × ℕ) →₀ ℕ) : Finset (Fin L) :=
   m.support.image Prod.fst
 
+/-- If the bosons `f(a)` are different and no shape `μ_a` is equal to `1`, the bosons that occur in the monomial
+`∏_a μ_a(J_{f(a)})` are the `f(a)`. -/
 theorem activeBosons_embedShape {k L : ℕ} {f : Fin k → Fin L} (hf : Function.Injective f)
     {shape : Fin k → (ℕ →₀ ℕ)} (hne : ∀ a, shape a ≠ 0) :
     activeBosons (embedShape f shape) = Finset.univ.image f := by
@@ -145,9 +181,9 @@ theorem activeBosons_embedShape {k L : ℕ} {f : Fin k → Fin L} (hf : Function
     rw [embedShape_apply_of_inj hf shape a r]
     exact Finsupp.mem_support_iff.mp hr
 
-/-- **Uniqueness of Strictly Ordered Nonzero Boson Shapes**:
-two strictly ordered tuples with all single-boson shapes nonzero produce the same monomial iff
-they have the same length, the same tuple `f`, and the same `shape`. -/
+/-- A monomial `∏_a μ_a(J_{f(a)})` with an increasing tuple `f` of bosons and shapes `μ_a ≠ 1` determines the tuple and
+the shapes. In other words, two monomials of this form are equal if and only if they have the same number `k` of
+bosons, the same tuple and the same shapes. -/
 theorem embedShape_eq_iff {k₁ k₂ L : ℕ} {f₁ : Fin k₁ → Fin L} {f₂ : Fin k₂ → Fin L}
     (hf₁ : StrictMono f₁) (hf₂ : StrictMono f₂)
     {s₁ : Fin k₁ → (ℕ →₀ ℕ)} {s₂ : Fin k₂ → (ℕ →₀ ℕ)}
@@ -177,26 +213,34 @@ theorem embedShape_eq_iff {k₁ k₂ L : ℕ} {f₁ : Fin k₁ → Fin L} {f₂ 
     have hs' : s₁ = s₂ := funext hs
     rw [hf', hs']
 
-/-- A single ordered-index polynomial boson term:
-$$\sum_{0 \le i_0 < \dots < i_{k-1} < L} P(\alpha, L, i_0, \dots, i_{k-1})
-  \prod_{a=0}^{k-1} X_{(i_a, \bullet)}^{\mu_a}$$
-with all single-boson mode exponents `shape a ≠ 0`. -/
+/-- A term consists of a number `k`, of `k` monomials `μ_a ≠ 1` in the modes of one boson, its shapes (`shape`), and of
+a polynomial `P` with rational coefficients in the variables `α`, `L`, `i_0, …, i_{k-1}` (`weight`). It stands for
+the sums
+
+`∑_{0 ≤ i_0 < ⋯ < i_{k-1} < L} P(α, L, i_0, …, i_{k-1}) ∏_a μ_a(J_{i_a})`
+
+in `L` free bosons, for all natural numbers `L` (`evalTerm`). In Lean the shapes are given by their exponents, and
+`shape_ne` says that no shape is equal to `1`. -/
 structure PolyOrdTerm where
   k : ℕ
   shape : Fin k → (ℕ →₀ ℕ)
   shape_ne : ∀ a, shape a ≠ 0
   weight : MvPolynomial (Fin (2 + k)) ℚ
 
-/-- A finite formal sum of `PolyOrdTerm`s. -/
+/-- An ordered-index expression, or expression for short: a finite list of terms (`PolyOrdTerm`). It stands for the sum
+of the terms (`evalExpr`). -/
 abbrev PolyOrdExpr : Type := List PolyOrdTerm
 
-/-- Concrete evaluation of a `PolyOrdTerm` in `MultiHeisenbergVOA ℚ L (α + 1)`. -/
-def evalTerm (t : PolyOrdTerm) (α : ℚ) (L : ℕ) : MultiHeisenbergVOA ℚ L (α + 1) :=
+/-- The value of a term for a rational number `α` and a natural number `L`, a state of `L` free bosons of level `α + 1`
+over `ℚ`. It is the sum of `P(α, L, i_0, …, i_{k-1}) ∏_a μ_a(J_{i_a})` over all `0 ≤ i_0 < ⋯ < i_{k-1} < L`, where
+the `μ_a` are the shapes of the term, and `P` is its polynomial. -/
+def evalTerm (t : PolyOrdTerm) (α : ℚ) (L : ℕ) : FreeBosons ℚ L (α + 1) :=
   ⟨∑ f ∈ OrderedTuples t.k L,
     MvPolynomial.monomial (embedShape f t.shape) (evalWeight t.weight α f)⟩
 
-/-- Concrete evaluation of a `PolyOrdExpr` in `MultiHeisenbergVOA ℚ L (α + 1)`. -/
-def evalExpr (E : PolyOrdExpr) (α : ℚ) (L : ℕ) : MultiHeisenbergVOA ℚ L (α + 1) :=
+/-- The value of an expression for a rational number `α` and a natural number `L`, a state of `L` free bosons of level
+`α + 1` over `ℚ`: the sum of the values of its terms (`evalTerm`). -/
+def evalExpr (E : PolyOrdExpr) (α : ℚ) (L : ℕ) : FreeBosons ℚ L (α + 1) :=
   (E.map fun t => evalTerm t α L).sum
 
 @[simp] theorem evalExpr_nil (α : ℚ) (L : ℕ) : evalExpr [] α L = 0 := rfl
@@ -214,8 +258,9 @@ theorem evalExpr_flatMap {ι : Type*} (l : List ι) (F : ι → PolyOrdExpr) (α
   | nil => rfl
   | cons a t ih => rw [List.flatMap_cons, evalExpr_append, List.map_cons, List.sum_cons, ih]
 
-/-- Recursively eliminate all indices `a` where `shape a = 0` via `eliminateIdx`, returning a valid
-`PolyOrdTerm` with all shapes nonzero. -/
+/-- The term for `k` monomials in the modes of one boson, some of which can be equal to `1`, and a polynomial `P` in
+`α`, `L` and `k` indices. If one of the monomials is `1`, the corresponding boson does not occur, and the sum over
+its index is carried out in the polynomial (`eliminateIdx`). This is repeated until no monomial is equal to `1`. -/
 def contractTerm : (k : ℕ) → (Fin k → (ℕ →₀ ℕ)) → MvPolynomial (Fin (2 + k)) ℚ → PolyOrdTerm
   | 0, shape, weight => ⟨0, shape, fun a => Fin.elim0 a, weight⟩
   | k + 1, shape, weight => by
@@ -228,7 +273,9 @@ def contractTerm : (k : ℕ) → (Fin k → (ℕ →₀ ℕ)) → MvPolynomial (
       let r : Fin (k + 1) := Classical.choose hex
       contractTerm k (shape ∘ r.succAbove) (eliminateIdx r weight)
 
-/-- Exact evaluation of `contractTerm`: eliminating zero-shape indices preserves the ordered sum. -/
+/-- The value of the term `contractTerm k shape weight` is the sum of `P(α, L, i_0, …, i_{k-1}) ∏_a μ_a(J_{i_a})` over
+all `0 ≤ i_0 < ⋯ < i_{k-1} < L`, where the `μ_a` are the given monomials (`shape`), some of which can be `1`, and
+`P` is the given polynomial (`weight`). -/
 theorem evalTerm_contractTerm :
     ∀ (k : ℕ) (shape : Fin k → (ℕ →₀ ℕ)) (weight : MvPolynomial (Fin (2 + k)) ℚ) (α : ℚ) (L : ℕ),
       evalTerm (contractTerm k shape weight) α L =
@@ -245,7 +292,7 @@ theorem evalTerm_contractTerm :
       let r : Fin (k + 1) := Classical.choose hex
       have hr0 : shape r = 0 := Classical.choose_spec hex
       rw [evalTerm_contractTerm k (shape ∘ r.succAbove) (eliminateIdx r weight) α L]
-      apply MultiHeisenbergVOA.ext
+      apply FreeBosons.ext
       change ∑ g ∈ OrderedTuples k L,
           MvPolynomial.monomial (embedShape g (shape ∘ r.succAbove)) (evalWeight (eliminateIdx r weight) α g) =
         ∑ f ∈ OrderedTuples (k + 1) L,
@@ -259,11 +306,14 @@ theorem evalTerm_contractTerm :
       have hfg : f ∘ r.succAbove = g := (Finset.mem_filter.mp hf).2
       rw [embedShape_erase_zero f r hr0, hfg]
 
-/-- Extract the per-boson shape `Fin k → (ℕ →₀ ℕ)` from a multi-boson monomial `ν : (Fin k × ℕ) →₀ ℕ`. -/
+/-- The parts of a monomial in the modes of `k` bosons that belong to the single bosons, each as a monomial in the modes
+of one boson. -/
 def shapeOfMono {k : ℕ} (ν : (Fin k × ℕ) →₀ ℕ) : Fin k → (ℕ →₀ ℕ) :=
   fun a => Finsupp.comapDomain (fun r : ℕ => (a, r)) ν
     (fun _ _ _ _ h => (Prod.mk.inj h).2)
 
+/-- If the parts of a monomial in the modes of `k` bosons are inserted for the bosons `f(0), …, f(k-1)`, the result is
+the monomial in which every boson `a` is replaced by `f(a)`. -/
 theorem embedShape_shapeOfMono {k L : ℕ} (f : Fin k → Fin L) (ν : (Fin k × ℕ) →₀ ℕ) :
     embedShape f (shapeOfMono ν) = ν.mapDomain (fun p : Fin k × ℕ => (f p.1, p.2)) := by
   have hid : embedShape (id : Fin k → Fin k) (shapeOfMono ν) = ν := by
@@ -275,63 +325,68 @@ theorem embedShape_shapeOfMono {k L : ℕ} (f : Fin k → Fin L) (ν : (Fin k ×
   rw [hid] at hcomp
   exact hcomp
 
-/-- Vacuum expression `vacExpr`. -/
+/-- The expression with the value `|0⟩`: one term with `k = 0` and the polynomial `1`. -/
 def vacExpr : PolyOrdExpr :=
   [⟨0, Fin.elim0, fun a => Fin.elim0 a, 1⟩]
 
+/-- The value of the expression `vacExpr` is the vacuum, for all `α` and `L`. -/
 theorem evalExpr_vacExpr (α : ℚ) (L : ℕ) :
-    evalExpr vacExpr α L = MultiHeisenbergVOA.vac := by
+    evalExpr vacExpr α L = FreeBosons.vac := by
   unfold evalExpr vacExpr evalTerm
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   have hord : OrderedTuples 0 L = {Fin.elim0} := by
     ext f; simp only [mem_OrderedTuples, Finset.mem_singleton]
     exact ⟨fun _ => funext fun a => Fin.elim0 a, fun h => h ▸ fun a => Fin.elim0 a⟩
   rw [hord, Finset.sum_singleton]
-  simp [embedShape, evalWeight, MultiHeisenbergVOA.vac_val]
+  simp [embedShape, evalWeight, FreeBosons.vac_val]
 
-/-- Translation derivation `T_term` on a single `PolyOrdTerm`. -/
+/-- The expression for the translation of a term. The derivation `T` is applied to the product of the shapes, a monomial
+in the modes of `k` bosons, and every monomial of the result gives one term. The value of the expression is `T` of
+the value of the term (`evalExpr_T_term`). -/
 def T_term (t : PolyOrdTerm) : PolyOrdExpr :=
   let P : MvPolynomial (Fin t.k × ℕ) ℚ :=
-    MultiHeisenbergVOA.T_poly (𝕜 := ℚ) t.k (MvPolynomial.monomial (embedShape id t.shape) 1)
+    FreeBosons.T_poly (𝕜 := ℚ) t.k (MvPolynomial.monomial (embedShape id t.shape) 1)
   P.support.toList.map fun ν =>
     contractTerm t.k (shapeOfMono ν) ((P.coeff ν) • t.weight)
 
-/-- Translation derivation `T_expr` on a `PolyOrdExpr`. -/
+/-- The expression for the translation of an expression, the list of the translations of its terms (`T_term`). -/
 def T_expr (E : PolyOrdExpr) : PolyOrdExpr :=
   E.flatMap T_term
 
+/-- The value of the expression `T_term t` is `T` of the value of the term `t`, for every rational number `α` and every
+natural number `L`. -/
 theorem evalExpr_T_term (t : PolyOrdTerm) (α : ℚ) (L : ℕ) :
-    evalExpr (T_term t) α L = MultiHeisenbergVOA.T (evalTerm t α L) := by
+    evalExpr (T_term t) α L = FreeBosons.T (evalTerm t α L) := by
   unfold T_term evalExpr
   rw [List.map_map]
   set P : MvPolynomial (Fin t.k × ℕ) ℚ :=
-    MultiHeisenbergVOA.T_poly (𝕜 := ℚ) t.k (MvPolynomial.monomial (embedShape id t.shape) 1)
+    FreeBosons.T_poly (𝕜 := ℚ) t.k (MvPolynomial.monomial (embedShape id t.shape) 1)
   rw [list_map_toList_sum]
   dsimp only [Function.comp_apply]
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   have hsum_val : (∑ ν ∈ P.support, evalTerm (contractTerm t.k (shapeOfMono ν) (P.coeff ν • t.weight)) α L).val =
       ∑ ν ∈ P.support, (evalTerm (contractTerm t.k (shapeOfMono ν) (P.coeff ν • t.weight)) α L).val :=
-    map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := α + 1)) _ _
+    map_sum (FreeBosons.toPolyEquiv (L := L) (κ := α + 1)) _ _
   rw [hsum_val]
   simp_rw [evalTerm_contractTerm]
   change ∑ ν ∈ P.support, ∑ f ∈ OrderedTuples t.k L,
       MvPolynomial.monomial (embedShape f (shapeOfMono ν)) (evalWeight (P.coeff ν • t.weight) α f) =
-    MultiHeisenbergVOA.T_poly L
+    FreeBosons.T_poly L
       (∑ f ∈ OrderedTuples t.k L, MvPolynomial.monomial (embedShape f t.shape) (evalWeight t.weight α f))
   rw [Finset.sum_comm, map_sum]
   refine Finset.sum_congr rfl fun f _ => ?_
-  have hren : MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L
+  have hren : FreeBosons.T_poly (𝕜 := ℚ) L
       (MvPolynomial.monomial (embedShape f t.shape) (evalWeight t.weight α f)) =
       (evalWeight t.weight α f) •
         MvPolynomial.rename (fun p : Fin t.k × ℕ => (f p.1, p.2)) P := by
-    have hT := congrArg MultiHeisenbergVOA.val
-      (MultiHeisenbergVOA.renameBosons_T (𝕜 := ℚ) (κ := α + 1) f
+    have hT := congrArg FreeBosons.val
+      (FreeBosons.renameBosons_T (𝕜 := ℚ) (κ := α + 1) f
         ⟨MvPolynomial.monomial (embedShape id t.shape) 1⟩)
-    simp only [MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.T_val] at hT
+    simp only [FreeBosons.renameBosons_val, FreeBosons.T_val] at hT
     rw [MvPolynomial.rename_monomial, ← embedShape_comp f id t.shape] at hT
     change MvPolynomial.rename (fun p : Fin t.k × ℕ => (f p.1, p.2)) P =
-      MultiHeisenbergVOA.T_poly L (MvPolynomial.monomial (embedShape f t.shape) 1) at hT
+      FreeBosons.T_poly L (MvPolynomial.monomial (embedShape f t.shape) 1) at hT
     rw [show MvPolynomial.monomial (embedShape f t.shape) (evalWeight t.weight α f) =
         evalWeight t.weight α f • MvPolynomial.monomial (embedShape f t.shape) 1 by
           rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one],
@@ -343,28 +398,33 @@ theorem evalExpr_T_term (t : PolyOrdTerm) (α : ℚ) (L : ℕ) :
     evalWeight, map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
   rfl
 
+/-- The value of the expression `T_expr E` is `T` of the value of `E`, for every rational number `α` and every natural
+number `L`. The expression `T_expr E` does not depend on `α` and `L`. -/
 theorem evalExpr_T_expr (E : PolyOrdExpr) (α : ℚ) (L : ℕ) :
-    evalExpr (T_expr E) α L = MultiHeisenbergVOA.T (evalExpr E α L) := by
+    evalExpr (T_expr E) α L = FreeBosons.T (evalExpr E α L) := by
   induction E with
   | nil => simp [T_expr]
   | cons t tl ih =>
     rw [T_expr, List.flatMap_cons, evalExpr_append, evalExpr_T_term, evalExpr_cons, map_add, ← T_expr, ih]
 
-/-! ### Closure under all Vertex Products `prodExpr n` via Merge-Shuffles -/
+/-! ### Products of expressions -/
 
-/-- A merge-shuffle of `k₁` and `k₂` into `k` distinct ordered indices:
-two strictly increasing maps `ι₁ : Fin k₁ → Fin k` and `ι₂ : Fin k₂ → Fin k` whose images cover `Fin k`. -/
+/-- The ways to merge an increasing tuple with `k₁` entries and an increasing tuple with `k₂` entries to an increasing
+tuple with `k` entries, where entries of the two can coincide. Such a way is a pair of strictly increasing maps `ι₁`
+and `ι₂` from the `k₁` and the `k₂` positions to the `k` positions, whose images together contain all positions. -/
 def MergeShuffles (k₁ k₂ k : ℕ) : Finset ((Fin k₁ → Fin k) × (Fin k₂ → Fin k)) :=
   Finset.univ.filter fun p =>
     StrictMono p.1 ∧ StrictMono p.2 ∧ ∀ c : Fin k, (∃ a, p.1 a = c) ∨ (∃ b, p.2 b = c)
 
-/-- Pull a weight polynomial `P : MvPolynomial (Fin (2 + k₁)) ℚ` along `ι : Fin k₁ → Fin k`
-into `MvPolynomial (Fin (2 + k)) ℚ`. -/
+/-- The polynomial in `α`, `L` and `k` indices `i_0, …, i_{k-1}` that arises from a polynomial `P` in `α`, `L` and `k₁`
+indices if the index with the number `a` is replaced by `i_{ι(a)}`, for a map `ι` from the `k₁` positions to the `k`
+positions. -/
 def pullWeight {k₁ k : ℕ} (ι : Fin k₁ → Fin k) (P : MvPolynomial (Fin (2 + k₁)) ℚ) :
     MvPolynomial (Fin (2 + k)) ℚ :=
   MvPolynomial.rename (fun i : Fin (2 + k₁) =>
     if h : i.1 < 2 then ⟨i.1, by omega⟩ else ⟨2 + (ι ⟨i.1 - 2, by omega⟩).1, by omega⟩) P
 
+/-- The value of the polynomial `pullWeight ι P` at a tuple `f` is the value of `P` at the tuple `f ∘ ι`. -/
 theorem evalWeight_pullWeight {k₁ k L : ℕ} (ι : Fin k₁ → Fin k) (P : MvPolynomial (Fin (2 + k₁)) ℚ)
     (α : ℚ) (f : Fin k → Fin L) :
     evalWeight (pullWeight ι P) α f = evalWeight P α (f ∘ ι) := by
@@ -384,7 +444,7 @@ theorem evalWeight_pullWeight {k₁ k L : ℕ} (ι : Fin k₁ → Fin k) (P : Mv
       rw [dite_eq_right hnot, weightEnv_idx]
       simp only [weightEnv, h0, h1, ↓reduceDIte, Function.comp_apply]
 
-/-- Embed a univariate polynomial in `α` (`Polynomial ℚ`) into variable `0` of `MvPolynomial (Fin (2 + k)) ℚ`. -/
+/-- A polynomial in `α`, regarded as a polynomial in `α`, `L`, `i_0, …, i_{k-1}`. -/
 def liftAlphaPoly (k : ℕ) (p : Polynomial ℚ) : MvPolynomial (Fin (2 + k)) ℚ :=
   Polynomial.aeval (MvPolynomial.X ⟨0, by omega⟩) p
 
@@ -399,9 +459,11 @@ theorem evalWeight_liftAlphaPoly {k L : ℕ} (p : Polynomial ℚ) (α : ℚ) (f 
       AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, MvPolynomial.aeval_X,
       weightEnv_zero]
 
-/-- **Exact Merge-Shuffle Decomposition of `OrderedTuples k₁ L × OrderedTuples k₂ L`**:
-every pair `(f₁, f₂)` factors uniquely as `(f ∘ ι₁, f ∘ ι₂)` for a unique `k ≤ k₁ + k₂`,
-`(ι₁, ι₂) ∈ MergeShuffles k₁ k₂ k`, and `f ∈ OrderedTuples k L`. -/
+/-- A sum over two increasing tuples as a sum over one. Let `f₁` and `f₂` be increasing tuples of bosons with `k₁` and
+`k₂` entries, and let `f` be the increasing tuple of all bosons that occur in them, with `k ≤ k₁ + k₂` entries. Then
+`f₁ = f ∘ ι₁` and `f₂ = f ∘ ι₂` for a unique pair `(ι₁, ι₂)` in `MergeShuffles k₁ k₂ k`. So the sum of `F(f₁, f₂)`
+over all pairs of tuples is the sum of `F(f ∘ ι₁, f ∘ ι₂)` over all `k`, `(ι₁, ι₂)` and `f`, for every function `F`
+with values in a commutative monoid. -/
 theorem sum_prod_orderedTuples {k₁ k₂ L : ℕ} {M : Type*} [AddCommMonoid M]
     (F : (Fin k₁ → Fin L) → (Fin k₂ → Fin L) → M) :
     ∑ f₁ ∈ OrderedTuples k₁ L, ∑ f₂ ∈ OrderedTuples k₂ L, F f₁ f₂ =
@@ -497,62 +559,67 @@ theorem sum_prod_orderedTuples {k₁ k₂ L : ℕ} {M : Type*} [AddCommMonoid M]
         exact Or.inr ⟨b, emb.injective ((hι₂_eq b).trans hb)⟩
   · intro _ _; rfl
 
-/-- Vertex product `prodTerm n t₁ t₂` of two `PolyOrdTerm`s, returning a `PolyOrdExpr`. -/
+/-- The expression for the product `u₍ₙ₎v` of the values of two terms (`evalExpr_prodTerm`). For every way to merge the
+two tuples of bosons (`MergeShuffles`) the product of the two monomials is computed in `k` free bosons of level
+`X + 1` over `ℚ[X]`, where `X` stands for `α`. Every monomial of the result gives one term: its coefficient, a
+polynomial in `α`, is multiplied by the polynomials of the two terms, and the bosons that do not occur in it are
+summed out (`contractTerm`). -/
 def prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) : PolyOrdExpr :=
   (List.range (t₁.k + t₂.k + 1)).flatMap fun k =>
     (MergeShuffles t₁.k t₂.k k).toList.flatMap fun ι =>
-      let u₁ : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+      let u₁ : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
         ⟨MvPolynomial.monomial (embedShape ι.1 t₁.shape) 1⟩
-      let u₂ : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+      let u₂ : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
         ⟨MvPolynomial.monomial (embedShape ι.2 t₂.shape) 1⟩
-      let P : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+      let P : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
         VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n u₁ u₂
       let Wbase : MvPolynomial (Fin (2 + k)) ℚ :=
         pullWeight ι.1 t₁.weight * pullWeight ι.2 t₂.weight
       P.val.support.toList.map fun ν =>
         contractTerm k (shapeOfMono ν) (liftAlphaPoly k (P.val.coeff ν) * Wbase)
 
-/-- Vertex product `prodExpr n E₁ E₂` of two `PolyOrdExpr`s. -/
+/-- The expression for the product `u₍ₙ₎v` of the values of two expressions, the list of the products of their terms
+(`prodTerm`). -/
 def prodExpr (n : ℤ) (E₁ E₂ : PolyOrdExpr) : PolyOrdExpr :=
   E₁.flatMap fun t₁ => E₂.flatMap fun t₂ => prodTerm n t₁ t₂
 
-/-- Helper: `MultiHeisenbergVOA.toPolyEquiv` distributes over sums. -/
+/-- The polynomial of a finite sum of states of free bosons is the sum of the polynomials. -/
 private theorem val_sum_Q {ι : Type*} {L : ℕ} {κ : ℚ} (s : Finset ι)
-    (f : ι → MultiHeisenbergVOA ℚ L κ) :
+    (f : ι → FreeBosons ℚ L κ) :
     (∑ x ∈ s, f x).val = ∑ x ∈ s, (f x).val :=
-  map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := κ)) f s
+  map_sum (FreeBosons.toPolyEquiv (L := L) (κ := κ)) f s
 
-/-- **Exact Evaluation Theorem for `prodTerm`**:
-`evalExpr (prodTerm n t₁ t₂) α L = (evalTerm t₁ α L)_{(n)} (evalTerm t₂ α L)` for all `α : ℚ, L : ℕ`. -/
+/-- The value of the expression `prodTerm n t₁ t₂` is `u₍ₙ₎v`, where `u` and `v` are the values of the terms `t₁` and
+`t₂`, for every integer `n`, every rational number `α` and every natural number `L`. -/
 theorem evalExpr_prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) (α : ℚ) (L : ℕ) :
     evalExpr (prodTerm n t₁ t₂) α L =
       VertexSuperAlgebra.prod (𝕜 := ℚ) n (evalTerm t₁ α L) (evalTerm t₂ α L) := by
   have hterm_sum : ∀ t : PolyOrdTerm,
       evalTerm t α L = ∑ f ∈ OrderedTuples t.k L,
         (evalWeight t.weight α f) •
-          (⟨MvPolynomial.monomial (embedShape f t.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1)) := by
+          (⟨MvPolynomial.monomial (embedShape f t.shape) 1⟩ : FreeBosons ℚ L (α + 1)) := by
     intro t
-    apply MultiHeisenbergVOA.ext
+    apply FreeBosons.ext
     rw [val_sum_Q]
     exact Finset.sum_congr rfl fun f _ => by
-      rw [MultiHeisenbergVOA.smul_val, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
+      rw [FreeBosons.smul_val, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   rw [hterm_sum t₁, hterm_sum t₂]
   have hbilin :
       VertexSuperAlgebra.prod (𝕜 := ℚ) n
         (∑ f₁ ∈ OrderedTuples t₁.k L,
           evalWeight t₁.weight α f₁
-            • (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1)))
+            • (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1)))
         (∑ f₂ ∈ OrderedTuples t₂.k L,
           evalWeight t₂.weight α f₂ • ⟨MvPolynomial.monomial (embedShape f₂ t₂.shape) 1⟩) =
       ∑ f₁ ∈ OrderedTuples t₁.k L, ∑ f₂ ∈ OrderedTuples t₂.k L,
         (evalWeight t₁.weight α f₁ * evalWeight t₂.weight α f₂) •
           VertexSuperAlgebra.prod (𝕜 := ℚ) n
-            (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1))
+            (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1))
             ⟨MvPolynomial.monomial (embedShape f₂ t₂.shape) 1⟩ := by
     have h1 : VertexSuperAlgebra.prod (𝕜 := ℚ) n
         (∑ f₁ ∈ OrderedTuples t₁.k L,
           evalWeight t₁.weight α f₁
-            • (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1))) =
+            • (⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1))) =
         ∑ f₁ ∈ OrderedTuples t₁.k L,
           VertexSuperAlgebra.prod (𝕜 := ℚ) n
             (evalWeight t₁.weight α f₁ • ⟨MvPolynomial.monomial (embedShape f₁ t₁.shape) 1⟩) :=
@@ -565,7 +632,7 @@ theorem evalExpr_prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) (α : ℚ) (L : �
   rw [hbilin, sum_prod_orderedTuples]
   unfold prodTerm
   rw [evalExpr_flatMap]
-  have hlist_range : ∀ (N : ℕ) (F : ℕ → MultiHeisenbergVOA ℚ L (α + 1)),
+  have hlist_range : ∀ (N : ℕ) (F : ℕ → FreeBosons ℚ L (α + 1)),
       ((List.range N).map F).sum = ∑ k ∈ Finset.range N, F k := by
     intro N F
     induction N with
@@ -576,17 +643,17 @@ theorem evalExpr_prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) (α : ℚ) (L : �
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [evalExpr_flatMap, list_map_toList_sum]
   refine Finset.sum_congr rfl fun ι _ => ?_
-  set u₁ : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+  set u₁ : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
     ⟨MvPolynomial.monomial (embedShape ι.1 t₁.shape) 1⟩
-  set u₂ : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+  set u₂ : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
     ⟨MvPolynomial.monomial (embedShape ι.2 t₂.shape) 1⟩
-  set P : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1) :=
+  set P : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1) :=
     VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n u₁ u₂
   set Wbase : MvPolynomial (Fin (2 + k)) ℚ := pullWeight ι.1 t₁.weight * pullWeight ι.2 t₂.weight
   unfold evalExpr
   rw [List.map_map, list_map_toList_sum]
   dsimp only [Function.comp_apply]
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   rw [val_sum_Q, val_sum_Q]
   simp_rw [evalTerm_contractTerm]
   change ∑ ν ∈ P.val.support, ∑ f ∈ OrderedTuples k L,
@@ -595,32 +662,32 @@ theorem evalExpr_prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) (α : ℚ) (L : �
     ∑ f ∈ OrderedTuples k L,
       ((evalWeight t₁.weight α (f ∘ ι.1) * evalWeight t₂.weight α (f ∘ ι.2)) •
         VertexSuperAlgebra.prod (𝕜 := ℚ) n
-          (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1))
+          (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1))
           ⟨MvPolynomial.monomial (embedShape (f ∘ ι.2) t₂.shape) 1⟩).val
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun f hf => ?_
   have hfs : Function.Injective f := (mem_OrderedTuples.mp hf).injective
   have hprod_eq :
       VertexSuperAlgebra.prod (𝕜 := ℚ) n
-        (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1))
+        (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1))
         ⟨MvPolynomial.monomial (embedShape (f ∘ ι.2) t₂.shape) 1⟩ =
-      MultiHeisenbergVOA.renameBosons f (evalAlphaVOA α P) := by
-    have hu1_eq : (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1)) =
-        MultiHeisenbergVOA.renameBosonsHom f hfs (evalAlphaVOA α u₁) := by
-      apply MultiHeisenbergVOA.ext
-      simp only [MultiHeisenbergVOA.renameBosonsHom_apply, MultiHeisenbergVOA.renameBosons_val,
+      FreeBosons.renameBosons f (evalAlphaVOA α P) := by
+    have hu1_eq : (⟨MvPolynomial.monomial (embedShape (f ∘ ι.1) t₁.shape) 1⟩ : FreeBosons ℚ L (α + 1)) =
+        FreeBosons.renameBosonsHom f hfs (evalAlphaVOA α u₁) := by
+      apply FreeBosons.ext
+      simp only [FreeBosons.renameBosonsHom_apply, FreeBosons.renameBosons_val,
         evalAlphaVOA_val, u₁, MvPolynomial.map_monomial, map_one, MvPolynomial.rename_monomial,
         embedShape_comp]
-    have hu2_eq : (⟨MvPolynomial.monomial (embedShape (f ∘ ι.2) t₂.shape) 1⟩ : MultiHeisenbergVOA ℚ L (α + 1)) =
-        MultiHeisenbergVOA.renameBosonsHom f hfs (evalAlphaVOA α u₂) := by
-      apply MultiHeisenbergVOA.ext
-      simp only [MultiHeisenbergVOA.renameBosonsHom_apply, MultiHeisenbergVOA.renameBosons_val,
+    have hu2_eq : (⟨MvPolynomial.monomial (embedShape (f ∘ ι.2) t₂.shape) 1⟩ : FreeBosons ℚ L (α + 1)) =
+        FreeBosons.renameBosonsHom f hfs (evalAlphaVOA α u₂) := by
+      apply FreeBosons.ext
+      simp only [FreeBosons.renameBosonsHom_apply, FreeBosons.renameBosons_val,
         evalAlphaVOA_val, u₂, MvPolynomial.map_monomial, map_one, MvPolynomial.rename_monomial,
         embedShape_comp]
-    rw [hu1_eq, hu2_eq, ← (MultiHeisenbergVOA.renameBosonsHom (κ := α + 1) f hfs).map_prod n,
+    rw [hu1_eq, hu2_eq, ← (FreeBosons.renameBosonsHom (κ := α + 1) f hfs).map_prod n,
       ← evalAlphaVOA_prod α n u₁ u₂]
     rfl
-  rw [hprod_eq, MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.renameBosons_val, evalAlphaVOA_val]
+  rw [hprod_eq, FreeBosons.smul_val, FreeBosons.renameBosons_val, evalAlphaVOA_val]
   conv_rhs => rw [P.val.as_sum, map_sum, map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun ν _ => ?_
   rw [MvPolynomial.map_monomial, MvPolynomial.rename_monomial, ← embedShape_shapeOfMono f ν,
@@ -635,6 +702,9 @@ theorem evalExpr_prodTerm (n : ℤ) (t₁ t₂ : PolyOrdTerm) (α : ℚ) (L : �
       (evalWeight_pullWeight ι.2 t₂.weight α f)]
   congr 1; change _ = _ * (P.val.coeff ν).eval α; ring
 
+/-- **Products of expressions.** The value of the expression `prodExpr n E₁ E₂` is `u₍ₙ₎v`, where `u` and `v` are the
+values of the expressions `E₁` and `E₂`, for every integer `n`, every rational number `α` and every natural number
+`L`. The expression `prodExpr n E₁ E₂` does not depend on `α` and `L`. -/
 theorem evalExpr_prodExpr (n : ℤ) (E₁ E₂ : PolyOrdExpr) (α : ℚ) (L : ℕ) :
     evalExpr (prodExpr n E₁ E₂) α L =
       VertexSuperAlgebra.prod (𝕜 := ℚ) n (evalExpr E₁ α L) (evalExpr E₂ α L) := by
@@ -650,10 +720,11 @@ theorem evalExpr_prodExpr (n : ℤ) (E₁ E₂ : PolyOrdExpr) (α : ℚ) (L : �
     | cons t₂ tl₂ ih₂ =>
       rw [List.flatMap_cons, evalExpr_append, evalExpr_prodTerm, evalExpr_cons, map_add, ih₂]
 
-/-! ### Quantum Miura Generators `miuraUExpr` and PBW Monomials `pbwExpr` -/
+/-! ### The Miura fields and the Miura monomials as values of expressions -/
 
-/-- Substitute `L ↦ L - 1 - i₀` and `b_a ↦ i_{a+1} - 1 - i₀` into a weight polynomial
-`P : MvPolynomial (Fin (2 + k)) ℚ`, producing a weight polynomial in `Fin (2 + (k + 1))`. -/
+/-- The polynomial `P(α, L - 1 - i_0, i_1 - 1 - i_0, …, i_k - 1 - i_0)` in `α`, `L`, `i_0, …, i_k`, for a polynomial `P`
+in `α`, `L` and `k` indices. If the first `i_0 + 1` bosons are removed from `L` bosons, `L - 1 - i_0` bosons are
+left, and the boson `i_a` gets the number `i_a - 1 - i_0`. -/
 def shiftWeightByHead {k : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) :
     MvPolynomial (Fin (2 + (k + 1))) ℚ :=
   MvPolynomial.aeval (fun i : Fin (2 + k) =>
@@ -663,6 +734,8 @@ def shiftWeightByHead {k : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) :
     else
       MvPolynomial.X ⟨i.1 + 1, by omega⟩ - 1 - MvPolynomial.X ⟨2, by omega⟩) P
 
+/-- The value of the polynomial `shiftWeightByHead P` for the tuple that consists of a boson `j` and of bosons after it
+is the value of `P` for the `L - 1 - j` bosons after `j`, counted from zero. -/
 theorem evalWeight_shiftWeightByHead {k L : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) (α : ℚ)
     (j : ℕ) (g : Fin k → Fin (L - 1 - j)) (hj : j < L) :
     let f : Fin (k + 1) → Fin L := Fin.cases ⟨j, hj⟩ (fun a => ⟨j + 1 + (g a).val, by
@@ -710,8 +783,9 @@ theorem evalWeight_shiftWeightByHead {k L : ℕ} (P : MvPolynomial (Fin (2 + k))
           simp [f]
         rw [hf0, hfs]; push_cast; ring
 
-/-- Prepend a single creation mode `X_{(j, 0)}` (`J^{[j]}`) at the new first boson index `j`,
-shifting the remaining indices in `t` by `j + 1`. -/
+/-- The term that arises from a term `t` by a new first boson with the mode `J₍₋₁₎`. Its value for `L` bosons is
+`∑_j J_j₍₋₁₎t_j`, where `t_j` is the value of `t` for the `L - 1 - j` bosons after the boson `j`
+(`evalTerm_prependJTerm`). -/
 def prependJTerm (t : PolyOrdTerm) : PolyOrdTerm where
   k := t.k + 1
   shape := Fin.cases (Finsupp.single 0 1) t.shape
@@ -721,122 +795,130 @@ def prependJTerm (t : PolyOrdTerm) : PolyOrdTerm where
     | succ b => exact t.shape_ne b
   weight := shiftWeightByHead t.weight
 
-/-- Weight polynomial for `sumShiftedAlphaTerm`, encapsulating `eliminateIdx 0`. -/
+/-- The polynomial of the term in `sumShiftedAlphaTerm t`: the sum over `0 ≤ j < i_0` of `-α` times the polynomial of
+`t` for the bosons after the boson `j` (`shiftWeightByHead`). -/
 def sumShiftedAlphaWeight (t : PolyOrdTerm) : MvPolynomial (Fin (2 + t.k)) ℚ :=
   eliminateIdx (0 : Fin (t.k + 1))
     (-MvPolynomial.X ⟨0, by omega⟩ * shiftWeightByHead t.weight)
 
-/-- Sum `-α` times the shifted term `t` over `0 ≤ j < i₀` using `eliminateIdx 0`.
-(Only used on terms with `t.k ≥ 1`, which always holds for `T_expr`) -/
+/-- The expression for `-α ∑_j t_j`, where `t_j` is the value of a term `t` for the `L - 1 - j` bosons after the boson
+`j` (`evalExpr_sumShiftedAlphaTerm`). It consists of one term with the shapes of `t`. For a term `t` without bosons
+(`k = 0`) it is defined as the empty expression. This case is not needed, because such terms do not occur in
+`T_expr E`. -/
 def sumShiftedAlphaTerm (t : PolyOrdTerm) : PolyOrdExpr :=
   if t.k = 0 then []
   else
     [⟨t.k, t.shape, t.shape_ne, sumShiftedAlphaWeight t⟩]
 
-/-- **Polynomial Ordered-Index Representation of `miuraU α L s`**:
-constructed by induction on `s` directly from the telescoping identity of `miuraU_succ_succ`. -/
+/-- The expression for the Miura field `U_s`, which does not depend on `α` and on the number `L` of bosons
+(`evalExpr_miuraUExpr`). It is defined by recursion in `s` with the formula
+`U_{s+1} = ∑_j (J_j₍₋₁₎U_s^{(j)} - α T U_s^{(j)})`, where the sum is over all bosons `j`, and `U_s^{(j)}` is the
+Miura field of the bosons after `j`. -/
 def miuraUExpr : ℕ → PolyOrdExpr
   | 0 => vacExpr
   | s + 1 =>
     (miuraUExpr s).map prependJTerm ++ (T_expr (miuraUExpr s)).flatMap sumShiftedAlphaTerm
 
-/-- Telescoping expansion of `miuraU α L (s + 1)` over the first active boson `j < L`. -/
+/-- The Miura field `U_{s+1}` of `L` bosons as a sum over the bosons:
+`U_{s+1} = ∑_j (J_j₍₋₁₎U_s^{(j)} - α T U_s^{(j)})`, `0 ≤ j < L`, where `U_s^{(j)}` is the Miura field of the
+`L - 1 - j` bosons after the boson `j`. This is the recursion `miuraU_succ_succ`, applied to one boson after the
+other. -/
 private theorem miuraU_telescope (α : ℚ) (L s : ℕ) :
-    MultiHeisenbergVOA.miuraU α L (s + 1) =
+    FreeBosons.miuraU α L (s + 1) =
       ∑ j ∈ Finset.range L,
         if hj : j < L then
           let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-            (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α (L - 1 - j) s)) -
-          α • MultiHeisenbergVOA.renameBosons shiftR
-            (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L - 1 - j) s))
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+            (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α (L - 1 - j) s)) -
+          α • FreeBosons.renameBosons shiftR
+            (FreeBosons.T (FreeBosons.miuraU α (L - 1 - j) s))
         else 0 := by
   induction L with
   | zero => simp
   | succ L ih =>
-    rw [MultiHeisenbergVOA.miuraU_succ_succ, ih, Finset.sum_range_succ']
+    rw [FreeBosons.miuraU_succ_succ, ih, Finset.sum_range_succ']
     rw [dite_eq_left (Nat.zero_lt_succ L)]
-    rw [add_comm (MultiHeisenbergVOA.embedSucc _), add_sub_assoc]
+    rw [add_comm (FreeBosons.embedSucc _), add_sub_assoc]
     have h0_eq :
         let shiftR : Fin (L + 1 - 1 - 0) → Fin (L + 1) := fun a => ⟨0 + 1 + a.1, by omega⟩
-        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨0, Nat.zero_lt_succ L⟩)
-          (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α (L + 1 - 1 - 0) s)) -
-        α • MultiHeisenbergVOA.renameBosons shiftR
-          (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L + 1 - 1 - 0) s)) =
-        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J 0)
-          (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s)) -
-        α • MultiHeisenbergVOA.T (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s)) := by
+        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨0, Nat.zero_lt_succ L⟩)
+          (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α (L + 1 - 1 - 0) s)) -
+        α • FreeBosons.renameBosons shiftR
+          (FreeBosons.T (FreeBosons.miuraU α (L + 1 - 1 - 0) s)) =
+        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J 0)
+          (FreeBosons.embedSucc (FreeBosons.miuraU α L s)) -
+        α • FreeBosons.T (FreeBosons.embedSucc (FreeBosons.miuraU α L s)) := by
       dsimp only
       have hsub0 : L + 1 - 1 - 0 = L := by omega
       have hgen : ∀ (m : ℕ) (hm : m = L) (shiftR : Fin m → Fin (L + 1))
           (hsh : ∀ a : Fin m, (shiftR a).val = a.1 + 1),
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨0, Nat.zero_lt_succ L⟩)
-            (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α m s)) -
-          α • MultiHeisenbergVOA.renameBosons shiftR
-            (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α m s)) =
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J 0)
-            (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s)) -
-          α • MultiHeisenbergVOA.T (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s)) := by
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨0, Nat.zero_lt_succ L⟩)
+            (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α m s)) -
+          α • FreeBosons.renameBosons shiftR
+            (FreeBosons.T (FreeBosons.miuraU α m s)) =
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J 0)
+            (FreeBosons.embedSucc (FreeBosons.miuraU α L s)) -
+          α • FreeBosons.T (FreeBosons.embedSucc (FreeBosons.miuraU α L s)) := by
         rintro m rfl shiftR hsh
-        have hren : MultiHeisenbergVOA.renameBosons (κ := α + 1) shiftR (MultiHeisenbergVOA.miuraU α m s) =
-            MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α m s) := by
-          apply MultiHeisenbergVOA.ext
-          simp only [MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_val]
+        have hren : FreeBosons.renameBosons (κ := α + 1) shiftR (FreeBosons.miuraU α m s) =
+            FreeBosons.embedSucc (FreeBosons.miuraU α m s) := by
+          apply FreeBosons.ext
+          simp only [FreeBosons.embedSucc_apply, FreeBosons.renameBosons_val]
           exact congrArg (fun g => MvPolynomial.rename g _)
             (funext fun ⟨a, r⟩ => Prod.ext (Fin.ext (by simp [hsh a])) rfl)
-        have hrenT : MultiHeisenbergVOA.renameBosons (κ := α + 1) shiftR
-            (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α m s)) =
-            MultiHeisenbergVOA.T (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α m s)) := by
-          rw [MultiHeisenbergVOA.renameBosons_T, hren]
+        have hrenT : FreeBosons.renameBosons (κ := α + 1) shiftR
+            (FreeBosons.T (FreeBosons.miuraU α m s)) =
+            FreeBosons.T (FreeBosons.embedSucc (FreeBosons.miuraU α m s)) := by
+          rw [FreeBosons.renameBosons_T, hren]
         rw [hren, hrenT]; rfl
       exact hgen (L + 1 - 1 - 0) hsub0 (fun a => ⟨0 + 1 + a.1, by omega⟩) (fun a => by dsimp only; omega)
     have hsucc_eq :
-        MultiHeisenbergVOA.embedSucc (κ := α + 1)
+        FreeBosons.embedSucc (κ := α + 1)
           (∑ j ∈ Finset.range L,
             if hj : j < L then
               let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-              VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-                (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α (L - 1 - j) s)) -
-              α • MultiHeisenbergVOA.renameBosons shiftR
-                (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L - 1 - j) s))
+              VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+                (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α (L - 1 - j) s)) -
+              α • FreeBosons.renameBosons shiftR
+                (FreeBosons.T (FreeBosons.miuraU α (L - 1 - j) s))
             else 0) =
         ∑ j ∈ Finset.range L,
           if hj : j + 1 < L + 1 then
             let shiftR : Fin (L + 1 - 1 - (j + 1)) → Fin (L + 1) := fun a => ⟨j + 1 + 1 + a.1, by omega⟩
-            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j + 1, hj⟩)
-              (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α (L + 1 - 1 - (j + 1)) s)) -
-            α • MultiHeisenbergVOA.renameBosons shiftR
-              (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L + 1 - 1 - (j + 1)) s))
+            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j + 1, hj⟩)
+              (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α (L + 1 - 1 - (j + 1)) s)) -
+            α • FreeBosons.renameBosons shiftR
+              (FreeBosons.T (FreeBosons.miuraU α (L + 1 - 1 - (j + 1)) s))
           else 0 := by
       rw [map_sum]
       refine Finset.sum_congr rfl fun j hj => ?_
       have hjL : j < L := Finset.mem_range.mp hj
       have hjL1 : j + 1 < L + 1 := by omega
       rw [dite_eq_left hjL, dite_eq_left hjL1, map_sub,
-        (MultiHeisenbergVOA.embedSucc (κ := α + 1)).map_prod (-1), map_smul]
-      have hJ : MultiHeisenbergVOA.embedSucc (κ := α + 1) (MultiHeisenbergVOA.J ⟨j, hjL⟩) =
-          MultiHeisenbergVOA.J ⟨j + 1, hjL1⟩ := by
-        rw [MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_J]; rfl
+        (FreeBosons.embedSucc (κ := α + 1)).map_prod (-1), map_smul]
+      have hJ : FreeBosons.embedSucc (κ := α + 1) (FreeBosons.J ⟨j, hjL⟩) =
+          FreeBosons.J ⟨j + 1, hjL1⟩ := by
+        rw [FreeBosons.embedSucc_apply, FreeBosons.renameBosons_J]; rfl
       rw [hJ]
       have hsub_eq : L + 1 - 1 - (j + 1) = L - 1 - j := by omega
       have hgen : ∀ (m : ℕ) (hm : m = L - 1 - j) (f₁ : Fin (L - 1 - j) → Fin L)
           (f₂ : Fin m → Fin (L + 1))
           (hf : ∀ a : Fin m, (f₁ (Fin.cast hm a)).val + 1 = (f₂ a).val),
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j + 1, hjL1⟩)
-            (MultiHeisenbergVOA.embedSucc
-              (MultiHeisenbergVOA.renameBosons f₁ (MultiHeisenbergVOA.miuraU α (L - 1 - j) s))) -
-          α • MultiHeisenbergVOA.embedSucc
-            (MultiHeisenbergVOA.renameBosons f₁ (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L - 1 - j) s))) =
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j + 1, hjL1⟩)
-            (MultiHeisenbergVOA.renameBosons f₂ (MultiHeisenbergVOA.miuraU α m s)) -
-          α • MultiHeisenbergVOA.renameBosons f₂
-            (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α m s)) := by
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j + 1, hjL1⟩)
+            (FreeBosons.embedSucc
+              (FreeBosons.renameBosons f₁ (FreeBosons.miuraU α (L - 1 - j) s))) -
+          α • FreeBosons.embedSucc
+            (FreeBosons.renameBosons f₁ (FreeBosons.T (FreeBosons.miuraU α (L - 1 - j) s))) =
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j + 1, hjL1⟩)
+            (FreeBosons.renameBosons f₂ (FreeBosons.miuraU α m s)) -
+          α • FreeBosons.renameBosons f₂
+            (FreeBosons.T (FreeBosons.miuraU α m s)) := by
         rintro m rfl f₁ f₂ hf
-        have hren : ∀ (u : MultiHeisenbergVOA ℚ (L - 1 - j) (α + 1)),
-            MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.renameBosons f₁ u) =
-              MultiHeisenbergVOA.renameBosons f₂ u := by
-          intro u; apply MultiHeisenbergVOA.ext
-          simp only [MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_val,
+        have hren : ∀ (u : FreeBosons ℚ (L - 1 - j) (α + 1)),
+            FreeBosons.embedSucc (FreeBosons.renameBosons f₁ u) =
+              FreeBosons.renameBosons f₂ u := by
+          intro u; apply FreeBosons.ext
+          simp only [FreeBosons.embedSucc_apply, FreeBosons.renameBosons_val,
             MvPolynomial.rename_rename]
           exact congrArg (fun g => MvPolynomial.rename g u.val)
             (funext fun ⟨a, r⟩ => Prod.ext (Fin.ext (by
@@ -850,7 +932,7 @@ private theorem miuraU_telescope (α : ℚ) (L s : ℕ) :
         (fun a => by simp only [Fin.val_cast]; omega)
     rw [h0_eq, hsucc_eq]; abel
 
-/-- Helper: `T_term` never produces a `k = 0` term. -/
+/-- In every term of the expression `T_term t` at least one boson occurs. -/
 private theorem T_term_k_ne_zero (t : PolyOrdTerm) :
     ∀ u ∈ T_term t, u.k ≠ 0 := by
   rcases t with ⟨k, shape, shape_ne, weight⟩
@@ -858,14 +940,14 @@ private theorem T_term_k_ne_zero (t : PolyOrdTerm) :
   unfold T_term at hu
   dsimp only at hu
   rcases List.mem_map.mp hu with ⟨ν, hν, rfl⟩
-  have hν_supp : ν ∈ (MultiHeisenbergVOA.T_poly (𝕜 := ℚ) k
+  have hν_supp : ν ∈ (FreeBosons.T_poly (𝕜 := ℚ) k
       (MvPolynomial.monomial (embedShape id shape) 1)).support :=
     Finset.mem_toList.mp hν
   cases k with
   | zero =>
     have hm0 : embedShape (id : Fin 0 → Fin 0) shape = 0 := by
       ext ⟨a, _⟩; exact Fin.elim0 a
-    rw [hm0, MvPolynomial.monomial_zero', MultiHeisenbergVOA.T_poly_C] at hν_supp
+    rw [hm0, MvPolynomial.monomial_zero', FreeBosons.T_poly_C] at hν_supp
     simp at hν_supp
   | succ k' =>
     have hν_ne : ν ≠ 0 := by
@@ -918,33 +1000,34 @@ private theorem T_term_k_ne_zero (t : PolyOrdTerm) :
     simp only [shapeOfMono, Finsupp.coe_zero, Pi.zero_apply] at h1
     exact Finsupp.mem_support_iff.mp har h1
 
-/-- Standalone evaluation lemma for `prependJTerm`. -/
+/-- The value of the term `prependJTerm t` for `L` bosons is `∑_j J_j₍₋₁₎t_j`, `0 ≤ j < L`, where `t_j` is the value of
+`t` for the `L - 1 - j` bosons after the boson `j`. -/
 private theorem evalTerm_prependJTerm (t : PolyOrdTerm) (α : ℚ) (L : ℕ) :
     evalTerm (prependJTerm t) α L =
       ∑ j ∈ Finset.range L,
         if hj : j < L then
           let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-            (MultiHeisenbergVOA.renameBosons shiftR (evalTerm t α (L - 1 - j)))
+          VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+            (FreeBosons.renameBosons shiftR (evalTerm t α (L - 1 - j)))
         else 0 := by
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   rw [val_sum_Q]
   change ∑ f ∈ OrderedTuples (t.k + 1) L,
       MvPolynomial.monomial (embedShape f (prependJTerm t).shape)
         (evalWeight (shiftWeightByHead t.weight) α f) =
     ∑ j ∈ Finset.range L,
       (if hj : j < L then
-        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-          (MultiHeisenbergVOA.renameBosons (fun a : Fin (L - 1 - j) => ⟨j + 1 + a.1, by omega⟩)
+        VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+          (FreeBosons.renameBosons (fun a : Fin (L - 1 - j) => ⟨j + 1 + a.1, by omega⟩)
             (evalTerm t α (L - 1 - j)))
        else 0).val
   rw [← Finset.sum_fiberwise_of_maps_to (s := OrderedTuples (t.k + 1) L) (t := Finset.range L)
     (g := fun f : Fin (t.k + 1) → Fin L => (f 0).val) (fun f _ => Finset.mem_range.mpr (f 0).isLt)]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hjL : j < L := Finset.mem_range.mp hj
-  rw [dite_eq_left hjL, MultiHeisenbergVOA.prod_J,
-    show (-1 : ℤ) = -1 - ((0 : ℕ) : ℤ) by omega, MultiHeisenbergVOA.aMode_neg_val,
-    MultiHeisenbergVOA.renameBosons_val]
+  rw [dite_eq_left hjL, FreeBosons.prod_J,
+    show (-1 : ℤ) = -1 - ((0 : ℕ) : ℤ) by omega, FreeBosons.aMode_neg_val,
+    FreeBosons.renameBosons_val]
   change ∑ f ∈ (OrderedTuples (t.k + 1) L).filter (fun f => (f 0).val = j),
       MvPolynomial.monomial (embedShape f (prependJTerm t).shape)
         (evalWeight (shiftWeightByHead t.weight) α f) =
@@ -1099,25 +1182,26 @@ private theorem evalTerm_sumShiftedAlphaWeight_val (t : PolyOrdTerm) (α : ℚ) 
     (g := fun f' => f' ∘ Fin.succ) (fun f' hf' =>
       mem_OrderedTuples.mpr ((mem_OrderedTuples.mp hf').comp Fin.strictMono_succ)) _
 
-/-- Standalone evaluation lemma for `sumShiftedAlphaTerm`. -/
+/-- If at least one boson occurs in the term `t`, the value of the expression `sumShiftedAlphaTerm t` for `L` bosons is
+`-α ∑_j t_j`, `0 ≤ j < L`, where `t_j` is the value of `t` for the `L - 1 - j` bosons after the boson `j`. -/
 private theorem evalExpr_sumShiftedAlphaTerm (t : PolyOrdTerm) (htk : t.k ≠ 0) (α : ℚ) (L : ℕ) :
     evalExpr (sumShiftedAlphaTerm t) α L =
       ∑ j ∈ Finset.range L,
         if hj : j < L then
           let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-          (-α) • MultiHeisenbergVOA.renameBosons shiftR (evalTerm t α (L - 1 - j))
+          (-α) • FreeBosons.renameBosons shiftR (evalTerm t α (L - 1 - j))
         else 0 := by
   unfold sumShiftedAlphaTerm
   rw [ite_eq_right htk]
   simp only [evalExpr_cons, evalExpr_nil, add_zero]
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   rw [val_sum_Q, evalTerm_sumShiftedAlphaWeight_val t α L]
   rw [← Finset.sum_fiberwise_of_maps_to (s := OrderedTuples (t.k + 1) L) (t := Finset.range L)
     (g := fun f' : Fin (t.k + 1) → Fin L => (f' 0).val) (fun f' _ => Finset.mem_range.mpr (f' 0).isLt)]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hjL : j < L := Finset.mem_range.mp hj
   rw [dite_eq_left hjL, sum_orderedTuples_head_fiber hjL]
-  rw [MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.renameBosons_val, evalTerm_val]
+  rw [FreeBosons.smul_val, FreeBosons.renameBosons_val, evalTerm_val]
   rw [map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun g _ => ?_
   rw [MvPolynomial.rename_monomial, MvPolynomial.smul_monomial, smul_eq_mul]
@@ -1133,34 +1217,34 @@ private theorem evalExpr_sumShiftedAlphaTerm (t : PolyOrdTerm) (htk : t.k ≠ 0)
   exact congrArg (fun h => embedShape h t.shape)
     (funext fun a => by simp only [Function.comp_apply, Fin.cases_succ])
 
-/-- **Exact Evaluation of `miuraUExpr`**:
-for every `s : ℕ`, `α : ℚ`, and `L : ℕ`, `evalExpr (miuraUExpr s) α L = miuraU α L s`. -/
+/-- The value of the expression `miuraUExpr s` is the Miura field `U_s` of `L` bosons of level `α + 1`, for every
+`s ≥ 0`, every rational number `α` and every natural number `L`. -/
 theorem evalExpr_miuraUExpr (s : ℕ) (α : ℚ) (L : ℕ) :
-    evalExpr (miuraUExpr s) α L = MultiHeisenbergVOA.miuraU α L s := by
+    evalExpr (miuraUExpr s) α L = FreeBosons.miuraU α L s := by
   induction s generalizing L with
   | zero =>
-    rw [miuraUExpr, evalExpr_vacExpr, MultiHeisenbergVOA.miuraU_zero_spin]
+    rw [miuraUExpr, evalExpr_vacExpr, FreeBosons.miuraU_zero_spin]
   | succ s ih =>
     rw [miuraUExpr, evalExpr_append, miuraU_telescope]
     have hsplit_tele :
         (∑ j ∈ Finset.range L,
           if hj : j < L then
             let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-              (MultiHeisenbergVOA.renameBosons shiftR (MultiHeisenbergVOA.miuraU α (L - 1 - j) s)) -
-            α • MultiHeisenbergVOA.renameBosons shiftR
-              (MultiHeisenbergVOA.T (MultiHeisenbergVOA.miuraU α (L - 1 - j) s))
+            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+              (FreeBosons.renameBosons shiftR (FreeBosons.miuraU α (L - 1 - j) s)) -
+            α • FreeBosons.renameBosons shiftR
+              (FreeBosons.T (FreeBosons.miuraU α (L - 1 - j) s))
           else 0) =
         (∑ j ∈ Finset.range L,
           if hj : j < L then
             let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-              (MultiHeisenbergVOA.renameBosons shiftR (evalExpr (miuraUExpr s) α (L - 1 - j)))
+            VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+              (FreeBosons.renameBosons shiftR (evalExpr (miuraUExpr s) α (L - 1 - j)))
           else 0) +
         (∑ j ∈ Finset.range L,
           if hj : j < L then
             let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-            (-α) • MultiHeisenbergVOA.renameBosons shiftR
+            (-α) • FreeBosons.renameBosons shiftR
               (evalExpr (T_expr (miuraUExpr s)) α (L - 1 - j))
           else 0) := by
       rw [← Finset.sum_add_distrib]
@@ -1175,8 +1259,8 @@ theorem evalExpr_miuraUExpr (s : ℕ) (α : ℚ) (L : ℕ) :
             ∑ j ∈ Finset.range L,
               if hj : j < L then
                 let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-                VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (MultiHeisenbergVOA.J ⟨j, hj⟩)
-                  (MultiHeisenbergVOA.renameBosons shiftR (evalExpr E α (L - 1 - j)))
+                VertexSuperAlgebra.prod (𝕜 := ℚ) (-1) (FreeBosons.J ⟨j, hj⟩)
+                  (FreeBosons.renameBosons shiftR (evalExpr E α (L - 1 - j)))
               else 0 := by
         intro E
         induction E with
@@ -1196,7 +1280,7 @@ theorem evalExpr_miuraUExpr (s : ℕ) (α : ℚ) (L : ℕ) :
             ∑ j ∈ Finset.range L,
               if hj : j < L then
                 let shiftR : Fin (L - 1 - j) → Fin L := fun a => ⟨j + 1 + a.1, by omega⟩
-                (-α) • MultiHeisenbergVOA.renameBosons shiftR (evalExpr E α (L - 1 - j))
+                (-α) • FreeBosons.renameBosons shiftR (evalExpr E α (L - 1 - j))
               else 0 := by
         intro E
         induction E with
@@ -1218,20 +1302,21 @@ theorem evalExpr_miuraUExpr (s : ℕ) (α : ℚ) (L : ℕ) :
       rcases List.mem_flatMap.mp hu with ⟨t, _, hut⟩
       exact T_term_k_ne_zero t u hut
 
-/-- Polynomial ordered-index representation of any quantum Miura PBW monomial `evalMiuraPBW α L m`. -/
+/-- The expression for the Miura monomial of `m`, which does not depend on `α` and on the number `L` of bosons
+(`evalExpr_pbwExpr`). -/
 def pbwExpr (m : WMonomial) : PolyOrdExpr :=
   (wMonList m).foldr
     (fun p acc => prodExpr (-1) ((T_expr^[p.2]) (miuraUExpr (p.1 + 1))) acc)
     vacExpr
 
-/-- Exact evaluation of `pbwExpr m`:
-for every `m : WMonomial`, `α : ℚ`, and `L : ℕ`, `evalExpr (pbwExpr m) α L = evalMiuraPBW α L m`. -/
+/-- The value of the expression `pbwExpr m` is the Miura monomial of `m` in `L` bosons of level `α + 1`, for every
+rational number `α` and every natural number `L`. -/
 theorem evalExpr_pbwExpr (m : WMonomial) (α : ℚ) (L : ℕ) :
     evalExpr (pbwExpr m) α L = evalMiuraPBW α L m := by
   unfold pbwExpr evalMiuraPBW
   have hT_iter : ∀ (r : ℕ) (E : PolyOrdExpr),
       evalExpr ((T_expr^[r]) E) α L =
-        ((MultiHeisenbergVOA.T (L := L) (κ := α + 1))^[r]) (evalExpr E α L) := by
+        ((FreeBosons.T (L := L) (κ := α + 1))^[r]) (evalExpr E α L) := by
     intro r E
     induction r with
     | zero => rfl

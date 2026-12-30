@@ -1,6 +1,7 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.GaugeCoefficients
+public import W1Infinity.BRST.CosetCohomology
+public import VertexAlgebraTools.MultiplicitySpaces.WeylCoefficients
 public import W1Infinity.BRST.LineOperators.Spaces.MatterGraded
 
 /-!
@@ -32,8 +33,8 @@ the definition, and it is not proved that this is the fusion product.
   space through the inverse of the isomorphism with the coset.
 * `matterLineCohomology_eq_zero`, `exists_matterLineEquiv`: the statements for an irreducible representation `μ`.
 
-*Proof.* These are the statements of `GaugeCoefficients` for the matter module `V^Ψ_ρ ⊗ Sb`. The action of the total
-currents is graded (`matterExtGraded`).
+*Proof.* These are the statements of `VertexAlgebraTools.MultiplicitySpaces.WeylCoefficients` for the matter module
+`V^Ψ_ρ ⊗ Sb`. The action of the total currents is graded (`matterExtGraded`).
 -/
 
 @[expose] public section
@@ -42,8 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
 
@@ -101,7 +101,7 @@ def matterLineEquiv : matterLine Ψ ρ μ.dual ≃ₗ[K] matterLineCohomology Ψ
 `∑_j (-1)^{|j||Φ_j|} Φ_j ⊗ m_j ⊗ 1`, where `m_j` are the letters of `μ`. -/
 theorem matterLineEquiv_apply (Φ : matterLine Ψ ρ μ.dual) : ∃ h, matterLineEquiv hΨ ρ hc Φ =
     (gaugeCoeffData (matterExtCurrents Ψ ρ) μ).matter.coeffClass (gaugeCoeffSpace Ψ (matterModule Ψ ρ) μ) Set.univ 0
-      ⟨lineVec Ψ μ Φ.1, h⟩ := ⟨_, gaugeCoeffEquiv_apply hΨ (matterExtGraded Ψ ρ) _ _ _ Φ⟩
+      ⟨invariantCocycle Ψ μ Φ.1, h⟩ := ⟨_, gaugeCoeffEquiv_apply hΨ (matterExtGraded Ψ ρ) _ _ _ Φ⟩
 
 /-- **The isomorphism `matterLineEquiv` is an isomorphism of modules over the coset**: let `C` be an even vertex algebra
 with a homomorphism `f` to the coset `cornerCoset p Ψ`, for example the coset itself or `W_{1+∞}`. It acts on the line

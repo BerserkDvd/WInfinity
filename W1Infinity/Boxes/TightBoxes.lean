@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Boxes.BoxExtension
 public import W1Infinity.Boxes.LegCuts
 public import W1Infinity.Boxes.Slices
 
@@ -53,7 +52,7 @@ lies on the line of `a`. So `c` belongs to the outer legs.
 
 namespace W1Infinity
 
-open BoxSet
+open VertexAlgebraTools BoxSet
 
 variable {Λ : Fin 3 → YoungDiagram} {N a a' : Box}
 
@@ -211,12 +210,12 @@ theorem bot_legs_transpose : ![⊥, ⊥, (⊥ : YoungDiagram).transpose] = fun _
 /-- **The outer legs** of the legs `(∅, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `l` is cut at the cell
 `(c, a)`, and `m` is cut at the cell `(b, a)`. -/
 theorem outerLegs_transpose (l m : YoungDiagram) (a b c : ℕ) : outerLegs ![⊥, l, m.transpose] ![a, b, c] =
-    ![⊥, outerPart l c a, (outerPart m b a).transpose] := (innerLegs_outerLegs_transpose l m _).2
+    ![⊥, outerPart l c a, (outerPart m b a).transpose] := by rw [outerLegs_threeLegs, (parts_bot _ _).2]
 
 /-- **The inner legs** of the legs `(∅, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `l` is cut at the cell
 `(c, a)`, and `m` is cut at the cell `(b, a)`. -/
 theorem innerLegs_transpose (l m : YoungDiagram) (a b c : ℕ) : innerLegs ![⊥, l, m.transpose] ![a, b, c] =
-    ![⊥, innerPart l c a, (innerPart m b a).transpose] := (innerLegs_outerLegs_transpose l m _).1
+    ![⊥, innerPart l c a, (innerPart m b a).transpose] := by rw [innerLegs_threeLegs, (parts_bot _ _).1]
 
 /-- **The outer legs for the cut at the box `(0, 0, 1)`** are the first row of `l`. -/
 theorem outerLegs_e₃ (l m : YoungDiagram) :

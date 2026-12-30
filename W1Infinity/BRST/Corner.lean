@@ -1,10 +1,7 @@
 module
 
-public import W1Infinity.BRST.CornerQuotient
 public import W1Infinity.BRST.CosetCohomology
 public import W1Infinity.BRST.CosetQuotients
-
-import W1Infinity.SimpleQuotient
 
 /-!
 # The corner algebras by BRST reduction, for `|N - M| ≤ 1`
@@ -42,7 +39,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
 

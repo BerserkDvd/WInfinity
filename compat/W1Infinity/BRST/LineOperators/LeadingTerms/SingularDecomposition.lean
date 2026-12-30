@@ -1,0 +1,22 @@
+module
+
+public import VertexAlgebraTools.MultiplicitySpaces.SingularDecomposition
+
+/-!
+# Old names
+
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.MultiplicitySpaces.SingularDecomposition`.
+This file declares the old names of the definitions and theorems.
+-/
+
+public section
+
+namespace W1Infinity.BRST
+export VertexAlgebraTools (creationSpan creationSpan_le creationSpan_le_creationImage creationSpan_le_self
+  creationSpan_mono creationSpan_top disjoint_singularVectors exists_singular_add inf_creationImage
+  isCompl_singularVectors mem_singularVectors mem_singularVectors_of_factors mem_singularVectors_of_sugawara_eq
+  prod_mem_creationSpan singularProj singularProj_add singularProj_comm singularProj_energy singularProj_eq_zero_iff
+  singularProj_map singularProj_mem singularProj_mem_homSpace singularProj_mem_singularVectors
+  singularProj_of_singular singularProj_proj singularProj_zeroMode singularVectors singularVectors_sup_creationSpan
+  sub_singularProj_mem sub_singularProj_mem_creationSpan two_sugawara_sub_casimirOp_mem)
+end W1Infinity.BRST

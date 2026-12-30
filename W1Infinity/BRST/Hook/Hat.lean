@@ -1,10 +1,8 @@
 module
 
 public import W1Infinity.BRST.Hook.Basic
-public import W1Infinity.BRST.Hook.HattedCurrents
-public import W1Infinity.BRST.Sum
 
-import W1Infinity.BRST.Hook.TraceForm
+import VertexAlgebraTools.GeneralLinear.TraceForm
 import Mathlib.Tactic.Ring
 
 /-!
@@ -26,12 +24,12 @@ In the BRST complex `V^Ψ(𝔤𝔩(M+n|L)) ⊗ ghosts(𝔪)` every matrix unit `
   `hatForm_eq_columnForm` and `hatForm_pos` are its values for `x, y ∈ 𝔭` and for `x ∈ 𝔪`, `y ∈ 𝔭`.
 
 *Proof.* The matrix units of positive degree are a basis of the module `𝔤/𝔭` of `𝔭`, and the second term of `Ê_x` is
-the ghost current of this module. So `hookData` puts the complex into the general framework of `HattedCurrents`, which
-gives the simple poles, and the double poles up to the calculation of the supertrace. This calculation is done in
-`TraceForm`: the supertrace is `N str(xy) - str(x) str(y)`, where the second term is present only for different
-columns, and where `N` is the superdimension of the space of the rows outside of the column of `x`. Therefore the
-superdimension in the form `(Ψ - d) str(xy) + str(x) str(y)` of the level `Ψ` is replaced by the superdimension of the
-column.
+the ghost current of this module. So `hookData` puts the complex into the general framework of
+`VertexAlgebraTools.BRST.DrinfeldSokolovCurrents`, which gives the simple poles, and the double poles up to the
+calculation of the supertrace. This calculation is done in `TraceForm`: the supertrace is `N str(xy) - str(x) str(y)`,
+where the second term is present only for different columns, and where `N` is the superdimension of the space of the
+rows outside of the column of `x`. Therefore the superdimension in the form `(Ψ - d) str(xy) + str(x) str(y)` of the
+level `Ψ` is replaced by the superdimension of the column.
 -/
 
 @[expose] public section
@@ -40,8 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.VOA.CosetInvariants LinearOPE
-open Cohomology.GlSuper (gl glForm glCurrents)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glForm glCurrents)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -49,8 +47,9 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [Decidabl
 /-! ### The hatted currents of the general theory -/
 
 /-- The currents and the ghosts in the BRST complex as an instance of the general construction of hatted currents in
-`HattedCurrents`. By definition the hatted currents of this instance are the vectors `hat p q Ψ x`. -/
-def hookData : Hatted.HatData (glForm K (rowParity (n := n) p) (Ψ - sdim K (rowParity (n := n) p)) 1) (deg q)
+`VertexAlgebraTools.BRST.DrinfeldSokolovCurrents`. By definition the hatted currents of this instance are the vectors
+`hat p q Ψ x`. -/
+def hookData : DrinfeldSokolov.HatData (glForm K (rowParity (n := n) p) (Ψ - sdim K (rowParity (n := n) p)) 1) (deg q)
     (fun _ _ _ => deg_of_ne_zero p q) (HookComplex p q Ψ) where
   F := hookGhosts p q Ψ
   Y := glCurrents (hookCurr_hasOPE p q Ψ)
@@ -61,10 +60,11 @@ def hookData : Hatted.HatData (glForm K (rowParity (n := n) p) (Ψ - sdim K (row
 
 /-- **The form of the hatted currents** for two arbitrary matrix units: the sum of the form
 `(Ψ - d) str(xy) + str(x) str(y)` of the level `Ψ` and of the supertrace of `ad x ad y` on the matrix units of positive
-degree, where only the components of positive degree of the intermediate vectors are taken (`Hatted.posTrace`). -/
+degree, where only the components of positive degree of the intermediate vectors are taken (`DrinfeldSokolov.posTrace`).
+-/
 def hatForm (x y : Row n I × Row n I) : K :=
   (glForm K (rowParity (n := n) p) (Ψ - sdim K (rowParity (n := n) p)) 1).B x y +
-    Hatted.posTrace (gl K (rowParity p)) (deg q) x y
+    DrinfeldSokolov.posTrace (gl K (rowParity p)) (deg q) x y
 
 /-- `Ê_x₍₁₎Ê_y` is the multiple `hatForm x y` of the vacuum. -/
 theorem hat_one (x y : Row n I × Row n I) :
@@ -80,7 +80,7 @@ omit [Algebra ℚ K] in
 private theorem hatForm_eq (x y : Row n I × Row n I) : hatForm p q Ψ x y =
     strForm (rowParity p) x y * (Ψ - ∑ r : Row n I, if Outside q x r then 0 else sgn K (rowParity p r)) +
       if col q x.1 = col q y.1 then strace (rowParity p) x * strace (rowParity p) y else 0 := by
-  have h1 := Hatted.posTrace_gl (𝕜 := K) (p := rowParity (n := n) p) (fun r => ((col q r : ℕ) : ℤ)) x y
+  have h1 := DrinfeldSokolov.posTrace_gl (𝕜 := K) (p := rowParity (n := n) p) (fun r => ((col q r : ℕ) : ℤ)) x y
   simp only [Nat.cast_lt, Fin.val_fin_lt, Nat.cast_inj, Fin.val_inj] at h1
   have h2 : sdim K (rowParity (n := n) p) = (∑ r : Row n I, if Outside q x r then sgn K (rowParity p r) else 0) +
       ∑ r : Row n I, if Outside q x r then 0 else sgn K (rowParity p r) := by
@@ -165,7 +165,7 @@ theorem hat_hasOPE : HasOPE (negOPE p q Ψ) fun x : Neg I q => hat p q Ψ x.1 wh
   homog x := (hookData p q Ψ).hat_par x.1
   zero x y := by
     rw [linComb_negOPE p q Ψ x y (hat p q Ψ), show (negOPE p q Ψ).simple x y = 0 from rfl, zero_smul, add_zero]
-    exact ((hookData p q Ψ).hat_zero x.2 y.2).trans (Cohomology.GlSuper.sum_bracket K (rowParity p) x.1 y.1 _)
+    exact ((hookData p q Ψ).hat_zero x.2 y.2).trans (GeneralLinear.sum_bracket K (rowParity p) x.1 y.1 _)
   one x y := (hat_one p q Ψ x.1 y.1).trans (congrArg (· • _) (hatForm_eq_columnForm p q Ψ x.2 y.2))
   ge_two x y m hm := by
     obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ m)

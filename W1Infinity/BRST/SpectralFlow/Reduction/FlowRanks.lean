@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowDifferential
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowRankNumbers
 
-import W1Infinity.BRST.Hook.ExtRank
-import W1Infinity.BRST.Hook.HookHomotopy
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 
@@ -45,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.BRST.Representations.GlContravariant
-public import W1Infinity.BRST.LineOperators.Count.LetterBlocks
+public import W1Infinity.BRST.LineOperators.LeadingTerms.LineFree
+public import VertexAlgebraTools.Representations.ContravariantTypes
+public import VertexAlgebraTools.Representations.BlockSeparation
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -31,9 +32,10 @@ powers `Sym^b(V'^*)`.
 * `exists_rowComponents`: the same for the block of the letters `x_a₍₋D₋₁₎`, `t_k₍₋D₋₁₎`, with linear maps
   `C_b : F → Sym^b(V'^*) ⊗ F`. A monomial with the exponent `s` has the weight `∑_i (n - 1 - i) s(z i) + (D + 1)b`.
 
-*Proof.* The maps `C_b` are the components of the separation of the block (`LetterBlocks`). The representation
-`Sym^b(V'^*)` is the twist of `Sym^b(V')` by the supertranspose. Its matrix units act on the variables as the matrix
-units of `𝔤𝔩(M|L)` act on the letters `x_a` and `t_k`.
+*Proof.* The maps `C_b` are the components of the separation of the block
+(`VertexAlgebraTools.Representations.BlockSeparation`). The representation `Sym^b(V'^*)` is the twist of `Sym^b(V')` by
+the supertranspose. Its matrix units act on the variables as the matrix units of `𝔤𝔩(M|L)` act on the letters `x_a` and
+`t_k`.
 -/
 
 @[expose] public section
@@ -42,8 +44,17 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
+
+/-! ### Projections to the summands -/
+
+/-- Let `g` be an isomorphism from `V` to a direct sum. A vector of `V ⊗ F` is zero if its images under the projections
+of `V` to all summands are zero. -/
+theorem eq_zero_of_map_sigmaProj {K : Type*} [Field K] {J F : Type*} [AddCommGroup F] [Module K F] {κ : Type*}
+    {L : κ → Type*} (g : (J →₀ K) ≃ₗ[K] ((Σ k, L k) →₀ K)) {y : (J →₀ K) ⊗[K] F}
+    (hy : ∀ k, TensorProduct.map (sigmaProj K L k ∘ₗ g.toLinearMap) LinearMap.id y = 0) : y = 0 :=
+  eq_zero_of_map_id (fun _ hv => g.map_eq_zero_iff.mp (Finsupp.ext fun x => DFunLike.congr_fun (hv x.1) x.2)) hy
 
 variable {K : Type*} [Field K] [Algebra ℚ K] [CharZero K] {I : Type*} [DecidableEq I] {n : ℕ}
 
@@ -107,14 +118,8 @@ private theorem exists_components (hc : ∀ a r, c a = some r → linePar n p a 
     · rw [← hs]
       rfl
   refine ⟨fun b => P b ∘ₗ separation K m₀ hc, fun f hf => ?_, fun b x f => ?_, fun b f => ?_, fun b f hf => ?_⟩
-  · refine separation_injective (m₀ := m₀) hc hc' (Eq.trans (eq_zero_of_tensorCoord fun s => ?_) (map_zero _).symm)
-    have h2 : ∀ (b : ℕ) (s : SymIndex q b) (z : ((Σ b, SymIndex q b) →₀ K) ⊗[K] LineFree K n p),
-        tensorCoord ⟨b, s⟩ z = tensorCoord s (P b z) := fun b s z => by
-      induction z using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
-      | tmul u f => rfl
-    rw [h2]
-    exact (congrArg (tensorCoord s.2) (hf s.1)).trans (map_zero _)
+  · exact separation_injective (m₀ := m₀) hc hc'
+      ((eq_zero_of_map_sigmaProj (LinearEquiv.refl K _) hf).trans (map_zero _).symm)
   · rw [LinearMap.comp_apply, h1, LinearMap.comp_apply]
     generalize separation K m₀ hc f = z
     induction z using TensorProduct.inductionOn with

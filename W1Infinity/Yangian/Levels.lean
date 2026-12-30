@@ -1,9 +1,6 @@
 module
 
 public import W1Infinity.Yangian.Raised
-public import Mathlib.Algebra.Polynomial.Taylor
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import Mathlib.RingTheory.TensorProduct.Basic
 public import W1Infinity.Yangian.FullyFaithful
 public import W1Infinity.Yangian.HighestModule
 
@@ -46,6 +43,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-! ### Modules of `W_{1+∞}` -/
@@ -56,7 +55,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M : Type
   [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] {ω : ℕ → R} {v : M}
 
 /-- A submodule is stable under the operators `e_j`, `f_j` and `ψ_j`. -/
-theorem _root_.W1Infinity.VertexModule.IsSubmodule.yangian_mem {N : Submodule R M}
+theorem _root_.VertexAlgebraTools.VertexModule.IsSubmodule.yangian_mem {N : Submodule R M}
     (hN : VertexModule.IsSubmodule R (W1Inf R ε₁ ε₂ ψ) N) (j : ℕ) {x : M} (hx : x ∈ N) :
     yangianE ε₁ ε₂ ψ M j x ∈ N ∧ yangianF ε₁ ε₂ ψ M j x ∈ N ∧ yangianPsi ε₁ ε₂ ψ M j x ∈ N := by
   have h := fun a => isSubmodule_iff_yangian.mp hN a x hx
@@ -121,8 +120,8 @@ theorem IsHighestWeight.generated_eq_iSup_raised (hv : IsHighestWeight ε₁ ε�
 variable (ε₁ ε₂ ψ M) in
 /-- `[L₀, e_j] = e_j`. -/
 theorem lie_modeL_zero_yangianE (j : ℕ) : ⁅modeL ε₁ ε₂ ψ M 0, yangianE ε₁ ε₂ ψ M j⁆ = yangianE ε₁ ε₂ ψ M j := by
-  have h := congrArg (half R • ·) ((yangian_relations ε₁ ε₂ ψ M).psi2_e j)
-  simpa only [yangianPsi_two, smul_lie, smul_smul, mul_comm (half R), two_mul_half, one_smul] using h
+  have h := congrArg (ratHalf R • ·) ((yangian_relations ε₁ ε₂ ψ M).psi2_e j)
+  simpa only [yangianPsi_two, smul_lie, smul_smul, mul_comm (ratHalf R), two_mul_ratHalf, one_smul] using h
 
 /-- If `L₀` acts on `S` by the number `h`, then it acts on the vectors `e_{j₁} ⋯ e_{jₙ} w` with `w ∈ S` by `h + n`. -/
 theorem raisedFrom_le_eigenspace {S : Submodule R M} {h : R} (hS : S ≤ (modeL ε₁ ε₂ ψ M 0).eigenspace h) (n : ℕ) :

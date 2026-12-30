@@ -1,8 +1,11 @@
 module
 
-public import W1Infinity.VertexAlgebra.DecouplingBasis
+public import VertexAlgebraTools.FreeBosons.DecouplingBasis
 public import W1Infinity.VertexAlgebra.FreeContent
 
+import VertexAlgebraTools.Conformal.EnergyOperators
+import VertexAlgebraTools.FreeBosons.Nilpotency
+import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -26,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
 
@@ -239,16 +241,10 @@ theorem u1Gen_weight (s : ℕ) :
 
 theorem u1Word_weight (l : List (ℕ × ℕ)) : prod (𝕜 := R) 1 ω (modeWord R (u1Gen κ a ω w) l) =
     (u1Wt l : R) • modeWord R (u1Gen κ a ω w) l := by
-  induction l with
-  | nil =>
-    have e : u1Wt [] = 0 := rfl
-    rw [modeWord_nil, e, Nat.cast_zero, zero_smul]; exact prod_vac_nonneg 1 ω (by omega)
-  | cons x l ih =>
-    have e : u1Wt (x :: l) = x.1 + x.2 + 1 + u1Wt l := by simp [u1Wt]
-    rw [modeWord_cons, weight_prod h.T_zero (h.u1Gen_weight x.1) ih, e]
-    congr 1
-    push_cast
-    ring
+  have e : u1Wt l = VertexAlgebraTools.wordWt (· + 1) l := by
+    simp only [u1Wt, VertexAlgebraTools.wordWt, Nat.add_right_comm]
+  rw [e]
+  exact (isEnergyOperator_prod_one h.T_zero).map_modeWord (fun s => by push_cast; exact h.u1Gen_weight s) l
 
 theorem annWord_weight (l : List ℕ) {d : ℤ} {v : V} (hv : prod (𝕜 := R) 1 ω v = (d : R) • v) :
     prod (𝕜 := R) 1 ω (annWord R a l v) =
@@ -276,35 +272,14 @@ include hB
 theorem basis_u1Weight (b : β) : prod (𝕜 := R) 1 ω (B b) = (u1Wt (L b) : R) • B b := by
   rw [hB, derivWord_eq, map_smul, h.u1Word_weight, smul_comm]
 
-/-- The positive modes of the current are locally nilpotent: weights are not negative. -/
-theorem exists_isNil (v : V) : ∃ N, IsNil R a N v := by
-  have hb : ∀ b, IsNil R a (u1Wt (L b) + 1) (B b) := by
-    intro b l hl
-    have h1 := h.annWord_weight l (d := u1Wt (L b)) (v := B b) (by
-      rw [h.basis_u1Weight hB, Int.cast_natCast])
-    have h2 : l.length ≤ (l.map fun n => n + 1).sum := by
-      clear hl h1
-      induction l with
-      | nil => simp
-      | cons n l ih => rw [List.length_cons, List.map_cons, List.sum_cons]; omega
-    refine B.repr.injective (Finsupp.ext fun b' => ?_)
-    rw [map_zero, Finsupp.zero_apply]
-    refine repr_eq_zero_of_eigen B (F := prod (𝕜 := R) 1 ω) (h.basis_u1Weight hB) h1 ?_
-    have h3 := isUnit_intCast R (n := (u1Wt (L b') : ℤ) -
-      ((u1Wt (L b) : ℤ) - ((l.map fun n => n + 1).sum : ℕ))) (by omega)
-    rw [Int.cast_sub, Int.cast_natCast] at h3
-    exact h3
-  have hv : v ∈ Submodule.span R (Set.range B) := B.mem_span v
-  induction hv using Submodule.span_induction with
-  | zero => exact ⟨0, fun l _ => by
-      have := annWord_smul (a := a) l (0 : R) (0 : V)
-      rwa [smul_zero, zero_smul] at this⟩
-  | mem v hv => obtain ⟨b, rfl⟩ := hv; exact ⟨_, hb b⟩
-  | add x y _ _ hx hy =>
-    obtain ⟨N, hN⟩ := hx
-    obtain ⟨M, hM⟩ := hy
-    exact ⟨max N M, (hN.mono (le_max_left _ _)).add (hM.mono (le_max_right _ _))⟩
-  | smul c x _ hx => obtain ⟨N, hN⟩ := hx; exact ⟨N, hN.smul c⟩
+/-- The positive modes of the current are locally nilpotent, because the other generators commute with the current. -/
+theorem exists_isNil (v : V) : ∃ N, IsKilledByModes R a N v := by
+  have htop : allWords R (u1Gen κ a ω w) = ⊤ := top_unique <| B.span_eq ▸ Submodule.span_le.mpr
+    (Set.range_subset_iff.mpr fun b => hB b ▸ wordSpan_le_allWords (deg := 0) _ (derivWord_mem le_rfl))
+  refine exists_isKilledByModes_of_closure (vertexClosure_eq_top htop) h.a_zero ?_ v
+  rintro _ ⟨s | s, rfl⟩
+  · exact ⟨2, isNil_self h.current⟩
+  · exact ⟨1, isNil_one fun n => (congrArg _ (h.coe_spinGen s)).symm.trans ((spinGen R h.redCom h.wCom s).2 n)⟩
 
 /-- The basis in terms of the fields of the commutant. -/
 theorem basis_withCurrent (b : β) :

@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.Boxes.BoxExtension
 public import W1Infinity.Boxes.FlowSlices
-public import W1Infinity.Boxes.Legs
-public import W1Infinity.Boxes.YoungDiagrams
 
 import Mathlib.Tactic.FinCases
 
@@ -44,6 +42,8 @@ asymptotic Young diagrams `∅`, `l`, `mᵗ` (`StripChain.boxSet`, `StripChain.h
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 variable {l m : YoungDiagram}
 

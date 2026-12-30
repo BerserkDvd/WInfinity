@@ -40,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 open Finset (range)
 
@@ -133,7 +133,7 @@ theorem modeV_neg_two_tmul {K : ℕ} {x : M} {y : N} (hx : ∀ m : ℕ, K ≤ m 
   simp only [map_add, map_sub, map_smul, hF, hl, hr, hTx, hTy, TensorProduct.tmul_zero, TensorProduct.zero_tmul,
     smul_zero, add_zero, sub_zero, smul_smul]
   change modeV ε₁ ε₂ ψ M (-2) x ⊗ₜ y + x ⊗ₜ modeV ε₁ ε₂ χ N (-2) y + _ = _
-  rw [show half R * sigma₃ ε₁ ε₂ * 2 = sigma₃ ε₁ ε₂ by linear_combination sigma₃ ε₁ ε₂ * two_mul_half (R := R)]
+  rw [show ratHalf R * sigma₃ ε₁ ε₂ * 2 = sigma₃ ε₁ ε₂ by linear_combination sigma₃ ε₁ ε₂ * two_mul_ratHalf (R := R)]
 
 /-- **The image of `t₂,₀` on a tensor product**: `energyOp (x ⊗ y)` is
 `energyOp x ⊗ y + x ⊗ energyOp y + 2σ₃ ∑_{m < K} (m+1) J_m x ⊗ J₋ₘ₋₂ y`, for vectors `x`, `y` killed by the modes `J_m`,
@@ -150,7 +150,7 @@ theorem energyOp_tmul {K : ℕ} {x : M} {y : N} (hx : ∀ m : ℕ, K ≤ m → m
       (fun m => (m : R) + 1) (-2) 0 (x ⊗ₜ y) = ∑ m ∈ range K, ((m : R) + 1) •
         modeJ ε₁ ε₂ (ψ + χ) (M ⊗[R] N) (-(m : ℤ) - 2) (modeJ ε₁ ε₂ ψ M m x ⊗ₜ y + x ⊗ₜ modeJ ε₁ ε₂ χ N m y) := by
     unfold Yangian.quadSum
-    rw [Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+    rw [VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, zero_add, modeJ_tmul, hx m hm, hy m hm,
         TensorProduct.zero_tmul, TensorProduct.tmul_zero, add_zero, map_zero, smul_zero]]
     refine Finset.sum_congr rfl fun m _ => ?_
@@ -158,14 +158,14 @@ theorem energyOp_tmul {K : ℕ} {x : M} {y : N} (hx : ∀ m : ℕ, K ≤ m → m
   have hqx : Yangian.quadSum (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) (fun m => (m : R) + 1) (-2) 0 x =
       ∑ m ∈ range K, ((m : R) + 1) • modeJ ε₁ ε₂ ψ M (-(m : ℤ) - 2) (modeJ ε₁ ε₂ ψ M m x) := by
     unfold Yangian.quadSum
-    rw [Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+    rw [VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, zero_add, hx m hm, map_zero, smul_zero]]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [LinearMap.smul_apply, mul_apply_eq_comp, zero_add, e]
   have hqy : Yangian.quadSum (modeJ ε₁ ε₂ χ N) (smooth_modeJ ε₁ ε₂ χ N) (fun m => (m : R) + 1) (-2) 0 y =
       ∑ m ∈ range K, ((m : R) + 1) • modeJ ε₁ ε₂ χ N (-(m : ℤ) - 2) (modeJ ε₁ ε₂ χ N m y) := by
     unfold Yangian.quadSum
-    rw [Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+    rw [VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, zero_add, hy m hm, map_zero, smul_zero]]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [LinearMap.smul_apply, mul_apply_eq_comp, zero_add, e]

@@ -2,6 +2,8 @@ module
 
 public import W1Infinity.BRST.Hook.HookHomotopy
 
+import VertexAlgebraTools.LeadingTerms.LinearComplexes
+
 /-!
 # Closed vectors of a nonzero ghost number are exact
 
@@ -34,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
 

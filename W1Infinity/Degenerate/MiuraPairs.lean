@@ -1,10 +1,9 @@
 module
 
 public import W1Infinity.Degenerate.MiuraInsertions
-public import W1Infinity.FormalCalculus.PairArrays
+public import VertexAlgebraTools.Series.VacuumChannel
 
 import W1Infinity.Degenerate.MiuraUniqueness
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -42,95 +41,24 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero FormalCalculus
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero FormalCalculus
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Filter
 open Finset (range)
 
 /-! ### The fusion of two line ends -/
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' N : Type*} [AddCommGroup M] [Module R M]
-  [AddCommGroup M'] [Module R M'] [AddCommGroup N] [Module R N]
-
-/-- **The channel of the vacuum**: the series `(1 - x'/x)^μ φ(x) χ(x')` is bounded below in the powers of `x` on every
-vector, uniformly in the powers of `x'`. Here `χ(x')` is bounded below as well. -/
-structure IsVacuumChannel (φ : ℤ → N →ₗ[R] M') (χ : ℤ → M →ₗ[R] N) (μ : R) : Prop where
-  /-- The field `χ` is bounded below on every vector. -/
-  right : ∀ v, ∃ K : ℕ, ∀ j : ℤ, j < -K → χ j v = 0
-  /-- The product, multiplied by `(1 - x'/x)^μ`, is bounded below in the powers of `x`. -/
-  left : ∀ v, ∃ K : ℕ, ∀ p q : ℤ, p < -K → mulPower μ (fun i j => φ i (χ j v)) p q = 0
-
-variable {φ : ℤ → N →ₗ[R] M'} {χ : ℤ → M →ₗ[R] N} {μ : R}
-
-namespace IsVacuumChannel
-
-variable (h : IsVacuumChannel φ χ μ)
-include h
-
-/-- The array of the regular part of the product is bounded. -/
-theorem isBounded (v : M) : IsBounded (mulPower μ fun i j => φ i (χ j v)) := by
-  obtain ⟨K, hK⟩ := h.right v
-  obtain ⟨K', hK'⟩ := h.left v
-  refine ⟨max K K', fun p q hpq => ?_⟩
-  by_cases hp : p < -K'
-  · exact hK' p q hp
-  · rw [mulPower_eq_sum μ (L := 0) fun l _ => by rw [hK _ (by omega), map_zero], Finset.range_zero, Finset.sum_empty]
-
-/-- A bound for two vectors at the same time. -/
-theorem exists_right (v w : M) : ∃ K : ℤ, (∀ i j, j < K → φ i (χ j v) = 0) ∧ ∀ i j, j < K → φ i (χ j w) = 0 := by
-  obtain ⟨K, hK⟩ := h.right v
-  obtain ⟨K', hK'⟩ := h.right w
-  exact ⟨-(max K K' : ℕ), fun i j hj => by rw [hK _ (by omega), map_zero],
-    fun i j hj => by rw [hK' _ (by omega), map_zero]⟩
-
-/-- The regular part of the product is linear in the vector. -/
-theorem mulPower_add_smul' (c : R) (v w : M) (p q : ℤ) : mulPower μ (fun i j => φ i (χ j (v + c • w))) p q =
-    mulPower μ (fun i j => φ i (χ j v)) p q + c • mulPower μ (fun i j => φ i (χ j w)) p q := by
-  obtain ⟨K, hv, hw⟩ := h.exists_right v w
-  rw [← mulPower_add_smul μ c hv hw]
-  simp only [map_add, map_smul]
-
-end IsVacuumChannel
-
-/-- **The fields `W_d`** in the expansion `φ(x)χ(x') = (x - x')^{-μ} ∑ (x' - x)^d W_d(x)`: the coefficient of `xⁱ` in
-`W_d`. The number `κ` is the power of `x'` in `χ(x')`. -/
-def fusion (h : IsVacuumChannel φ χ μ) (κ : R) (x : ℤ × ℕ) : M →ₗ[R] M' where
-  toFun v := taylorCoeff κ (mulPower μ fun i j => φ i (χ j v)) x.2 x.1
-  map_add' v w := by
-    have e := h.mulPower_add_smul' 1 v w
-    simp only [one_smul] at e
-    have e2 := antiSum_add_smul (fun q : ℤ => genChoose ((q : R) + κ) x.2) 1 (h.isBounded v) (h.isBounded w) (x.1 + x.2)
-    simp only [one_smul] at e2
-    rw [taylorCoeff, taylorCoeff, taylorCoeff, ← e2]
-    exact congrArg (fun f => antiSum _ f _) (funext fun p => funext fun q => e p q)
-  map_smul' c v := by
-    have e := h.mulPower_add_smul' c 0 v
-    have z : ∀ p q, mulPower μ (fun i j => φ i (χ j (0 : M))) p q = 0 := fun p q => by
-      simp only [map_zero, mulPower, smul_zero, finsum_zero]
-    have hz : IsBounded fun _ _ : ℤ => (0 : M') := ⟨0, fun _ _ _ => rfl⟩
-    have e2 := antiSum_add_smul (fun q : ℤ => genChoose ((q : R) + κ) x.2) c hz (h.isBounded v) (x.1 + x.2)
-    simp only [zero_add, z] at e e2
-    rw [taylorCoeff, taylorCoeff, RingHom.id_apply]
-    refine Eq.trans ?_ (e2.trans ?_)
-    · exact congrArg (fun f => antiSum _ f _) (funext fun p => funext fun q => e p q)
-    · rw [antiSum, finsum_eq_zero_of_forall_eq_zero fun q => smul_zero _, zero_add]
-
-/-- The value of `W_d` on a vector is a Taylor coefficient of the regular part of the product. -/
-theorem fusion_apply (h : IsVacuumChannel φ χ μ) (κ : R) (d : ℕ) (i : ℤ) (v : M) :
-    fusion h κ (i, d) v = taylorCoeff κ (mulPower μ fun i j => φ i (χ j v)) d i := rfl
-
-/-- The coefficients of `φ(x)χ(x')`, multiplied by `(1 - x'/x)^μ`. -/
-def regularPart (φ : ℤ → N →ₗ[R] M') (χ : ℤ → M →ₗ[R] N) (μ : R) (v : M) (p q : ℤ) : M' :=
-  mulPower μ (fun i j => φ i (χ j v)) p q
+  [AddCommGroup M'] [Module R M'] [AddCommGroup N] [Module R N] {φ : ℤ → N →ₗ[R] M'} {χ : ℤ → M →ₗ[R] N} {μ : R}
 
 section Bounds
 
 variable [VertexModule R (W1Inf R ε₁ ε₂ ψ) M]
 
 /-- The powers of `x'` that occur in the products are bounded below, uniformly in the modes of the current. -/
-theorem IsVacuumChannel.exists_right_bound (h : IsVacuumChannel φ χ μ) (q : ℤ) (v : M) : ∃ L : ℕ, ∀ l : ℕ, L ≤ l →
-    χ (q - l) v = 0 ∧ χ (q - l + 2) v = 0 ∧ χ (q - l) (energyOp ε₁ ε₂ ψ M v) = 0 ∧
-      ∀ m : ℕ, χ (q - l + m + 2) (modeJ ε₁ ε₂ ψ M m v) = 0 := by
+theorem _root_.VertexAlgebraTools.IsVacuumChannel.exists_right_bound (h : IsVacuumChannel φ χ μ) (q : ℤ) (v : M) :
+    ∃ L : ℕ, ∀ l : ℕ, L ≤ l →
+      χ (q - l) v = 0 ∧ χ (q - l + 2) v = 0 ∧ χ (q - l) (energyOp ε₁ ε₂ ψ M v) = 0 ∧
+        ∀ m : ℕ, χ (q - l + m + 2) (modeJ ε₁ ε₂ ψ M m v) = 0 := by
   have b : ∀ (w : M) (c : ℤ), ∀ᶠ l : ℕ in atTop, χ (c - l) w = 0 := fun w c => by
     obtain ⟨K, hK⟩ := h.right w
     filter_upwards [eventually_ge_atTop ((c + K).toNat + 1)] with l hl
@@ -147,9 +75,10 @@ theorem IsVacuumChannel.exists_right_bound (h : IsVacuumChannel φ χ μ) (q : �
   · rw [hm m (by omega), map_zero]
 
 /-- The arrays of the regular parts are bounded, uniformly in the modes of the current. -/
-theorem IsVacuumChannel.exists_bound (h : IsVacuumChannel φ χ μ) (v : M) : ∃ K : ℕ, ∀ p q : ℤ, p < -K ∨ q < -K →
-    regularPart φ χ μ v p q = 0 ∧ regularPart φ χ μ (energyOp ε₁ ε₂ ψ M v) p q = 0 ∧
-      ∀ m : ℕ, regularPart φ χ μ (modeJ ε₁ ε₂ ψ M m v) p (q + m + 2) = 0 := by
+theorem _root_.VertexAlgebraTools.IsVacuumChannel.exists_bound (h : IsVacuumChannel φ χ μ) (v : M) :
+    ∃ K : ℕ, ∀ p q : ℤ, p < -K ∨ q < -K →
+      regularPart φ χ μ v p q = 0 ∧ regularPart φ χ μ (energyOp ε₁ ε₂ ψ M v) p q = 0 ∧
+        ∀ m : ℕ, regularPart φ χ μ (modeJ ε₁ ε₂ ψ M m v) p (q + m + 2) = 0 := by
   have b : ∀ (w : M) (c : ℕ), ∀ᶠ K : ℕ in atTop, ∀ p q : ℤ, p < -K ∨ q < -K → regularPart φ χ μ w p (q + c) = 0 :=
     fun w c => by
       obtain ⟨K, hK⟩ := h.isBounded w

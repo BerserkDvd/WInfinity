@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Calogero.Hamiltonian
+public import VertexAlgebraTools.DifferentialOperators.CalogeroHamiltonians
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -33,7 +33,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.Algebra W1Infinity.Configuration ConfigRing
+open VertexAlgebraTools Calogero ConfigRing
 
 variable {R : Type*} [CommRing R] (ε : Fin 3 → R)
 

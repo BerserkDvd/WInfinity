@@ -38,6 +38,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 variable {ν l m : YoungDiagram}
 
 /-- The number of the elements of a finite set, written as an infinite sum with finitely many nonzero terms. -/

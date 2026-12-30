@@ -31,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -67,105 +67,15 @@ end LowRelations
 
 open LowRelations
 
-/-! ### Locally finite sums: linearity, shift and commutators -/
-
-section LocallyFinite
-
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {f g : ℕ → Module.End R M}
-
-/-- The larger of two cutoffs on a vector works for the termwise sum. -/
-theorem LocFin.add (hf : LocFin f) (hg : LocFin g) : LocFin fun m => f m + g m := fun v => by
-  obtain ⟨N₁, h₁⟩ := hf v
-  obtain ⟨N₂, h₂⟩ := hg v
-  refine ⟨max N₁ N₂, fun n hn => ?_⟩
-  rw [LinearMap.add_apply, h₁ n (le_trans (le_max_left _ _) hn), h₂ n (le_trans (le_max_right _ _) hn), add_zero]
-
-/-- Scalar multiplication preserves local finiteness of a sequence of operators. -/
-theorem LocFin.smul (c : R) (hf : LocFin f) : LocFin fun m => c • f m := fun v => by
-  obtain ⟨N, h⟩ := hf v
-  exact ⟨N, fun n hn => by rw [LinearMap.smul_apply, h n hn, smul_zero]⟩
-
-/-- For a commutator with `X` it suffices to bound the original sequence on both `v` and `X v`. -/
-theorem LocFin.lie (hf : LocFin f) (X : Module.End R M) : LocFin fun m => ⁅f m, X⁆ := fun v => by
-  obtain ⟨N₁, h₁⟩ := hf v
-  obtain ⟨N₂, h₂⟩ := hf (X v)
-  refine ⟨max N₁ N₂, fun n hn => ?_⟩
-  beta_reduce
-  rw [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
-    h₁ n (le_trans (le_max_left _ _) hn), h₂ n (le_trans (le_max_right _ _) hn), map_zero, sub_zero]
-
-/-- Dropping the first operator preserves local finiteness. -/
-theorem LocFin.tail (hf : LocFin f) : LocFin fun m => f (m + 1) := fun v => by
-  obtain ⟨N, h⟩ := hf v
-  exact ⟨N, fun n hn => h _ (by omega)⟩
-
-/-- Termwise equal sequences define the same locally finite operator sum. -/
-theorem locSum_congr (hf : LocFin f) (hg : LocFin g) (h : ∀ m, f m = g m) : locSum f hf = locSum g hg := by
-  obtain rfl : f = g := funext h
-  rfl
-
-/-- The locally finite sum of a termwise sum is the sum of the two operators. -/
-theorem locSum_add (hf : LocFin f) (hg : LocFin g) :
-    locSum (fun m => f m + g m) (hf.add hg) = locSum f hf + locSum g hg := by
-  ext v
-  rw [LinearMap.add_apply, locSum_apply, locSum_apply, locSum_apply]
-  exact finiteSum_add (hf v) (hg v)
-
-/-- A constant scalar can be taken outside a locally finite operator sum. -/
-theorem locSum_smul (c : R) (hf : LocFin f) :
-    locSum (fun m => c • f m) (hf.smul c) = c • locSum f hf := by
-  ext v
-  rw [LinearMap.smul_apply, locSum_apply, locSum_apply]
-  exact finiteSum_smul c (hf v)
-
-/-- The commutator with a locally finite sum is taken term by term. -/
-theorem locSum_lie (hf : LocFin f) (X : Module.End R M) :
-    ⁅locSum f hf, X⁆ = locSum (fun m => ⁅f m, X⁆) (hf.lie X) := by
-  ext v
-  rw [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, locSum_apply, locSum_apply,
-    locSum_apply, map_finiteSum X (hf v)]
-  refine (finiteSum_sub (hf (X v)) ?_).symm
-  obtain ⟨N, h⟩ := hf v
-  exact ⟨N, fun n hn => by rw [h n hn, map_zero]⟩
-
-/-- Splitting off the first term. -/
-theorem locSum_succ (hf : LocFin f) : locSum f hf = f 0 + locSum (fun m => f (m + 1)) hf.tail := by
-  ext v
-  obtain ⟨N, h⟩ := hf v
-  rw [LinearMap.add_apply, locSum_eq_sum f hf (N := N + 1) fun n hn => h n (by omega),
-    locSum_eq_sum _ hf.tail (N := N) fun n hn => h (n + 1) (by omega), Finset.sum_range_succ', add_comm]
-
-/-- A sum with one nonzero term. -/
-theorem locSum_eq_single (hf : LocFin f) (k : ℕ) (h : ∀ m, m ≠ k → f m = 0) : locSum f hf = f k := by
-  ext v
-  rw [locSum_apply]
-  exact finiteSum_eq_single k fun m hm => by rw [h m hm, LinearMap.zero_apply]
-
-/-- A locally finite sum vanishes when every operator in the sequence vanishes. -/
-theorem locSum_eq_zero (hf : LocFin f) (h : ∀ m, f m = 0) : locSum f hf = 0 := by
-  ext v
-  rw [locSum_apply]
-  exact finiteSum_eq_zero fun m => by rw [h m, LinearMap.zero_apply]
-
-end LocallyFinite
-
 /-! ### One-sided quadratic sums in the modes of `J` -/
 
 section Quad
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {J : ℤ → Module.End R M}
 
-/-- For smooth modes the rightmost factor `J (q+m)` makes the weighted quadratic sum locally finite. -/
-theorem Smooth.locFin_quad (h : Smooth J) (c : ℕ → R) (p q : ℤ) :
-    LocFin fun m : ℕ => c m • (J (p - m) * J (q + m)) := fun v => by
-  obtain ⟨N, hN⟩ := h v
-  refine ⟨N + q.natAbs, fun n hn => ?_⟩
-  beta_reduce
-  rw [LinearMap.smul_apply, mul_apply_eq_comp, hN _ (by omega), map_zero, smul_zero]
-
 /-- The operator `∑_{m ≥ 0} c(m) J_{p-m} J_{q+m}`. -/
 def quadSum (J : ℤ → Module.End R M) (h : Smooth J) (c : ℕ → R) (p q : ℤ) : Module.End R M :=
-  locSum (fun m : ℕ => c m • (J (p - m) * J (q + m))) (h.locFin_quad c p q)
+  locSum (fun m : ℕ => c m • (J (p - m) * J (q + m))) (h.isLocallyFinite_quad c p q)
 
 /-- A quadratic mode sum depends only on the two shifts and the values of the coefficient sequence. -/
 theorem quadSum_congr (h : Smooth J) {c d : ℕ → R} {p q p' q' : ℤ} (hp : p = p') (hq : q = q')
@@ -292,7 +202,7 @@ theorem bilocal_eq_quadSum (h : Smooth J) : bilocal J h = quadSum J h (fun m => 
 /-- The commutator of `t` with an operator that commutes with `J₀`. -/
 theorem hamiltonian_lie (h : Smooth J) {X : Module.End R M} (hX : ⁅J 0, X⁆ = 0) :
     ⁅hamiltonian σ₃ ψ J L V h, X⁆ =
-      half R • (⁅V 0, X⁆ + σ₃ • ⁅bilocal J h, X⁆ - (σ₃ * ψ) • ⁅L 0, X⁆) := by
+      ratHalf R • (⁅V 0, X⁆ + σ₃ • ⁅bilocal J h, X⁆ - (σ₃ * ψ) • ⁅L 0, X⁆) := by
   rw [hamiltonian, smul_lie, add_lie, sub_lie, add_lie, smul_lie, smul_lie, smul_lie, mul_lie_eq, hX, mul_zero,
     zero_mul, add_zero, smul_zero, add_zero]
 
@@ -339,14 +249,14 @@ theorem bilocal_lie_J (n : ℤ) : ⁅bilocal J h.smooth, J n⁆ = (-((n : R) * n
 
 /-- `[t, Jₙ] = -n Lₙ + (σ₃ψ/2)(n - n|n|) Jₙ`. -/
 theorem hamiltonian_lie_J (n : ℤ) : ⁅t, J n⁆ =
-    (-(n : R)) • L n + (half R * (σ₃ * ψ) * ((n : R) - n * n.natAbs)) • J n := by
+    (-(n : R)) • L n + (ratHalf R * (σ₃ * ψ) * ((n : R) - n * n.natAbs)) • J n := by
   have h0 : ⁅J 0, J n⁆ = 0 := by
     rw [h.JJ]
     split
     · rw [Int.cast_zero, zero_mul, zero_smul]
     · rfl
   rw [hamiltonian_lie h.smooth h0, h.VJ, h.bilocal_lie_J, h.LJ, zero_add]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   · linear_combination (-(n : R)) * h2
   · ring
@@ -478,18 +388,18 @@ theorem hamiltonian_lie_L_zero : ⁅t, L 0⁆ = 0 := by
 
 /-- `[t, L₋₁] = V₋₁ + (σ₃/2) ∑_{m ≥ 0} (2m+1) J₋ₘ₋₁Jₘ - (σ₃ψ/2) L₋₁`. -/
 theorem hamiltonian_lie_L_neg_one : ⁅t, L (-1)⁆ =
-    V (-1) + (half R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) (-1) 0 -
-      (half R * (σ₃ * ψ)) • L (-1) := by
+    V (-1) + (ratHalf R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) (-1) 0 -
+      (ratHalf R * (σ₃ * ψ)) • L (-1) := by
   rw [hamiltonian_lie h.smooth (h.J_zero_lie_L (-1)), h.VL, h.bilocal_lie_L_neg_one, h.LL _ _ (by norm_num)]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   push_cast
   linear_combination (norm := module) h2 • V (-1)
 
 /-- `[t, L₁] = -V₁ - (σ₃/2) ∑_{m ≥ 0} (2m+1) J₋ₘJₘ₊₁ + (σ₃ψ/2) L₁`. -/
 theorem hamiltonian_lie_L_one : ⁅t, L 1⁆ =
-    -V 1 - (half R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) 0 1 + (half R * (σ₃ * ψ)) • L 1 := by
+    -V 1 - (ratHalf R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) 0 1 + (ratHalf R * (σ₃ * ψ)) • L 1 := by
   rw [hamiltonian_lie h.smooth (h.J_zero_lie_L 1), h.VL, h.bilocal_lie_L_one, h.LL _ _ (by norm_num), zero_add]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   push_cast
   linear_combination (norm := module) -h2 • V 1
 
@@ -497,7 +407,7 @@ theorem hamiltonian_lie_L_one : ⁅t, L 1⁆ =
 theorem hamiltonian_lie_lie_J_neg_two : ⁅t, ⁅t, J (-2)⁆⁆ =
     (4 : R) • V (-2) - σ₂ • J (-2) + σ₃ • (J (-1) * J (-1)) +
       (4 * σ₃) • quadSum J h.smooth (fun m => (m : R) + 1) (-2) 0 := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   have h6 := mul_ratInv R (n := 6) (by norm_num)
   have hJ : ⁅t, J (-2)⁆ = (2 : R) • L (-2) + (σ₃ * ψ) • J (-2) := by
     have e : (-2 : ℤ).natAbs = 2 := rfl
@@ -505,11 +415,11 @@ theorem hamiltonian_lie_lie_J_neg_two : ⁅t, ⁅t, J (-2)⁆⁆ =
     push_cast
     linear_combination (norm := module) ((σ₃ * ψ) * h2) • J (-2)
   have hL : ⁅t, L (-2)⁆ = (2 : R) • V (-2) -
-      (half R * (σ₂ + σ₃ ^ 2 * ψ ^ 2)) • J (-2) + (half R * σ₃) • (J (-1) * J (-1)) +
+      (ratHalf R * (σ₂ + σ₃ ^ 2 * ψ ^ 2)) • J (-2) + (ratHalf R * σ₃) • (J (-1) * J (-1)) +
         (2 * σ₃) • quadSum J h.smooth (fun m => (m : R) + 1) (-2) 0 - (σ₃ * ψ) • L (-2) := by
     rw [hamiltonian_lie h.smooth (h.J_zero_lie_L (-2)), h.VL, h.bilocal_lie_L_neg_two, h.LL _ _ (by norm_num)]
     push_cast at h6 ⊢
-    linear_combination (norm := module) (2 * h2) • V (-2) - (half R * (σ₂ + σ₃ ^ 2 * ψ ^ 2) * h6) • J (-2) +
+    linear_combination (norm := module) (2 * h2) • V (-2) - (ratHalf R * (σ₂ + σ₃ ^ 2 * ψ ^ 2) * h6) • J (-2) +
       (2 * σ₃ * h2) • quadSum J h.smooth (fun m => (m : R) + 1) (-2) 0 - (σ₃ * ψ * h2) • L (-2)
   rw [hJ, lie_add, lie_smul, lie_smul, hJ, hL]
   linear_combination (norm := module) (σ₃ * h2) • (J (-1) * J (-1)) - ((σ₂ + σ₃ ^ 2 * ψ ^ 2) * h2) • J (-2)
@@ -518,7 +428,7 @@ theorem hamiltonian_lie_lie_J_neg_two : ⁅t, ⁅t, J (-2)⁆⁆ =
 theorem hamiltonian_lie_lie_J_two : ⁅t, ⁅t, J 2⁆⁆ =
     (4 : R) • V 2 - σ₂ • J 2 + σ₃ • (J 1 * J 1) +
       (4 * σ₃) • quadSum J h.smooth (fun m => (m : R) + 1) 0 2 := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   have h6 := mul_ratInv R (n := 6) (by norm_num)
   have hJ : ⁅t, J 2⁆ = -((2 : R) • L 2) - (σ₃ * ψ) • J 2 := by
     have e : (2 : ℤ).natAbs = 2 := rfl
@@ -526,11 +436,11 @@ theorem hamiltonian_lie_lie_J_two : ⁅t, ⁅t, J 2⁆⁆ =
     push_cast
     linear_combination (norm := module) (-(σ₃ * ψ) * h2) • J 2
   have hL : ⁅t, L 2⁆ = -((2 : R) • V 2) +
-      (half R * (σ₂ + σ₃ ^ 2 * ψ ^ 2)) • J 2 - (half R * σ₃) • (J 1 * J 1) -
+      (ratHalf R * (σ₂ + σ₃ ^ 2 * ψ ^ 2)) • J 2 - (ratHalf R * σ₃) • (J 1 * J 1) -
         (2 * σ₃) • quadSum J h.smooth (fun m => (m : R) + 1) 0 2 + (σ₃ * ψ) • L 2 := by
     rw [hamiltonian_lie h.smooth (h.J_zero_lie_L 2), h.VL, h.bilocal_lie_L_two, h.LL _ _ (by norm_num), zero_add]
     push_cast at h6 ⊢
-    linear_combination (norm := module) (-2 * h2) • V 2 + (half R * (σ₂ + σ₃ ^ 2 * ψ ^ 2) * h6) • J 2 -
+    linear_combination (norm := module) (-2 * h2) • V 2 + (ratHalf R * (σ₂ + σ₃ ^ 2 * ψ ^ 2) * h6) • J 2 -
       (2 * σ₃ * h2) • quadSum J h.smooth (fun m => (m : R) + 1) 0 2 + (σ₃ * ψ * h2) • L 2
   rw [hJ, lie_sub, lie_neg, lie_smul, lie_smul, hJ, hL]
   linear_combination (norm := module) (σ₃ * h2) • (J 1 * J 1) - ((σ₂ + σ₃ ^ 2 * ψ ^ 2) * h2) • J 2
@@ -553,13 +463,13 @@ theorem fMode_one : fMode t (-J 1) 1 = -L 1 := by
 
 /-- `e₂ = V₋₁ + (σ₃/2) ∑_{m ≥ 0} (2m+1) J₋ₘ₋₁Jₘ - (σ₃ψ/2) L₋₁`. -/
 theorem eMode_two : eMode t (J (-1)) 2 =
-    V (-1) + (half R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) (-1) 0 -
-      (half R * (σ₃ * ψ)) • L (-1) := by
+    V (-1) + (ratHalf R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) (-1) 0 -
+      (ratHalf R * (σ₃ * ψ)) • L (-1) := by
   rw [eMode, h.eMode_one, h.hamiltonian_lie_L_neg_one]
 
 /-- `f₂ = -V₁ - (σ₃/2) ∑_{m ≥ 0} (2m+1) J₋ₘJₘ₊₁ + (σ₃ψ/2) L₁`. -/
 theorem fMode_two : fMode t (-J 1) 2 =
-    -V 1 - (half R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) 0 1 + (half R * (σ₃ * ψ)) • L 1 := by
+    -V 1 - (ratHalf R * σ₃) • quadSum J h.smooth (fun m => 2 * (m : R) + 1) 0 1 + (ratHalf R * (σ₃ * ψ)) • L 1 := by
   rw [fMode, h.fMode_one, lie_neg, neg_neg, h.hamiltonian_lie_L_one]
 
 /-- `ψ₀ = ψ`. -/
@@ -582,13 +492,13 @@ theorem psi_two : psiMode t (J (-1)) (-J 1) 2 = (2 : R) • L 0 := by
 
 /-- `ψ₃ = 6t + 2σ₃ψ L₀`. -/
 theorem psi_three : psiMode t (J (-1)) (-J 1) 3 = (6 : R) • t + (2 * (σ₃ * ψ)) • L 0 := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   have h6 := mul_ratInv R (n := 6) (by norm_num)
   rw [psiMode_succ, h.psi_two, h.eMode_two, h.fMode_one, lie_smul, h.hamiltonian_lie_L_zero, lie_neg, sub_lie,
     add_lie, smul_lie, smul_lie, h.VL, h.lowerSum_lie_L_one, h.LL _ _ (by norm_num), hamiltonian]
   push_cast at h6 ⊢
   linear_combination (norm := module) (-3 * h2) • V 0 + (2 * (σ₃ * ψ) * h2) • L 0 -
-    (half R * σ₃ * h6) • (J 0 * J 0)
+    (ratHalf R * σ₃ * h6) • (J 0 * J 0)
 
 /-! ### The relations of `Seed` -/
 
@@ -601,7 +511,7 @@ theorem eMode_one_lie : ⁅eMode t (J (-1)) 1, eMode t (J (-1)) 0⁆ = J (-2) :=
 /-- `[e₂, e₁] = V₋₂ + σ₃ ∑_{m ≥ 0} (m+1) J₋ₘ₋₂Jₘ`. -/
 theorem eMode_two_lie : ⁅eMode t (J (-1)) 2, eMode t (J (-1)) 1⁆ =
     V (-2) + σ₃ • quadSum J h.smooth (fun m => (m : R) + 1) (-2) 0 := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   rw [h.eMode_two, h.eMode_one, sub_lie, add_lie, smul_lie, smul_lie, h.VL, h.lowerSum_lie_L_neg_one, lie_self]
   push_cast
   linear_combination (norm := module) (σ₃ * h2) • quadSum J h.smooth (fun m => (m : R) + 1) (-2) 0
@@ -621,7 +531,7 @@ theorem fMode_one_lie : ⁅fMode t (-J 1) 1, fMode t (-J 1) 0⁆ = -J 2 := by
 /-- `[f₂, f₁] = -V₂ - σ₃ ∑_{m ≥ 0} (m+1) J₋ₘJₘ₊₂`. -/
 theorem fMode_two_lie : ⁅fMode t (-J 1) 2, fMode t (-J 1) 1⁆ =
     -V 2 - σ₃ • quadSum J h.smooth (fun m => (m : R) + 1) 0 2 := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   rw [h.fMode_two, h.fMode_one, lie_neg, add_lie, sub_lie, neg_lie, smul_lie, smul_lie, h.VL, h.raiseSum_lie_L_one,
     lie_self]
   push_cast

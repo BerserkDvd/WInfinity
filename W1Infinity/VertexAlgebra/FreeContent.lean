@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.VertexAlgebra.SymbolIdentity
-public import Mathlib.LinearAlgebra.Basis.Defs
 
-import Mathlib.LinearAlgebra.Basis.Basic
+import VertexAlgebraTools.Conformal.EnergyOperators
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -29,8 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 /-- The orderings of a list of two letters. -/
 theorem eq_of_perm_pair {α : Type*} {l : List α} {x y : α} (h : l.Perm [x, y]) :
@@ -130,17 +128,8 @@ variable {c : R} {τ w : V}
 /-- The zero mode of the conformal vector adds weights. -/
 theorem weight_prod (h0 : ∀ x : V, prod (𝕜 := R) 0 τ x = T (𝕜 := R) x) {a b : V} {p q : R}
     (ha : prod (𝕜 := R) 1 τ a = p • a) (hb : prod (𝕜 := R) 1 τ b = q • b) (n : ℤ) :
-    prod (𝕜 := R) 1 τ (prod (𝕜 := R) n a b) = (p + q - n - 1) • prod (𝕜 := R) n a b := by
-  have h := comm_formula_nat (R := R) τ a b 1 n
-  rw [Finset.sum_range_succ, Finset.sum_range_one, Nat.cast_one, Nat.cast_zero, h0, ha, hb,
-    Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_smul, one_smul, map_smul, map_smul,
-    LinearMap.smul_apply, prod_T_left] at h
-  have e1 : (1 : ℤ) + n - 0 - 1 = n := by ring
-  have e2 : (1 : ℤ) + n - 1 = n := by ring
-  rw [e1, e2] at h
-  rw [h]
-  push_cast
-  module
+    prod (𝕜 := R) 1 τ (prod (𝕜 := R) n a b) = (p + q - n - 1) • prod (𝕜 := R) n a b :=
+  (VertexAlgebraTools.isEnergyOperator_prod_one h0).prod_eq ha hb n
 
 theorem spinGen_weight (h : PrimaryThree R c τ w) (s : ℕ) :
     prod (𝕜 := R) 1 τ (spinGen R τ w s) = ((s : R) + 2) • spinGen R τ w s := by
@@ -161,13 +150,11 @@ theorem spinGen_weight (h : PrimaryThree R c τ w) (s : ℕ) :
 theorem word_weight (h : PrimaryThree R c τ w) (l : List (ℕ × ℕ)) :
     prod (𝕜 := R) 1 τ (modeWord R (spinGen R τ w) l) =
       (wordWt l : R) • modeWord R (spinGen R τ w) l := by
-  induction l with
-  | nil => rw [modeWord_nil, wordWt_nil, Nat.cast_zero, zero_smul]; exact prod_vac_nonneg 1 τ (by omega)
-  | cons x l ih =>
-    rw [modeWord_cons, weight_prod h.T_zero (spinGen_weight h x.1) ih, wordWt_cons]
-    congr 1
-    push_cast
-    ring
+  have e : wordWt l = VertexAlgebraTools.wordWt (· + 2) l := by
+    simp only [wordWt, VertexAlgebraTools.wordWt, Nat.add_right_comm]
+  rw [e]
+  exact (VertexAlgebraTools.isEnergyOperator_prod_one h.T_zero).map_modeWord
+    (fun s => by push_cast; exact spinGen_weight h s) l
 
 theorem spinGen_parity {θ : VertexAlgHom R V V} (h1 : θ τ = τ) (h2 : θ w = -w) (s : ℕ) :
     θ (spinGen R τ w s) = ((-1 : R) ^ s) • spinGen R τ w s := by
@@ -227,12 +214,6 @@ theorem mem_of_repr {S : Submodule R V} {x : V} (h : ∀ b, B.repr x b ≠ 0 →
   rw [← B.linearCombination_repr x, Finsupp.linearCombination_apply]
   exact Submodule.sum_mem _ fun b hb => Submodule.smul_mem _ _ (h b (Finsupp.mem_support_iff.mp hb))
 
-omit [AddCommGroup V] [Module R V] [VertexAlgebra R V] in
-variable (R) in
-theorem isUnit_intCast {n : ℤ} (hn : n ≠ 0) : IsUnit (n : R) := by
-  have h : IsUnit (algebraMap ℚ R n) := (IsUnit.mk0 (n : ℚ) (by exact_mod_cast hn)).map _
-  rwa [map_intCast] at h
-
 end Basis
 
 /-! ### Spin content of a freely generated algebra -/
@@ -244,11 +225,6 @@ variable {c : R} {τ w : V}
 theorem modeWord_single (g : ℕ → V) (s r : ℕ) : modeWord R g [(s, r)] =
     invFact R r • ((T (𝕜 := R))^[r]) (g s) := by
   rw [modeWord_cons, modeWord_nil]; exact prod_neg_succ_vac _ _
-
-theorem spinGen_three_eq : spinGen R τ w 3 = (ratInv R 5 * ratInv R 4) •
-    prod (𝕜 := R) 1 w (prod (𝕜 := R) 1 w w) := by
-  change ratInv R 5 • prod (𝕜 := R) 1 w (ratInv R 4 • prod (𝕜 := R) 1 w w) = _
-  rw [map_smul, smul_smul]
 
 /-- The word `∂^r W ∂^{r'} T / (r! r'!)` in the opposite order, up to a multiple of `∂^{r+r'+2} W`. -/
 theorem word_swap (h : PrimaryThree R c τ w) (r r' : ℕ) :
@@ -297,7 +273,7 @@ theorem words_six_mem (h : PrimaryThree R c τ w) {l : List (ℕ × ℕ)} (hl : 
       norm_num
     rw [e]; exact m3
   rcases words_six hl hl' with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [modeWord_single, invFact_one, one_smul, spinGen_three_eq, Function.iterate_one,
+  · rw [modeWord_single, invFact_one, one_smul, spinGen_three, Function.iterate_one,
       LinearMap.map_smul (T (𝕜 := R)) (ratInv R 5 * ratInv R 4)]
     exact Submodule.smul_mem _ _ m1
   · rw [modeWord_single]; exact Submodule.smul_mem _ _ m4
@@ -428,7 +404,7 @@ theorem weight_five_free (h : PrimaryThree R c τ w) (a b d : R)
     have := (hi.symm.trans (e ▸ hk)).mem_iff (a := (3, 0)); simp at this
   have ei : B i = (ratInv R 5 * ratInv R 4) • prod (𝕜 := R) 1 w (prod (𝕜 := R) 1 w w) := by
     rw [hB, List.perm_singleton.mp hi, derivWord_cons, derivWord_nil, prod_neg_one_vac,
-      ← spinGen_three_eq]
+      ← spinGen_three]
     rfl
   have ek : B k = T (𝕜 := R) (T (𝕜 := R) w) := by
     rw [hB, List.perm_singleton.mp hk, derivWord_cons, derivWord_nil, prod_neg_one_vac]; rfl

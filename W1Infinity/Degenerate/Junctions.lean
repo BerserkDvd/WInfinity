@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Degenerate.InsertionProducts
 public import W1Infinity.Degenerate.MiuraInsertions
 public import W1Infinity.Yangian.M2Action
 public import W1Infinity.Yangian.Particles.Modules
@@ -64,9 +63,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open FormalCalculus Yangian.Particles
-open W1Infinity.VOA W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools FormalCalculus Yangian.Particles
+open GeneratingFunctions W1Infinity.W1Inf Filter
 open Yangian.Shifted
 open Finset (range)
 

@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Blocks.PairVacuum
-public import W1Infinity.BRST.MatterStress
 public import W1Infinity.BRST.Restriction.BlockTotals
-public import W1Infinity.BRST.Restriction.Words
+
+import W1Infinity.BRST.Restriction.Words
 
 /-!
 # The Casimir vector of the total currents in the free fields
@@ -23,7 +23,7 @@ current `D_bi = A_bi + y_b x_i`, whose image contains `y¹_b x²_i`. On vectors 
 `a_ib₍ₙ₎`, `n ≥ 0`, the mode `₍₁₎` of this term is not zero in general: it creates letters `a_ib`.
 
 *Proof.* The images of the total currents are known, so one has two expressions in the free fields. The calculus for
-operator products (`W1Infinity.BRST.Calculus.ZeroCriterion`) shows that they are equal (`check_casimir`). The
+operator products (`VertexAlgebraTools.IndexCalculus.ZeroCriterion`) shows that they are equal (`check_casimir`). The
 coefficients are polynomials in `Ψ`, `d₁`, `d₂`, so one calculation is sufficient for all sets of indices.
 -/
 
@@ -33,7 +33,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools FreePairs VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
+  MatterFields
 open scoped TensorProduct
 
 /-! ### The formulas and the calculation -/
@@ -191,7 +192,8 @@ private theorem val_casimirImage : casimirImage.val (freeReal h) noLabels =
         ∑ i, ∑ j, sg K p₂ j j • (tot₂ K φ i j - ∑ b, (sg K p₂ i i * sg K p₁ b b) •
           φ (.inl (.inl (i, b))) ⊙ φ (.inl (.inr (j, b)))) ⊙ (tot₂ K φ j i - ∑ b, (sg K p₂ j j * sg K p₁ b b) •
             φ (.inl (.inl (j, b))) ⊙ φ (.inl (.inr (i, b))))) := by
-  have hs : ∀ a b, Calc.sgn (freeReal h).pa K (env a b) [(11, 11)] = sg K (Sum.elim p₁ p₂) b b := fun a b => by
+  have hs : ∀ a b, IndexCalculus.signValue (freeReal h).pa K (env a b) [(11, 11)] = sg K (Sum.elim p₁ p₂) b b :=
+    fun a b => by
     eval_formula [env, real_pa]
   have n10 : ((10 : ℕ) = 20) = False := by simp
   have n11 : ((11 : ℕ) = 20) = False := by simp
@@ -246,9 +248,9 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ : Type*} [Fintype I]
 omit [Fintype I₁] [Fintype I₂] in
 /-- Products of two vectors of the second factor. -/
 private theorem inr_prod (x y : C) (n : ℤ) :
-    prod (𝕜 := K) n (vac (𝕜 := K) (V := Pairs K (pairPar p₁ p₂)) ⊗ₜ[K] x) (vac (𝕜 := K) ⊗ₜ[K] y) =
+    prod (𝕜 := K) n (vac (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂)) ⊗ₜ[K] x) (vac (𝕜 := K) ⊗ₜ[K] y) =
       vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) n x y :=
-  ((CosetInvariants.tensorInrHom (𝕜 := K) (V := Pairs K (pairPar p₁ p₂))).map_prod n x y).symm
+  ((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂))).map_prod n x y).symm
 
 omit [Fintype I₁] [Fintype I₂] in
 private theorem tot₁_freeFields (b c : I₁) :
@@ -297,11 +299,11 @@ theorem blockHom_casimir : blockHom hτ e hp (casimirVector K p (totalCurrent p 
   -- products with a free pair
   have hinl : ∀ (a : (I₂ × I₁) ⊕ (I₂ × I₁)) (y : C), prod (𝕜 := K) (-1)
       (Voa.gen (pairOPE K (pairPar p₁ p₂)) a ⊗ₜ[K] vac (𝕜 := K)) (vac (𝕜 := K) ⊗ₜ[K] y) = Voa.gen _ a ⊗ₜ[K] y :=
-    fun a y => by rw [CosetInvariants.tensor_prod_vac_right_tmul, prod_vac_neg_one]
+    fun a y => by rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, prod_vac_neg_one]
   have hstress : pairStressX K (pairPar p₁ p₂) (Voa.gen (pairOPE K (pairPar p₁ p₂))) ⊗ₜ[K] vac (𝕜 := K) (V := C) =
       ∑ i, ∑ b, (sg K p₂ i i * sg K p₁ b b) • prod (𝕜 := K) (-1) (freeFields K p₁ p₂ τ (.inl (.inl (i, b))))
         (T (𝕜 := K) (freeFields K p₁ p₂ τ (.inl (.inr (i, b))))) := by
-    refine (map_pairStressX (CosetInvariants.tensorInlHom (𝕜 := K) (W := C))).trans ?_
+    refine (map_pairStressX (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := C))).trans ?_
     rw [pairStressX, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun b _ => ?_
     rw [pairPar, sgn_add, sgn_eq, sgn_eq]

@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.Yangian.Levels
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -13,9 +14,10 @@ import W1Infinity.Yangian.LevelTwo
 Let `M` be an irreducible module of `W_{1+∞}` over a field that contains `ℚ`, with a highest weight vector `v ≠ 0`.
 The operators `ψ_n` of the affine Yangian act on `v` by numbers `pₙ`. Put `p(u) = ∑ₙ pₙ u^{-n-1}`. For `σ₃ ≠ 0` this
 series has the same poles as the function `ψ(u) = 1 + σ₃p(u)`. Let `I` be the ideal of the polynomials `q` for which
-`q(u)p(u)` is a polynomial (`Yangian.hankelIdeal`). If `p(u)` is a rational function `A(u)/B(u)` in lowest terms, then
-`I` consists of the multiples of `B`. So `p(u)` has no pole at a point `y` if and only if `(X - y)q ∈ I` implies `q ∈ I`
-for all polynomials `q`. If `p(u)` is not a rational function, then `I = 0`, and this condition holds for every `y`.
+`q(u)p(u)` is a polynomial (`GeneratingFunctions.hankelIdeal`). If `p(u)` is a rational function `A(u)/B(u)` in lowest
+terms, then `I` consists of the multiples of `B`. So `p(u)` has no pole at a point `y` if and only if `(X - y)q ∈ I`
+implies `q ∈ I` for all polynomials `q`. If `p(u)` is not a rational function, then `I = 0`, and this condition holds
+for every `y`.
 
 For a vector `x` and a polynomial `D` consider the equations `∑ⱼ (Dq)ⱼ f_j x = 0` for all polynomials `q`. They say that
 the vectors `f₀x, f₁x, f₂x, …` satisfy the linear recursion with the characteristic polynomial `D`. For example, they
@@ -48,9 +50,11 @@ noncomputable section
 
 namespace W1Infinity
 
-open Polynomial
+open VertexAlgebraTools Polynomial
 
 namespace Yangian
+
+open GeneratingFunctions
 
 variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] {E F Ψ : ℕ → Module.End K M}
 
@@ -78,7 +82,7 @@ end Yangian
 
 namespace W1Inf
 
-open W1Infinity.VOA
+open GeneratingFunctions
 open VertexModule (IsIrreducible)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -103,8 +107,9 @@ for all integers `a`, `b` and all polynomials `q`. Let `x` be a combination of v
 number `n ≥ 1`. If `∑ⱼ (Dq)ⱼ f_j x = 0` for all polynomials `q`, then `x = 0`. -/
 theorem IsHighestWeight.eq_zero_of_polyOp_yangianF (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hM : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) {D : K[X]}
-    (hD : ∀ (a b : ℤ) (q : K[X]), taylor (a * ε₁ + b * ε₂) D * q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) →
-      q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) (n : ℕ) {x : M}
+    (hD : ∀ (a b : ℤ) (q : K[X]), taylor (a * ε₁ + b * ε₂) D *
+      q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) →
+      q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) (n : ℕ) {x : M}
     (hx : x ∈ Yangian.raised (yangianE ε₁ ε₂ ψ M) v (n + 1))
     (h : ∀ q, Yangian.polyOp (yangianF ε₁ ε₂ ψ M) (D * q) x = 0) : x = 0 := by
   have hY := yangian_relations ε₁ ε₂ ψ M
@@ -119,14 +124,14 @@ theorem IsHighestWeight.eq_zero_of_polyOp_yangianF (hv : IsHighestWeight ε₁ �
         obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
         exact ⟨monomial j c, by rw [LinearMap.flip_apply, Yangian.polyOp_monomial, LinearMap.smul_apply, map_smul]⟩
       exact h1 hx
-    have h1 : D * q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) := fun r => by
+    have h1 : D * q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) := fun r => by
       have h2 := h r
       rw [Yangian.polyOp_polyOp hY hv.yangianF_apply hv.yangianPsi_apply, neg_eq_zero, smul_eq_zero, mul_left_comm,
         ← mul_assoc] at h2
       exact h2.resolve_right hv0
     have h2 := hD 0 0 q (by simpa using h1)
-    rw [Yangian.f_polyOp hY hv.yangianF_apply hv.yangianPsi_apply, Yangian.mem_hankelIdeal_iff_moment.mp h2, zero_smul,
-      neg_zero]
+    rw [Yangian.f_polyOp hY hv.yangianF_apply hv.yangianPsi_apply, GeneratingFunctions.mem_hankelIdeal_iff_moment.mp h2,
+      zero_smul, neg_zero]
   | succ n ih =>
     -- the vectors `f_i f_j x` satisfy the recursion with the polynomial `D(X) D(X + ε₁) D(X + ε₂) D(X + ε₃)`
     refine hv.eq_zero_of_yangianF hv0 hM _ hx fun j => ih (fun a b q hq => ?_) ?_
@@ -152,7 +157,8 @@ vectors `e_{j₁} ⋯ e_{jₙ} v` with a fixed number `n ≥ 1`. If `f_{j+1} x =
 theorem IsHighestWeight.eq_zero_of_recursion (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hM : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) {y : K}
     (hy : ∀ (a b : ℤ) (q : K[X]), (X - C (y + (a * ε₁ + b * ε₂))) * q ∈
-      Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) → q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) (n : ℕ) {x : M}
+      GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) →
+        q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) (n : ℕ) {x : M}
     (hx : x ∈ Yangian.raised (yangianE ε₁ ε₂ ψ M) v (n + 1))
     (h : ∀ j, yangianF ε₁ ε₂ ψ M (j + 1) x = y • yangianF ε₁ ε₂ ψ M j x) : x = 0 := by
   refine hv.eq_zero_of_polyOp_yangianF hv0 hM (D := X - C y) (fun a b q hq => hy (-a) (-b) q ?_) n hx

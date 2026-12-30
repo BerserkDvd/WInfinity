@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.VertexAlgebra
+public import VertexAlgebraTools.Algebra.SignsAndSums
 
 /-!
 # The order of the inverted letters
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 
 variable {I : Type*} [Fintype I] (p : I → Parity)
 

@@ -43,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 /-! ### The modes without a partner -/
 

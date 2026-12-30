@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
+public import VertexAlgebraTools.Representations.Reindexing
 
 /-!
 # The line spaces for `N = M + n` with other names for the indices
@@ -31,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I' J J' : Type*} [Fintype I] [DecidableEq I] [Fintype I']
   [DecidableEq I'] {n : ℕ} {p : I → Parity} {p' : I' → Parity} (q : Fin n) (e : I' ≃ I) (hp : ∀ a, p' a = p (e a))
@@ -107,9 +108,9 @@ theorem complexExtRelabel_complexIncl (u : HookComplex p' q Ψ) :
   obtain ⟨v, rfl⟩ := (complexHom_bijective p' q Ψ).2 u
   -- on the vertex superalgebra of the generators the homomorphism `complexIncl` is the inclusion `extendHom`
   have h1 : complexIncl q Ψ (relabelRow ρ e hp) (complexHom p' q Ψ v) = extendHom _ v :=
-    congrArg (extendHom _) (Cohomology.inverseHom_apply _ _ v)
+    congrArg (extendHom _) (VertexAlgebraTools.inverseHom_apply _ _ v)
   have h2 : ∀ w, complexIncl q Ψ ρ (complexHom p q Ψ w) = extendHom _ w := fun w =>
-    congrArg (extendHom _) (Cohomology.inverseHom_apply _ _ w)
+    congrArg (extendHom _) (VertexAlgebraTools.inverseHom_apply _ _ w)
   have h3 : hookRelabel q e hp Ψ (complexHom p' q Ψ v) =
       complexHom p q Ψ ((isReindexing_complexOPE q e hp Ψ).hom v) := IsReindexing.superTensorHom_toTensor _ _ v
   rw [h1, h3, h2]

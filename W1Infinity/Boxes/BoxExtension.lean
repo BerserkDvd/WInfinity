@@ -39,6 +39,8 @@ belongs to all elements of `𝒯`, and every `T` that contains it arises from `b
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 /-! ### The first box outside of a set -/
 
 /-- The box `N` is the first box on its line `N + ℤ(1,1,1)` that does not belong to `S` if and only if `N` does not
@@ -232,7 +234,7 @@ include hε
 
 /-- Let `𝒯` be a stable set that does not contain the extension without any boxes. Then every element of `𝒯` contains
 a box `c` with `σ₃ψ + h_c = 0` such that `boxExtension S₀ c` belongs to `𝒯`. -/
-private theorem IsStable.exists_boxExtension (h𝒯 : IsStable ε₁ ε₂ ψ 𝒯) (h0 : ∅ ∉ 𝒯) (hT : T ∈ 𝒯) :
+theorem IsStable.exists_boxExtension (h𝒯 : IsStable ε₁ ε₂ ψ 𝒯) (h0 : ∅ ∉ 𝒯) (hT : T ∈ 𝒯) :
     ∃ c ∈ T.added, sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ c = 0 ∧ boxExtension S₀ c ∈ 𝒯 := by
   induction hn : T.size using Nat.strong_induction_on generalizing T with
   | _ n ih =>

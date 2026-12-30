@@ -1,14 +1,10 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Reverse
-public import Mathlib.RingTheory.PowerSeries.Substitution
 public import W1Infinity.Yangian.Raised
-public import W1Infinity.Yangian.EigenvalueSeries
+public import VertexAlgebraTools.Series.GeneratingFunctions
 
 import Mathlib.Algebra.Algebra.Rat
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Group.UniqueProds.VectorSpace
-import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -62,58 +58,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-/-! ### Products of linear factors -/
-
-section Products
-
-open Polynomial
-
-variable {K : Type*} [Field K]
-
-/-- The power series `yᴺ f(1/y)`, for a polynomial `f` of degree at most `N`. -/
-def reflectSeries (N : ℕ) : K[X] →+ PowerSeries K where
-  toFun f := (f.reflect N : K[X])
-  map_zero' := by simp
-  map_add' f g := by simp [reflect_add]
-
-/-- `yᴺ f(1/y)` is the polynomial with the coefficients of `f` in the opposite order. -/
-theorem reflectSeries_apply (N : ℕ) (f : K[X]) : reflectSeries N f = (f.reflect N : K[X]) := rfl
-
-/-- `yᴺ f(1/y)` determines `f`. -/
-theorem reflectSeries_injective (N : ℕ) : Function.Injective (reflectSeries (K := K) N) := fun f g h => by
-  have h1 : f.reflect N = g.reflect N := coe_injective K h
-  rw [← reflect_reflect (N := N) (p := f), h1, reflect_reflect]
-
-/-- The map `f ↦ yᴺ f(1/y)` is linear. -/
-theorem reflectSeries_C_mul (N : ℕ) (a : K) (f : K[X]) :
-    reflectSeries N (C a * f) = PowerSeries.C a * reflectSeries N f := by
-  simp [reflectSeries_apply, reflect_C_mul]
-
-/-- `yᴺ ∏_{a ∈ A} (1/y - a) = ∏_{a ∈ A} (1 - ay)` for a multiset `A` with `N` elements. -/
-theorem reflectSeries_prod (A : Multiset K) : reflectSeries (Multiset.card A) (A.map fun a => X - C a).prod =
-    (A.map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod := by
-  induction A using Multiset.induction_on with
-  | empty => simp [reflectSeries_apply]
-  | cons a A ih =>
-    have h1 : (X - C a).natDegree ≤ 1 := natDegree_X_sub_C_le a
-    have h2 := (natDegree_multiset_prod_X_sub_C_eq_card A).le
-    rw [Multiset.map_cons, Multiset.map_cons, Multiset.prod_cons, Multiset.prod_cons, ← ih, Multiset.card_cons,
-      add_comm]
-    simp [reflectSeries_apply, reflect_mul _ _ h1 h2, reflect_sub, reflect_C]
-
-/-- Two multisets with the same number of elements and the same product `∏ₐ (1 - ay)` are equal. -/
-theorem eq_of_prod_one_sub_eq {A B : Multiset K} (hc : Multiset.card A = Multiset.card B)
-    (h : (A.map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod =
-      (B.map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod) : A = B := by
-  rw [← reflectSeries_prod, ← reflectSeries_prod, hc] at h
-  rw [← roots_multiset_prod_X_sub_C A, reflectSeries_injective _ h, roots_multiset_prod_X_sub_C]
-
-/-- `∏_{a ∈ A} (1 - ay) · ∏_{a ∈ A} 1/(1 - ay) = 1`. -/
-theorem prod_one_sub_mul_prod_invOneSub (A : Multiset K) :
-    (A.map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod * (A.map invOneSub).prod = 1 := by
-  simp [← Multiset.prod_map_mul, one_sub_mul_invOneSub]
-
-end Products
+open VertexAlgebraTools GeneratingFunctions
 
 /-! ### The series of a box -/
 
@@ -130,15 +75,6 @@ def boxSeries (ε₁ ε₂ h : R) : PowerSeries R :=
 
 /-- The eigenvalues of the `ψ_n` on the vacuum of level `ψ`: `ψ(u) = (u + σ₃ψ)/u`. -/
 def vacSeq (ψ : R) (n : ℕ) : R := if n = 0 then ψ else 0
-
-/-- The coefficient of `u^{-n-1}` in `χ(u)` is `σχ_n`. -/
-theorem coeff_succ_psiSeries (σ : R) (χ : ℕ → R) (n : ℕ) : coeff (n + 1) (psiSeries σ χ) = σ * χ n := by
-  rw [psiSeries, map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero n), zero_add, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk]
-
-/-- The constant term of `χ(u)` is `1`. -/
-theorem constantCoeff_psiSeries (σ : R) (χ : ℕ → R) : PowerSeries.constantCoeff (psiSeries σ χ) = 1 := by
-  simp [psiSeries]
 
 /-- The function of the vacuum is `(u + σψ)/u = 1 + σψy`. -/
 theorem psiSeries_vacSeq (σ ψ : R) : psiSeries σ (vacSeq ψ) = 1 + C (σ * ψ) * X := by
@@ -181,24 +117,6 @@ theorem prod_boxSeries (ε₁ ε₂ : R) (Λ : Multiset R) : (Λ.map (boxSeries 
   simp only [boxZeros, boxPoles, Multiset.map_add, Multiset.map_map, Multiset.prod_add, ← Multiset.prod_map_mul]
   rfl
 
-/-! #### The substitution `u ↦ u - c` -/
-
-/-- The function of the shifted sequence. In terms of `y = u⁻¹` the substitution `u ↦ u - c` is `y ↦ y/(1 - cy)`. -/
-theorem psiSeries_shiftSeq (σ c : R) (χ : ℕ → R) :
-    psiSeries σ (shiftSeq c χ) = (psiSeries σ χ).subst (X * invOneSub c) :=
-  W1Inf.one_add_shift_series c σ χ
-
-/-- The series `y/(1 - cy)` may be substituted for `y`. -/
-theorem hasSubst_shift (c : R) : PowerSeries.HasSubst (X * invOneSub c) :=
-  PowerSeries.HasSubst.of_constantCoeff_zero' (W1Inf.SpectralShift.constantCoeff_series c)
-
-/-- The substitution maps `1 - ay` to `(1 - (a + c)y)/(1 - cy)`. -/
-theorem subst_one_sub (c a : R) : PowerSeries.substAlgHom (hasSubst_shift c) (1 - C a * X) =
-    (1 - C (a + c) * X) * invOneSub c := by
-  rw [map_sub, map_one, ← PowerSeries.smul_eq_C_mul, map_smul, PowerSeries.substAlgHom_X, PowerSeries.smul_eq_C_mul,
-    map_add]
-  linear_combination -one_sub_mul_invOneSub c
-
 /-- The substitution maps `1/(1 - ay)` to `(1 - cy)/(1 - (a + c)y)`. -/
 theorem subst_invOneSub (c a : R) : PowerSeries.substAlgHom (hasSubst_shift c) (invOneSub a) =
     invOneSub (a + c) * (1 - C c * X) := by
@@ -230,10 +148,6 @@ variable {K : Type*} [Field K] {ε₁ ε₂ : K}
 def boxPsi (ε₁ ε₂ : K) (χ : ℕ → K) (Λ : Multiset K) (n : ℕ) : K :=
   (sigma₃ ε₁ ε₂)⁻¹ * coeff (n + 1) (psiSeries (sigma₃ ε₁ ε₂) χ * (Λ.map (boxSeries ε₁ ε₂)).prod)
 
-/-- The function `χ(u)` determines the sequence `χ`. -/
-theorem psiSeries_injective {σ : K} (hσ : σ ≠ 0) : Function.Injective (psiSeries σ) := fun χ χ' h =>
-  funext fun n => mul_left_cancel₀ hσ (by rw [← coeff_succ_psiSeries, h, coeff_succ_psiSeries])
-
 /-- The function of the sequence `boxPsi ε₁ ε₂ χ Λ` is `χ(u) ∏_{h ∈ Λ} φ(u - h)`. -/
 theorem psiSeries_boxPsi (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ : ℕ → K) (Λ : Multiset K) :
     psiSeries (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ χ Λ) = psiSeries (sigma₃ ε₁ ε₂) χ * (Λ.map (boxSeries ε₁ ε₂)).prod := by
@@ -245,6 +159,19 @@ theorem psiSeries_boxPsi (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ : ℕ → K) (Λ
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul,
       constantCoeff_psiSeries, constantCoeff_psiSeries, h, mul_one]
   | succ n => rw [coeff_succ_psiSeries, boxPsi, mul_inv_cancel_left₀ hσ]
+
+/-- **Zeros and poles.** Let `σ₃ ≠ 0`, and let `ψ(u)` have the zeros `Z` and the poles `Q`. The function
+`ψ(u) ∏_{h ∈ Λ} φ(u - h)` has in addition the zeros `h - εᵢ` and the poles `h + εᵢ` for `h ∈ Λ`. -/
+theorem _root_.VertexAlgebraTools.GeneratingFunctions.HasDivisor.boxPsi (hσ : sigma₃ ε₁ ε₂ ≠ 0) {p : ℕ → K}
+    {Z Q : Multiset K} (h : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) p Z Q) (Λ : Multiset K) :
+    GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ p Λ) (Z + boxZeros ε₁ ε₂ Λ)
+      (Q + boxPoles ε₁ ε₂ Λ) where
+  card_eq := by simp [boxZeros, boxPoles, h.card_eq]
+  prod_eq := by
+    rw [psiSeries_boxPsi hσ, prod_boxSeries, Multiset.map_add, Multiset.prod_add, Multiset.map_add, Multiset.prod_add,
+      ← h.prod_eq]
+    linear_combination (Q.map fun a => 1 - C a * X).prod * psiSeries (sigma₃ ε₁ ε₂) p *
+      ((boxZeros ε₁ ε₂ Λ).map fun a => 1 - C a * X).prod * prod_one_sub_mul_prod_invOneSub (boxPoles ε₁ ε₂ Λ)
 
 /-- Without boxes the eigenvalues do not change. -/
 theorem boxPsi_zero (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ : ℕ → K) : boxPsi ε₁ ε₂ χ 0 = χ :=
@@ -348,17 +275,14 @@ theorem boxPsi_injective [CharZero K] (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ : �
     have h3 := constantCoeff_psiSeries (sigma₃ ε₁ ε₂) χ
     rw [h0, map_zero] at h3
     exact zero_ne_one h3
-  -- the zeros of one side and the poles of the other
+  -- the zeros of one side and the poles of the other, for the function `1` in the place of `χ(u)`
   have h2 : boxZeros ε₁ ε₂ Λ + boxPoles ε₁ ε₂ Λ' = boxZeros ε₁ ε₂ Λ' + boxPoles ε₁ ε₂ Λ := by
-    refine eq_of_prod_one_sub_eq (by simp only [boxZeros, boxPoles, Multiset.card_add, Multiset.card_map]; ring) ?_
-    have e := prod_one_sub_mul_prod_invOneSub (boxPoles ε₁ ε₂ Λ)
-    have e' := prod_one_sub_mul_prod_invOneSub (boxPoles ε₁ ε₂ Λ')
-    rw [prod_boxSeries, prod_boxSeries] at h1
-    rw [Multiset.map_add, Multiset.map_add, Multiset.prod_add, Multiset.prod_add]
-    generalize ((boxPoles ε₁ ε₂ Λ).map fun a => 1 - C a * X).prod = q at e ⊢
-    generalize ((boxPoles ε₁ ε₂ Λ').map fun a => 1 - C a * X).prod = q' at e' ⊢
-    linear_combination q * q' * h1 - ((boxZeros ε₁ ε₂ Λ).map fun a => 1 - C a * X).prod * q' * e +
-      ((boxZeros ε₁ ε₂ Λ').map fun a => 1 - C a * X).prod * q * e'
+    have hd (Λ : Multiset K) : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (fun _ => 0) Λ)
+        (boxZeros ε₁ ε₂ Λ) (boxPoles ε₁ ε₂ Λ) := by
+      simpa using GeneratingFunctions.HasDivisor.boxPsi hσ (p := fun _ => 0) (Z := 0) (Q := 0)
+        ⟨rfl, by simp [psiSeries, show PowerSeries.mk (fun _ : ℕ => (0 : K)) = 0 from rfl]⟩ Λ
+    have e : boxPsi ε₁ ε₂ (fun _ => 0) Λ' = boxPsi ε₁ ε₂ (fun _ => 0) Λ := funext fun n => by rw [boxPsi, boxPsi, h1]
+    exact (hd Λ).iff_add_eq_add.mp (e ▸ hd Λ')
   have h3 := congrArg divisor h2
   have e : ∀ a b c : K, AddMonoidAlgebra.single a 1 + AddMonoidAlgebra.single b 1 + AddMonoidAlgebra.single c 1 =
       divisor {a, b, c} := fun a b c => by simp [divisor, add_assoc]
@@ -430,6 +354,11 @@ theorem mulSeq_boxPsi (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ χ' : ℕ → K) (�
   refine psiSeries_injective hσ ?_
   rw [series_mulSeq, psiSeries_boxPsi hσ, psiSeries_boxPsi hσ, psiSeries_boxPsi hσ, series_mulSeq, Multiset.map_add,
     Multiset.prod_add, mul_mul_mul_comm]
+
+/-- In a product of two functions the boxes of the first factor are boxes of the product. -/
+theorem mulSeq_boxPsi_left (hσ : sigma₃ ε₁ ε₂ ≠ 0) (χ χ' : ℕ → K) (Λ : Multiset K) :
+    mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ χ Λ) χ' = boxPsi ε₁ ε₂ (mulSeq (sigma₃ ε₁ ε₂) χ χ') Λ := by
+  simpa only [boxPsi_zero hσ, add_zero] using mulSeq_boxPsi hσ χ χ' Λ 0
 
 /-- `(u + σψ)/u · (u + σψ + σχ)/(u + σψ) = (u + σ(ψ + χ))/u`. -/
 theorem mulSeq_vacSeq {σ : K} (hσ : σ ≠ 0) (ψ χ : K) :

@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Boxes.CornerCoproduct
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.RationalModules
 
 import Mathlib.Tactic.LinearCombination
@@ -35,9 +35,11 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
+open VertexAlgebraTools GeneratingFunctions
+
 universe u
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexSuperAlgebra
 open VertexModule (IsIrreducible annihilator mem_annihilator)
 open scoped TensorProduct
 
@@ -64,7 +66,8 @@ namespace PointedModule
 theorem annihilator_le_shift (P : PointedModule ε₁ ε₂ ψ) (p : K) : annihilator K (W1Inf K ε₁ ε₂ ψ) P.carrier ≤
     annihilator K (W1Inf K ε₁ ε₂ ψ) (P.shift p).carrier :=
   VertexModule.annihilator_le_shift (M := P.carrier) (ModuleShift.isCurrent_smul p (isCurrent_J ε₁ ε₂ ψ))
-    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ)) (ModuleShift.exists_isNil_smul p (exists_isNil ε₁ ε₂))
+    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ))
+      (ModuleShift.exists_isKilledByModes_smul p (exists_isNil ε₁ ε₂))
 
 /-- **Tensor products.** If the ideals of the boxes `b` and `b'` annihilate `P` and `Q`, then the ideal of the box
 `b + b'` annihilates `P ⊗ Q`. -/

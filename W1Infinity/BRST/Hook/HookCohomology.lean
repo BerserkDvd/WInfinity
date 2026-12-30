@@ -14,7 +14,7 @@ diagonal `𝔤𝔩(M|L)`. This file defines this reduction and compares it with 
 the subalgebra `𝔪` is zero, `W` is the affine algebra itself, and this is the case `N = M + 1` of `CosetCohomology`.
 
 The BRST complex is the tensor product of `W` with the affine algebra `V^{1-Ψ}(𝔤𝔩(M|L))` and with the ghosts of
-`𝔤𝔩(M|L)`, see `gaugeData` in `CosetCohomology`. The BRST cohomology in the ghost number `m` is
+`𝔤𝔩(M|L)`, see `gaugeData` in `UniversalComplex`. The BRST cohomology in the ghost number `m` is
 `hookBRSTCohomology p q Ψ m`. It is defined relative to `𝔤𝔩(M|L)`: the vectors of the complex are annihilated by the
 zero modes of all ghosts `b_ij` and of all total currents. In the ghost number zero it is a vertex algebra,
 `hookBRSTH0 p q Ψ`. These definitions make sense for every `Ψ` and for every column `q`. The main statements hold for
@@ -45,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -95,12 +95,12 @@ theorem hookCosetHom_bijective (J : Set (I × I)) : Function.Bijective (hookCose
 /-- **The isomorphism of vertex algebras** `x ↦ [x ⊗ 1 ⊗ 1]` from the commutant of `𝔤𝔩(M|L)` in the reduction to the
 BRST cohomology in the ghost number zero, for irrational `Ψ`. -/
 def reductionCosetEquiv : VertexAlgEquiv K (reductionCoset p q Ψ).carrier (hookBRSTH0 p q Ψ) :=
-  Cohomology.equivOfBijective (reductionCosetHom p q Ψ Set.univ) (reductionCosetHom_bijective p q hΨ _)
+  VertexAlgebraTools.equivOfBijective (reductionCosetHom p q Ψ Set.univ) (reductionCosetHom_bijective p q hΨ _)
 
 /-- **The isomorphism of vertex algebras** `v ↦ [[v] ⊗ 1 ⊗ 1]` from `hookCoset p q Ψ` to the BRST cohomology in the
 ghost number zero, for irrational `Ψ`. -/
 def hookCosetEquiv : VertexAlgEquiv K (hookCoset p q Ψ).carrier (hookBRSTH0 p q Ψ) :=
-  Cohomology.equivOfBijective (hookCosetHom p q Ψ Set.univ) (hookCosetHom_bijective p q hΨ _)
+  VertexAlgebraTools.equivOfBijective (hookCosetHom p q Ψ Set.univ) (hookCosetHom_bijective p q hΨ _)
 
 /-- **For irrational `Ψ` the BRST cohomology vanishes in all ghost numbers except zero.** -/
 theorem hookBRSTCohomology_eq_zero {m : ℤ} (hm : m ≠ 0) : Subsingleton (hookBRSTCohomology p q Ψ m) :=

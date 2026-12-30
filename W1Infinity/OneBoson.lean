@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.Generation
-public import W1Infinity.VertexAlgebra.Radical
+public import VertexAlgebraTools.SimpleQuotients.NullVectors
 
+import VertexAlgebraTools.Conformal.Modes
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Algebra.Basic
 import Mathlib.Tactic.FieldSimp
@@ -33,8 +34,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-- `1 - c = (1 + ε₁ε₂ψ)(1 + ε₂ε₃ψ)(1 + ε₃ε₁ψ)`. -/
 theorem one_sub_centralCharge {R : Type*} [CommRing R] (ε₁ ε₂ ψ : R) :
@@ -50,22 +50,16 @@ section Heisenberg
 variable {K : Type*} [Field K] [Algebra ℚ K]
 
 omit [Algebra ℚ K] in
-theorem counit_eq {L : ℕ} {κ : K} (v : MultiHeisenbergVOA K L κ) :
-    MultiHeisenbergVOA.counit v = MvPolynomial.constantCoeff v.val := by
-  rw [MultiHeisenbergVOA.counit_apply, MvPolynomial.aeval_zero, Algebra.algebraMap_self_apply]
-
-theorem counit_create {L : ℕ} {κ : K} (i : Fin L) (r : ℕ) (v : MultiHeisenbergVOA K L κ) :
-    MultiHeisenbergVOA.counit
-      (prod (𝕜 := K) (-1 - (r : ℤ)) (MultiHeisenbergVOA.J i) v) = 0 := by
-  rw [counit_eq, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_neg_val, map_mul,
-    MvPolynomial.constantCoeff_X, zero_mul]
+theorem counit_eq {L : ℕ} {κ : K} (v : FreeBosons K L κ) :
+    FreeBosons.counit v = MvPolynomial.constantCoeff v.val := by
+  rw [FreeBosons.counit_apply, MvPolynomial.aeval_zero, Algebra.algebraMap_self_apply]
 
 /-- The Heisenberg algebra of nonzero level has zero radical. -/
-theorem heisenberg_rad {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeisenbergVOA K L κ}
-    (hy : y ∈ rad (R := K) MultiHeisenbergVOA.counit) : y = 0 := by
+theorem heisenberg_rad {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : FreeBosons K L κ}
+    (hy : y ∈ rad (R := K) FreeBosons.counit) : y = 0 := by
   have _ : CharZero K := algebraRat.charZero K
   have key : ∀ (n : ℕ) (m : (Fin L × ℕ) →₀ ℕ), m.degree = n →
-      ∀ y ∈ rad (R := K) (MultiHeisenbergVOA.counit (L := L) (κ := κ)),
+      ∀ y ∈ rad (R := K) (FreeBosons.counit (L := L) (κ := κ)),
         y.val.coeff m = 0 := by
     intro n
     induction n with
@@ -89,24 +83,24 @@ theorem heisenberg_rad {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeisenbergV
         rw [map_add, Finsupp.degree_single, hm] at this
         omega
       obtain ⟨i, r⟩ := p
-      have h1 := ih _ hd _ (prod_mem_rad_left hy (MultiHeisenbergVOA.J i) ((r : ℤ) + 1))
-      rw [MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_pos_val, MvPolynomial.coeff_smul,
+      have h1 := ih _ hd _ (prod_mem_rad_left hy (FreeBosons.J i) ((r : ℤ) + 1))
+      rw [FreeBosons.prod_J, FreeBosons.aMode_pos_val, MvPolynomial.coeff_smul,
         MvPolynomial.coeff_pderiv, hm', smul_eq_mul] at h1
       have h2 : (((r + 1 : ℕ) : K) * κ) ≠ 0 :=
         mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero r)) hκ
       have h3 : (((m - Finsupp.single (i, r) 1 : (Fin L × ℕ) →₀ ℕ) (i, r) : ℕ) : K) + 1 ≠ 0 :=
         Nat.cast_add_one_ne_zero _
       exact (mul_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left h2)).resolve_right h3
-  exact MultiHeisenbergVOA.ext (MvPolynomial.ext _ _ fun m => by
+  exact FreeBosons.ext (MvPolynomial.ext _ _ fun m => by
     rw [key _ m rfl y hy]; rfl)
 
 /-- A vector of the algebra of free bosons of nonzero level is zero if all modes `J⁽ⁱ⁾₍q₎`, `q ≥ 0`, annihilate it and
 its vacuum coefficient vanishes. -/
-theorem eq_zero_of_prod_boson {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeisenbergVOA K L κ}
-    (h : ∀ (i : Fin L) (q : ℕ), prod (𝕜 := K) q (MultiHeisenbergVOA.J i) y = 0)
-    (h0 : MultiHeisenbergVOA.counit y = 0) : y = 0 := by
+theorem eq_zero_of_prod_boson {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : FreeBosons K L κ}
+    (h : ∀ (i : Fin L) (q : ℕ), prod (𝕜 := K) q (FreeBosons.J i) y = 0)
+    (h0 : FreeBosons.counit y = 0) : y = 0 := by
   have _ : CharZero K := algebraRat.charZero K
-  suffices H : ∀ m, y.val.coeff m = 0 from MultiHeisenbergVOA.ext (MvPolynomial.ext _ _ fun m => by rw [H]; rfl)
+  suffices H : ∀ m, y.val.coeff m = 0 from FreeBosons.ext (MvPolynomial.ext _ _ fun m => by rw [H]; rfl)
   intro m
   by_cases hm : m = 0
   · rw [counit_eq] at h0
@@ -117,8 +111,8 @@ theorem eq_zero_of_prod_boson {L : ℕ} {κ : K} (hκ : κ ≠ 0) {y : MultiHeis
       push Not at hc
       exact hm (Finsupp.ext hc)
     have hm' : m - Finsupp.single (i, r) 1 + Finsupp.single (i, r) 1 = m := Finsupp.sub_add_single_one_cancel hp
-    have h1 := congrArg (fun y => (MultiHeisenbergVOA.val y).coeff (m - Finsupp.single (i, r) 1)) (h i (r + 1))
-    rw [Nat.cast_succ, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_pos_val, MvPolynomial.coeff_smul,
+    have h1 := congrArg (fun y => (FreeBosons.val y).coeff (m - Finsupp.single (i, r) 1)) (h i (r + 1))
+    rw [Nat.cast_succ, FreeBosons.prod_J, FreeBosons.aMode_pos_val, MvPolynomial.coeff_smul,
       MvPolynomial.coeff_pderiv, hm', smul_eq_mul] at h1
     have h2 : (((r + 1 : ℕ) : K) * κ) ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero r)) hκ
     have h3 : (((m - Finsupp.single (i, r) 1 : (Fin L × ℕ) →₀ ℕ) (i, r) : ℕ) : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero _
@@ -134,7 +128,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] (ε₁ ε₂ ψ : K)
 
 /-- `T - JJ/(2ψ)`. -/
 def coStress : W1Inf K ε₁ ε₂ ψ :=
-  stress ε₁ ε₂ ψ - (half K * ψ⁻¹) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ)
+  stress ε₁ ε₂ ψ - (ratHalf K * ψ⁻¹) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ)
 
 theorem coStress_mem_wt : coStress ε₁ ε₂ ψ ∈ wt K ε₁ ε₂ ψ 2 := by
   have h := prod_mem_wt (R := K) (J_mem_wt (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ)) J_mem_wt (-1)
@@ -190,8 +184,8 @@ theorem current_coStress (k : ℕ) : prod (𝕜 := K) (k : ℤ) (J ε₁ ε₂ �
   · change prod (𝕜 := K) 1 _ _ = 0
     unfold coStress
     rw [map_sub, map_smul, h.one_sq, current_one_stress, smul_smul]
-    have e : half K * ψ⁻¹ * (2 * ψ) = 1 := by
-      have h2 := two_mul_half (R := K)
+    have e : ratHalf K * ψ⁻¹ * (2 * ψ) = 1 := by
+      have h2 := two_mul_ratHalf (R := K)
       field_simp
       linear_combination h2
     rw [e, one_smul, sub_self]
@@ -239,7 +233,7 @@ theorem vacCoeff_coStress_stress :
   have h : prod (𝕜 := K) 3 (stress ε₁ ε₂ ψ) (coStress ε₁ ε₂ ψ) = 0 := by
     unfold coStress
     rw [map_sub, map_smul, stress_three, stress_three_sq, hc, smul_smul, ← sub_smul]
-    have e : half K * 1 - half K * ψ⁻¹ * ψ = 0 := by field_simp; ring
+    have e : ratHalf K * 1 - ratHalf K * ψ⁻¹ * ψ = 0 := by field_simp; ring
     rw [e, zero_smul]
   rw [h, map_zero, mul_zero]
 
@@ -296,8 +290,8 @@ theorem vacCoeff_coStress (d : ℕ) : ∀ b ∈ wt K ε₁ ε₂ ψ d,
         · rw [eq_single_of_weight (by exact_mod_cast hm : wMonWeight m = 1 + 1) h10,
             ← gen_eq_basis]
           have e : gen ε₁ ε₂ ψ 1 = stress ε₁ ε₂ ψ +
-              (half K * (ε₁ * ε₂)) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) +
-              (half K * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := K) (J ε₁ ε₂ ψ) := by
+              (ratHalf K * (ε₁ * ε₂)) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) +
+              (ratHalf K * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := K) (J ε₁ ε₂ ψ) := by
             unfold stress; abel
           have h1 := hJw 0 (J ε₁ ε₂ ψ)
           have h2 := hJw 1 (vac (𝕜 := K))
@@ -354,7 +348,7 @@ end Radical
 variable (ε₁ ε₂ ψ) in
 /-- `V - JJJ/(3ψ²)`. -/
 def coSpin3 : W1Inf K ε₁ ε₂ ψ :=
-  spin3 ε₁ ε₂ ψ - (third K * ψ⁻¹ ^ 2) •
+  spin3 ε₁ ε₂ ψ - (ratThird K * ψ⁻¹ ^ 2) •
     prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ))
 
 variable (ε₁ ε₂ ψ) in
@@ -374,8 +368,8 @@ theorem current_one_coSpin3 : prod (𝕜 := K) 1 (J ε₁ ε₂ ψ) (coSpin3 ε�
   rw [map_sub, map_smul, (isCurrent_J ε₁ ε₂ ψ).one_cube, current_one_spin3, smul_smul, smul_sub,
     smul_smul]
   congr 2
-  have h2 := two_mul_half (R := K)
-  have h3 := three_mul_third (R := K)
+  have h2 := two_mul_ratHalf (R := K)
+  have h3 := three_mul_ratThird (R := K)
   field_simp
   linear_combination h3 - h2
 
@@ -413,7 +407,7 @@ theorem coSpin3_mem_rad : coSpin3 ε₁ ε₂ ψ ∈ rad (vacCoeff K ε₁ ε₂
       (by exact_mod_cast coSpin3_mem_wt ε₁ ε₂ ψ)
     exact_mod_cast h
   have h2 : stress ε₁ ε₂ ψ = coStress ε₁ ε₂ ψ +
-      (half K * ψ⁻¹) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) := by
+      (ratHalf K * ψ⁻¹) • prod (𝕜 := K) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) := by
     unfold coStress; abel
   have h3 : (3 : K) • coSpin3 ε₁ ε₂ ψ ∈ rad (vacCoeff K ε₁ ε₂ ψ) := by
     rw [← h1, h2, map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply]
@@ -425,8 +419,8 @@ theorem coSpin3_mem_rad : coSpin3 ε₁ ε₂ ψ ∈ rad (vacCoeff K ε₁ ε₂
       rw [e]
       exact prod_mem_rad_left (current_coSpin3_mem_rad hψ hc _) _ _
     · exact prod_mem_rad_left (current_coSpin3_mem_rad hψ hc _) _ _
-  have h4 := Submodule.smul_mem _ (third K) h3
-  rwa [smul_smul, mul_comm, three_mul_third, one_smul] at h4
+  have h4 := Submodule.smul_mem _ (ratThird K) h3
+  rwa [smul_smul, mul_comm, three_mul_ratThird, one_smul] at h4
 
 end Radical
 
@@ -436,38 +430,15 @@ section Hom
 
 variable (ε₁ ε₂ ψ) in
 /-- The subalgebra of `W1Inf × H` generated by the pair of currents. -/
-def currentPairs : Submodule K (W1Inf K ε₁ ε₂ ψ × MultiHeisenbergVOA K 1 ψ) :=
-  allWords K fun i : Fin 1 => (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J i)
-
-theorem isCurrent_boson {L : ℕ} (κ : K) (i : Fin L) :
-    IsCurrent (R := K) (MultiHeisenbergVOA.J (κ := κ) i) κ where
-  zero := MultiHeisenbergVOA.J_prod_zero i i
-  one := by
-    have h := MultiHeisenbergVOA.J_prod_one (𝕜 := K) (κ := κ) i i
-    rw [ite_eq_left rfl] at h
-    exact h
-  ge_two k hk := MultiHeisenbergVOA.J_prod_ge_two i i (by exact_mod_cast hk)
+def currentPairs : Submodule K (W1Inf K ε₁ ε₂ ψ × FreeBosons K 1 ψ) :=
+  allWords K fun i : Fin 1 => (J ε₁ ε₂ ψ, FreeBosons.J i)
 
 theorem currentPairs_poleBound :
-    PoleBound K (fun i : Fin 1 => (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) i)) fun _ => 1 := by
-  refine ⟨fun _ => Nat.one_pos, fun i j n => ?_⟩
-  obtain rfl : i = j := Subsingleton.elim i j
-  have h := isCurrent_J ε₁ ε₂ ψ
-  have h' := isCurrent_boson ψ i
-  rcases n with _ | _ | n
-  · have e : prod (𝕜 := K) ((0 : ℕ) : ℤ) (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) i)
-        (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J i) = 0 := Prod.ext h.zero h'.zero
-    rw [e]; exact zero_mem _
-  · have e : prod (𝕜 := K) ((0 + 1 : ℕ) : ℤ) (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) i)
-        (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J i) = ψ • vac (𝕜 := K) := Prod.ext h.one h'.one
-    rw [e]; exact Submodule.smul_mem _ _ vac_mem_wordSpan
-  · have e : prod (𝕜 := K) ((n + 1 + 1 : ℕ) : ℤ) (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) i)
-        (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J i) = 0 :=
-      Prod.ext (h.ge_two _ (by omega)) (h'.ge_two _ (by omega))
-    rw [e]; exact zero_mem _
+    PoleBound K (fun i : Fin 1 => (J ε₁ ε₂ ψ, FreeBosons.J (κ := ψ) i)) fun _ => 1 :=
+  ((isCurrent_J ε₁ ε₂ ψ).singleton.pair (bosonFamily 1 ψ)).poleBound_self
 
-theorem currentPairs_matching : Matching (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ)
-    MultiHeisenbergVOA.counit where
+theorem currentPairs_matching : FunctionalMatching (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ)
+    FreeBosons.counit where
   vac_mem := vac_mem_allWords _
   prod_mem n x y hx hy := currentPairs_poleBound.allWords_prod_mem hx hy n
   agree x hx := by
@@ -481,10 +452,10 @@ theorem currentPairs_matching : Matching (currentPairs ε₁ ε₂ ψ) (vacCoeff
       cases l with
       | nil =>
         rw [modeWord_nil, modeWord_nil, vacCoeff_vac]
-        exact (MultiHeisenbergVOA.counit_vac).symm
+        exact (FreeBosons.counit_vac).symm
       | cons p l => rw [modeWord_cons, modeWord_cons, vacCoeff_create, counit_create]
   onto y := by
-    have hy : y ∈ allWords K (fun i : Fin 1 => MultiHeisenbergVOA.J (κ := ψ) i) :=
+    have hy : y ∈ allWords K (fun i : Fin 1 => FreeBosons.J (κ := ψ) i) :=
       allWords_J ψ ▸ Submodule.mem_top
     induction hy using Submodule.span_induction with
     | zero => exact ⟨0, zero_mem _⟩
@@ -501,23 +472,23 @@ theorem currentPairs_matching : Matching (currentPairs ε₁ ε₂ ψ) (vacCoeff
       rw [← modeWord_pair]
       exact Submodule.subset_span ⟨l, rfl⟩
 
-theorem J_pair_mem : (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) ∈
+theorem J_pair_mem : (J ε₁ ε₂ ψ, FreeBosons.J (κ := ψ) (0 : Fin 1)) ∈
     currentPairs ε₁ ε₂ ψ :=
-  gen_mem_allWords (fun i : Fin 1 => (J ε₁ ε₂ ψ, MultiHeisenbergVOA.J (κ := ψ) i)) 0
+  gen_mem_allWords (fun i : Fin 1 => (J ε₁ ε₂ ψ, FreeBosons.J (κ := ψ) i)) 0
 
 include hψ hc
 
-theorem stress_pair_mem : (stress ε₁ ε₂ ψ, (half K * ψ⁻¹) • prod (𝕜 := K) (-1)
-    (MultiHeisenbergVOA.J (0 : Fin 1)) (MultiHeisenbergVOA.J (κ := ψ) 0)) ∈
+theorem stress_pair_mem : (stress ε₁ ε₂ ψ, (ratHalf K * ψ⁻¹) • prod (𝕜 := K) (-1)
+    (FreeBosons.J (0 : Fin 1)) (FreeBosons.J (κ := ψ) 0)) ∈
     radExtend (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ) :=
-  ⟨_, Submodule.smul_mem _ (half K * ψ⁻¹) (currentPairs_matching.prod_mem (-1) _ _ J_pair_mem
+  ⟨_, Submodule.smul_mem _ (ratHalf K * ψ⁻¹) (currentPairs_matching.prod_mem (-1) _ _ J_pair_mem
     J_pair_mem), coStress_mem_rad hψ hc⟩
 
-theorem spin3_pair_mem : (spin3 ε₁ ε₂ ψ, (third K * ψ⁻¹ ^ 2) • prod (𝕜 := K) (-1)
-    (MultiHeisenbergVOA.J (0 : Fin 1)) (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J (0 : Fin 1))
-      (MultiHeisenbergVOA.J (κ := ψ) 0))) ∈
+theorem spin3_pair_mem : (spin3 ε₁ ε₂ ψ, (ratThird K * ψ⁻¹ ^ 2) • prod (𝕜 := K) (-1)
+    (FreeBosons.J (0 : Fin 1)) (prod (𝕜 := K) (-1) (FreeBosons.J (0 : Fin 1))
+      (FreeBosons.J (κ := ψ) 0))) ∈
     radExtend (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ) :=
-  ⟨_, Submodule.smul_mem _ (third K * ψ⁻¹ ^ 2) (currentPairs_matching.prod_mem (-1) _ _ J_pair_mem
+  ⟨_, Submodule.smul_mem _ (ratThird K * ψ⁻¹ ^ 2) (currentPairs_matching.prod_mem (-1) _ _ J_pair_mem
     (currentPairs_matching.prod_mem (-1) _ _ J_pair_mem J_pair_mem)), coSpin3_mem_rad hψ hc⟩
 
 theorem oneBoson_isGraph :
@@ -525,7 +496,7 @@ theorem oneBoson_isGraph :
   refine radGraph currentPairs_matching vacCoeff_T (fun y hy => heisenberg_rad hψ hy) fun x => ?_
   -- the vectors that have a partner form a subalgebra that contains `J`, `T`, `V`
   have h : (radExtend (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ)).map
-      (LinearMap.fst K _ (MultiHeisenbergVOA K 1 ψ)) = ⊤ := by
+      (LinearMap.fst K _ (FreeBosons K 1 ψ)) = ⊤ := by
     refine eq_top_of_mem ?_ ?_ ?_ ?_ ?_
     · exact ⟨_, le_radExtend _ _ currentPairs_matching.vac_mem, rfl⟩
     · rintro n _ _ ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩
@@ -534,29 +505,29 @@ theorem oneBoson_isGraph :
     · exact ⟨_, stress_pair_mem hψ hc, rfl⟩
     · exact ⟨_, spin3_pair_mem hψ hc, rfl⟩
   have hx : x ∈ (radExtend (currentPairs ε₁ ε₂ ψ) (vacCoeff K ε₁ ε₂ ψ)).map
-      (LinearMap.fst K _ (MultiHeisenbergVOA K 1 ψ)) := h ▸ Submodule.mem_top
+      (LinearMap.fst K _ (FreeBosons K 1 ψ)) := h ▸ Submodule.mem_top
   obtain ⟨p, hp, rfl⟩ := hx
   exact ⟨p.2, hp⟩
 
 /-- **The one-boson quotient at `c = 1`.** -/
-def oneBoson : VertexAlgHom K (W1Inf K ε₁ ε₂ ψ) (MultiHeisenbergVOA K 1 ψ) :=
+def oneBoson : VertexAlgHom K (W1Inf K ε₁ ε₂ ψ) (FreeBosons K 1 ψ) :=
   (oneBoson_isGraph hψ hc).hom
 
-theorem oneBoson_J : oneBoson hψ hc (J ε₁ ε₂ ψ) = MultiHeisenbergVOA.J 0 :=
+theorem oneBoson_J : oneBoson hψ hc (J ε₁ ε₂ ψ) = FreeBosons.J 0 :=
   (oneBoson_isGraph hψ hc).hom_eq (le_radExtend _ _ J_pair_mem)
 
-theorem oneBoson_stress : oneBoson hψ hc (stress ε₁ ε₂ ψ) = (half K * ψ⁻¹) •
-    prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) :=
+theorem oneBoson_stress : oneBoson hψ hc (stress ε₁ ε₂ ψ) = (ratHalf K * ψ⁻¹) •
+    prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0) :=
   (oneBoson_isGraph hψ hc).hom_eq (stress_pair_mem hψ hc)
 
-theorem oneBoson_spin3 : oneBoson hψ hc (spin3 ε₁ ε₂ ψ) = (third K * ψ⁻¹ ^ 2) •
-    prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
-      (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) :=
+theorem oneBoson_spin3 : oneBoson hψ hc (spin3 ε₁ ε₂ ψ) = (ratThird K * ψ⁻¹ ^ 2) •
+    prod (𝕜 := K) (-1) (FreeBosons.J 0)
+      (prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) :=
   (oneBoson_isGraph hψ hc).hom_eq (spin3_pair_mem hψ hc)
 
 /-- The homomorphism to one free boson preserves the vacuum coefficient. -/
 theorem counit_oneBoson (x : W1Inf K ε₁ ε₂ ψ) :
-    MultiHeisenbergVOA.counit (oneBoson hψ hc x) = vacCoeff K ε₁ ε₂ ψ x := by
+    FreeBosons.counit (oneBoson hψ hc x) = vacCoeff K ε₁ ε₂ ψ x := by
   obtain ⟨z, hz, hz'⟩ := (oneBoson_isGraph hψ hc).hom_mem x
   have h1 := currentPairs_matching.agree _ hz
   have h2 := apply_eq_zero_of_mem_rad hz'

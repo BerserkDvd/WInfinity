@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Construction.FixedRank
-public import W1Infinity.VertexAlgebra.Words
 
 /-!
 # The finite Miura algebra at any parameter
@@ -24,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Fock W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (α : R) (L : ℕ)
 
@@ -34,10 +33,11 @@ abbrev FiniteMiura := ↥(wLSubalgebra α L).carrier
 namespace FiniteMiura
 
 /-- The free-field realization in bosons of level `α + 1`. -/
-def inclusion : VertexAlgHom R (FiniteMiura α L) (MultiHeisenbergVOA R L (α + 1)) :=
+def inclusion : VertexAlgHom R (FiniteMiura α L) (FreeBosons R L (α + 1)) :=
   (wLSubalgebra α L).valHom
 
-/-- Membership is equivalent to membership for every adjacent pair, also in ranks zero and one. -/
+/-- The space `W_L` is the intersection of the subspaces `A_k`, `0 ≤ k < L - 1`, which are defined by a condition on the
+bosons `k` and `k + 1`. For `L = 0` and `L = 1` there is no condition, and `W_L` is the whole space. -/
 theorem carrier_eq_iInf :
     (wLSubalgebra α L).carrier =
       ⨅ k : Fin (L - 1), (adjPairSubalg α L k.val (by omega)).carrier := by
@@ -51,10 +51,10 @@ theorem carrier_eq_iInf :
 
 /-- The coefficient of spin `s`, extended by the vacuum at zero and by zero past rank `L`. -/
 def coeff (s : ℕ) : FiniteMiura α L := by
-  refine ⟨MultiHeisenbergVOA.miuraU α L s, ?_⟩
+  refine ⟨FreeBosons.miuraU α L s, ?_⟩
   change _ ∈ PBWSpan α L
   cases s with
-  | zero => rw [MultiHeisenbergVOA.miuraU_zero_spin]; exact vac_mem_PBWSpan α L
+  | zero => rw [FreeBosons.miuraU_zero_spin]; exact vac_mem_PBWSpan α L
   | succ i =>
     by_cases hi : i < L
     · have hm : inFilt L (Finsupp.single (i, 0) 1) := by
@@ -66,23 +66,23 @@ def coeff (s : ℕ) : FiniteMiura α L := by
       have h := evalMiuraPBW_mem_PBWSpan α L hm
       rw [evalMiuraPBW_single_one] at h
       exact h
-    · rw [MultiHeisenbergVOA.miuraU_eq_zero_of_lt α L _ (by omega)]
+    · rw [FreeBosons.miuraU_eq_zero_of_lt α L _ (by omega)]
       exact Submodule.zero_mem _
 
 /-- The free-field image of a coefficient is the corresponding Miura field. -/
 theorem inclusion_coeff (s : ℕ) :
-    inclusion α L (coeff α L s) = MultiHeisenbergVOA.miuraU α L s := rfl
+    inclusion α L (coeff α L s) = FreeBosons.miuraU α L s := rfl
 
 /-- The leading coefficient of the Miura operator is the vacuum. -/
 @[simp] theorem coeff_zero : coeff α L 0 = vac (𝕜 := R) :=
-  Subtype.ext (MultiHeisenbergVOA.miuraU_zero_spin α L)
+  Subtype.ext (FreeBosons.miuraU_zero_spin α L)
 
 /-- All fields of spin greater than the rank vanish. -/
 theorem coeff_eq_zero {s : ℕ} (h : L < s) : coeff α L s = 0 :=
-  Subtype.ext (MultiHeisenbergVOA.miuraU_eq_zero_of_lt α L s h)
+  Subtype.ext (FreeBosons.miuraU_eq_zero_of_lt α L s h)
 
-/-- Forgetting the bound on the first index identifies finite multiplicities with
-the spin filtration on unrestricted monomials. -/
+/-- The identification of two kinds of labels of the basis: multiplicities of the letters `(i, r)` with `0 ≤ i < L`, and
+monomials in all letters that contain only such letters. -/
 def indexEquiv : ((Fin L × ℕ) →₀ ℕ) ≃ {m : WMonomial // inFilt L m} where
   toFun μ := ⟨μ.mapDomain (finNatEmbed L), by
     intro p hp
@@ -103,7 +103,8 @@ def indexEquiv : ((Fin L × ℕ) →₀ ℕ) ≃ {m : WMonomial // inFilt L m} w
 def basis : Module.Basis ((Fin L × ℕ) →₀ ℕ) R (FiniteMiura α L) :=
   (wL_pbw_basis α L).reindex (indexEquiv L).symm
 
-/-- Each basis vector is an ordered, normally ordered product of derivatives. -/
+/-- The basis vector for the multiplicities `μ` is the ordered product of the derivatives `Tʳ U_{i+1}` with these
+multiplicities. -/
 theorem basis_word (μ : (Fin L × ℕ) →₀ ℕ) :
     basis α L μ = derivWord R (fun i => coeff α L (i + 1)) (wMonList (indexEquiv L μ).val) := by
   apply Subtype.ext

@@ -1,12 +1,9 @@
 module
 
-public import W1Infinity.BRST.Hook.ComplexRank
-public import W1Infinity.BRST.Hook.InnerCurrents
-public import W1Infinity.BRST.Hook.Reduction
 public import W1Infinity.BRST.Hook.Structure
-public import W1Infinity.BRST.Weyl.LettersElimination
-public import W1Infinity.BRST.LineOperators.Spaces.HomSpace
-public import W1Infinity.BRST.Weyl.WeylModules
+public import VertexAlgebraTools.WeylModules.Elimination
+public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
+public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
 /-!
 # The line spaces for `N = M + n`
@@ -39,11 +36,12 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-- **Letters for the first factor**: a representation for `D₁` as a representation for `D₁.sum D₂`, where the fields of
 `D₂` act by zero. -/
-def LinearOPE.LetterRep.sumZero {R G₁ G₂ J : Type*} [CommRing R] {D₁ : LinearOPE R G₁} (ρ : LetterRep D₁ J)
+def _root_.VertexAlgebraTools.LinearOPE.LetterRep.sumZero {R G₁ G₂ J : Type*} [CommRing R] {D₁ : LinearOPE R G₁}
+    (ρ : LetterRep D₁ J)
     (D₂ : LinearOPE R G₂) : LetterRep (D₁.sum D₂) J where
   par := ρ.par
   act := Sum.elim ρ.act fun _ _ => 0
@@ -67,8 +65,7 @@ def LinearOPE.LetterRep.sumZero {R G₁ G₂ J : Type*} [CommRing R] {D₁ : Lin
 
 namespace Hook
 
-open Cohomology (Currents stab inverseHom)
-open Cohomology.GlSuper (glForm)
+open GeneralLinear (glForm)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -124,14 +121,14 @@ theorem complexIncl_hookCurr (x : Row n I × Row n I) :
     complexIncl q Ψ ρ (hookCurr p q Ψ x) = Voa.gen _ (.inl (.inl x)) := by
   have h : hookCurr p q Ψ x = complexHom p q Ψ (Voa.gen _ (.inl x)) := (toTensor_inl _ _ x).symm
   change extendHom _ (inverseHom (complexHom p q Ψ) _ (hookCurr p q Ψ x)) = _
-  rw [h, Cohomology.inverseHom_apply, extendHom_gen]
+  rw [h, VertexAlgebraTools.inverseHom_apply, extendHom_gen]
 
 /-- The homomorphism to the complex with letters maps the ghosts to the generators. -/
 theorem complexIncl_ghost (a : Pos I q ⊕ Pos I q) :
     complexIncl q Ψ ρ ((hookGhosts p q Ψ).φ a) = Voa.gen _ (.inl (.inr a)) := by
   have h : (hookGhosts p q Ψ).φ a = complexHom p q Ψ (Voa.gen _ (.inr a)) := (toTensor_inr _ _ a).symm
   change extendHom _ (inverseHom (complexHom p q Ψ) _ ((hookGhosts p q Ψ).φ a)) = _
-  rw [h, Cohomology.inverseHom_apply, extendHom_gen]
+  rw [h, VertexAlgebraTools.inverseHom_apply, extendHom_gen]
 
 /-- The letters commute with the products of two ghosts. -/
 private theorem ghosts_letterVec (i i' : Pos I q) (j : J) (k : ℕ) :
@@ -148,11 +145,11 @@ private theorem ghosts_letterVec (i i' : Pos I q) (j : J) (k : ℕ) :
       · exact (hE.one (.inr i) (.inl (.inr a))).trans (zero_smul K _)
       · exact hE.ge_two _ _ _ (by omega)
   have h : complexIncl q Ψ ρ ((hookGhosts p q Ψ).E i' i) ∈ (commutant K fun j => hE.homog (.inr j)).carrier := by
-    rw [Cohomology.GhostFields.E, VertexAlgHom.map_prod]
+    rw [GhostFields.E, VertexAlgHom.map_prod]
     exact (commutant K fun j => hE.homog (.inr j)).prod_mem' (-1) (hc (.inr i')) (hc (.inl i))
   have hg := congrArg (complexIncl q Ψ ρ) ((hookGhosts p q Ψ).E_par i' i)
   rw [VertexAlgHom.map_proj] at hg
-  exact prod_nonneg_symm (hE.homog (.inr j)) hg (mem_commutant.mp h j) k
+  exact super_prod_nonneg_symm (hE.homog (.inr j)) hg (mem_commutant.mp h j) k
 
 /-- The modes `Ê_x₍ₘ₎`, `m ≥ 0`, of the hatted currents act on the letters as the modes of the currents `E_x`, because
 the ghosts commute with the letters. -/
@@ -205,7 +202,7 @@ def closedWeyl : Submodule K (NegExt q Ψ ρ) :=
   weyl (negRep q Ψ ρ) ⊓ LinearMap.ker (complexExtQ q Ψ ρ ∘ₗ (toComplexExt q Ψ ρ).toLinearMap)
 
 /-- The currents of `𝔤𝔩(M|L)` in the affine algebra of `𝔭` with letters. Their level is `Ψ - 1`. -/
-def hookExtCurrents : Currents (glForm K p (Ψ - 1 - sdim K p) 1) (NegExt q Ψ ρ) :=
+def hookExtCurrents : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (NegExt q Ψ ρ) :=
   (innerCurrents p q Ψ).map (negIncl q Ψ ρ)
 
 variable {q Ψ ρ} in

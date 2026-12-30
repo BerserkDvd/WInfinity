@@ -3,9 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Count.BlockSeparation
 public import W1Infinity.BRST.SpectralFlow.Count.LetterShifts
 
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.EquivFin
-
 /-!
 # Bounds for the dimensions of spaces of equivariant maps
 
@@ -43,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### Bounds by sets -/
@@ -166,29 +163,13 @@ theorem DimLE.of_sum {N : Type*} {L : N → Type*} {X : ∀ ν, GlRep K p (L ν)
     DimLE (weightMaps (lineOp n τ) (modeEnergy n p δ k) (tensorIn _ (letterSpan _ P)) σ w) A := by
   let π : ∀ ν, (J →₀ K) →ₗ[K] (L ν →₀ K) := fun ν => sigmaProj K L ν ∘ₗ g.toLinearMap
   refine .of_family (fun ν => LinearMap.compRight K (TensorProduct.map (π ν) LinearMap.id)) (fun ν f hf => ?_)
-    (fun f _ hf => LinearMap.ext fun u => ?_) h he
-  · refine comp_mem_weightMaps (fun x t _ => map_lineOp ((isHom_sigmaProj X ν).comp hg) x t)
-      (fun t _ => map_modeEnergy (fun u => ?_) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
-    ext j
-    rw [Finsupp.add_apply, Finsupp.smul_apply, wtOp_apply, smul_eq_mul, ← add_mul, ← Int.cast_add]
-    exact hk u ⟨ν, j⟩
-  · -- a vector is zero if its projections to all summands are zero
-    have h1 : TensorProduct.map g.toLinearMap LinearMap.id (f u) = 0 := eq_zero_of_tensorCoord fun ⟨ν, j⟩ => by
-      have h2 : ∀ y : (J →₀ K) ⊗[K] LineFree K n p,
-          tensorCoord ⟨ν, j⟩ (TensorProduct.map g.toLinearMap LinearMap.id y) =
-            tensorCoord j (TensorProduct.map (π ν) LinearMap.id y) := fun y => by
-        induction y using TensorProduct.inductionOn with
-        | add x y hx hy => simp only [map_add, hx, hy]
-        | tmul u f => rfl
-      rw [h2]
-      exact (congrArg (tensorCoord j) (LinearMap.congr_fun (hf ν) u)).trans (map_zero _)
-    have h3 : ∀ y : (J →₀ K) ⊗[K] LineFree K n p, TensorProduct.map g.symm.toLinearMap LinearMap.id
-        (TensorProduct.map g.toLinearMap LinearMap.id y) = y := fun y => by
-      induction y using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
-      | tmul u f => simp
-    rw [← h3 (f u), h1, map_zero]
-    rfl
+    (fun f _ hf => LinearMap.ext fun u =>
+      (eq_zero_of_map_sigmaProj g fun ν => LinearMap.congr_fun (hf ν) u : f u = 0)) h he
+  refine comp_mem_weightMaps (fun x t _ => map_lineOp ((isHom_sigmaProj X ν).comp hg) x t)
+    (fun t _ => map_modeEnergy (fun u => ?_) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
+  ext j
+  rw [Finsupp.add_apply, Finsupp.smul_apply, wtOp_apply, smul_eq_mul, ← add_mul, ← Int.cast_add]
+  exact hk u ⟨ν, j⟩
 
 /-- **A change of the modes of the letters.** Let the change of the modes replace different letters of `P` by different
 letters of `Q`, and let it preserve the weights of the letters. Then the equivariant maps with letters in `P` are
@@ -213,19 +194,11 @@ theorem DimLE.of_target {J₁ : Type*} {τ' : GlRep K p J₁} {k' : J₁ → ℤ
     (h : DimLE (weightMaps (lineOp n τ') (modeEnergy n p δ k') (tensorIn _ (letterSpan _ P)) σ w) A) :
     DimLE (weightMaps (lineOp n τ) (modeEnergy n p δ k) (tensorIn _ (letterSpan _ P)) σ w) A := by
   refine .of_map (LinearMap.compRight K (TensorProduct.map g.toLinearMap LinearMap.id)) (fun f hf => ?_)
-    (fun f _ h0 => LinearMap.ext fun u => ?_) h
-  · have h1 := comp_mem_weightMaps (c := 0) (E' := modeEnergy n p δ k') (P' := tensorIn _ (letterSpan _ P))
-      (fun x t _ => map_lineOp hg x t) (fun t _ => map_modeEnergy (fun u => by
-        rw [Int.cast_zero, zero_smul, add_zero]; exact hk u) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
-    rwa [sub_zero] at h1
-  · have h1 : ∀ y : (J →₀ K) ⊗[K] LineFree K n p, TensorProduct.map g.symm.toLinearMap LinearMap.id
-        (TensorProduct.map g.toLinearMap LinearMap.id y) = y := fun y => by
-      induction y using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
-      | tmul u f => simp
-    have h2 : TensorProduct.map g.toLinearMap LinearMap.id (f u) = 0 := LinearMap.congr_fun h0 u
-    rw [← h1 (f u), h2, map_zero]
-    rfl
+    (fun f _ h0 => LinearMap.ext fun u => (g.rTensor (LineFree K n p)).map_eq_zero_iff.mp (LinearMap.congr_fun h0 u)) h
+  have h1 := comp_mem_weightMaps (c := 0) (E' := modeEnergy n p δ k') (P' := tensorIn _ (letterSpan _ P))
+    (fun x t _ => map_lineOp hg x t) (fun t _ => map_modeEnergy (fun u => by
+      rw [Int.cast_zero, zero_smul, add_zero]; exact hk u) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
+  rwa [sub_zero] at h1
 
 omit [Algebra ℚ K] in
 /-- **An isomorphism of the source.** Let `g` be an isomorphism from a representation `σ'` to `σ`. The equivariant maps

@@ -23,10 +23,10 @@ substitution of the dual letters in the leading map `θ = flowLeading`. On the s
 letters of `𝔤𝔩(M|L)`. A permutation of the letters changes a word by a sign and by vectors of lower rank
 (`LinearOPE.word_sub_smul_mem_rankLT`), so the word can be sorted by blocks (`LinearOPE.exists_perm_block`). A sorted
 word without letters of `𝔤𝔩(M|L)` is a block word, which lies in `negNa`, where `Θ_K = Λ_K θ`. For a sorted word
-`X₍ₘ₎ w` with a current `X = Ê_ab` of `𝔤𝔩(M|L)` the Ore formula (`act_towerDiv_of_ad_ad`) applies, since `Θ` vanishes on
-`𝔤̂T(V)`. The commutator `[e_j, X₍ₘ₎]` is a combination of letters `Ê_{a,r₀}` of `𝔞` of the same rank
-(`op_twistLetter_op`), so the words `[e_j, X₍ₘ₎] w` have the same rank, one letter of `𝔤𝔩(M|L)` less, and the exponent
-`|K| + 1`, which lowers the bound by one more.
+`X₍ₘ₎ w` with a current `X = Ê_ab` of `𝔤𝔩(M|L)` the Ore formula (`ModeLocalization.twistTower_act_towerDiv_of_adOp`)
+applies, since `Θ` vanishes on `𝔤̂T(V)`. The commutator `[e_j, X₍ₘ₎]` is a combination of letters `Ê_{a,r₀}` of `𝔞` of
+the same rank (`op_twistLetter_op`), so the words `[e_j, X₍ₘ₎] w` have the same rank, one letter of `𝔤𝔩(M|L)` less, and
+the exponent `|K| + 1`, which lowers the bound by one more.
 -/
 
 @[expose] public section
@@ -37,7 +37,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-- If `x + y = 0` and `y` lies in a subspace, then so does `x`. -/
@@ -130,7 +130,6 @@ theorem absorptionMap_negDiv_op_curr (x : I × I) {m : ℤ} (hm : m < 0)
           ((twistLetter hq Ψ (negCast hq Ψ g j)).2 + m) y)
           ((negOPE p q Ψ).lin (twistLetter hq Ψ (negCast hq Ψ g j)).1
             ⟨(.inr x.1, .inr x.2), (sub_self _).le⟩))) = 0 := by
-  have hcomm := commute_towerE_negTwistData hq Ψ g ρ
   have hact : (negBundled q g Ψ ρ).mod.act m (innerCurr p q Ψ x) =
       Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl ⟨(.inr x.1, .inr x.2), (sub_self _).le⟩) m := by
     refine LinearMap.ext fun (v : NegExt q Ψ ρ) => ?_
@@ -139,23 +138,25 @@ theorem absorptionMap_negDiv_op_curr (x : I × I) {m : ℤ} (hm : m < 0)
     rfl
   -- the commutators `[e_j, X₍ₘ₎]` on vectors
   have hadj : ∀ j (v : (negBundled q g Ψ ρ).carrier),
-      Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
+      ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
         ((negBundled q g Ψ ρ).mod.act m (innerCurr p q Ψ x)) v =
       Finsupp.linearCombination K (fun c => Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl c)
         ((twistLetter hq Ψ (negCast hq Ψ g j)).2 + m) v)
         ((negOPE p q Ψ).lin (twistLetter hq Ψ (negCast hq Ψ g j)).1 ⟨(.inr x.1, .inr x.2), (sub_self _).le⟩) := by
     intro j v
     have h := op_twistLetter_op hq Ψ g ρ (negCast hq Ψ g j) (⟨(.inr x.1, .inr x.2), (sub_self _).le⟩, m) hm v
-    rw [Twisting.adOp_apply, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, towerE_negTwistData hq, hact]
+    rw [ModeLocalization.adOp_apply, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, towerE_negTwistData hq,
+      hact]
     exact sub_eq_iff_eq_add'.mpr h
   -- the double commutators vanish
-  have h2 : ∀ i j, Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i)
-      (Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
+  have h2 : ∀ i j, ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i)
+      (ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
         ((negBundled q g Ψ ρ).mod.act m (innerCurr p q Ψ x))) = 0 := by
     intro i j
     refine LinearMap.ext fun v => ?_
-    rw [Twisting.adOp_apply (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i), LinearMap.sub_apply,
-      mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.zero_apply, hadj, hadj, towerE_negTwistData hq]
+    rw [ModeLocalization.adOp_apply (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i),
+      LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.zero_apply, hadj, hadj,
+        towerE_negTwistData hq]
     have key : ∀ w : NegExt q Ψ ρ, Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ))
         (.inl (twistLetter hq Ψ (negCast hq Ψ g i)).1) (twistLetter hq Ψ (negCast hq Ψ g i)).2
         (Finsupp.linearCombination K (fun c => Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl c)
@@ -172,16 +173,17 @@ theorem absorptionMap_negDiv_op_curr (x : I × I) {m : ℤ} (hm : m < 0)
       rw [map_smul, op_twistLetter_op_root hq Ψ g ρ (negCast hq Ψ g i)
         (mem_support_lin_root_curr (K := K) (p := p) Ψ hc) (add_neg (twistLetter_mem hq Ψ (negCast hq Ψ g j)).1 hm)]
     exact sub_eq_zero.mpr (key v)
-  have hore := act_towerDiv_of_ad_ad (negTwistData q Ψ g) (negBundled q g Ψ ρ) hcomm m (innerCurr p q Ψ x) h2
-    (k + 1) y
+  have hore := ModeLocalization.twistTower_act_towerDiv_of_adOp (negTwistData q Ψ g) (negBundled q g Ψ ρ) m
+    (innerCurr p q Ψ x) h2 (k + 1) y
   -- `Θ` vanishes on `X₍ₘ₎ e^{-(K+1)} y`
-  have h0 : absorptionMap hq Ψ g ρ lt g₀ hg₀ ((Twisting.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act
-      m (innerCurr p q Ψ x) (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) y)) = 0 :=
+  have h0 :
+      absorptionMap hq Ψ g ρ lt g₀ hg₀ ((ModeLocalization.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act
+      m (innerCurr p q Ψ x) (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) y)) = 0 :=
     absorptionMap_of_mem hq Ψ g ρ lt g₀ hg₀ (Submodule.subset_span ⟨(innerCurr p q Ψ x, m), ⟨x, m, hm, rfl⟩, _, rfl⟩)
   rw [hore, map_add, map_sum] at h0
   have e1 : negDiv Ψ g ρ (k + 1)
       (Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl ⟨(.inr x.1, .inr x.2), (sub_self _).le⟩) m y) =
-      Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1)
+      ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1)
         ((negBundled q g Ψ ρ).mod.act m (innerCurr p q Ψ x) y) := by
     rw [hact]
     rfl
@@ -189,9 +191,9 @@ theorem absorptionMap_negDiv_op_curr (x : I × I) {m : ℤ} (hm : m < 0)
       (Finsupp.linearCombination K (fun c => Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl c)
         ((twistLetter hq Ψ (negCast hq Ψ g j)).2 + m) y)
         ((negOPE p q Ψ).lin (twistLetter hq Ψ (negCast hq Ψ g j)).1 ⟨(.inr x.1, .inr x.2), (sub_self _).le⟩))) =
-      ∑ j, absorptionMap hq Ψ g ρ lt g₀ hg₀ ((((k + 1) j : ℕ) : K) • Twisting.towerDiv (negTwistData q Ψ g)
+      ∑ j, absorptionMap hq Ψ g ρ lt g₀ hg₀ ((((k + 1) j : ℕ) : K) • ModeLocalization.towerDiv (negTwistData q Ψ g)
         (negBundled q g Ψ ρ) (k + 1 + Pi.single j 1)
-        (Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
+        (ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
           ((negBundled q g Ψ ρ).mod.act m (innerCurr p q Ψ x)) y)) := by
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, hadj j y, add_right_comm]

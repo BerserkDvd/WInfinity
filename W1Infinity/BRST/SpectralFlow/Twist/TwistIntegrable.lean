@@ -26,8 +26,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (ModuleIntegrable glInverse two_mul_ne)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (ModuleIntegrable glInverse two_mul_ne)
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} (hq : (q : ℕ) = 0) {Ψ : K} (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) {g : Fin n → ℕ}

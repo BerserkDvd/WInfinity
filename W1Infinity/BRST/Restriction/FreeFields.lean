@@ -28,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly MatterFields
 
 /-! ### The signatures -/
 

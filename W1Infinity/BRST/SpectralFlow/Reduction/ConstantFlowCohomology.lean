@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.CornerFields
-public import W1Infinity.BRST.SpectralFlow.Modules.GaugeShift
+public import VertexAlgebraTools.MultiplicitySpaces.ModuleReductionCharacter
 public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlow
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
-import W1Infinity.BRST.Hook.ComplexRank
-import W1Infinity.BRST.Weyl.LettersExtend
 import Mathlib.Tactic.Abel
 
 /-!
@@ -51,7 +49,8 @@ that the numbers `g(i)` increase (`IsFlow`) or that the representations have fin
    operators are the same.
 3. *The character can be moved to `μ`.* The second step of the reduction contains only the sums of the currents of the
    two factors `A_{g+k}` and `V^{1-Ψ}_μ`. So one can add the constants `k str(E_ab)` to the currents of the second
-   factor instead of the first one, and this replaces `μ` by `μ ⊗ (k · str)` (`GaugeShift`).
+   factor instead of the first one, and this replaces `μ` by `μ ⊗ (k · str)`
+   (`VertexAlgebraTools.MultiplicitySpaces.ModuleReductionCharacter`).
 -/
 
 @[expose] public section
@@ -60,9 +59,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (VertexSuperModule ModuleSign)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -76,13 +74,14 @@ private theorem exists_const (x : Neg I q) : ∃ c : K, ∀ (m : ℤ) (v : Compl
       prod (𝕜 := K) (m + (rowFlow I g x.1.1 - rowFlow I g x.1.2))
         (complexIncl q Ψ ρ (toComplex p q Ψ (Voa.gen _ x))) v + if m = 0 then c • v else 0 := by
   have h1 : toComplex p q Ψ (Voa.gen _ x) = hookCurr p q Ψ x.1 + (hookGhosts p q Ψ).matrixCurrent
-      ((gl K (rowParity (n := n) p)).par x.1) (Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1) :=
+      ((gl K (rowParity (n := n) p)).par x.1) (DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1) :=
     (hat_hasOPE p q Ψ).lift_gen x
   refine ⟨(complexFlow p q g Ψ).const (.inl x.1) - Parity.koszulSign K ((gl K (rowParity (n := n) p)).par x.1)
-    ((gl K (rowParity (n := n) p)).par x.1) * ∑ i : Pos I q, Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1
+    ((gl K (rowParity (n := n) p)).par x.1) * ∑ i :
+      Pos I q, DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1
       i i * ((posLie K p q).s i * ghostShift g i), fun m v => ?_⟩
   rw [h1, map_add, map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, complexFlowAct_curr,
-    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1)
+    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1)
       (d := rowFlow I g x.1.1 - rowFlow I g x.1.2) (fun i j h => ghostShift_of_ne_zero g h)]
   split_ifs
   · rw [sub_smul]; abel
@@ -97,7 +96,7 @@ theorem complexFlowAct_comap : (complexFlowAct q g Ψ ρ).comap (toComplex p q �
   -- the constant can be calculated on the vacuum, which is the image of the vacuum of the affine algebra of `𝔭`
   have h1 : c = (negFlow p q g Ψ).const x := by
     have h2 := toComplexExt_flowAct q g Ψ ρ 0 (Voa.gen _ x) (vac (𝕜 := K))
-    rw [VertexAlgHom.map_vac, hc, ite_eq_left rfl, flowAct, LinearOPE.Flow.module_gen, ite_eq_left rfl, map_add,
+    rw [VertexAlgHom.map_vac, hc, ite_eq_left rfl, flowAct, LinearOPE.SpectralFlow.module_gen, ite_eq_left rfl, map_add,
       map_smul, VertexAlgHom.map_vac] at h2
     have h3 : toComplexExt q Ψ ρ ((VertexSuperModule.ofHom (negIncl q Ψ ρ)).act (0 + (negFlow p q g Ψ).charge x)
         (Voa.gen _ x) (vac (𝕜 := K))) = prod (𝕜 := K) (0 + (rowFlow I g x.1.1 - rowFlow I g x.1.2))
@@ -106,7 +105,7 @@ theorem complexFlowAct_comap : (complexFlowAct q g Ψ ρ).comap (toComplex p q �
       rfl
     rw [h3, add_right_inj] at h2
     exact (smul_left_injective K h0 h2).symm
-  rw [VertexSuperModule.comap_act, hc, LinearOPE.Flow.module_gen, h1]
+  rw [VertexSuperModule.comap_act, hc, LinearOPE.SpectralFlow.module_gen, h1]
   rfl
 
 /-- The affine algebra of `𝔭` acts on the complex with the flow `g + k` by the flow by the constant `k` of the action
@@ -133,7 +132,7 @@ theorem flowCoboundaries_add (k : ℕ) (m : ℤ) :
 of a cocycle `x` to the class of `x`. -/
 def flowCohomologyAddEquiv (k : ℕ) (m : ℤ) :
     flowCohomology q (fun i => g i + k) Ψ ρ m ≃ₗ[K] flowCohomology q g Ψ ρ m :=
-  Cohomology.subquotientEquiv LinearMap.id (fun _ hx => (flowCocycles_add q g Ψ ρ k m).le hx)
+  VertexAlgebraTools.subquotientEquiv LinearMap.id (fun _ hx => (flowCocycles_add q g Ψ ρ k m).le hx)
     (fun y hy => ⟨y, (flowCocycles_add q g Ψ ρ k m).ge hy, rfl⟩)
     fun x _ => (SetLike.ext_iff.mp (flowCoboundaries_add q g Ψ ρ k m) x)
 
@@ -171,7 +170,7 @@ private theorem flowCohomologyAddEquiv_act_curr (k : ℕ) (x : I × I) (m : ℤ)
 /-- The sign operator on the class of a cocycle. -/
 private theorem flowSign_cls (x : (flowComplex q g Ψ ρ).cocycles ∅ 0) : ∃ h, (flowSign q g Ψ ρ 0).sign
     ((flowComplex q g Ψ ρ).cls ∅ 0 x) =
-      (flowComplex q g Ψ ρ).cls ∅ 0 ⟨Cohomology.signTwist (𝕜 := K) Parity.odd x.1, h⟩ :=
+      (flowComplex q g Ψ ρ).cls ∅ 0 ⟨VertexAlgebraTools.signTwist (𝕜 := K) Parity.odd x.1, h⟩ :=
   ⟨_, (flowComplex q g Ψ ρ).signH_cls (flowComplexSign q g Ψ ρ) (fun _ => flowComplexSign_mem q g Ψ ρ)
     (num_flowComplexSign q g Ψ ρ) ∅ 0 x⟩
 
@@ -219,7 +218,7 @@ private theorem flowCohomologyAddEquiv_act_hom (k : ℕ) (m : ℤ) (x : W1Inf K 
   obtain ⟨y, rfl⟩ := (flowComplex q (fun i => g i + k) Ψ ρ).cls_surjective ∅ 0 c
   have hc := ModuleShift.isCurrent_smul (-(k * Ψ)) (isCurrent_J ε₁ ε₂ ψ)
   have hz := ModuleShift.prod_zero_smul (-(k * Ψ)) (current_zero ε₁ ε₂ ψ)
-  have hn := ModuleShift.exists_isNil_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))
+  have hn := ModuleShift.exists_isKilledByModes_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))
   obtain ⟨A, hA⟩ := ModuleShift.exists_shiftCoeff hc hz hn x
   have hy := (flowCocycles_add q g Ψ ρ k 0).le y.2
   -- the class of the image of an element `x` of `W_{1+∞}`
@@ -259,7 +258,7 @@ theorem isHom_flowLineCohomologyAddEquiv (μ : GlRep K p J') (k : ℕ) (i : ℤ)
   isHom_gaugeModuleShiftEquiv μ (isCurrentShift_flowCohomologyAddEquiv q g Ψ ρ k)
     (ModuleShift.isCurrent_smul (-(k * Ψ)) (isCurrent_J ε₁ ε₂ ψ))
     (ModuleShift.prod_zero_smul (-(k * Ψ)) (current_zero ε₁ ε₂ ψ))
-    (ModuleShift.exists_isNil_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))) ((cosetClass p q Ψ).comp φ)
+    (ModuleShift.exists_isKilledByModes_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))) ((cosetClass p q Ψ).comp φ)
     (fun m x c => flowCohomologyAddEquiv_act_hom q g ρ h0 h1 φ hJ k m x c) i
 
 end Lines

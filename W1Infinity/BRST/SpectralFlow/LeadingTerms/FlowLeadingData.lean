@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.ClosedLeadingModes
+public import VertexAlgebraTools.LeadingTerms.ClosedVectorsShifted
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowRanks
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLettersLeading
-public import W1Infinity.BRST.LineOperators.LeadingTerms.RelabelGenerators
 
 /-!
 # The pairs of creation operators for the differential with a flow
@@ -12,7 +11,7 @@ Let `ρ` be a representation of `𝔤𝔩(M+n|L)` with a finite weight basis `m_
 `m_j` is contained in the algebra of the hatted currents, the ghosts `c` and the letters. The file `FlowDifferential`
 contains the differential `extFlowQ` for the BRST operator with a flow on this algebra. The file `FlowRanks` contains
 the leading terms of its commutators, for the ranks of the file `FlowRankNumbers`. This file shows that one can apply
-the theorem on the leading parts of closed vectors (`ClosedLeadingModes`).
+the theorem on the leading parts of closed vectors (`VertexAlgebraTools.LeadingTerms.ClosedVectorsShifted`).
 
 * `modePartner J q g a m`: **the partner of a creation operator.** For `Ê_x₍ₘ₎` it is the ghost `partner x` in the mode
   `m + pairShift x`, if this mode is negative. The other operators `Ê_x₍ₘ₎` and the letters `m_j` do not have a partner.
@@ -35,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 namespace Hook
 

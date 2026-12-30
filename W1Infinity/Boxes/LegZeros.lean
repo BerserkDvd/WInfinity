@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.LegCuts
-public import W1Infinity.Yangian.Divisors
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -80,7 +79,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open PowerSeries (C X)
 
 /-! ### The orders of the poles for a cut -/
@@ -195,9 +194,9 @@ variable {K : Type*} [Field K] {ε₁ ε₂ : K}
 /-- The common elements of the zeros `Z` and the poles `Q` can be cancelled. After that every element of `Z - Q` is a
 zero of the function: it occurs in `Z` more often than in `Q`. -/
 private theorem hasDivisor_sub [DecidableEq K] {c : K} {p : ℕ → K} {Z Q : Multiset K}
-    (h : RationalModules.HasDivisor c p Z Q) :
-    RationalModules.HasDivisor c p (Z - Q) (Q - Z) := by
-  rw [← RationalModules.hasDivisor_add_right (S := Z ∩ Q), Multiset.sub_add_inter, Multiset.inter_comm,
+    (h : GeneratingFunctions.HasDivisor c p Z Q) :
+    GeneratingFunctions.HasDivisor c p (Z - Q) (Q - Z) := by
+  rw [← GeneratingFunctions.hasDivisor_add_right (S := Z ∩ Q), Multiset.sub_add_inter, Multiset.inter_comm,
     Multiset.sub_add_inter]
   exact h
 
@@ -212,8 +211,9 @@ a level `χ` of the set of the boxes `s` with `a + s ∈ S`. Then `ψ_1(u) ψ_2(
 theorem BoxSet.HasDivisor.mulSeq_cut {S : BoxSet} {a : Box} {Z P Z' P' Z'' P'' : Multiset K}
     (h : (S ⊓ avoiding a).HasDivisor ε₁ ε₂ Z P) (h' : (S.beyond a).HasDivisor ε₁ ε₂ Z' P')
     (hS : S.HasDivisor ε₁ ε₂ Z'' P'') {ψ : K} (hψ : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ a = 0) (χ : K) :
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P)
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (divisorSeq ε₁ ε₂ χ Z' P')) = divisorSeq ε₁ ε₂ (ψ + χ) Z'' P'' := by
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P)
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (divisorSeq ε₁ ε₂ χ Z' P')) =
+        divisorSeq ε₁ ε₂ (ψ + χ) Z'' P'' := by
   have hσ := sigma₃_ne_zero_of_independent hε
   -- the functions can be computed from zeros and poles that are weights of boxes
   obtain ⟨Y, Q, hY⟩ := (S ⊓ avoiding a).exists_hasBoxDivisor
@@ -241,9 +241,10 @@ where `ψ_outer(u)`, `ψ_inner(u)`, `ψ_Λ(u)` are the functions of the outer le
 level `χ`, and of the legs `Λ` at the level `ψ + χ`. -/
 theorem mulSeq_legsSeq (Λ : Fin 3 → YoungDiagram) {a : Box} {ψ : K}
     (hψ : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ a = 0) (χ : K) :
-    Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
       (Yangian.boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a)) ((missingBoxes Λ a).weights ε₁ ε₂))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) = legsSeq ε₁ ε₂ (ψ + χ) Λ := by
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) =
+        legsSeq ε₁ ε₂ (ψ + χ) Λ := by
   have h1 := (missingBoxes Λ a).hasDivisor hε ((isUnionOfRows_legs (outerLegs Λ a)).hasDivisor hε)
   have h2 := (isUnionOfRows_legs (innerLegs Λ a)).hasDivisor hε
   rw [toBoxSet_missingBoxes] at h1
@@ -256,7 +257,7 @@ theorem mulSeq_legsSeq (Λ : Fin 3 → YoungDiagram) {a : Box} {ψ : K}
 to `Z'` and `b ≥ a` does not hold, then `h_b - h_a` is the zero `-σ₃χ` of the factor `u + σ₃χ`, or `b ≤ a + s` for a box
 `s` of `S`. -/
 theorem BoxSet.HasDivisor.exists_zeros {S : BoxSet} {Z P : Multiset K} (h : S.HasDivisor ε₁ ε₂ Z P) (χ : K) :
-    ∃ Z' Q', RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ χ Z P) Z' Q' ∧
+    ∃ Z' Q', GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ χ Z P) Z' Q' ∧
       ∀ a b : Box, ¬a ≤ b → boxWeight ε₁ ε₂ b - boxWeight ε₁ ε₂ a ∈ Z' →
         boxWeight ε₁ ε₂ b - boxWeight ε₁ ε₂ a = -(sigma₃ ε₁ ε₂ * χ) ∨ ∃ s ∈ S.boxes, b ≤ a + s := by
   classical
@@ -285,7 +286,7 @@ Suppose that `ψ_inner(u - h_a)` has a zero at the weight of the box `b`, that i
 not hold. Then `b = a + a' - k(1,1,1)` for an integer `k ≥ 1`, or `b ≤ a + s` for a box `s` of the inner legs. -/
 theorem exists_zeros_innerLegs (Λ : Fin 3 → YoungDiagram) {a a' : Box} {ψ χ : K}
     (hψ : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ a = 0) (hχ : sigma₃ ε₁ ε₂ * χ + boxWeight ε₁ ε₂ a' = 0) :
-    ∃ Z Q : Multiset K, RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) Z Q ∧
+    ∃ Z Q : Multiset K, GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) Z Q ∧
       ∀ b : Box, ¬a ≤ b → boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ ∈ Z →
         (∃ k : ℕ, ∀ i, a i + a' i = b i + (k + 1)) ∨ ∃ s ∈ (legs (innerLegs Λ a)).boxes, b ≤ a + s := by
   obtain ⟨Z, Q, h1, h2⟩ := ((isUnionOfRows_legs (innerLegs Λ a)).hasDivisor hε).exists_zeros hε χ

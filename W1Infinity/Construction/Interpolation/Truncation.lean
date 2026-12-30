@@ -9,6 +9,27 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Surjection to the finite Miura algebra at integer rank
+
+Let `α` be an element of a commutative `ℚ`-algebra `𝕜` and `L` a natural number. If the parameter `λ` of the algebra
+`W_{1+∞}` (`UniversalW1InfAt 𝕜 α λ` with the basis `basisVec m`, `W1Infinity.Construction.Interpolation.Universal`) is
+equal to `L`, this algebra maps to `L` free bosons of level `α + 1` (the case of rank `L`). Its image is the algebra
+`W_L` of the Miura fields of these bosons (`wLSubalgebra α L`, `W1Infinity.Construction.FixedRank`).
+
+* `truncationWInfToBoson α L` is this homomorphism to the algebra of `L` free bosons. It sends the basis vector
+  `basisVec m` to the Miura monomial `evalMiuraPBW α L m` (`W1Infinity.Construction.Monomials`).
+* `truncationWInf α L` is the same homomorphism with target `W_L`.
+* `truncationWInf_surjective`: it is onto.
+* `evalMiuraPBW_mem_wLSubalgebra`: the Miura monomials of all `m` lie in `W_L`, also if `m` contains fields of spin
+  greater than `L`.
+
+These maps preserve the products because the structure constants of `W_{1+∞}` at `λ = L` describe the products of the
+Miura monomials for every `L`, not only for large `L` (`evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L`,
+`W1Infinity.Construction.Interpolation.Continuation`). The map is onto because the Miura monomials span `W_L`. No
+condition on `α` is needed, and `L = 0` is allowed.
+
+The kernel is not determined here. For the parameters `ε₁, ε₂, ψ`, with `ε₁` and `ε₂` invertible, it is described by
+`toFock_eq_zero_iff` in `W1Infinity.Truncation`. Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §4.5, define the
+truncations for every matrix rank.
 -/
 
 @[expose] public section
@@ -17,24 +38,25 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section Truncations
 
 variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
 
-/-- **The Truncation Homomorphism into Free Bosons** (Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §4.5): for every
-`L : ℕ` (`L = 0` included) and every `α : 𝕜`, the homomorphism of vertex algebras
-`UniversalW1InfAt 𝕜 α L → MultiHeisenbergVOA 𝕜 L (α + 1)` from `W_{1+∞}` at `λ = L` to `L` free bosons of level `α + 1`
-that sends the basis vector `basisVec m` to the Miura monomial `evalMiuraPBW α L m`. -/
+/-- **The truncation of `W_{1+∞}` to free bosons** (Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §4.5). If the parameter
+`λ` is a natural number `L`, there is a homomorphism of vertex algebras from `W_{1+∞}` to `L` free bosons of level
+`α + 1` that takes the basis vector `basisVec m` to the Miura monomial `evalMiuraPBW α L m`, for every monomial `m`.
+Here `α` is an element of a commutative `ℚ`-algebra, and `L = 0` is allowed. -/
 def truncationWInfToBoson (α : 𝕜) (L : ℕ) :
-    VertexAlgHom 𝕜 (UniversalW1InfAt 𝕜 α (L : 𝕜)) (MultiHeisenbergVOA 𝕜 L (α + 1)) :=
-  let φ : UniversalW1InfAt 𝕜 α (L : 𝕜) →ₗ[𝕜] MultiHeisenbergVOA 𝕜 L (α + 1) :=
+    VertexAlgHom 𝕜 (UniversalW1InfAt 𝕜 α (L : 𝕜)) (FreeBosons 𝕜 L (α + 1)) :=
+  let φ : UniversalW1InfAt 𝕜 α (L : 𝕜) →ₗ[𝕜] FreeBosons 𝕜 L (α + 1) :=
     UniversalW1InfAt.liftLinear fun m => evalMiuraPBW α L m
   have hvac : φ (VertexSuperAlgebra.vac (𝕜 := 𝕜)) = VertexSuperAlgebra.vac (𝕜 := 𝕜) := by
-    rw [UniversalW1InfAt.vac_eq, MultiHeisenbergVOA.vac_eq]
-    change φ (UniversalW1InfAt.basisVec 0) = MultiHeisenbergVOA.vac
+    rw [UniversalW1InfAt.vac_eq, FreeBosons.vac_eq]
+    change φ (UniversalW1InfAt.basisVec 0) = FreeBosons.vac
     rw [UniversalW1InfAt.liftLinear_basisVec]
     exact evalMiuraPBW_zero α L
   have hprod : ∀ (n : ℤ) (a b : UniversalW1InfAt 𝕜 α (L : 𝕜)),
@@ -70,14 +92,17 @@ def truncationWInfToBoson (α : 𝕜) (L : ℕ) :
         ← VertexSuperAlgebra.prod_neg_two_vac (𝕜 := 𝕜) (φ a), hprod (-2) a _, hvac]
     map_prod' := hprod }
 
+/-- The truncation homomorphism `truncationWInfToBoson α L` takes the basis vector for the monomial `m` to the Miura
+monomial of `m` in `L` bosons. -/
 @[simp] theorem truncationWInfToBoson_basisVec (α : 𝕜) (L : ℕ) (m : WMonomial) :
     truncationWInfToBoson α L (UniversalW1InfAt.basisVec m) = evalMiuraPBW α L m :=
   UniversalW1InfAt.liftLinear_basisVec _ m
 
-/-- Every `evalMiuraPBW α L m` (even for `¬ inFilt L m`) lies inside `wLSubalgebra α L`. -/
+/-- Every Miura monomial of `L` bosons lies in the algebra `W_L` of their Miura fields (`wLSubalgebra α L`), also if it
+contains fields of spin greater than `L`. These fields are zero. -/
 theorem evalMiuraPBW_mem_wLSubalgebra (α : 𝕜) (L : ℕ) (m : WMonomial) :
     evalMiuraPBW α L m ∈ (wLSubalgebra α L).carrier := by
-  have hmiura : ∀ s : ℕ, MultiHeisenbergVOA.miuraU α L (s + 1) ∈ (wLSubalgebra α L).carrier := by
+  have hmiura : ∀ s : ℕ, FreeBosons.miuraU α L (s + 1) ∈ (wLSubalgebra α L).carrier := by
     intro s
     by_cases hs : s + 1 ≤ L
     · have hfilt : inFilt L (Finsupp.single (s, 0) 1) := by
@@ -86,11 +111,11 @@ theorem evalMiuraPBW_mem_wLSubalgebra (α : 𝕜) (L : ℕ) (m : WMonomial) :
         subst heq; exact hs
       have hm := evalMiuraPBW_mem_PBWSpan α L hfilt
       rwa [evalMiuraPBW_single_one, Function.iterate_zero_apply] at hm
-    · rw [MultiHeisenbergVOA.miuraU_eq_zero_of_lt α L (s + 1) (by omega)]
+    · rw [FreeBosons.miuraU_eq_zero_of_lt α L (s + 1) (by omega)]
       exact Submodule.zero_mem _
-  have hT_iter : ∀ (r : ℕ) {v : MultiHeisenbergVOA 𝕜 L (α + 1)},
+  have hT_iter : ∀ (r : ℕ) {v : FreeBosons 𝕜 L (α + 1)},
       v ∈ (wLSubalgebra α L).carrier →
-        ((MultiHeisenbergVOA.T (L := L) (κ := α + 1))^[r]) v ∈ (wLSubalgebra α L).carrier := by
+        ((FreeBosons.T (L := L) (κ := α + 1))^[r]) v ∈ (wLSubalgebra α L).carrier := by
     intro r v hv
     induction r with
     | zero => exact hv
@@ -104,9 +129,9 @@ theorem evalMiuraPBW_mem_wLSubalgebra (α : 𝕜) (L : ℕ) (m : WMonomial) :
     simp only [List.foldr_cons]
     exact (wLSubalgebra α L).prod_mem' (-1) (hT_iter p.2 (hmiura p.1)) ih
 
-/-- **Surjective Truncation $\pi_L : \mathcal{W}_{1+\infty}(\alpha, L)
-  \twoheadrightarrow \mathcal{W}^{(1)}_L(\alpha)$**
-for every `L : ℕ` and every `α : 𝕜`. -/
+/-- The truncation homomorphism from `W_{1+∞}` at `λ = L` to the algebra `W_L` of the Miura fields of `L` free bosons of
+level `α + 1` (`wLSubalgebra α L`), for every natural number `L` and every element `α` of a commutative `ℚ`-algebra.
+It takes the basis vector `basisVec m` to the Miura monomial `evalMiuraPBW α L m`. -/
 def truncationWInf (α : 𝕜) (L : ℕ) :
     VertexAlgHom 𝕜 (UniversalW1InfAt 𝕜 α (L : 𝕜)) (wLSubalgebra α L).carrier :=
   let g : WMonomial → (wLSubalgebra α L).carrier := fun m =>
@@ -143,6 +168,8 @@ def truncationWInf (α : 𝕜) (L : ℕ) :
       rw [hval, hval]
       exact (truncationWInfToBoson α L).map_prod n a b) }
 
+/-- The truncation homomorphisms with the targets `W_L` (`truncationWInf`) and the whole algebra of `L` free bosons
+(`truncationWInfToBoson`) have the same values. -/
 @[simp] theorem truncationWInf_val (α : 𝕜) (L : ℕ) (x : UniversalW1InfAt 𝕜 α (L : 𝕜)) :
     (truncationWInf α L x).val = truncationWInfToBoson α L x := by
   let g : WMonomial → (wLSubalgebra α L).carrier := fun m =>
@@ -155,7 +182,8 @@ def truncationWInf (α : 𝕜) (L : ℕ) :
       (UniversalW1InfAt.basisVec (R := 𝕜) (α := α) (lam := (L : 𝕜)) m)).val = _
     rw [UniversalW1InfAt.liftLinear_basisVec g m]
 
-/-- **Surjectivity of the Truncation $\pi_L$** onto $\mathcal{W}^{(1)}_L(\alpha)$. -/
+/-- The truncation homomorphism from `W_{1+∞}` at `λ = L` to the algebra `W_L` of the Miura fields of `L` free bosons
+(`truncationWInf α L`) is surjective. -/
 theorem truncationWInf_surjective (α : 𝕜) (L : ℕ) :
     Function.Surjective (truncationWInf α L) := by
   intro y

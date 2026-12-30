@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.Restriction.Homomorphism
 
 import Mathlib.Algebra.CharP.Algebra
-import W1Infinity.BRST.Cohomology.SuperLie
 
 /-!
 # The restriction of words
@@ -39,7 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools FreePairs VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
+  MatterFields
 open scoped TensorProduct
 
 /-! ### The charge of the free pairs -/
@@ -51,19 +51,19 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {J : Type*} [DecidableEq J] [Fint
 
 variable (K q C) in
 /-- The charge: the zero mode of the current `∑ y_j x_j` of the free pairs. -/
-private def charge : Module.End K (Pairs K q ⊗[K] C) :=
+private def charge : Module.End K (FreePairs K q ⊗[K] C) :=
   prod (𝕜 := K) 0 ((∑ j, bilinear K (Voa.gen (pairOPE K q)) (j, j)) ⊗ₜ vac (𝕜 := K))
 
 variable (K q C) in
 /-- The vectors of the charge `k`. -/
-private def chargeSpace (k : ℤ) : Submodule K (Pairs K q ⊗[K] C) := Module.End.eigenspace (charge K q C) (k : K)
+private def chargeSpace (k : ℤ) : Submodule K (FreePairs K q ⊗[K] C) := Module.End.eigenspace (charge K q C) (k : K)
 
-private theorem mem_chargeSpace {k : ℤ} {v : Pairs K q ⊗[K] C} :
+private theorem mem_chargeSpace {k : ℤ} {v : FreePairs K q ⊗[K] C} :
     v ∈ chargeSpace K q C k ↔ charge K q C v = (k : K) • v := Module.End.mem_eigenspace_iff
 
-private theorem charge_tmul (v : Pairs K q) (c : C) : charge K q C (v ⊗ₜ c) =
+private theorem charge_tmul (v : FreePairs K q) (c : C) : charge K q C (v ⊗ₜ c) =
     (∑ j, prod (𝕜 := K) 0 (bilinear K (Voa.gen (pairOPE K q)) (j, j)) v) ⊗ₜ c := by
-  rw [charge, CosetInvariants.tensor_prod_vac_right_tmul, map_sum, LinearMap.sum_apply]
+  rw [charge, VertexAlgebraTools.tensor_prod_vac_right_tmul, map_sum, LinearMap.sum_apply]
 
 /-- The field `y_j` has the charge `1`. -/
 private theorem y_mem (j : J) : Voa.gen (pairOPE K q) (.inr j) ⊗ₜ[K] vac (𝕜 := K) ∈ chargeSpace K q C 1 := by
@@ -87,24 +87,24 @@ private theorem inr_mem (c : C) : vac (𝕜 := K) ⊗ₜ[K] c ∈ chargeSpace K 
   simp [prod_vac_nonneg]
 
 /-- **The charge is additive** for all products. -/
-private theorem prod_mem_charge {j k l : ℤ} {x y : Pairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C j)
+private theorem prod_mem_charge {j k l : ℤ} {x y : FreePairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C j)
     (hy : y ∈ chargeSpace K q C k) (hl : l = j + k) (n : ℤ) : prod (𝕜 := K) n x y ∈ chargeSpace K q C l := by
   have he : proj (𝕜 := K) Parity.even ((∑ j, bilinear K (Voa.gen (pairOPE K q)) (j, j)) ⊗ₜ[K] vac (𝕜 := K) (V := C)) =
       (∑ j, bilinear K (Voa.gen (pairOPE K q)) (j, j)) ⊗ₜ vac (𝕜 := K) := by
-    refine ((CosetInvariants.tensorInlHom (𝕜 := K) (V := Pairs K q) (W := C)).map_proj _ _).symm.trans
-      (congrArg CosetInvariants.tensorInlHom ?_)
+    refine ((VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := FreePairs K q) (W := C)).map_proj _ _).symm.trans
+      (congrArg VertexAlgebraTools.tensorInlHom ?_)
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     have := bilinear_homog (gen_hasOPE (pairOPE K q)) (j, j)
     rwa [Parity.add_self] at this
   subst hl
   rw [mem_chargeSpace] at hx hy ⊢
-  refine (Cohomology.even_deriv he n x y).trans ?_
+  refine (VertexAlgebraTools.even_deriv he n x y).trans ?_
   change prod (𝕜 := K) n (charge K q C x) y + prod (𝕜 := K) n x (charge K q C y) = _
   rw [hx, hy, map_smul, map_smul, LinearMap.smul_apply, ← add_smul, Int.cast_add]
 
 /-- The projection vanishes on vectors of nonzero charge. -/
-private theorem killPairs_charge {k : ℤ} (hk : k ≠ 0) {x : Pairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k) :
+private theorem killPairs_charge {k : ℤ} (hk : k ≠ 0) {x : FreePairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k) :
     killPairs q x = 0 := by
   have : CharZero K := algebraRat.charZero K
   have h : killPairs q (charge K q C x) = 0 := by
@@ -113,7 +113,7 @@ private theorem killPairs_charge {k : ℤ} (hk : k ≠ 0) {x : Pairs K q ⊗[K] 
           (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ[K] vac (𝕜 := K)) := by
       rw [TensorProduct.sum_tmul]
       exact Finset.sum_congr rfl fun j _ =>
-        (CosetInvariants.tensorInlHom (𝕜 := K) (V := Pairs K q) (W := C)).map_prod (-1) _ _
+        (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := FreePairs K q) (W := C)).map_prod (-1) _ _
     rw [charge, e, map_sum, LinearMap.sum_apply, map_sum]
     exact Finset.sum_eq_zero fun j _ => killPairs_normal q _ _ le_rfl x
   rw [mem_chargeSpace.mp hx, map_smul] at h
@@ -121,10 +121,10 @@ private theorem killPairs_charge {k : ℤ} (hk : k ≠ 0) {x : Pairs K q ⊗[K] 
 
 variable (K q C) in
 /-- The sum of the spaces of charge `k ≥ 0`. -/
-private def nonnegCharge : Submodule K (Pairs K q ⊗[K] C) := ⨆ k : ℕ, chargeSpace K q C k
+private def nonnegCharge : Submodule K (FreePairs K q ⊗[K] C) := ⨆ k : ℕ, chargeSpace K q C k
 
 /-- The modes of a vector of charge `k ≥ 0` preserve `nonnegCharge`. -/
-private theorem prod_mem_nonneg {k : ℕ} {x v : Pairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k)
+private theorem prod_mem_nonneg {k : ℕ} {x v : FreePairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k)
     (hv : v ∈ nonnegCharge K q C) (m : ℤ) : prod (𝕜 := K) m x v ∈ nonnegCharge K q C := by
   induction hv using Submodule.iSup_induction' with
   | mem j v hv => exact Submodule.mem_iSup_of_mem (k + j) (prod_mem_charge hx hv (Nat.cast_add k j) m)
@@ -134,7 +134,7 @@ private theorem prod_mem_nonneg {k : ℕ} {x v : Pairs K q ⊗[K] C} (hx : x ∈
 variable (K q C) in
 /-- **The vectors that do not contribute** to the projection of a product: for all vectors `v` of charge `≥ 0` the
 products `x₍ₘ₎v` have charge `≥ 0`, and for `m < 0` the projection annihilates them. -/
-private def negligible : Submodule K (Pairs K q ⊗[K] C) where
+private def negligible : Submodule K (FreePairs K q ⊗[K] C) where
   carrier := {x | ∀ v ∈ nonnegCharge K q C, ∀ m : ℤ,
     prod (𝕜 := K) m x v ∈ nonnegCharge K q C ∧ (m < 0 → killPairs q (prod (𝕜 := K) m x v) = 0)}
   zero_mem' v _ m := by
@@ -150,7 +150,7 @@ private def negligible : Submodule K (Pairs K q ⊗[K] C) where
     rw [map_smul, (hx v hv m).2 hm, smul_zero]
 
 /-- A vector of positive charge does not contribute. -/
-private theorem mem_negligible {k : ℕ} (hk : 0 < k) {x : Pairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k) :
+private theorem mem_negligible {k : ℕ} (hk : 0 < k) {x : FreePairs K q ⊗[K] C} (hx : x ∈ chargeSpace K q C k) :
     x ∈ negligible K q C := by
   refine fun v hv m => ⟨prod_mem_nonneg hx hv m, fun _ => ?_⟩
   induction hv using Submodule.iSup_induction' with
@@ -166,7 +166,7 @@ private theorem normal_mem_negligible {a b : J ⊕ J} (h : prod (𝕜 := K) (-1)
   fun v hv m => ⟨prod_mem_nonneg (k := 0) h hv m, fun hm => killPairs_normal q a b hm.le v⟩
 
 /-- If `x` is the vector `1 ⊗ c` plus terms that do not contribute, then the projection replaces `x₍ₘ₎` by `c₍ₘ₎`. -/
-private theorem killPairs_prod_of_sub_mem {x v : Pairs K q ⊗[K] C} {c : C}
+private theorem killPairs_prod_of_sub_mem {x v : FreePairs K q ⊗[K] C} {c : C}
     (hx : x - vac (𝕜 := K) ⊗ₜ c ∈ negligible K q C) (hv : v ∈ nonnegCharge K q C) (m : ℤ) :
     prod (𝕜 := K) m x v ∈ nonnegCharge K q C ∧
       (m < 0 → killPairs q (prod (𝕜 := K) m x v) = prod (𝕜 := K) m c (killPairs q v)) := by
@@ -204,7 +204,7 @@ private theorem blockImage_sub_mem {t : ℕ} (ht : t ≠ 1) {a b : Ix (I₁ ⊕ 
   | 1 => exact absurd rfl ht
   | 2 =>
     obtain ⟨⟨b, rfl⟩, ⟨i, rfl⟩⟩ := And.intro (goodIx_one ha) (goodIx_two hb)
-    have h0 : (vac (𝕜 := K) ⊗ₜ (0 : C) : Pairs K (pairPar p₁ p₂) ⊗[K] C) = 0 := TensorProduct.tmul_zero _ _
+    have h0 : (vac (𝕜 := K) ⊗ₜ (0 : C) : FreePairs K (pairPar p₁ p₂) ⊗[K] C) = 0 := TensorProduct.tmul_zero _ _
     simp only [blockImage, blockField]
     rw [h0, sub_zero, ← prod_neg_two_vac]
     refine add_mem (add_mem (sub_mem (sub_mem (sum_mem fun j _ => ?_) (sum_mem fun c _ => ?_))
@@ -350,7 +350,7 @@ private theorem restrictWord_sound {ctx : List (ℕ × ℕ)} {φ : ℕ → Ix (I
       have hyx : prod (𝕜 := K) (-1) (freeFields K p₁ p₂ τ (.inr (.inr (.inr (.inr i)))))
           (freeFields K p₁ p₂ τ (.inr (.inl (.inr (.inl b))))) = vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) (-1)
             (τ (.inr (.inr (.inr i)))) (τ (.inl (.inr (.inl b)))) :=
-        ((CosetInvariants.tensorInrHom (𝕜 := K) (V := Pairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _).symm
+        ((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _).symm
       have h2 : (restrictWord (o :: A)).val (blockReal hτ) φ = prod (𝕜 := K) o.md
           (-prod (𝕜 := K) (-1) (τ (.inr (.inr (.inr i)))) (τ (.inl (.inr (.inl b)))))
           ((restrictWord A).val (blockReal hτ) φ) := by

@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Boxes.Asymptotics
-public import W1Infinity.Boxes.YoungDiagrams
+public import VertexAlgebraTools.Algebra.YoungDiagrams
 
 import Mathlib.Algebra.Order.Sub.Prod
 import Mathlib.Tactic.FinCases
@@ -52,7 +52,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open BoxSet
+open VertexAlgebraTools BoxSet
 
 /-! ### The part of a set of boxes beyond a box -/
 
@@ -107,18 +107,25 @@ theorem mem_outerLegs {i : Fin 3} {p q : ℕ} :
     (p, q) ∈ outerLegs Λ a i ↔ (p, q) ∈ Λ i ∧ ¬(a (i + 1) ≤ p ∧ a (i + 2) ≤ q) :=
   mem_outerPart
 
-/-- The inner and the outer legs for the Young diagrams `∅`, `l`, `mᵗ` in the three directions. The diagram `l` is cut
-at `(a₃, a₁)`, and `m` is cut at `(a₂, a₁)`. -/
-theorem innerLegs_outerLegs_transpose (l m : YoungDiagram) (a : Box) :
-    innerLegs ![⊥, l, m.transpose] a = ![⊥, innerPart l (a 2) (a 0), (innerPart m (a 1) (a 0)).transpose] ∧
-      outerLegs ![⊥, l, m.transpose] a = ![⊥, outerPart l (a 2) (a 0), (outerPart m (a 1) (a 0)).transpose] := by
-  constructor <;> refine funext fun i => ?_ <;> fin_cases i
-  · exact (parts_bot _ _).1
+/-- **The outer legs** of the legs `(ν, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `ν` is cut at the cell
+`(b, c)`, the diagram `l` at the cell `(c, a)`, and `m` at the cell `(b, a)`. -/
+theorem outerLegs_threeLegs (ν l m : YoungDiagram) (a b c : ℕ) : outerLegs ![ν, l, m.transpose] ![a, b, c] =
+    ![outerPart ν b c, outerPart l c a, (outerPart m b a).transpose] := by
+  refine funext fun i => ?_
+  fin_cases i
   · rfl
-  · exact innerPart_transpose m _ _
-  · exact (parts_bot _ _).2
   · rfl
   · exact outerPart_transpose m _ _
+
+/-- **The inner legs** of the legs `(ν, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `ν` is cut at the cell
+`(b, c)`, the diagram `l` at the cell `(c, a)`, and `m` at the cell `(b, a)`. -/
+theorem innerLegs_threeLegs (ν l m : YoungDiagram) (a b c : ℕ) : innerLegs ![ν, l, m.transpose] ![a, b, c] =
+    ![innerPart ν b c, innerPart l c a, (innerPart m b a).transpose] := by
+  refine funext fun i => ?_
+  fin_cases i
+  · rfl
+  · rfl
+  · exact innerPart_transpose m _ _
 
 /-- **The boxes beyond `a`.** A box `b` belongs to the inner legs if and only if `a + b` belongs to the legs `Λ`. -/
 theorem mem_legs_innerLegs : b ∈ (legs (innerLegs Λ a)).boxes ↔ a + b ∈ (legs Λ).boxes := by

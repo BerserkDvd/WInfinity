@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.Hook.HookLetters
 public import W1Infinity.BRST.LineOperators.Weights.HookLineEnergy
 
 import Mathlib.Tactic.Ring
@@ -32,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [DecidableEq I] {n : ℕ} {p : I → Parity}
 

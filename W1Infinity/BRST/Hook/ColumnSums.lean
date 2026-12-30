@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.Cohomology.Quotient
 public import W1Infinity.BRST.Hook.ColumnTriples
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 
 /-!
@@ -29,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Closed
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LevelLimit
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
 
@@ -44,7 +42,7 @@ variable {g : W} (hg : proj (𝕜 := K) Parity.odd g = g)
 
 /-- The zero mode of a vector commutes with the translation. -/
 theorem zeroMode_T (g x : W) : prod (𝕜 := K) 0 g (∂ x) = ∂ (prod (𝕜 := K) 0 g x) := by
-  rw [Cohomology.prod_T_right, Int.cast_zero, zero_smul, add_zero]
+  rw [prod_T_right, Int.cast_zero, zero_smul, add_zero]
 
 include hg
 
@@ -59,11 +57,11 @@ private theorem zeroMode_join (s ψ χ : K) {t : Fin 3 → W} (t' : Fin 3 → W)
     (ht : proj (𝕜 := K) Parity.even (t 0) = t 0) :
     prod (𝕜 := K) 0 g (join s ψ χ t t' 0) = prod (𝕜 := K) 0 g (t 0) + prod (𝕜 := K) 0 g (t' 0) ∧
     prod (𝕜 := K) 0 g (join s ψ χ t t' 1) = prod (𝕜 := K) 0 g (t 1) + prod (𝕜 := K) 0 g (t' 1) +
-      (oneHalf K * s * ψ) • ∂ (prod (𝕜 := K) 0 g (t' 0)) - (oneHalf K * s * χ) • ∂ (prod (𝕜 := K) 0 g (t 0)) ∧
+      (ratHalf K * s * ψ) • ∂ (prod (𝕜 := K) 0 g (t' 0)) - (ratHalf K * s * χ) • ∂ (prod (𝕜 := K) 0 g (t 0)) ∧
     prod (𝕜 := K) 0 g (join s ψ χ t t' 2) = prod (𝕜 := K) 0 g (t 2) + prod (𝕜 := K) 0 g (t' 2) +
-      (oneHalf K * s) • (prod (𝕜 := K) 0 g (t 0) ⊙ ∂ (t' 0) + t 0 ⊙ ∂ (prod (𝕜 := K) 0 g (t' 0)) -
+      (ratHalf K * s) • (prod (𝕜 := K) 0 g (t 0) ⊙ ∂ (t' 0) + t 0 ⊙ ∂ (prod (𝕜 := K) 0 g (t' 0)) -
         (∂ (prod (𝕜 := K) 0 g (t 0)) ⊙ t' 0 + ∂ (t 0) ⊙ prod (𝕜 := K) 0 g (t' 0))) +
-      (oneHalf K * s * ψ) • ∂ (prod (𝕜 := K) 0 g (t' 1)) - (oneHalf K * s * χ) • ∂ (prod (𝕜 := K) 0 g (t 1)) +
+      (ratHalf K * s * ψ) • ∂ (prod (𝕜 := K) 0 g (t' 1)) - (ratHalf K * s * χ) • ∂ (prod (𝕜 := K) 0 g (t 1)) +
       (algebraMap ℚ K (1 / 12) * s ^ 2 * (χ * (χ - ψ))) • ∂ (∂ (prod (𝕜 := K) 0 g (t 0))) +
       (algebraMap ℚ K (1 / 12) * s ^ 2 * (ψ * (ψ - χ))) • ∂ (∂ (prod (𝕜 := K) 0 g (t' 0))) := by
   refine ⟨?_, ?_, ?_⟩
@@ -86,20 +84,20 @@ theorem zeroMode_joinAll {n : ℕ} (hn : j + 2 ≤ n) :
     prod (𝕜 := K) 0 g (joinAll s ψ t n 1) =
       prod (𝕜 := K) 0 g (join s (ψ (j + 1)) (ψ j) (t (j + 1)) (t j) 1) ∧
     prod (𝕜 := K) 0 g (joinAll s ψ t n 2) = prod (𝕜 := K) 0 g (join s (ψ (j + 1)) (ψ j) (t (j + 1)) (t j) 2) +
-      (oneHalf K * s * (∑ i ∈ Finset.Ico (j + 2) n, ψ i - ∑ i ∈ Finset.range j, ψ i)) •
+      (ratHalf K * s * (∑ i ∈ Finset.Ico (j + 2) n, ψ i - ∑ i ∈ Finset.range j, ψ i)) •
         ∂ (prod (𝕜 := K) 0 g (join s (ψ (j + 1)) (ψ j) (t (j + 1)) (t j) 1)) := by
   have _ : CharZero K := algebraRat.charZero K
-  have e2 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have e2 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have e12 : algebraMap ℚ K (1 / 12) = 1 / 12 := by simp
   induction n, hn using Nat.le_induction with
   | base =>
     -- the triples before `t_j` are annihilated
     have hX : ∀ k, prod (𝕜 := K) 0 g (joinAll s ψ t j k) = 0 := fun k => by
-      have h := (isWeightFamily_carrier (Cohomology.zeroKer {g} fun u hu =>
+      have h := (isWeightFamily_carrier (VertexAlgebraTools.zeroKer {g} fun u hu =>
         ⟨Parity.odd, by rw [Set.mem_singleton_iff.mp hu, hg]⟩)).joinAll (s := s) (ψ := ψ) (t := t) (m := j)
-          (fun m hm k => Cohomology.mem_zeroKer.mpr fun u hu => by
+          (fun m hm k => mem_zeroKer.mpr fun u hu => by
             rw [Set.mem_singleton_iff.mp hu]; exact hj m hm.ne (by omega) k) k
-      exact Cohomology.mem_zeroKer.mp h g rfl
+      exact mem_zeroKer.mp h g rfl
     have a := zeroMode_join hg s (ψ j) (∑ i ∈ Finset.range j, ψ i) (joinAll s ψ t j) (ht j)
     have b := zeroMode_join hg s (ψ (j + 1)) (∑ i ∈ Finset.range (j + 1), ψ i) (joinAll s ψ t (j + 1)) (ht (j + 1))
     obtain ⟨-, c1, c2⟩ := zeroMode_join hg s (ψ (j + 1)) (ψ j) (t j) (ht (j + 1))

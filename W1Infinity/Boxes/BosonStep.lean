@@ -7,7 +7,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Yangian.Classification
-import W1Infinity.Yangian.Divisors
 import W1Infinity.Yangian.LevelTwo
 
 /-!
@@ -62,7 +61,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra Polynomial RationalModules
+open VertexAlgebraTools VertexSuperAlgebra Polynomial GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible IsSubmodule annihilator)
 
 /-! ### Zeros and poles -/
@@ -71,7 +70,8 @@ open VertexModule (IsIrreducible IsSubmodule annihilator)
 `A` occurs more often among the numbers `aⱼ` than among the numbers `bⱼ`. -/
 theorem RationalModules.HasZerosPoles.count_lt_of_isRoot {K : Type*} [Field K] [DecidableEq K] {c : K} {p : ℕ → K}
     {l : List (K × K)} (hl : HasZerosPoles c p l) {A B : K[X]} (hAB : IsCoprime A B)
-    (h : Yangian.atInfinity B * (1 + HahnSeries.C c * Yangian.momentSeries p) = Yangian.atInfinity A) {s : K}
+    (h : GeneratingFunctions.atInfinity B * (1 + HahnSeries.C c * GeneratingFunctions.momentSeries p) =
+      GeneratingFunctions.atInfinity A) {s : K}
     (hs : A.IsRoot s) : (l.map Prod.snd).count s < (l.map Prod.fst).count s := by
   have h1 : ∀ f : K × K → K, (l.map fun x => X - C (f x)).prod ≠ 0 ∧
       rootMultiplicity s (l.map fun x => X - C (f x)).prod = (l.map f).count s := fun f => by
@@ -85,7 +85,7 @@ theorem RationalModules.HasZerosPoles.count_lt_of_isRoot {K : Type*} [Field K] [
     simpa [hs.eq_zero, hB.eq_zero] using congrArg (eval s) hab
   -- compare the multiplicities of `s` in `∏ (u - bⱼ) A(u) = ∏ (u - aⱼ) B(u)`
   have h2 : (l.map fun x => X - C x.2).prod * A = (l.map fun x => X - C x.1).prod * B :=
-    Yangian.atInfinity_injective (by rw [map_mul, map_mul, ← hasZerosPoles_iff.mp hl, ← h]; ring)
+    GeneratingFunctions.atInfinity_injective (by rw [map_mul, map_mul, ← hasZerosPoles_iff.mp hl, ← h]; ring)
   have h3 : (l.map fun x => X - C x.1).prod * B ≠ 0 := mul_ne_zero (h1 _).1 fun h0 => hB (by simp [h0])
   have h4 := congrArg (rootMultiplicity s) h2
   rw [rootMultiplicity_mul h3, rootMultiplicity_mul (h2 ▸ h3), (h1 Prod.snd).2, (h1 Prod.fst).2,
@@ -105,8 +105,9 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {M : Type*} 
 all `ψ_j`. A subspace that is stable under these operators is a submodule (`isSubmodule_of_yangian_mem`). -/
 theorem isSubmodule_of_shift (p : K) {N : Submodule K M}
     (hN : letI := shiftModule ε₁ ε₂ ψ M p; IsSubmodule K (W1Inf K ε₁ ε₂ ψ) N) : IsSubmodule K (W1Inf K ε₁ ε₂ ψ) N := by
-  have h : ∀ (j : ℕ), ∀ x ∈ N, Yangian.shiftSeq p (yangianE ε₁ ε₂ ψ M) j x ∈ N ∧
-      Yangian.shiftSeq p (yangianF ε₁ ε₂ ψ M) j x ∈ N ∧ Yangian.shiftSeq p (yangianPsi ε₁ ε₂ ψ M) j x ∈ N :=
+  have h : ∀ (j : ℕ), ∀ x ∈ N, GeneratingFunctions.shiftSeq p (yangianE ε₁ ε₂ ψ M) j x ∈ N ∧
+      GeneratingFunctions.shiftSeq p (yangianF ε₁ ε₂ ψ M) j x ∈ N ∧
+        GeneratingFunctions.shiftSeq p (yangianPsi ε₁ ε₂ ψ M) j x ∈ N :=
     fun j x hx => by
       have h1 := letI := shiftModule ε₁ ε₂ ψ M p; hN.yangian_mem j hx
       rwa [shift_yangianE, shift_yangianF, shift_yangianPsi] at h1
@@ -115,8 +116,8 @@ theorem isSubmodule_of_shift (p : K) {N : Submodule K M}
     | _ j ih =>
       intro x hx
       have h2 := (h j x hx).2.2
-      rw [Yangian.shiftSeq, LinearMap.sum_apply, Finset.sum_range_succ, Nat.choose_self, Nat.sub_self, pow_zero,
-        Nat.cast_one, mul_one, one_smul] at h2
+      rw [GeneratingFunctions.shiftSeq, LinearMap.sum_apply, Finset.sum_range_succ, Nat.choose_self, Nat.sub_self,
+        pow_zero, Nat.cast_one, mul_one, one_smul] at h2
       exact (N.add_mem_iff_right (Submodule.sum_mem _ fun k hk =>
         N.smul_mem _ (ih k (Finset.mem_range.mp hk) x hx))).mp h2
   exact isSubmodule_of_yangian_mem (fun x hx => by simpa using (h 0 x hx).1) (fun x hx => by simpa using (h 0 x hx).2.1)
@@ -226,7 +227,7 @@ theorem exists_boson {i : Fin 3} {χ : K} (hχ : sigma₃ ε₁ ε₂ * χ + box
     rwa [PointedModule.psi_shift]
   · obtain ⟨s, h1, h2⟩ := exists_boxes_of_vacuum hε hχ z
     refine ⟨s, h1, fun q hq => ?_⟩
-    have hE : yangianE ε₁ ε₂ χ (F₀.shift x).carrier = Yangian.shiftSeq x (yangianE ε₁ ε₂ χ F₀.carrier) :=
+    have hE : yangianE ε₁ ε₂ χ (F₀.shift x).carrier = GeneratingFunctions.shiftSeq x (yangianE ε₁ ε₂ χ F₀.carrier) :=
       funext fun j => shift_yangianE ε₁ ε₂ χ F₀.carrier x j
     refine (congrArg (fun E => Yangian.polyOp (M := F₀.carrier) E q z) hE).trans ?_
     rw [Yangian.polyOp_shiftSeq]
@@ -290,8 +291,8 @@ theorem generated_tensor_boson_eq_top [DecidableEq K] {ψ χ : K} {i : Fin 3} {l
   -- the function of `P` in lowest terms
   obtain ⟨A, B, -, hAB, h1⟩ := exists_levelOne_lowest_terms hσ P.vector_ne_zero P.isHighestWeight
     (hl.levelOne_bound hσ P.vector_ne_zero P.isHighestWeight).1
-  have hB : B ∈ Yangian.hankelIdeal P.psi :=
-    Yangian.hankelIdeal_eq_span_of_isCoprime_one_add hσ h1 hAB ▸ Ideal.mem_span_singleton_self B
+  have hB : B ∈ GeneratingFunctions.hankelIdeal P.psi :=
+    GeneratingFunctions.hankelIdeal_eq_span_of_isCoprime_one_add hσ h1 hAB ▸ Ideal.mem_span_singleton_self B
   refine generated_tmul_eq_top P.isHighestWeight F.isHighestWeight (hP.generated_eq_top P.vector_ne_zero)
     (hF.generated_eq_top F.vector_ne_zero) h1 (fun q => ?_) fun z => ?_
   · exact P.isHighestWeight.polyOp_eq_zero P.vector_ne_zero hP (Ideal.mul_mem_right q _ hB)

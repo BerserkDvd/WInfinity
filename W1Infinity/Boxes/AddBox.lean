@@ -1,10 +1,10 @@
 module
 
-public import W1Infinity.Boxes.BoxSeries
 public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.Divisors
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -75,26 +75,11 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra Polynomial RationalModules
+open VertexAlgebraTools VertexSuperAlgebra Polynomial GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible IsSubmodule annihilator)
 open scoped TensorProduct
 
 universe u
-
-/-- Let `σ₃ ≠ 0`, and let `ψ(u)` have the zeros `Z` and the poles `Q`. The function `ψ(u) ∏_{h ∈ Λ} φ(u - h)` has in
-addition the zeros `h - εᵢ` and the poles `h + εᵢ` for `h ∈ Λ`. -/
-theorem RationalModules.HasDivisor.boxPsi {K : Type*} [Field K] {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) {p : ℕ → K}
-    {Z Q : Multiset K} (h : HasDivisor (sigma₃ ε₁ ε₂) p Z Q) (Λ : Multiset K) :
-    HasDivisor (sigma₃ ε₁ ε₂) (Yangian.boxPsi ε₁ ε₂ p Λ) (Z + Yangian.boxZeros ε₁ ε₂ Λ)
-      (Q + Yangian.boxPoles ε₁ ε₂ Λ) where
-  card_eq := by simp [Yangian.boxZeros, Yangian.boxPoles, h.card_eq]
-  prod_eq := by
-    rw [Yangian.psiSeries_boxPsi hσ, Yangian.prod_boxSeries, Multiset.map_add, Multiset.prod_add, Multiset.map_add,
-      Multiset.prod_add, ← h.prod_eq]
-    linear_combination (Q.map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod *
-      Yangian.psiSeries (sigma₃ ε₁ ε₂) p *
-        ((Yangian.boxZeros ε₁ ε₂ Λ).map fun a => 1 - PowerSeries.C a * PowerSeries.X).prod *
-          Yangian.prod_one_sub_mul_prod_invOneSub (Yangian.boxPoles ε₁ ε₂ Λ)
 
 /-! ### Singular vectors -/
 
@@ -111,8 +96,8 @@ theorem exists_isHighestWeight_of_yangianF {x : M} (hx : x ≠ 0) (hf : ∀ j, y
     ∃ ω, IsHighestWeight ε₁ ε₂ ψ M ω x ∧ highestPsi ε₁ ε₂ ψ ω = p := by
   have _ : CharZero K := algebraRat.charZero K
   -- `L₀ = ψ₂/2`
-  obtain ⟨c, hc⟩ : ∃ c : K, modeL ε₁ ε₂ ψ M 0 x = c • x := ⟨half K * p 2, by
-    rw [mul_smul, ← hp, yangianPsi_two, LinearMap.smul_apply, smul_smul, mul_comm, two_mul_half, one_smul]⟩
+  obtain ⟨c, hc⟩ : ∃ c : K, modeL ε₁ ε₂ ψ M 0 x = c • x := ⟨ratHalf K * p 2, by
+    rw [mul_smul, ← hp, yangianPsi_two, LinearMap.smul_apply, smul_smul, mul_comm, two_mul_ratHalf, one_smul]⟩
   -- the vectors `e_{j₁} ⋯ e_{jₙ} x` span a submodule, and `L₀` acts on them by `c + n`
   have h1 := raisedFrom_le_eigenspace (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ)
     ((Submodule.span_singleton_le_iff_mem x _).mpr (Module.End.mem_eigenspace_iff.mpr hc))
@@ -145,7 +130,8 @@ eigenvalues of the `ψ_n`. Let `q` be a polynomial for which `q(u) ∑ₙ pₙ u
 `∑ⱼ ((X - x)q)ⱼ e_j u₀ = 0`, and let `Ω = ∑ⱼ qⱼ e_j u₀ ≠ 0`. Then `Ω` is a highest weight vector, and its function is
 that of `u₀`, multiplied by `φ(u - x)`. -/
 theorem IsHighestWeight.exists_singular (hσ : sigma₃ ε₁ ε₂ ≠ 0) {ω : ℕ → K} {u₀ : M}
-    (hu : IsHighestWeight ε₁ ε₂ ψ M ω u₀) {q : K[X]} (hq : q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) {x : K}
+    (hu : IsHighestWeight ε₁ ε₂ ψ M ω u₀) {q : K[X]} (hq : q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω))
+      {x : K}
     (hx : Yangian.polyOp (yangianE ε₁ ε₂ ψ M) ((X - C x) * q) u₀ = 0)
     (h0 : Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q u₀ ≠ 0) :
     ∃ ω', IsHighestWeight ε₁ ε₂ ψ M ω' (Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q u₀) ∧
@@ -153,8 +139,8 @@ theorem IsHighestWeight.exists_singular (hσ : sigma₃ ε₁ ε₂ ≠ 0) {ω :
   have _ : CharZero K := algebraRat.charZero K
   have h := yangian_relations ε₁ ε₂ ψ M
   refine exists_isHighestWeight_of_yangianF h0 (fun j => ?_) (h.psi_polyOp_E hσ hu.yangianPsi_apply hx)
-  rw [Yangian.f_polyOp h hu.yangianF_apply hu.yangianPsi_apply, Yangian.mem_hankelIdeal_iff_moment.mp hq, zero_smul,
-    neg_zero]
+  rw [Yangian.f_polyOp h hu.yangianF_apply hu.yangianPsi_apply, GeneratingFunctions.mem_hankelIdeal_iff_moment.mp hq,
+    zero_smul, neg_zero]
 
 end Singular
 
@@ -175,18 +161,19 @@ of `M`. -/
 theorem exists_polyOp_tmul (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (q : K[X]) :
     ∃ z : N, Yangian.polyOp (yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N)) q (v ⊗ₜ[K] w) =
         Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q v ⊗ₜ[K] w + v ⊗ₜ[K] z ∧
-      ∀ A : K[X], Yangian.atInfinity q * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
-          Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = Yangian.atInfinity A →
+      ∀ A : K[X], GeneratingFunctions.atInfinity q * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
+          GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = GeneratingFunctions.atInfinity A →
         z = Yangian.polyOp (yangianE ε₁ ε₂ χ N) (A.comp (X - C (sigma₃ ε₁ ε₂ * ψ))) w := by
   obtain ⟨τ, hτ⟩ := hv.exists_yangianT
   obtain ⟨τ', hτ'⟩ := hw.exists_yangianT
   obtain ⟨h, hh⟩ := hw.exists_modeL_zero
   -- the formula for `e_n(v ⊗ w)` gives `z = ∑ₙ qₙ Q_n w` with the following operators `Q_n`
-  let g := Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)
+  let g := GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)
   let Q : ℕ → Module.End K N := fun n =>
     g n + sigma₃ ε₁ ε₂ • ∑ i ∈ Finset.range n, highestPsi ε₁ ε₂ ψ ω i • g (n - 1 - i)
-  have hg : ∀ n, g n w = Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) n := fun n => by
-    simp only [g, Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply]
+  have hg : ∀ n, g n w = GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) n :=
+    fun n => by
+    simp only [g, GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply]
   refine ⟨Yangian.polyOp Q q w, ?_, fun A hA => ?_⟩
   · induction q using Polynomial.induction_on' with
     | add q r hq hr =>
@@ -206,9 +193,9 @@ theorem exists_polyOp_tmul (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hw : Is
 theorem mem_hankelIdeal_of_polyOp_tmul (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hw0 : w ≠ 0) {q : K[X]}
     (h : Yangian.polyOp (yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N)) q (v ⊗ₜ[K] w) = 0) :
-    q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) := by
+    q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) := by
   obtain ⟨z, hz, -⟩ := exists_polyOp_tmul hv hw q
-  refine Yangian.mem_hankelIdeal_iff_moment.mpr fun i => ?_
+  refine GeneratingFunctions.mem_hankelIdeal_iff_moment.mpr fun i => ?_
   -- the operator `f_i ⊗ 1` annihilates `v ⊗ z`
   have h1 := congrArg (TensorProduct.map (yangianF ε₁ ε₂ ψ M i) LinearMap.id) (hz.symm.trans h)
   rw [map_add, TensorProduct.map_tmul, TensorProduct.map_tmul, hv.yangianF_apply, TensorProduct.zero_tmul, add_zero,
@@ -243,8 +230,8 @@ theorem exists_singular_tensor (hσ : sigma₃ ε₁ ε₂ ≠ 0) {P : PointedMo
       hasDivisor_cons] at h1
   let A := (Z.map fun a => X - C a).prod
   let B := (Q.map fun a => X - C a).prod
-  have hAB : Yangian.atInfinity ((X - C x) * B) * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
-      Yangian.momentSeries (highestPsi ε₁ ε₂ ψ P.weights)) = Yangian.atInfinity A := by
+  have hAB : GeneratingFunctions.atInfinity ((X - C x) * B) * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
+      GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ P.weights)) = GeneratingFunctions.atInfinity A := by
     have h1 := hd.atInfinity
     rwa [Multiset.map_cons, Multiset.prod_cons] at h1
   -- `e(D)(v ⊗ w) = 0` for `D = (X - x)(X - y)B`

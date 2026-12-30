@@ -1,8 +1,7 @@
 module
 
 public import W1Infinity.Degenerate.LineEnds
-public import W1Infinity.OneBoson
-public import W1Infinity.VertexAlgebra.VertexOperators
+public import VertexAlgebraTools.Modules.VertexOperators
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -41,8 +40,7 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf Exponential
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf ExponentialFields
 open scoped TensorProduct
 
 /-! ### Modules on which the field of spin three is the cube of the current -/
@@ -55,13 +53,13 @@ variable {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R
 /-- The modes of the square `a₍₋₁₎a` on a module. -/
 theorem act_sq (a : V) (n : ℤ) (v : M) : VertexModule.act (R := R) n (prod (𝕜 := R) (-1) a a) v =
     sqMode (fun n => VertexModule.act (R := R) (M := M) n a) n v := by
-  rw [VertexModule.normal_formula, ModeFamily.finiteSum_eq_finsum, sqMode]
+  rw [VertexModule.normal_formula, MathlibComparison.finiteSum_eq_finsum, sqMode]
 
 /-- The mode with the index zero of the cube `a₍₋₁₎(a₍₋₁₎a)` on a module. -/
 theorem act_cube (a : V) (v : M) :
     VertexModule.act (R := R) 0 (prod (𝕜 := R) (-1) a (prod (𝕜 := R) (-1) a a)) v =
       cubeMode (fun n => VertexModule.act (R := R) (M := M) n a) v := by
-  rw [VertexModule.normal_formula, ModeFamily.finiteSum_eq_finsum, cubeMode]
+  rw [VertexModule.normal_formula, MathlibComparison.finiteSum_eq_finsum, cubeMode]
   refine finsum_congr fun j => ?_
   rw [act_sq, act_sq, zero_add, show (0 : ℤ) - 1 - j = -1 - j by ring]
 
@@ -72,57 +70,37 @@ end Cube
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K}
 
 /-- **The Fock module** of one free boson with the momentum `p`, at a level at which the central charge is one. -/
-def FockSpace (_ : ψ ≠ 0) (_ : centralCharge ε₁ ε₂ ψ = 1) (_ : K) : Type _ := MultiHeisenbergVOA K 1 ψ
+def FockSpace (_ : ψ ≠ 0) (_ : centralCharge ε₁ ε₂ ψ = 1) (_ : K) : Type _ := FreeBosons K 1 ψ
 
 variable (hψ : ψ ≠ 0) (hc : centralCharge ε₁ ε₂ ψ = 1) (p : K)
 
-instance : AddCommGroup (FockSpace hψ hc p) := inferInstanceAs (AddCommGroup (MultiHeisenbergVOA K 1 ψ))
-instance : Module K (FockSpace hψ hc p) := inferInstanceAs (Module K (MultiHeisenbergVOA K 1 ψ))
+instance : AddCommGroup (FockSpace hψ hc p) := inferInstanceAs (AddCommGroup (FreeBosons K 1 ψ))
+instance : Module K (FockSpace hψ hc p) := inferInstanceAs (Module K (FreeBosons K 1 ψ))
 
 /-- The free boson is a current of level `ψ`. -/
-theorem boson_isCurrent : IsCurrent (R := K) (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) ψ := isCurrent_boson ψ 0
+theorem boson_isCurrent : IsCurrent (R := K) (FreeBosons.J (κ := ψ) (0 : Fin 1)) ψ := boson_current ψ 0
 
 /-- The zero mode of the boson vanishes on the vacuum module. -/
-theorem boson_zero (x : MultiHeisenbergVOA K 1 ψ) : prod (𝕜 := K) 0 (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) x =
-    0 := by
-  rw [MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_zero, LinearMap.zero_apply]
+theorem boson_zero (x : FreeBosons K 1 ψ) : prod (𝕜 := K) 0 (FreeBosons.J (κ := ψ) (0 : Fin 1)) x =
+    0 := VertexAlgebraTools.boson_zero ψ 0 x
 
 /-- The positive modes of the boson are locally nilpotent. -/
-theorem boson_isNil (x : MultiHeisenbergVOA K 1 ψ) :
-    ∃ N, IsNil K (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) N x := by
-  let S : Submodule K (MultiHeisenbergVOA K 1 ψ) :=
-    { carrier := {x | ∃ N, IsNil K (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) N x}
-      add_mem' := by
-        rintro x y ⟨N, hN⟩ ⟨M, hM⟩
-        exact ⟨max N M, (hN.mono (le_max_left _ _)).add (hM.mono (le_max_right _ _))⟩
-      zero_mem' := ⟨0, fun l _ => by simpa using annWord_smul (R := K) l (0 : K) (0 : MultiHeisenbergVOA K 1 ψ)⟩
-      smul_mem' := by
-        rintro c x ⟨N, hN⟩
-        exact ⟨N, hN.smul c⟩ }
-  have hS : allWords K (fun i : Fin 1 => MultiHeisenbergVOA.J (κ := ψ) i) ≤ S := by
-    refine allWords_le ⟨1, fun l hl => ?_⟩ fun i r x hx => ?_
-    · obtain ⟨n, l, rfl⟩ := List.exists_cons_of_length_pos hl
-      rw [annWord_cons, prod_vac_nonneg _ _ (by omega)]
-      simpa using annWord_smul (R := K) l (0 : K) (0 : MultiHeisenbergVOA K 1 ψ)
-    · obtain ⟨N, hN⟩ := hx
-      obtain rfl : i = 0 := Subsingleton.elim _ _
-      exact ⟨N + 1, hN.create boson_isCurrent r⟩
-  rw [allWords_J] at hS
-  exact hS Submodule.mem_top
+theorem boson_isNil (x : FreeBosons K 1 ψ) :
+    ∃ N, IsKilledByModes K (FreeBosons.J (κ := ψ) (0 : Fin 1)) N x := VertexAlgebraTools.boson_isNil ψ 0 x
 
 /-- The boson with the momentum `p` as a module of the Heisenberg vertex algebra. -/
-@[reducible] def heisenbergModule (p : K) : VertexModule K (MultiHeisenbergVOA K 1 ψ) (MultiHeisenbergVOA K 1 ψ) :=
-  letI := VertexModule.adjoint K (MultiHeisenbergVOA K 1 ψ)
+@[reducible] def heisenbergModule (p : K) : VertexModule K (FreeBosons K 1 ψ) (FreeBosons K 1 ψ) :=
+  letI := VertexModule.adjoint K (FreeBosons K 1 ψ)
   VertexModule.shift (ModuleShift.isCurrent_smul (p * ψ⁻¹) (boson_isCurrent (ψ := ψ)))
-    (ModuleShift.prod_zero_smul (p * ψ⁻¹) boson_zero) (ModuleShift.exists_isNil_smul (p * ψ⁻¹) boson_isNil)
+    (ModuleShift.prod_zero_smul (p * ψ⁻¹) boson_zero) (ModuleShift.exists_isKilledByModes_smul (p * ψ⁻¹) boson_isNil)
 
 include hψ in
 /-- The modes of the boson with the momentum `p`. -/
-theorem heisenbergModule_act (n : ℤ) (v : MultiHeisenbergVOA K 1 ψ) :
-    (heisenbergModule (ψ := ψ) p).act n (MultiHeisenbergVOA.J 0) v =
-      momentumMode (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) p n v := by
-  let := VertexModule.adjoint K (MultiHeisenbergVOA K 1 ψ)
-  refine (VertexModule.shift_smul_act_self (M := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero
+theorem heisenbergModule_act (n : ℤ) (v : FreeBosons K 1 ψ) :
+    (heisenbergModule (ψ := ψ) p).act n (FreeBosons.J 0) v =
+      momentumMode (FreeBosons.J (κ := ψ) (0 : Fin 1)) p n v := by
+  let := VertexModule.adjoint K (FreeBosons K 1 ψ)
+  refine (VertexModule.shift_smul_act_self (M := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero
     boson_isNil (p * ψ⁻¹) n v).trans ?_
   rw [mul_assoc, inv_mul_cancel₀ hψ, mul_one, momentumMode, LinearMap.add_apply, VertexModule.adjoint_act]
   split_ifs
@@ -130,29 +108,29 @@ theorem heisenbergModule_act (n : ℤ) (v : MultiHeisenbergVOA K 1 ψ) :
   · rw [zero_smul, LinearMap.zero_apply]
 
 /-- The cube of the boson, divided by `3ψ²`. -/
-theorem heisenbergModule_cube (c : K) (v : MultiHeisenbergVOA K 1 ψ) :
-    (heisenbergModule (ψ := ψ) p).act 0 (c • prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
-      (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0))) v =
-        c • cubeMode (fun n => (heisenbergModule (ψ := ψ) p).act n (MultiHeisenbergVOA.J 0)) v := by
+theorem heisenbergModule_cube (c : K) (v : FreeBosons K 1 ψ) :
+    (heisenbergModule (ψ := ψ) p).act 0 (c • prod (𝕜 := K) (-1) (FreeBosons.J 0)
+      (prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0))) v =
+        c • cubeMode (fun n => (heisenbergModule (ψ := ψ) p).act n (FreeBosons.J 0)) v := by
   let := heisenbergModule (ψ := ψ) p
   rw [map_smul, LinearMap.smul_apply]
-  exact congrArg _ (act_cube (M := MultiHeisenbergVOA K 1 ψ) _ v)
+  exact congrArg _ (act_cube (M := FreeBosons K 1 ψ) _ v)
 
 instance : VertexModule K (W1Inf K ε₁ ε₂ ψ) (FockSpace hψ hc p) :=
-  letI : VertexModule K (MultiHeisenbergVOA K 1 ψ) (FockSpace hψ hc p) := heisenbergModule p
+  letI : VertexModule K (FreeBosons K 1 ψ) (FockSpace hψ hc p) := heisenbergModule p
   VertexModule.comap (oneBoson hψ hc)
 
 /-- The modes of the current on the Fock module. -/
 theorem modeJ_fock (n : ℤ) : modeJ ε₁ ε₂ ψ (FockSpace hψ hc p) n =
-    momentumMode (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) p n :=
+    momentumMode (FreeBosons.J (κ := ψ) (0 : Fin 1)) p n :=
   LinearMap.ext fun v => (congrArg (fun a => (heisenbergModule (ψ := ψ) p).act n a v) (oneBoson_J hψ hc)).trans
     (heisenbergModule_act hψ p n v)
 
 /-- The field of spin three on the Fock module is `J³/(3ψ²)`. -/
 theorem modeV_fock (v : FockSpace hψ hc p) : modeV ε₁ ε₂ ψ (FockSpace hψ hc p) (-2) v =
-    (third K * ψ⁻¹ ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ (FockSpace hψ hc p)) v := by
+    (ratThird K * ψ⁻¹ ^ 2) • cubeMode (modeJ ε₁ ε₂ ψ (FockSpace hψ hc p)) v := by
   have e : modeJ ε₁ ε₂ ψ (FockSpace hψ hc p) =
-      fun n => (heisenbergModule (ψ := ψ) p).act n (MultiHeisenbergVOA.J 0) := funext fun n =>
+      fun n => (heisenbergModule (ψ := ψ) p).act n (FreeBosons.J 0) := funext fun n =>
     congrArg (fun a => (heisenbergModule (ψ := ψ) p).act n a) (oneBoson_J hψ hc)
   rw [e]
   exact (congrArg (fun a => (heisenbergModule (ψ := ψ) p).act 0 a v) (oneBoson_spin3 hψ hc)).trans
@@ -161,8 +139,8 @@ theorem modeV_fock (v : FockSpace hψ hc p) : modeV ε₁ ε₂ ψ (FockSpace h�
 /-- **The vertex operator** of charge `q` from the momentum `p` to the momentum `p + q`: the coefficient of the power
 `x^{i + qp/ψ}`. -/
 def fockField (q : K) (i : ℤ) : FockSpace hψ hc p →ₗ[K] FockSpace hψ hc (p + q) :=
-  (vertexOp (V := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (q * ψ⁻¹) i :
-    MultiHeisenbergVOA K 1 ψ →ₗ[K] MultiHeisenbergVOA K 1 ψ)
+  (vertexOp (V := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (q * ψ⁻¹) i :
+    FreeBosons K 1 ψ →ₗ[K] FreeBosons K 1 ψ)
 
 /-- The vertex operator is an exponential field. -/
 theorem isExponential_fockField (q : K) : IsExponential (modeJ ε₁ ε₂ ψ (FockSpace hψ hc p))
@@ -240,19 +218,19 @@ theorem fieldParameters {ε : Fin 3 → K} (hs : ∑ i, ε i = 0) (h0 : ∀ i, �
 /-! ### The vacuum and the correlators -/
 
 /-- The highest weight vector `|p⟩` of the Fock module. -/
-def fockVac : FockSpace hψ hc p := (vac (𝕜 := K) : MultiHeisenbergVOA K 1 ψ)
+def fockVac : FockSpace hψ hc p := (vac (𝕜 := K) : FreeBosons K 1 ψ)
 
 /-- The functional `⟨p|` on the Fock module: the coefficient of the highest weight vector. -/
 def fockCovac : FockSpace hψ hc p →ₗ[K] K :=
-  (MultiHeisenbergVOA.counit : MultiHeisenbergVOA K 1 ψ →ₗ[K] K)
+  (FreeBosons.counit : FreeBosons K 1 ψ →ₗ[K] K)
 
 /-- `⟨p|p⟩ = 1`. -/
-theorem fockCovac_vac : fockCovac hψ hc p (fockVac hψ hc p) = 1 := MultiHeisenbergVOA.counit_vac
+theorem fockCovac_vac : fockCovac hψ hc p (fockVac hψ hc p) = 1 := FreeBosons.counit_vac
 
 /-- The field on the highest weight vector: `φ(x)|p⟩ = x^{qp/ψ} exp((q/ψ) ∑_{n ≥ 1} J₋ₙxⁿ/n)|p + q⟩`. -/
 theorem fockField_vac_eq (q : K) (i : ℤ) : fockField hψ hc p q i (fockVac hψ hc p) =
-    creationExp (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) i (vac (𝕜 := K)) := by
-  have hS : ∀ k ∉ ({0} : Finset ℤ), annihilationExp (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) k
+    creationExp (FreeBosons.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) i (vac (𝕜 := K)) := by
+  have hS : ∀ k ∉ ({0} : Finset ℤ), annihilationExp (FreeBosons.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) k
       (vac (𝕜 := K)) = 0 := fun k hk => by
     rcases lt_or_ge k 0 with h | h
     · rw [annihilationExp, expSeq_neg h, LinearMap.zero_apply]
@@ -276,7 +254,7 @@ theorem fockField_vac (q : K) : fockField hψ hc p q 0 (fockVac hψ hc p) = fock
 
 /-- The modes `J_m`, `m ≥ 0`, annihilate the vacuum `|0⟩`. -/
 theorem modeJ_fockVac (m : ℕ) : modeJ ε₁ ε₂ ψ (FockSpace hψ hc 0) m (fockVac hψ hc 0) = 0 := by
-  have e : momentumMode (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) (0 : K) m (vac (𝕜 := K)) = 0 := by
+  have e : momentumMode (FreeBosons.J (κ := ψ) (0 : Fin 1)) (0 : K) m (vac (𝕜 := K)) = 0 := by
     rw [momentumMode, LinearMap.add_apply, prod_vac_nonneg _ _ (Int.natCast_nonneg m), zero_add, zero_smul, ite_self,
       LinearMap.zero_apply]
   rw [modeJ_fock]

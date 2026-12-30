@@ -1,10 +1,9 @@
 module
 
 public import W1Infinity.Corner
+public import VertexAlgebraTools.Basic.LinearProducts
 
 import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -25,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Divisibility of the normalized structure constants -/
 
@@ -160,81 +158,7 @@ theorem pow_dvd_coeff (ε₁ ε₂ ψ : R) {n : ℤ} (hn : 0 ≤ n) (s t : ℕ) 
 
 section LinearPart
 
-variable (R) in
-/-- The span of the vacuum and of the derivatives of a family of fields. -/
-def linearPart {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] (g : ℕ → V) :
-    Submodule R V :=
-  Submodule.span R (insert (vac (𝕜 := R)) (Set.range fun p : ℕ × ℕ => ((T (𝕜 := R))^[p.2]) (g p.1)))
-
 variable {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] {g : ℕ → V}
-
-theorem vac_mem_linearPart : vac (𝕜 := R) ∈ linearPart R g :=
-  Submodule.subset_span (Set.mem_insert _ _)
-
-theorem iter_T_mem_linearPart (s r : ℕ) : ((T (𝕜 := R))^[r]) (g s) ∈ linearPart R g :=
-  Submodule.subset_span (Set.mem_insert_of_mem _ ⟨(s, r), rfl⟩)
-
-theorem T_mem_linearPart {x : V} (hx : x ∈ linearPart R g) : T (𝕜 := R) x ∈ linearPart R g := by
-  induction hx using Submodule.span_induction with
-  | mem x hx =>
-    rcases Set.mem_insert_iff.mp hx with rfl | ⟨p, rfl⟩
-    · rw [T_vac]; exact zero_mem _
-    · change T (𝕜 := R) (((T (𝕜 := R))^[p.2]) (g p.1)) ∈ _
-      rw [← Function.iterate_succ_apply' (T (𝕜 := R))]
-      exact iter_T_mem_linearPart _ _
-  | zero => rw [map_zero]; exact zero_mem _
-  | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-  | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx
-
-/-- If the singular products of the family are linear, its linear part is closed under all products
-`a₍ₙ₎b` with `n ≥ 0`. -/
-theorem linearPart_closed (h : ∀ s t n : ℕ, prod (𝕜 := R) (n : ℤ) (g s) (g t) ∈ linearPart R g)
-    {x y : V} (hx : x ∈ linearPart R g) (hy : y ∈ linearPart R g) (n : ℕ) :
-    prod (𝕜 := R) (n : ℤ) x y ∈ linearPart R g := by
-  -- derivatives in the second argument
-  have h1 : ∀ (s t r n : ℕ), prod (𝕜 := R) (n : ℤ) (g s) (((T (𝕜 := R))^[r]) (g t)) ∈
-      linearPart R g := by
-    intro s t r
-    induction r with
-    | zero => exact h s t
-    | succ r ih =>
-      intro n
-      rw [Function.iterate_succ_apply', prod_T_right]
-      refine add_mem (T_mem_linearPart (ih n)) ?_
-      cases n with
-      | zero => rw [Nat.cast_zero, Int.cast_zero, zero_smul]; exact zero_mem _
-      | succ n =>
-        have e : ((n + 1 : ℕ) : ℤ) - 1 = n := by push_cast; ring
-        rw [e]; exact Submodule.smul_mem _ _ (ih n)
-  -- derivatives in the first argument
-  have h2 : ∀ (s t r r' n : ℕ), prod (𝕜 := R) (n : ℤ) (((T (𝕜 := R))^[r]) (g s))
-      (((T (𝕜 := R))^[r']) (g t)) ∈ linearPart R g := by
-    intro s t r r'
-    induction r with
-    | zero => exact h1 s t r'
-    | succ r ih =>
-      intro n
-      rw [Function.iterate_succ_apply', prod_T_left]
-      cases n with
-      | zero => rw [Nat.cast_zero, Int.cast_zero, neg_zero, zero_smul]; exact zero_mem _
-      | succ n =>
-        have e : ((n + 1 : ℕ) : ℤ) - 1 = n := by push_cast; ring
-        rw [e]; exact Submodule.smul_mem _ _ (ih n)
-  induction hx using Submodule.span_induction with
-  | zero => rw [map_zero, LinearMap.zero_apply]; exact zero_mem _
-  | add x x' _ _ hx hx' => rw [map_add, LinearMap.add_apply]; exact add_mem hx hx'
-  | smul c x _ hx => rw [map_smul, LinearMap.smul_apply]; exact Submodule.smul_mem _ c hx
-  | mem x hx =>
-    induction hy using Submodule.span_induction with
-    | zero => rw [map_zero]; exact zero_mem _
-    | add y y' _ _ hy hy' => rw [map_add]; exact add_mem hy hy'
-    | smul c y _ hy => rw [map_smul]; exact Submodule.smul_mem _ c hy
-    | mem y hy =>
-      rcases Set.mem_insert_iff.mp hx with rfl | ⟨p, rfl⟩
-      · rw [vac_prod_ne _ _ (by omega)]; exact zero_mem _
-      · rcases Set.mem_insert_iff.mp hy with rfl | ⟨q, rfl⟩
-        · rw [prod_vac_nonneg _ _ (Int.natCast_nonneg n)]; exact zero_mem _
-        · exact h2 _ _ _ _ _
 
 /-- Generation and linearity are preserved by surjective homomorphisms. -/
 theorem linear_transport {V' : Type*} [AddCommGroup V'] [Module R V'] [VertexAlgebra R V']
@@ -242,35 +166,27 @@ theorem linear_transport {V' : Type*} [AddCommGroup V'] [Module R V'] [VertexAlg
     (h : ∀ s t n : ℕ, prod (𝕜 := R) (n : ℤ) (g s) (g t) ∈ linearPart R g) :
     allWords R (fun s => E (g s)) = ⊤ ∧ ∀ s t n : ℕ,
       prod (𝕜 := R) (n : ℤ) (E (g s)) (E (g t)) ∈ linearPart R fun s => E (g s) := by
-  have hh := isVertexHom_of_hom E
-  constructor
-  · have key : ∀ y ∈ allWords R g, E y ∈ allWords R fun s => E (g s) := by
-      intro y hy
-      induction hy using Submodule.span_induction with
-      | zero => rw [map_zero]; exact zero_mem _
-      | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-      | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx
-      | mem x hx =>
-        obtain ⟨l, rfl⟩ := hx
-        exact Submodule.subset_span ⟨l, (hh.map_modeWord g l).symm⟩
-    refine top_unique fun x _ => ?_
-    obtain ⟨y, rfl⟩ := hE x
-    exact key y (hgen ▸ Submodule.mem_top)
-  · intro s t n
-    rw [← VertexAlgHom.map_prod]
-    have key : ∀ x ∈ linearPart R g, E x ∈ linearPart R fun s => E (g s) := by
-      intro x hx
-      induction hx using Submodule.span_induction with
-      | zero => rw [map_zero]; exact zero_mem _
-      | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-      | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx
-      | mem x hx =>
-        rcases Set.mem_insert_iff.mp hx with rfl | ⟨p, rfl⟩
-        · rw [VertexAlgHom.map_vac]; exact vac_mem_linearPart
-        · change E (((T (𝕜 := R))^[p.2]) (g p.1)) ∈ _
-          rw [hom_iter_T]
-          exact iter_T_mem_linearPart (g := fun s => E (g s)) _ _
-    exact key _ (h s t n)
+  have h1 : allWords R g ≤ (allWords R fun s => E (g s)).comap E.toLinearMap := by
+    refine allWords_le ?_ fun i r x hx => ?_
+    · change E (vac (𝕜 := R)) ∈ allWords R _
+      rw [E.map_vac]
+      exact vac_mem_allWords _
+    · change E (prod (𝕜 := R) (-1 - (r : ℤ)) (g i) x) ∈ allWords R _
+      rw [E.map_prod]
+      exact creation_mem_allWords (g := fun s => E (g s)) i r hx
+  have h2 : linearPart R g ≤ (linearPart R fun s => E (g s)).comap E.toLinearMap := by
+    refine Submodule.span_le.mpr (Set.insert_subset ?_ (Set.range_subset_iff.mpr fun p => ?_))
+    · change E (vac (𝕜 := R)) ∈ linearPart R fun s => E (g s)
+      rw [E.map_vac]
+      exact vac_mem_linearPart
+    · change E ((T (𝕜 := R))^[p.2] (g p.1)) ∈ linearPart R fun s => E (g s)
+      rw [hom_iter_T]
+      exact iter_T_mem_linearPart (g := fun s => E (g s)) _ _
+  refine ⟨top_unique fun x _ => ?_, fun s t n => ?_⟩
+  · obtain ⟨y, rfl⟩ := hE x
+    exact h1 (hgen ▸ Submodule.mem_top)
+  · rw [← VertexAlgHom.map_prod]
+    exact h2 (h s t n)
 
 end LinearPart
 
@@ -312,7 +228,7 @@ theorem prod_gen_mem_linearPart {ε₁ ε₂ : R} (h : ε₁ * ε₂ = 0) (ψ : 
 theorem linearPart_prod_mem {ε₁ ε₂ : R} (h : ε₁ * ε₂ = 0) (ψ : R) {x y : W1Inf R ε₁ ε₂ ψ}
     (hx : x ∈ linearPart R (gen ε₁ ε₂ ψ)) (hy : y ∈ linearPart R (gen ε₁ ε₂ ψ)) (n : ℕ) :
     prod (𝕜 := R) (n : ℤ) x y ∈ linearPart R (gen ε₁ ε₂ ψ) :=
-  linearPart_closed (prod_gen_mem_linearPart h ψ) hx hy n
+  VertexAlgebraTools.linearPart_prod_mem (prod_gen_mem_linearPart h ψ) hx hy n
 
 /-- If one of the three parameters vanishes, `W_{1+∞}` is generated by a family of fields of spins
 `1, 2, 3, …` with linear singular products. -/

@@ -16,6 +16,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra ℚ R] [Algebra ℚ S]
@@ -81,14 +83,8 @@ theorem specialize_surjective (hg : Function.Surjective g) :
     obtain ⟨r, rfl⟩ := hg s
     exact ⟨_, specialize_scalar g h₂ h₃ r⟩
   | mode n m => exact ⟨_, specialize_t g h₂ h₃ n m⟩
-  | add x y hx hy =>
-    obtain ⟨a, rfl⟩ := hx
-    obtain ⟨b, rfl⟩ := hy
-    exact ⟨a + b, map_add _ _ _⟩
-  | mul x y hx hy =>
-    obtain ⟨a, rfl⟩ := hx
-    obtain ⟨b, rfl⟩ := hy
-    exact ⟨a * b, map_mul _ _ _⟩
+  | add x y hx hy => exact (specialize g h₂ h₃).range.add_mem hx hy
+  | mul x y hx hy => exact (specialize g h₂ h₃).range.mul_mem hx hy
 
 /-- The identity change of coefficients fixes every element. -/
 @[simp] theorem specialize_id (x : M2 σ₂ σ₃) : specialize (RingHom.id R) rfl rfl x = x := by

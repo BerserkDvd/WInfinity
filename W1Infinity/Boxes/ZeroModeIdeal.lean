@@ -68,6 +68,8 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
+open VertexAlgebraTools GeneratingFunctions
+
 open VertexModule (IsIrreducible annihilator act)
 open MvPolynomial (eval)
 

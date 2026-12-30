@@ -32,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 open scoped TensorProduct
 
 namespace MatterFields
@@ -208,7 +208,7 @@ theorem total_V (a b : I) (m : ℕ) :
   have e := total_prod h a b m regular_V
   rw [(isMatter_matterReal h).represents.val_V (ev_pΨ _ _) rfl (ev_pd _ _), map_smul] at e
   -- the formula has the value `2V`
-  rw [← one_smul K (prod (𝕜 := K) _ _ _), ← oneHalf_mul_two, mul_smul, e, smul_zero]
+  rw [← one_smul K (prod (𝕜 := K) _ _ _), ← ratHalf_mul_two, mul_smul, e, smul_zero]
 
 end Commutant
 
@@ -224,9 +224,9 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [Decidabl
 
 /-- The currents and the pairs in `V^Ψ(𝔤𝔩(N|L)) ⊗ Sb`. -/
 theorem matter_hasOPE (Ψ : K) : HasOPE (matterOPE p Ψ) (Sum.elim (matterCurr p Ψ) (matterPair p Ψ)) :=
-  ((gen_hasOPE (glOPE p (Ψ - sdim K p) 1)).map CosetInvariants.tensorInlHom).sum
-    ((gen_hasOPE (pairOPE K p)).map CosetInvariants.tensorInrHom)
-    fun _ _ n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+  ((gen_hasOPE (glOPE p (Ψ - sdim K p) 1)).map VertexAlgebraTools.tensorInlHom).sum
+    ((gen_hasOPE (pairOPE K p)).map VertexAlgebraTools.tensorInrHom)
+    fun _ _ n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
 
 /-- **`J` lies in the coset.** -/
 theorem cosetJ_mem {Ψ : K} : cosetJ p Ψ ∈ (cornerCoset p Ψ).carrier :=

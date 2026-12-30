@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.ClosedLifts
 
-import W1Infinity.BRST.LineOperators.Columns.WeylWeights
-
 /-!
 # The closed vectors are free over the enveloping algebra of `𝔟`
 
@@ -54,7 +52,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -94,11 +92,11 @@ theorem lwordOn_good [LinearOrder (Letter G')] (hD' : IsLie D') (v : D'.Voa) (w 
   · subst hxy
     have hx := (hr.resolve_left (lt_irrefl _)).2
     refine Eq.trans ?_ (hD'.modes.ev_red_self (lwordOn D' v) p' q' x).symm
-    change lwordOn D' v _ = oneHalf R' • LieData.put (lwordOn D' v) p' q' (modeBr D' x x)
+    change lwordOn D' v _ = ratHalf R' • LieData.put (lwordOn D' v) p' q' (modeBr D' x x)
     rw [show D'.sg (ofLex x).2 (ofLex x).2 = -1 from
       (congrArg₂ _ hx hx).trans (Parity.koszulSign_odd_odd R')] at e
-    linear_combination (norm := module) oneHalf R' • e -
-      oneHalf_add_oneHalf (R := R') • lwordOn D' v (p' ++ x :: x :: q')
+    linear_combination (norm := module) ratHalf R' • e -
+      ratHalf_add_ratHalf (R := R') • lwordOn D' v (p' ++ x :: x :: q')
   · exact e.trans (hD'.modes.ev_red_ne (lwordOn D' v) p' q' hxy).symm
 
 end Straightening
@@ -526,7 +524,7 @@ one**, for a flow with `IsFlowShape` in the first column. -/
 theorem one_le_letterDeg (hq : (q : ℕ) = 0) {g : Fin n → ℕ} (hg : IsFlowShape q g) (x : Neg I q) {m : ℤ}
     (hm : m < 0) : 1 ≤ flowLineDeg q g ρ (.inl x) m + (g q : ℤ) * letterCharge K q ρ (.inl x) := by
   obtain ⟨⟨r, s⟩, hx⟩ := x
-  simp only [flowLineDeg, letterCharge, genRowWt, Sum.elim_inl, Cohomology.GlSuper.diagWt, rowGap]
+  simp only [flowLineDeg, letterCharge, genRowWt, Sum.elim_inl, GeneralLinear.diagWt, rowGap]
   rcases r with i | a <;> rcases s with j | b
   · have hji : j ≤ i := by
       change ((j : ℕ) : ℤ) - (i : ℕ) ≤ 0 at hx
@@ -616,7 +614,7 @@ theorem closedFlow_le_span [Finite J] (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠
     have h2 : x - y ∈ creationImage (hookExtCurrents q Ψ ρ) :=
       mem_creationImage_of_flowLeading q Ψ ρ hg' (hcl ▸ h1) (by rw [map_sub, hxy, sub_self])
     have h3 : x - y ∈ A ⊓ creationImage (hookExtCurrents q Ψ ρ) := ⟨h1, h2⟩
-    rw [inf_creationImage (sub_one_irrational hΨ) (Cohomology.GlSuper.isShift_glForm K p (Ψ - 1))
+    rw [inf_creationImage (sub_one_irrational hΨ) (GeneralLinear.isSugawaraForm_glForm K p (Ψ - 1))
       (nonempty_hookExtGraded q Ψ ρ).some (hookExtCurrents_mem_stab_closedFlow q Ψ ρ)] at h3
     rw [show x = y + (x - y) by abel]
     exact Submodule.add_mem_sup hy h3
@@ -639,7 +637,7 @@ theorem closedFlow_le_span [Finite J] (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠
     intro i v
     rw [gradingOp_op]
     congr 3
-    simp [gradingDeg, flowLineDeg, rowGap, letterCharge, genRowWt, Cohomology.GlSuper.diagWt]
+    simp [gradingDeg, flowLineDeg, rowGap, letterCharge, genRowWt, GeneralLinear.diagWt]
   have hXS : ∀ i, ∀ v ∈ S, X i v ∈ S := by
     intro i v hv
     refine (Submodule.span_le (p := S.comap (X i))).mpr ?_ hv

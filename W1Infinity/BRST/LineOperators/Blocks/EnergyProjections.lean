@@ -24,6 +24,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
+open VertexAlgebraTools
+
 open Module.End (eigenspace mem_eigenspace_iff)
 
 variable {K V V' : Type*} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [AddCommGroup V'] [Module K V']

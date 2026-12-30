@@ -46,7 +46,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n}
@@ -80,11 +80,11 @@ theorem negTwistData_get (j : Fin (negTwistData (p := p) q Ψ g).length) :
 /-- **The operator of a twist datum on `V`**: `e_j = Ê_{u,r₀}(-m)` for the pair `(u, m)`, the creation operator of the
 letter of the twist. -/
 theorem towerE_negTwistData (j : Fin (negTwistData (p := p) q Ψ g).length) :
-    Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j =
+    ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j =
       Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl (twistLetter hq Ψ (negCast hq Ψ g j)).1)
         (twistLetter hq Ψ (negCast hq Ψ g j)).2 := by
   refine LinearMap.ext fun (v : NegExt q Ψ ρ) => ?_
-  rw [Twisting.towerE, negTwistData_get hq Ψ g j]
+  rw [ModeLocalization.towerE, negTwistData_get hq Ψ g j]
   set um := twistPair hq Ψ (negCast hq Ψ g j)
   have hd : deg q ((.inr um.1.1 : Row n I), (.inl q : Row n I)) ≤ 0 := (sub_self _).le
   change (flowAct q g Ψ ρ).act ((g q : ℤ) - um.2) (neg p q Ψ (.inr um.1.1) (.inl q)) v = _
@@ -98,8 +98,8 @@ theorem towerE_negTwistData (j : Fin (negTwistData (p := p) q Ψ g).length) :
 include hq in
 /-- **The operators of the twist data on `V` commute**: they are creation operators of letters of `𝔞`. -/
 theorem commute_towerE_negTwistData (i j : Fin (negTwistData (p := p) q Ψ g).length) :
-    Commute (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i)
-      (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j) := by
+    Commute (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) i)
+      (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j) := by
   rw [towerE_negTwistData hq, towerE_negTwistData hq]
   have hi := twistLetter_mem_rootLetters hq Ψ g (negCast hq Ψ g i)
   have hj := twistLetter_mem_rootLetters hq Ψ g (negCast hq Ψ g j)
@@ -117,10 +117,10 @@ theorem commute_towerE_negTwistData (i j : Fin (negTwistData (p := p) q Ψ g).le
 
 /-- The monomial `e^k` on `V` is the product of the operators of a list of positions. -/
 theorem towerPow_eq_prod_neg (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) :
-    Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) k =
+    ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) k =
       (((List.ofFn fun j => List.replicate (k j) j).flatten).map
-        (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ))).prod := by
-  rw [Twisting.towerPow, List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
+        (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ))).prod := by
+  rw [ModeLocalization.towerPow, List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
   congr 1
   refine List.ofFn_inj.mpr (funext fun j => ?_)
   simp [List.map_replicate, List.prod_replicate]
@@ -136,9 +136,9 @@ theorem negWordOp_rootWord (k : Fin (twistData p q Ψ hq g).length → ℕ) :
 
 /-- **The monomial `e^k` on `V` is the operator of the word `e^k`** in the inverted letters. -/
 theorem towerPow_negTwistData (k : Fin (twistData p q Ψ hq g).length → ℕ) :
-    Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k ∘ negCast hq Ψ g) =
+    ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k ∘ negCast hq Ψ g) =
       negWordOp q Ψ ρ (rootWord hq Ψ k) := by
-  rw [negWordOp_rootWord, Twisting.towerPow, List.ofFn_congr (length_negTwistData q Ψ hq g)]
+  rw [negWordOp_rootWord, ModeLocalization.towerPow, List.ofFn_congr (length_negTwistData q Ψ hq g)]
   congr 1
   refine List.ofFn_inj.mpr (funext fun j => ?_)
   rw [towerE_negTwistData hq]
@@ -167,12 +167,12 @@ variable {p q Ψ} (g : Fin n → ℕ) (ρ : GlRep K (rowParity (n := n) p) J)
 /-- **The creation modes of the currents act on `V` by the operators of their letters**: the flow does not change the
 modes of the currents of `𝔤𝔩(M|L)`, and the constant of the flow occurs only in the mode zero. -/
 theorem wordOp_negGlWord {u : List (Neg I q × ℤ)} (hu : ∀ y ∈ u, y ∈ glLetters q) :
-    Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u) = negWordOp q Ψ ρ u := by
+    ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u) = negWordOp q Ψ ρ u := by
   induction u with
   | nil => rfl
   | cons y u ih =>
     obtain ⟨hy, hu'⟩ := List.forall_mem_cons.mp hu
-    rw [negGlWord, List.map_cons, Twisting.wordOp_cons, ← negGlWord, ih hu', negWordOp_cons_eq_mul]
+    rw [negGlWord, List.map_cons, ModeLocalization.wordOp_cons, ← negGlWord, ih hu', negWordOp_cons_eq_mul]
     congr 1
     refine LinearMap.ext fun (v : NegExt q Ψ ρ) => ?_
     obtain ⟨hm, a, b, hab⟩ := hy
@@ -186,8 +186,8 @@ theorem wordOp_negGlWord {u : List (Neg I q × ℤ)} (hu : ∀ y ∈ u, y ∈ gl
 
 /-- **The span `𝔤̂T(V)` is the span of the images of the creation modes of the currents** in the tower. -/
 theorem twistNegCreationSpan_eq : twistNegCreationSpan q g Ψ ρ =
-    Twisting.towerCreationSpan (negTwistData q Ψ g) (negBundled q g Ψ ρ) (negGlCreation p q Ψ) := by
-  rw [twistNegCreationSpan, Twisting.towerCreationSpan]
+    ModeLocalization.towerCreationSpan (negTwistData q Ψ g) (negBundled q g Ψ ρ) (negGlCreation p q Ψ) := by
+  rw [twistNegCreationSpan, ModeLocalization.towerCreationSpan]
   congr 1
   ext v
   constructor
@@ -374,7 +374,7 @@ theorem negExp_comp (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) : ne
 
 /-- **The monomials `e^k` on the vectors `y_t`** are the words `e^k a · c`. -/
 theorem towerPow_negVec (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) (t : NegIdx hq Ψ g ρ lt g₀ hg₀) :
-    Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (negVec hq Ψ g ρ lt g₀ hg₀ t) =
+    ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (negVec hq Ψ g ρ lt g₀ hg₀ t) =
       negWordOp q Ψ ρ (rootWord hq Ψ (negExp hq Ψ g k) ++ t.1.1)
         (lword ((negOPE p q Ψ).extend (negRep q Ψ ρ)) t.2.1) := by
   conv_lhs => rw [← negExp_comp hq Ψ g k]
@@ -383,7 +383,7 @@ theorem towerPow_negVec (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) 
 
 /-- The span of the vectors `e^k y_t` is `negNa`. -/
 theorem span_towerPow_negVec : Submodule.span K (Set.range fun x : (Fin (negTwistData (p := p) q Ψ g).length → ℕ) ×
-    NegIdx hq Ψ g ρ lt g₀ hg₀ => Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.1
+    NegIdx hq Ψ g ρ lt g₀ hg₀ => ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.1
       (negVec hq Ψ g ρ lt g₀ hg₀ x.2)) = negNa hq Ψ g ρ lt g₀ hg₀ := by
   rw [negNa]
   congr 1
@@ -452,8 +452,8 @@ def negWordMap (x : GlPBWWord p q Ψ lt × (Fin (negTwistData (p := p) q Ψ g).l
 /-- **The vectors `u · e^k y_t` are the words `u e^k a c`.** -/
 theorem wordOp_towerPow_negVec (x : GlPBWWord p q Ψ lt × (Fin (negTwistData (p := p) q Ψ g).length → ℕ) ×
     NegIdx hq Ψ g ρ lt g₀ hg₀) :
-    Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
-        (Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2)) =
+    ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2)) =
       lword ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (negWordMap hq Ψ g ρ lt g₀ hg₀ x) := by
   rw [wordOp_negGlWord g ρ x.1.2.1, towerPow_negVec]
   refine (negWordOp_append Ψ ρ _ _ _).symm.trans ((negWordOp_lword Ψ ρ _ _).trans ?_)
@@ -538,8 +538,9 @@ theorem exists_negWordMap_eq {l : List (Letter (Neg I q ⊕ J))} (hl : ∀ z ∈
 theorem linearIndependent_wordOp_towerPow_negVec :
     LinearIndependent K fun x : GlPBWWord p q Ψ lt × (Fin (negTwistData (p := p) q Ψ g).length → ℕ) ×
         NegIdx hq Ψ g ρ lt g₀ hg₀ =>
-      Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
-        (Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2)) := by
+      ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2)) :=
+          by
   let := negCoinvOrder (p := p) hq Ψ g lt g₀ hg₀
   have := isStrictTotalOrder_coinvLt (p := p) hq Ψ g lt
   have : CreationFirst (Neg I q ⊕ J) := creationFirst_pbwOrder g₀ hg₀ _ _
@@ -550,8 +551,8 @@ theorem linearIndependent_wordOp_towerPow_negVec :
   have hΦ : Function.Injective Φ := fun x x' e =>
     negWordMap_injective hq Ψ g ρ lt g₀ hg₀ (congrArg Subtype.val e)
   have e : (fun x : GlPBWWord p q Ψ lt × (Fin (negTwistData (p := p) q Ψ g).length → ℕ) ×
-      NegIdx hq Ψ g ρ lt g₀ hg₀ => Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
-        (Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2))) =
+      NegIdx hq Ψ g ρ lt g₀ hg₀ => ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2))) =
       (fun l : NormalWord ((negOPE_isLie p q Ψ).extend (negRep q Ψ ρ)) =>
         lword ((negOPE p q Ψ).extend (negRep q Ψ ρ)) l.1) ∘ Φ :=
     funext fun x => wordOp_towerPow_negVec hq Ψ g ρ lt g₀ hg₀ x
@@ -562,8 +563,8 @@ theorem linearIndependent_wordOp_towerPow_negVec :
 theorem span_wordOp_towerPow_negVec :
     Submodule.span K (Set.range fun x : GlPBWWord p q Ψ lt × (Fin (negTwistData (p := p) q Ψ g).length → ℕ) ×
         NegIdx hq Ψ g ρ lt g₀ hg₀ =>
-      Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
-        (Twisting.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2))) =
+      ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (negTwistData q Ψ g) (negBundled q g Ψ ρ) x.2.1 (negVec hq Ψ g ρ lt g₀ hg₀ x.2.2))) =
       ⊤ := by
   let := negCoinvOrder (p := p) hq Ψ g lt g₀ hg₀
   refine eq_top_iff.mpr ((span_normalWord ((negOPE_isLie p q Ψ).extend (negRep q Ψ ρ))).trans
@@ -576,8 +577,8 @@ theorem span_wordOp_towerPow_negVec :
 words in PBW order with at most one more letter. -/
 theorem wordOp_cons_negGlWord_mem_span {c : NegAlgebra p q Ψ × ℤ} (hc : c ∈ negGlCreation p q Ψ)
     (u : GlPBWWord p q Ψ lt) :
-    Twisting.wordOp (negBundled q g Ψ ρ).mod (c :: negGlWord p q Ψ u.1) ∈
-      Submodule.span K (Twisting.wordOp (negBundled q g Ψ ρ).mod '' ((fun u : GlPBWWord p q Ψ lt =>
+    ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (c :: negGlWord p q Ψ u.1) ∈
+      Submodule.span K (ModeLocalization.wordOp (negBundled q g Ψ ρ).mod '' ((fun u : GlPBWWord p q Ψ lt =>
         negGlWord p q Ψ u.1) '' {u' | u' ≠ glPBWNil lt ∧
           (negGlWord p q Ψ u'.1).length ≤ (negGlWord p q Ψ u.1).length + 1})) := by
   obtain ⟨x, m, hm, rfl⟩ := hc
@@ -597,7 +598,7 @@ theorem wordOp_cons_negGlWord_mem_span {c : NegAlgebra p q Ψ × ℤ} (hc : c �
 letters, if it has at most `s` letters: it is a combination of words in PBW order. -/
 theorem negWordOp_mem_wordFiltration {u : List (Neg I q × ℤ)} (hu : ∀ y ∈ u, y ∈ glLetters q) {s : ℕ}
     (hs : u.length ≤ s) {z : NegExt q Ψ ρ} (hz : z ∈ negNa hq Ψ g ρ lt g₀ hg₀) :
-    negWordOp q Ψ ρ u z ∈ Twisting.wordFiltration (negBundled q g Ψ ρ).mod
+    negWordOp q Ψ ρ u z ∈ ModeLocalization.wordFiltration (negBundled q g Ψ ρ).mod
       (fun u : GlPBWWord p q Ψ lt => negGlWord p q Ψ u.1) (negNa hq Ψ g ρ lt g₀ hg₀) s := by
   have h := negWordOp_mem_span_pbw_of q Ψ ρ (isLetterSubalgebra_glLetters (p := p) (Ψ := Ψ)) glLetters_subset lt hu
   generalize negWordOp q Ψ ρ u = T₀ at h ⊢
@@ -614,16 +615,16 @@ theorem negWordOp_mem_wordFiltration {u : List (Neg I q × ℤ)} (hu : ∀ y ∈
 `e_j (u · w) - u · (e_j w)` lies in the step `|u| - 1` of the filtration, since `[e_j, Ê_ab] ∈ 𝔞` and `[𝔞, 𝔤̂] ⊆ 𝔞`. -/
 theorem towerE_wordOp_sub_mem_negNa (j : Fin (negTwistData (p := p) q Ψ g).length) (u : GlPBWWord p q Ψ lt)
     {w : NegExt q Ψ ρ} (hw : w ∈ negNa hq Ψ g ρ lt g₀ hg₀) :
-    Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j
-        (Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u.1) w) -
-      Twisting.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u.1)
-        (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j w) ∈
-    Twisting.wordFiltration (negBundled q g Ψ ρ).mod (fun u : GlPBWWord p q Ψ lt => negGlWord p q Ψ u.1)
+    ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j
+        (ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u.1) w) -
+      ModeLocalization.wordOp (negBundled q g Ψ ρ).mod (negGlWord p q Ψ u.1)
+        (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j w) ∈
+    ModeLocalization.wordFiltration (negBundled q g Ψ ρ).mod (fun u : GlPBWWord p q Ψ lt => negGlWord p q Ψ u.1)
       (negNa hq Ψ g ρ lt g₀ hg₀) ((negGlWord p q Ψ u.1).length - 1) := by
   have hR := negWordOp_cons_sub_mem q Ψ ρ u.1 u.2.1 (twistLetter_mem_rootLetters hq Ψ g (negCast hq Ψ g j))
   rw [wordSign_of_even (par_twistLetter hq Ψ _), one_smul] at hR
   -- every element of `rootLowerSpan` maps `w` into the filtration
-  have key : ∀ R ∈ rootLowerSpan q Ψ ρ u.1.length, R w ∈ Twisting.wordFiltration (negBundled q g Ψ ρ).mod
+  have key : ∀ R ∈ rootLowerSpan q Ψ ρ u.1.length, R w ∈ ModeLocalization.wordFiltration (negBundled q g Ψ ρ).mod
       (fun u : GlPBWWord p q Ψ lt => negGlWord p q Ψ u.1) (negNa hq Ψ g ρ lt g₀ hg₀)
         ((negGlWord p q Ψ u.1).length - 1) := by
     intro R hR'
@@ -649,7 +650,8 @@ theorem towerE_wordOp_sub_mem_negNa (j : Fin (negTwistData (p := p) q Ψ g).leng
 /-- **The hypotheses `IsCoinvFree` for `V`** with the twist data `negTwistData`, for the creation modes of the currents
 of `𝔤𝔩(M|L)`, the words in their letters in PBW order for `lt`, and the vectors `y_t = a · c`. -/
 theorem isCoinvFree_negBundled :
-    Twisting.IsCoinvFree (negTwistData q Ψ g) (negBundled q g Ψ ρ) (negGlCreation p q Ψ) (negNa hq Ψ g ρ lt g₀ hg₀)
+    ModeLocalization.IsCoinvFree (negTwistData q Ψ g) (negBundled q g Ψ ρ) (negGlCreation p q Ψ)
+      (negNa hq Ψ g ρ lt g₀ hg₀)
       (fun u : GlPBWWord p q Ψ lt => negGlWord p q Ψ u.1) (glPBWNil lt) (negVec hq Ψ g ρ lt g₀ hg₀) where
   letters u c hc := by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hc

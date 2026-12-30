@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.InvariantRing
-public import W1Infinity.VertexAlgebra.Specialize
+public import VertexAlgebraTools.Constructions.Specialization
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -29,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
@@ -221,7 +220,7 @@ theorem symLattice_vac : symLattice (Finsupp.single 0 1) = vac (𝕜 := Par) := 
 /-- **`W_{1+∞}` over `ℚ[σ₂, σ₃, ψ]`.** -/
 @[instance_reducible]
 def symVertexAlgebra : VertexAlgebra Par (WMonomial →₀ Par) :=
-  ofInjective symLattice symLattice_injective (Finsupp.single 0 1) symProd symLattice_vac
+  VertexAlgebra.ofInjective symLattice symLattice_injective (Finsupp.single 0 1) symProd symLattice_vac
     symLattice_op
 
 theorem symLattice_isVertexHom :
@@ -251,7 +250,7 @@ variable [Algebra ℚ R]
 
 instance instVertexAlgebra : VertexAlgebra R (W1Sym R s₂ s₃ ψ) :=
   letI := W1Inf.symVertexAlgebra
-  specialize (β := WMonomial) (paramHom s₂ s₃ ψ)
+  VertexAlgebra.specialize (β := WMonomial) (paramHom s₂ s₃ ψ)
 
 variable (s₂ s₃ ψ) in
 /-- Specialization of the form over `ℚ[σ₂, σ₃, ψ]`. -/
@@ -467,12 +466,12 @@ def virasoro (s₂ s₃ ψ : R) : VirasoroElement R (W1Sym R s₂ s₃ ψ) :=
       have h3 := congrArg (spec s₂ s₃ ψ) h1
       rwa [hs.map_prod, zero_smul, map_zero, spec_symStress] at h3
     omega_three := by
-      have h1 := symStress_prod 3 (half Par * symCharge Par.e₁ Par.e₂ Par.ψ) (by
-        rw [W1Inf.stress_three, map_mul, map_half, map_symCharge]
+      have h1 := symStress_prod 3 (ratHalf Par * symCharge Par.e₁ Par.e₂ Par.ψ) (by
+        rw [W1Inf.stress_three, map_mul, map_ratHalf, map_symCharge]
         unfold W1Inf.symInc
         rw [paramHom_e₁, paramHom_e₂, paramHom_ψ]; rfl)
       have h3 := congrArg (spec s₂ s₃ ψ) h1
-      rwa [hs.map_prod, map_smulₛₗ, spec_symStress, hs.map_vac, map_mul, map_half, map_symCharge,
+      rwa [hs.map_prod, map_smulₛₗ, spec_symStress, hs.map_vac, map_mul, map_ratHalf, map_symCharge,
         paramHom_e₁, paramHom_e₂, paramHom_ψ] at h3
     omega_ge_four := fun n hn => by
       have h1 := symStress_prod n 0 (by

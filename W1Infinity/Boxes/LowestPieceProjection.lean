@@ -2,19 +2,13 @@ module
 
 public import W1Infinity.Boxes.LowestPieceSteps
 
-import Mathlib.RingTheory.Flat.Basic
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.AddBox
-import W1Infinity.Boxes.HighestFunctionals
-import W1Infinity.Boxes.IrreducibleCuts
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.LegSizes
 import W1Infinity.Boxes.StructureTheorem
-import W1Infinity.Boxes.TensorAssoc
-import W1Infinity.Boxes.TensorCharacter
 import W1Infinity.Boxes.TensorProjection
-import W1Infinity.Boxes.TightBoxes
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # The lowest piece at two more cuts: the projection to the first factor
@@ -51,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet Polynomial
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet Polynomial
 open Yangian (boxPsi)
 open VertexModule (IsSubmodule IsHom)
 open scoped TensorProduct
@@ -80,11 +74,11 @@ theorem W1Inf.IsHighestWeight.natDegree_mul_le_finrank_of_map (hv : IsHighestWei
     {π : V →ₗ[K] M} (hπ : ∀ j z, π (yangianE ε₁ ε₂ κ V j z) = yangianE ε₁ ε₂ ψ M j (π z))
     (hx : IsHighestWeight ε₁ ε₂ ψ M ω' (π v)) (hx0 : π v ≠ 0)
     (hfin : FiniteDimensional K (Submodule.span K (Set.range fun j => yangianE ε₁ ε₂ κ V j v)))
-    {D D' : K[X]} (hD : Yangian.hankelIdeal (highestPsi ε₁ ε₂ κ ω) = Ideal.span {D})
-    (hD' : Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω') = Ideal.span {D'}) (hco : IsCoprime D D') :
+    {D D' : K[X]} (hD : GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ κ ω) = Ideal.span {D})
+    (hD' : GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω') = Ideal.span {D'}) (hco : IsCoprime D D') :
     (D * D').natDegree ≤ Module.finrank K (Submodule.span K (Set.range fun j => yangianE ε₁ ε₂ κ V j v)) := by
   set x : ℕ → V := fun j => yangianE ε₁ ε₂ κ V j v with hxdef
-  set T := Yangian.Hankel.toSpan K x
+  set T := GeneratingFunctions.Hankel.toSpan K x
   -- the kernel of `q ↦ ∑ qⱼ e_j v` lies in both Hankel ideals
   have h1 : ∀ i j, yangianF ε₁ ε₂ κ V i (x j) = highestPsi ε₁ ε₂ κ ω (i + j) • -v := fun i j => by
     rw [hxdef, hv.yangianF_yangianE, smul_neg]
@@ -92,12 +86,14 @@ theorem W1Inf.IsHighestWeight.natDegree_mul_le_finrank_of_map (hv : IsHighestWei
     rw [LinearMap.comp_apply, hxdef, hπ, hx.yangianF_yangianE, smul_neg]
   have hker : LinearMap.ker T ≤ (Ideal.span {D * D'}).restrictScalars K := fun q hq => by
     rw [LinearMap.mem_ker] at hq
-    have e1 : q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ κ ω) := Yangian.mem_hankelIdeal_iff_moment.mpr fun n => by
-      have := Yangian.Hankel.apply_toSpan h1 n q
+    have e1 : q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ κ ω) :=
+      GeneratingFunctions.mem_hankelIdeal_iff_moment.mpr fun n => by
+      have := GeneratingFunctions.Hankel.apply_toSpan h1 n q
       rw [hq, Submodule.coe_zero, map_zero] at this
       exact (smul_eq_zero.mp this.symm).resolve_right (neg_ne_zero.mpr hv0)
-    have e2 : q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω') := Yangian.mem_hankelIdeal_iff_moment.mpr fun n => by
-      have := Yangian.Hankel.apply_toSpan h2 n q
+    have e2 : q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω') :=
+      GeneratingFunctions.mem_hankelIdeal_iff_moment.mpr fun n => by
+      have := GeneratingFunctions.Hankel.apply_toSpan h2 n q
       rw [hq, Submodule.coe_zero, map_zero] at this
       exact (smul_eq_zero.mp this.symm).resolve_right (neg_ne_zero.mpr hx0)
     rw [hD] at e1
@@ -106,7 +102,7 @@ theorem W1Inf.IsHighestWeight.natDegree_mul_le_finrank_of_map (hv : IsHighestWei
       Ideal.mul_eq_inf_of_isCoprime ((Ideal.isCoprime_span_singleton_iff D D').mpr hco)]
     exact ⟨e1, e2⟩
   -- so the span is at least as large as `K[X] ⧸ (D D')`
-  have e := (LinearMap.quotKerEquivOfSurjective T (Yangian.Hankel.toSpan_surjective x))
+  have e := (LinearMap.quotKerEquivOfSurjective T (GeneratingFunctions.Hankel.toSpan_surjective x))
   have : FiniteDimensional K (K[X] ⧸ LinearMap.ker T) := Module.Finite.equiv e.symm
   have h3 := LinearMap.finrank_le_finrank_of_surjective (Submodule.factor_surjective hker)
   rw [← e.finrank_eq]
@@ -185,13 +181,13 @@ theorem exists_eq_smul_tmul_of_size_one (hR : IsTightModule ε₁ ε₂ ψ (oute
   -- a basis of `R`, and `L₀` on the tensor products of the elements of the two bases
   obtain ⟨xb, hxb0, -, hxbL⟩ := hRp.exists_basis_modeL hε hx₀
   set c₀ := legsWeight ε₁ ε₂ ψ (outerLegs Λ a) + legsWeight ε₁ ε₂ χ (innerLegs Λ a) -
-    half K * sigma₃ ε₁ ε₂ * ψ * legsCharge ε₁ ε₂ (innerLegs Λ a) +
-      half K * sigma₃ ε₁ ε₂ * χ * legsCharge ε₁ ε₂ (outerLegs Λ a) with hc₀
+    ratHalf K * sigma₃ ε₁ ε₂ * ψ * legsCharge ε₁ ε₂ (innerLegs Λ a) +
+      ratHalf K * sigma₃ ε₁ ε₂ * χ * legsCharge ε₁ ε₂ (outerLegs Λ a) with hc₀
   have hbt : ∀ S T, modeL ε₁ ε₂ (ψ + χ) (R ⊗[K] P) 0 (xb S ⊗ₜ y T) =
       (c₀ + ((S.1.size + T.1.size : ℕ) : K)) • (xb S ⊗ₜ y T) := fun S T => by
     rw [modeL_zero_tmul_eq (hRp.modeJ_zero hε) (hP.modeJ_zero hε) (hxbL S) (hyL T), Nat.cast_add]
   have hc : legsWeight ε₁ ε₂ (ψ + χ) Λ = c₀ + ((1 : ℕ) : K) := by
-    have hh : half K = 1 / 2 := by simp [half]
+    have hh : ratHalf K = 1 / 2 := by simp [ratHalf]
     rw [legsWeight_cut hε Λ hR.level χ, hm, hc₀, hh, Nat.cast_one]
     ring
   -- `v` is a combination of the vectors `x_S ⊗ y_T` with `|S| + |T| = 1`
@@ -266,10 +262,7 @@ theorem exists_eq_smul_tmul_of_size_one (hR : IsTightModule ε₁ ε₂ ψ (oute
     have h2 := JointEigenbasis.mem_of_repr_ne_zero hyψ hξ hstab (LinearMap.mem_ker.mpr hqw) hT
     obtain ⟨T', hT'N, hT'e⟩ := hker (y T) (y.ne_zero T) h2 _ (hyψ T)
     obtain rfl : T = T' := hξ hT'e
-    have hsize : T.1.size = 1 := (y.mem_span_image).mp hw' (Finsupp.mem_support_iff.mpr hT)
-    obtain ⟨b, hb⟩ := Finset.card_eq_one.mp hsize
-    rw [hb, Finset.mem_singleton] at hT'N
-    rw [hb, hT'N]
+    exact SkewPartition.added_eq_singleton hT'N ((y.mem_span_image).mp hw' (Finsupp.mem_support_iff.mpr hT))
   obtain ⟨S₁, hS₁⟩ : ∃ S₁, y.repr w S₁ ≠ 0 := by
     by_contra h
     push Not at h
@@ -327,15 +320,7 @@ theorem lt_finrank_of_size_one_of_outerPoles (hR : IsTightModule ε₁ ε₂ ψ 
   -- the function of `v` and its denominator `D`
   obtain h | ⟨T, S, hS, hTS, hf⟩ := isLowestVector_or_exists_lower hε hR hP hNt hv0 hω hvL
   · exact absurd h hnot
-  rw [hN₀] at hS
-  rw [hm] at hTS
-  have hS1 : 1 ≤ S.1.size := Finset.card_pos.mpr ⟨_, hS⟩
-  have hT0 : T.1.added = ∅ := Finset.card_eq_zero.mp (by unfold SkewPartition.size at hTS hS1; omega)
-  have hS' : S.1.added = {N₀} := by
-    obtain ⟨x, hx⟩ := Finset.card_eq_one.mp (show S.1.added.card = 1 by unfold SkewPartition.size at hTS hS1; omega)
-    rw [hx, Finset.mem_singleton] at hS
-    rw [hx]
-    exact (congrArg (fun t => ({t} : Finset Box)) hS).symm
+  obtain ⟨hT0, hS'⟩ := SkewPartition.added_eq_of_size_add_eq_one (hN₀ ▸ hS) (hTS.trans hm)
   have hW : T.1.weights ε₁ ε₂ + (S.1.weights ε₁ ε₂).map (· + boxWeight ε₁ ε₂ a) =
       ({a + N₀} : Multiset Box).map (boxWeight ε₁ ε₂) := by
     simp [SkewPartition.weights, hT0, hS', boxWeight_add, add_comm]
@@ -343,20 +328,22 @@ theorem lt_finrank_of_size_one_of_outerPoles (hR : IsTightModule ε₁ ε₂ ψ 
   have hd := hasDivisor_cut hε hR.level hP.level Λ {a + N₀}
   rw [← hf] at hd
   obtain ⟨hd', hdisjv⟩ := hd.reduce hε
-  have hDv := Yangian.hankelIdeal_eq_span_of_isCoprime_one_add hσ hd'.atInfinity (isCoprime_prod_X_sub_C hdisjv)
+  have hDv :=
+    GeneratingFunctions.hankelIdeal_eq_span_of_isCoprime_one_add hσ hd'.atInfinity (isCoprime_prod_X_sub_C hdisjv)
   -- the lowest vector `x₀` of `R`, its function and its denominator `D'`
   obtain ⟨x₀, hx₀⟩ := hR.hasLowest
   have hRp := hR.isPlanePartitionModule hε
   have hxg := hRp.generated_eq_top hε hx₀
   obtain ⟨hx₀0, ωx, hx₀h, hωx⟩ := id hx₀
-  have hdx : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ωx)
+  have hdx : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ωx)
       ((a ::ₘ rowZeros (legsRows (outerLegs Λ a))).map (boxWeight ε₁ ε₂))
       ((rowPoles (legsRows (outerLegs Λ a))).map (boxWeight ε₁ ε₂)) := by
     have ha : boxWeight ε₁ ε₂ a = -(sigma₃ ε₁ ε₂ * ψ) := by linear_combination hR.level
     rw [hωx, Multiset.map_cons, ha]
     exact hasDivisor_divisorSeq hσ ψ (by simp only [Multiset.card_map, card_rowPoles])
   obtain ⟨hdx', hdisjx⟩ := hdx.reduce hε
-  have hDx := Yangian.hankelIdeal_eq_span_of_isCoprime_one_add hσ hdx'.atInfinity (isCoprime_prod_X_sub_C hdisjx)
+  have hDx :=
+    GeneratingFunctions.hankelIdeal_eq_span_of_isCoprime_one_add hσ hdx'.atInfinity (isCoprime_prod_X_sub_C hdisjx)
   -- the two denominators are coprime
   have hco := isCoprime_prod_X_sub_C (Z := (reducedPoles (cutZeros Λ a N₂ {a + N₀}) (cutPoles Λ a {a + N₀})).map
       (boxWeight ε₁ ε₂)) (Q := (reducedPoles (a ::ₘ rowZeros (legsRows (outerLegs Λ a)))

@@ -1,10 +1,8 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistNontight
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistTriality
 
 import W1Infinity.BRST.LineOperators.LineFamily
-import W1Infinity.BRST.LineOperators.LineRepresentations
 import W1Infinity.BRST.LineOperators.LineTheorem
 
 /-!
@@ -59,7 +57,7 @@ universe u v
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf Hook
 
 /-! ### The cohomology -/
 

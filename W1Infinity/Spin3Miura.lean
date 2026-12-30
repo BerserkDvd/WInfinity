@@ -32,8 +32,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra MiuraOPE
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra MiuraOPE
 
 /-! ### The field of spin three and the Miura fields -/
 
@@ -69,7 +68,7 @@ theorem miuraProducts_univ : MiuraProducts (-eps₃ Par.e₁ Par.e₂) (Par.e₁
     (lamOf Par.e₁ Par.e₂ Par.ψ) (J Par.e₁ Par.e₂ Par.ψ) (spin3 Par.e₁ Par.e₂ Par.ψ)
     (tgen Par.e₁ Par.e₂ Par.ψ) := by
   have key : ∀ (a b : ℚˣ) (N s : ℕ), _ := fun a b N s => by
-    let Φ : Univ →ₛₗ[paramHom (a : ℚ) b (N * level₃ a b)] MultiHeisenbergVOA ℚ N (level₃ a b) :=
+    let Φ : Univ →ₛₗ[paramHom (a : ℚ) b (N * level₃ a b)] FreeBosons ℚ N (level₃ a b) :=
       (toFock a b N).toLinearMap ∘ₛₗ ofUniv _ _ _
     have hΦ : IsVertexHom Φ := (isVertexHom_of_hom _).comp (ofUniv_isVertexHom _ _ _)
     have h1 : Φ (J Par.e₁ Par.e₂ Par.ψ) = miura (a * b : ℚ) (eps₃ (a : ℚ) b) (level₃ a b) N 1 := by

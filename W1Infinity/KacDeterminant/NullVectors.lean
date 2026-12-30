@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.KacDeterminant.GenericRoots
 public import W1Infinity.KacDeterminant.Leading
 public import W1Infinity.Boxes.CornerQuotients
-public import W1Infinity.WInftySimple
+
+import W1Infinity.KacDeterminant.GenericRoots
+import W1Infinity.WInftySimple
 
 /-!
 # Null vectors of `W_{1+∞}` at all parameters with `σ₃ ≠ 0`
@@ -37,7 +38,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K}
 

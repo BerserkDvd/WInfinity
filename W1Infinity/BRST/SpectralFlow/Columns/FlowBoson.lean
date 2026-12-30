@@ -5,12 +5,12 @@ public import W1Infinity.Boxes.FlowChains
 public import W1Infinity.Boxes.PlanePartitionModules
 public import W1Infinity.BRST.LineOperators.Weights.LineLevels
 
-import W1Infinity.Boxes.ModuleIsomorphisms
 import W1Infinity.BRST.LineOperators.LineSystem
 import W1Infinity.BRST.LineOperators.OneIndex.BosonModules
-import W1Infinity.BRST.LineOperators.OneIndex.OneIndexLegs
 import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
 import W1Infinity.Boxes.ShiftedModules
+import VertexAlgebraTools.FreeBosons.Nilpotency
+import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -49,8 +49,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf BoxSet
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] [IsEmpty I] {p : I → Parity}
   {Ψ : K}
@@ -100,44 +99,23 @@ private theorem isCurrent_neg : IsCurrent (R := K) (neg p (0 : Fin 1) Ψ (.inl 0
   change Finsupp.linearCombination K _ 0 + (0 : K) • _ = 0
   rw [map_zero, zero_smul, add_zero]
 
-/-- The zero mode of the current vanishes on the affine algebra. -/
-private theorem prod_zero_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
-    prod (𝕜 := K) 0 (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) x = 0 := by
-  refine Voa.mem_of_homog (N := LinearMap.ker (prod (𝕜 := K) 0 (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0))))
-    (prod_vac_nonneg 0 _ le_rfl) (fun a m q w _ hw => ?_) x
-  rw [LinearMap.mem_ker, gen_eq, prod_zero_deriv w m (neg_homog p (0 : Fin 1) Ψ (.inl 0) (.inl 0))
-    (neg_homog p (0 : Fin 1) Ψ (.inl 0) (.inl 0)), isCurrent_neg.zero, map_zero, LinearMap.zero_apply,
-    LinearMap.mem_ker.mp hw, map_zero, smul_zero, add_zero]
-
-/-- The positive modes of the current are locally nilpotent on the affine algebra. -/
-private theorem exists_isNil_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
-    ∃ N, IsNil K (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) N x := by
-  let S : Submodule K (NegAlgebra p (0 : Fin 1) Ψ) :=
-    { carrier := {x | ∃ N, IsNil K (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) N x}
-      add_mem' := by
-        rintro x y ⟨N, hN⟩ ⟨M, hM⟩
-        exact ⟨max N M, (hN.mono (le_max_left _ _)).add (hM.mono (le_max_right _ _))⟩
-      zero_mem' := ⟨0, fun l _ => by simpa using annWord_smul (R := K) l (0 : K) (0 : NegAlgebra p (0 : Fin 1) Ψ)⟩
-      smul_mem' := by
-        rintro c x ⟨N, hN⟩
-        exact ⟨N, hN.smul c⟩ }
-  have hS : S = ⊤ := by
-    refine Voa.eq_top_of_creation_mem _ ⟨1, fun l hl => ?_⟩ fun a m v hm hv => ?_
-    · obtain ⟨n, l, rfl⟩ := List.exists_cons_of_length_pos hl
-      rw [annWord_cons, ← Voa.vac_eq, prod_vac_nonneg _ _ (by omega)]
-      simpa using annWord_smul (R := K) l (0 : K) (0 : NegAlgebra p (0 : Fin 1) Ψ)
-    · obtain ⟨N, hN⟩ := hv
-      obtain ⟨r, rfl⟩ : ∃ r : ℕ, m = -1 - (r : ℤ) := ⟨(-1 - m).toNat, by omega⟩
-      rw [← Voa.prod_gen, gen_eq]
-      exact ⟨N + 1, hN.create isCurrent_neg r⟩
-  exact (hS ▸ Submodule.mem_top : x ∈ S)
-
 /-- The current generates the affine algebra. -/
 private theorem vertexClosure_neg :
     vertexClosure K {neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)} = ⊤ := by
   refine Voa.eq_top_of_mem _ vac_mem_vertexClosure fun a m v hv => ?_
   rw [← Voa.prod_gen, gen_eq]
   exact prod_mem_vertexClosure m _ _ (subset_vertexClosure rfl) hv
+
+/-- The zero mode of the current vanishes on the affine algebra. -/
+private theorem prod_zero_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
+    prod (𝕜 := K) 0 (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) x = 0 :=
+  prod_zero_of_closure vertexClosure_neg (by rintro _ rfl; exact isCurrent_neg.zero) x
+
+/-- The positive modes of the current are locally nilpotent on the affine algebra. -/
+private theorem exists_isNil_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
+    ∃ N, IsKilledByModes K (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) N x :=
+  exists_isKilledByModes_of_closure vertexClosure_neg prod_zero_neg
+    (by rintro _ rfl; exact ⟨2, isNil_self isCurrent_neg⟩) x
 
 /-! ### The flow is a spectral shift -/
 
@@ -153,7 +131,8 @@ variable (ρ : GlRep K (rowParity (n := 1) p) J)
 @[reducible] private def bosonShift (h : ℕ) : VertexModule K (NegAlgebra p (0 : Fin 1) Ψ) (NegExt (0 : Fin 1) Ψ ρ) :=
   letI := bosonAct (Ψ := Ψ) ρ
   VertexModule.shift (M := NegExt (0 : Fin 1) Ψ ρ) (ModuleShift.isCurrent_smul (h : K) isCurrent_neg)
-    (ModuleShift.prod_zero_smul (h : K) prod_zero_neg) (ModuleShift.exists_isNil_smul (h : K) exists_isNil_neg)
+    (ModuleShift.prod_zero_smul (h : K) prod_zero_neg)
+      (ModuleShift.exists_isKilledByModes_smul (h : K) exists_isNil_neg)
 
 /-- **The flow of one free boson is the shift by the current `h Ê_oo`.** -/
 private theorem bosonShift_act (h : ℕ) (n : ℤ) (x : NegAlgebra p (0 : Fin 1) Ψ) (v : NegExt (0 : Fin 1) Ψ ρ) :
@@ -192,7 +171,7 @@ private theorem shiftModule_act (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) (hJ : (φ (W1Inf
     field_simp
   have hc := ModuleShift.isCurrent_smul (-(h * Ψ)) (isCurrent_J (1 : K) (-Ψ) ψ)
   have hz := ModuleShift.prod_zero_smul (-(h * Ψ)) (current_zero (1 : K) (-Ψ) ψ)
-  have hn := ModuleShift.exists_isNil_smul (-(h * Ψ)) (exists_isNil (1 : K) (-Ψ) (ψ := ψ))
+  have hn := ModuleShift.exists_isKilledByModes_smul (-(h * Ψ)) (exists_isNil (1 : K) (-Ψ) (ψ := ψ))
   -- evaluation of the components
   let ev : hookLine (0 : Fin 1) Ψ ρ σ →ₗ[K] NegExt (0 : Fin 1) Ψ ρ := LinearMap.proj j ∘ₗ Submodule.subtype _
   refine (map_finiteSum ev (ModuleShift.exists_act_shiftCoeff hc hz hn x n Φ)).trans ?_
@@ -255,7 +234,7 @@ theorem isTightModule_flowLine_boson (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ 
     rw [legs_row_flow hl hm h]
     exact fun hb => hb.1 le_rfl
   have hc : legsSeq 1 (-Ψ) ψ ![flowDiagram ![h], l, m.transpose] =
-      Yangian.shiftSeq (-(h * Ψ)) (legsSeq 1 (-Ψ) ψ ![⊥, l, m.transpose]) := by
+      GeneratingFunctions.shiftSeq (-(h * Ψ)) (legsSeq 1 (-Ψ) ψ ![⊥, l, m.transpose]) := by
     refine RationalModules.HasZerosPoles.unique hσ₃ (hasZerosPoles_legs_two hε hN (legs_row_flow hl hm h)) ?_
     have h2 : ∀ x : ℕ, boxWeight 1 (-Ψ) ![l.rowLen 0, h, x] = boxWeight 1 (-Ψ) ![l.rowLen 0, 0, x] + -(h * Ψ) :=
       fun x => by

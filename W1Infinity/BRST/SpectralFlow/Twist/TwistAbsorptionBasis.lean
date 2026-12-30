@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionLeading
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionTriangular
+
+import W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionLeading
 
 /-!
 # The basis property of the leading map of the twist of the affine algebra of `𝔭`
@@ -42,7 +43,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -72,10 +73,10 @@ theorem absorptionMap_basis (hb : IsBlockOrder (I := I) J q g₀) (hg : IsFlowSh
             (wordRank (fun x => flowRank I q (.inl x)) ω.1.1 + flowLetterRank q ρ ω.1.2)) →
         ∀ (lt' : Neg I q × ℤ → Neg I q × ℤ → Prop) [IsStrictTotalOrder (Neg I q × ℤ) lt'],
           LinearIndependent K (fun i : TwistIndex (p := p) g hq Ψ lt' (freeWords K J p q Ψ g' g₁) =>
-            absorptionMap hq Ψ g ρ lt g₀ hg₀ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+            absorptionMap hq Ψ g ρ lt g₀ hg₀ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
               ((i.1 + 1) ∘ Fin.cast (length_negTwistData q Ψ hq g)) (negWordOp q Ψ ρ i.2.1.1 (v i.2.2)))) ∧
           Submodule.span K (Set.range fun i : TwistIndex (p := p) g hq Ψ lt' (freeWords K J p q Ψ g' g₁) =>
-            absorptionMap hq Ψ g ρ lt g₀ hg₀ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+            absorptionMap hq Ψ g ρ lt g₀ hg₀ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
               ((i.1 + 1) ∘ Fin.cast (length_negTwistData q Ψ hq g)) (negWordOp q Ψ ρ i.2.1.1 (v i.2.2)))) =
             tensorIn (J →₀ K) (letterSpan (commOPE K (linePar n p))
               (biModes (k := 0) I g (rightFlow (flowDiagram g) n 0))) := by
@@ -142,10 +143,10 @@ theorem exists_twistAbsorption :
               (wordRank (fun x => flowRank I q (.inl x)) ω.1.1 + flowLetterRank q ρ ω.1.2)) →
           ∀ (lt : Neg I q × ℤ → Neg I q × ℤ → Prop) [IsStrictTotalOrder (Neg I q × ℤ) lt],
             LinearIndependent K (fun i : TwistIndex (p := p) g hq Ψ lt (freeWords K J p q Ψ g' g₀) =>
-              Θ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+              Θ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
                 ((i.1 + 1) ∘ Fin.cast (length_negTwistData q Ψ hq g)) (negWordOp q Ψ ρ i.2.1.1 (v i.2.2)))) ∧
             Submodule.span K (Set.range fun i : TwistIndex (p := p) g hq Ψ lt (freeWords K J p q Ψ g' g₀) =>
-              Θ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+              Θ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
                 ((i.1 + 1) ∘ Fin.cast (length_negTwistData q Ψ hq g)) (negWordOp q Ψ ρ i.2.1.1 (v i.2.2)))) =
               tensorIn (J →₀ K) (letterSpan (commOPE K (linePar (n + 0) p))
                 (biModes I (leftFlow (flowDiagram g) n 0) (rightFlow (flowDiagram g) n 0))) := by

@@ -1,9 +1,7 @@
 module
 
+public import W1Infinity.Boxes.BiChains
 public import W1Infinity.Boxes.SlicesCount
-
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Ring
 
 /-!
 # Finite chains of horizontal strips with one more step
@@ -24,11 +22,13 @@ the chains with one step less. The inequalities are made for proofs by induction
 * `FiniteChain.sum_card_consLeft_le`: `∑_{ν ∈ A} N(ν, m, 0, E, n; w - (|ν| - |m|)) ≤ N(l, m, 0, E + 1, n + 1; w)`, if
   `l/ν` is a horizontal strip for all `ν ∈ A`.
 * `FiniteChain.card_const`: `N(l, l, 0, 0, 0; 0) = 1`, if the cell `(M, L)` does not belong to `l`.
+* `finiteChainEquiv`: the finite chains are the two-sided chains (`BiChain`) with `G = G' = ∅`. The two sides are
+  exchanged.
 
-*Proof.* One adds the step `r_{D+1} = l`, or the step `s_{E+1} = m`, or, for `D = 0`, a new first diagram `l`
-(`FiniteChain.snocRight`, `FiniteChain.snocLeft`, `FiniteChain.consLeft`). The result determines `ν` and the original
-chain. In the third case the coefficients of the old steps in the weight increase by one, and the sum of the numbers
-`|s_i/s_{i+1}|` over the old steps is `|ν| - |m|`.
+*Proof.* One adds the step `r_{D+1} = l` (`BiChain.snocLeft`), or the step `s_{E+1} = m` (`BiChain.snocRight`), or, for
+`D = 0`, a new first diagram `l` (`FiniteChain.consLeft`). The result determines `ν` and the original chain. In the
+third case the coefficients of the old steps in the weight increase by one, and the sum of the numbers `|s_i/s_{i+1}|`
+over the old steps is `|ν| - |m|`.
 -/
 
 @[expose] public section
@@ -37,30 +37,11 @@ noncomputable section
 
 namespace W1Infinity
 
-open Finset
+open VertexAlgebraTools Finset
 
 variable {l m ν : YoungDiagram} {D E : ℕ}
 
 /-! ### One more step -/
-
-/-- A sequence `t_0 ⊇ ⋯ ⊇ t_D = ν` of Young diagrams whose differences are horizontal strips can be continued by the
-diagram `l`, if `ν/l` is a horizontal strip. -/
-private theorem isHorizontalStrip_snoc {t : Fin (D + 1) → YoungDiagram}
-    (h : ∀ i : Fin D, IsHorizontalStrip (t i.succ) (t i.castSucc)) (ht : t (Fin.last D) = ν)
-    (hl : IsHorizontalStrip l ν) (i : Fin (D + 1)) :
-    IsHorizontalStrip (Fin.snoc (α := fun _ => YoungDiagram) t l i.succ)
-      (Fin.snoc (α := fun _ => YoungDiagram) t l i.castSucc) := by
-  induction i using Fin.lastCases with
-  | last => simpa [ht] using hl
-  | cast j => simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using h j
-
-/-- A sum over the steps of the sequence `t_0 ⊇ ⋯ ⊇ t_D = ν ⊇ l`. -/
-private theorem sum_snoc {t : Fin (D + 1) → YoungDiagram} (ht : t (Fin.last D) = ν) (a : ℕ → ℕ) :
-    ∑ i : Fin (D + 1), a i * ((Fin.snoc (α := fun _ => YoungDiagram) t l i.castSucc).card -
-        (Fin.snoc (α := fun _ => YoungDiagram) t l i.succ).card) =
-      ∑ i : Fin D, a i * ((t i.castSucc).card - (t i.succ).card) + a D * (ν.card - l.card) := by
-  rw [Fin.sum_univ_castSucc]
-  simp only [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last, Fin.val_castSucc, Fin.val_last, ht]
 
 /-- The sum of the differences of a decreasing sequence `t_0 ≥ ⋯ ≥ t_E` of natural numbers is `t_0 - t_E`. -/
 private theorem sum_fin_sub_succ {t : Fin (E + 1) → ℕ} (h : ∀ i : Fin E, t i.succ ≤ t i.castSucc) :
@@ -75,64 +56,26 @@ private theorem sum_fin_sub_succ {t : Fin (E + 1) → ℕ} (h : ∀ i : Fin E, t
     rw [Fin.sum_univ_castSucc]
     exact (congrArg (· + (t (Fin.last E).castSucc - t (Fin.last (E + 1)))) h1).trans (by omega)
 
+/-- **A finite chain as a two-sided chain** with `G = G' = ∅`. The two sides are exchanged: the diagrams `s_0, …, s_E`
+form the field `right`, and the diagrams `r_0, …, r_D` the field `left`. -/
+def finiteChainEquiv (l m : YoungDiagram) (D E : ℕ) : FiniteChain l m D E ≃ BiChain ∅ ∅ m l E D where
+  toFun F := ⟨F.left, F.right, F.zero.symm, F.left_last, F.right_last, fun _ h => absurd h (notMem_empty _),
+    fun i _ => F.strip_left i, fun _ h => absurd h (notMem_empty _), fun i _ => F.strip_right i⟩
+  invFun F := ⟨F.left, F.right, F.zero.symm, F.left_last, F.right_last, fun i => F.strip_left i (notMem_empty _),
+    fun i => F.strip_up i (notMem_empty _)⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The two-sided chain of a finite chain has the same weight. -/
+theorem weight_finiteChainEquiv (F : FiniteChain l m D E) : (finiteChainEquiv l m D E F).weight = F.weight := by
+  rw [BiChain.weight, FiniteChain.weight, add_comm, Nat.cast_add, Nat.cast_sum, Nat.cast_sum]
+  refine congrArg₂ _ (sum_congr rfl fun i _ => ?_) (sum_congr rfl fun i _ => ?_)
+  · push_cast [Nat.cast_sub (F.strip_right i).card_le]
+    rfl
+  · push_cast [Nat.cast_sub (F.strip_left i).card_le]
+    rfl
+
 namespace FiniteChain
-
-/-- **One more step on the right.** If `ν/l` is a horizontal strip, then a finite chain `ν = r_D ⊆ ⋯ ⊆ r_0 = s_0 ⊇ ⋯`
-is continued by `r_{D+1} = l`. -/
-def snocRight (F : FiniteChain ν m D E) (h : IsHorizontalStrip l ν) : FiniteChain l m (D + 1) E where
-  right := Fin.snoc (α := fun _ => YoungDiagram) F.right l
-  left := F.left
-  zero := (Fin.snoc_castSucc (α := fun _ => YoungDiagram) l F.right 0).trans F.zero
-  right_last := Fin.snoc_last _ _
-  left_last := F.left_last
-  strip_right := by exact isHorizontalStrip_snoc F.strip_right F.right_last h
-  strip_left := F.strip_left
-
-/-- The additional step on the right contributes `(D + 1) |ν/l|` to the weight. -/
-theorem weight_snocRight (F : FiniteChain ν m D E) (h : IsHorizontalStrip l ν) :
-    (F.snocRight h).weight = F.weight + (D + 1) * (ν.card - l.card) := by
-  rw [weight, weight, add_right_comm]
-  exact congrArg (· + _) (sum_snoc F.right_last (· + 1))
-
-/-- A finite chain with one more step on the right determines `ν` and the original chain. -/
-theorem snocRight_injective {ν' : YoungDiagram} {F : FiniteChain ν m D E} {F' : FiniteChain ν' m D E}
-    {h : IsHorizontalStrip l ν} {h' : IsHorizontalStrip l ν'} (e : F.snocRight h = F'.snocRight h') :
-    (⟨ν, F⟩ : Σ ν, FiniteChain ν m D E) = ⟨ν', F'⟩ := by
-  have h1 : F.right = F'.right := by
-    simpa [snocRight] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.right) e
-  obtain rfl : ν = ν' := by rw [← F.right_last, ← F'.right_last, h1]
-  rw [FiniteChain.ext h1 (congrArg (fun F => F.left) e)]
-
-/-- **One more step on the left.** If `ν/m` is a horizontal strip, then a finite chain `⋯ ⊆ r_0 = s_0 ⊇ ⋯ ⊇ s_E = ν` is
-continued by `s_{E+1} = m`. -/
-def snocLeft (F : FiniteChain l ν D E) (h : IsHorizontalStrip m ν) : FiniteChain l m D (E + 1) where
-  right := F.right
-  left := Fin.snoc (α := fun _ => YoungDiagram) F.left m
-  zero := F.zero.trans (Fin.snoc_castSucc (α := fun _ => YoungDiagram) m F.left 0).symm
-  right_last := F.right_last
-  left_last := Fin.snoc_last _ _
-  strip_right := F.strip_right
-  strip_left := by exact isHorizontalStrip_snoc F.strip_left F.left_last h
-
-/-- The additional step on the left contributes `E |ν/m|` to the weight. -/
-theorem weight_snocLeft (F : FiniteChain l ν D E) (h : IsHorizontalStrip m ν) :
-    (F.snocLeft h).weight = F.weight + E * (ν.card - m.card) := by
-  rw [weight, weight, add_assoc]
-  exact congrArg (_ + ·) (sum_snoc F.left_last id)
-
-/-- The diagrams `s_0, …, s_E` do not change if a step on the left is added. -/
-theorem left_snocLeft (F : FiniteChain l ν D E) (h : IsHorizontalStrip m ν) {n : ℕ} (hn : n < E + 1) :
-    (F.snocLeft h).left ⟨n, Nat.lt_succ_of_lt hn⟩ = F.left ⟨n, hn⟩ :=
-  Fin.snoc_castSucc (α := fun _ => YoungDiagram) m F.left ⟨n, hn⟩
-
-/-- A finite chain with one more step on the left determines `ν` and the original chain. -/
-theorem snocLeft_injective {ν' : YoungDiagram} {F : FiniteChain l ν D E} {F' : FiniteChain l ν' D E}
-    {h : IsHorizontalStrip m ν} {h' : IsHorizontalStrip m ν'} (e : F.snocLeft h = F'.snocLeft h') :
-    (⟨ν, F⟩ : Σ ν, FiniteChain l ν D E) = ⟨ν', F'⟩ := by
-  have h1 : F.left = F'.left := by
-    simpa [snocLeft] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.left) e
-  obtain rfl : ν = ν' := by rw [← F.left_last, ← F'.left_last, h1]
-  rw [FiniteChain.ext (congrArg (fun F => F.right) e) h1]
 
 /-- **One more step at the beginning**, for chains without steps on the right. If `l/ν` is a horizontal strip, then a
 finite chain `ν = s_0 ⊇ s_1 ⊇ ⋯ ⊇ s_E = m` gives the chain `l ⊇ s_0 ⊇ s_1 ⊇ ⋯ ⊇ s_E = m`. -/
@@ -171,14 +114,7 @@ theorem consLeft_injective {ν' : YoungDiagram} {F : FiniteChain ν m 0 E} {F' :
   rw [FiniteChain.ext h2 h1]
 
 /-- The finite chain without steps: `l = r_0 = s_0`. -/
-def const (l : YoungDiagram) : FiniteChain l l 0 0 where
-  right := fun _ => l
-  left := fun _ => l
-  zero := rfl
-  right_last := rfl
-  left_last := rfl
-  strip_right := fun i => i.elim0
-  strip_left := fun i => i.elim0
+def const (l : YoungDiagram) : FiniteChain l l 0 0 := (finiteChainEquiv l l 0 0).symm (.const ∅ ∅ l)
 
 /-- If a finite chain from `l` to `m` has no steps, that is, `D = E = 0`, then `l = m`, and `r_0 = s_0 = l`. -/
 theorem eq_const (F : FiniteChain l m 0 0) : l = m ∧ ∀ i, F.right i = l ∧ F.left i = l := by
@@ -221,9 +157,15 @@ theorem sum_card_snocRight_le (hA : ∀ ν ∈ A, IsHorizontalStrip l ν) (hE : 
     ∑ ν ∈ A, Nat.card {F : FiniteChain ν m D E //
         F.weight + (D + 1) * (ν.card - l.card) = w ∧ (M, L) ∉ F.left ⟨n, Nat.lt_succ_of_le hE⟩} ≤
       Nat.card {F : FiniteChain l m (D + 1) E // F.weight = w ∧ (M, L) ∉ F.left ⟨n, Nat.lt_succ_of_le hE⟩} :=
-  sum_card_le_card (X := fun ν => FiniteChain ν m D E) (fun ν hν F => F.snocRight (hA ν hν))
-    (fun _ _ _ _ _ _ => snocRight_injective)
-    fun ν hν F h => ⟨(F.weight_snocRight (hA ν hν)).trans h.1, h.2⟩
+  sum_card_le_card (X := fun ν => FiniteChain ν m D E) (fun ν hν F => (finiteChainEquiv l m (D + 1) E).symm
+      ((finiteChainEquiv ν m D E F).snocLeft (fun h => absurd h (notMem_empty D)) fun _ => hA ν hν))
+    (fun ν hν F ν' hν' F' e => by
+      obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp (BiChain.snocLeft_injective ((finiteChainEquiv _ _ _ _).symm.injective e))
+      rw [(finiteChainEquiv _ _ _ _).injective (eq_of_heq h)])
+    fun ν hν F h => ⟨by
+      rw [← h.1]
+      zify [(hA ν hν).card_le]
+      rw [← weight_finiteChainEquiv, ← weight_finiteChainEquiv, Equiv.apply_symm_apply, BiChain.weight_snocLeft], h.2⟩
 
 /-- **One more step on the left.** Let `A` be a finite set of Young diagrams `ν` such that `ν/m` is a horizontal strip.
 The number of the finite chains from `l` to `m` with `E + 1` steps on the left of the weight `w` is at least the sum
@@ -234,9 +176,16 @@ theorem sum_card_snocLeft_le (hA : ∀ ν ∈ A, IsHorizontalStrip m ν) (hE : n
         F.weight + E * (ν.card - m.card) = w ∧ (M, L) ∉ F.left ⟨n, Nat.lt_succ_of_le hE⟩} ≤
       Nat.card {F : FiniteChain l m D (E + 1) //
         F.weight = w ∧ (M, L) ∉ F.left ⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_of_le hE)⟩} :=
-  sum_card_le_card (X := fun ν => FiniteChain l ν D E) (fun ν hν F => F.snocLeft (hA ν hν))
-    (fun _ _ _ _ _ _ => snocLeft_injective)
-    fun ν hν F h => ⟨(F.weight_snocLeft (hA ν hν)).trans h.1, by rw [F.left_snocLeft]; exact h.2⟩
+  sum_card_le_card (X := fun ν => FiniteChain l ν D E) (fun ν hν F => (finiteChainEquiv l m D (E + 1)).symm
+      ((finiteChainEquiv l ν D E F).snocRight (fun h => absurd h (notMem_empty E)) fun _ => hA ν hν))
+    (fun ν hν F ν' hν' F' e => by
+      obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp (BiChain.snocRight_injective ((finiteChainEquiv _ _ _ _).symm.injective e))
+      rw [(finiteChainEquiv _ _ _ _).injective (eq_of_heq h)])
+    fun ν hν F h => ⟨by
+      rw [← h.1]
+      zify [(hA ν hν).card_le]
+      rw [← weight_finiteChainEquiv, ← weight_finiteChainEquiv, Equiv.apply_symm_apply, BiChain.weight_snocRight],
+      (congrArg ((M, L) ∉ ·) (Fin.snoc_castSucc (α := fun _ => YoungDiagram) m F.left ⟨n, _⟩)).mpr h.2⟩
 
 /-- **One more step at the beginning**, for chains without steps on the right. Let `A` be a finite set of Young diagrams
 `ν` such that `l/ν` is a horizontal strip. The number of the finite chains `l = s_0 ⊇ s_1 ⊇ ⋯ ⊇ s_{E+1} = m` of the

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.HookCosetStress
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -41,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The mode `ω₍₁₎` of a conformal vector -/
 
@@ -122,9 +121,10 @@ theorem two_hookStress_one (h0 : Ψ ≠ 0) (v : NegAlgebra p q Ψ) :
   have hD : ∀ x : Neg I q, D (Voa.gen _ x) = (2 * (1 + dynkin K x.1.2 - dynkin K x.1.1)) • Voa.gen _ x := fun x => by
     have h1 : prod (𝕜 := K) 0 J (Voa.gen _ x) = (Sum.elim (fun _ => 0) (fun _ => 1) x.1.1 -
         Sum.elim (fun _ => 0) (fun _ => 1) x.1.2 : K) • Voa.gen (negOPE p q Ψ) x := by
-      rw [hJ, Cohomology.prod_sum_left, Finset.sum_congr rfl fun a _ => innerCurr_diag p q Ψ a x, ← Finset.sum_smul]
+      rw [hJ, VertexAlgebraTools.prod_sum_left, Finset.sum_congr rfl fun a _ => innerCurr_diag p q Ψ a x,
+        ← Finset.sum_smul]
       congr 1
-      obtain ⟨⟨r | r, s | s⟩, hx⟩ := x <;> simp [Cohomology.GlSuper.diagWt]
+      obtain ⟨⟨r | r, s | s⟩, hx⟩ := x <;> simp [GeneralLinear.diagWt]
     have h2 : ((hookWeight p q Ψ).wt x : K) = 2 * (1 - ((col q x.1.2 : ℕ) - (col q x.1.1 : ℕ))) := by
       have h := x.2
       unfold deg at h
@@ -140,7 +140,7 @@ theorem two_hookStress_one (h0 : Ψ ≠ 0) (v : NegAlgebra p q Ψ) :
       prod (𝕜 := K) m x (D y) - (2 * ((m : K) + 1)) • prod (𝕜 := K) m x y := fun m x y => by
     change (hookWeight p q Ψ).energy _ + c • prod (𝕜 := K) 0 J _ = prod (𝕜 := K) m ((hookWeight p q Ψ).energy x +
       c • prod (𝕜 := K) 0 J x) y + prod (𝕜 := K) m x ((hookWeight p q Ψ).energy y + c • prod (𝕜 := K) 0 J y) - _
-    rw [Weight.energy_prod, Cohomology.even_deriv hJ0, show (hookWeight p q Ψ).scale = 2 from rfl]
+    rw [Weight.energy_prod, VertexAlgebraTools.even_deriv hJ0, show (hookWeight p q Ψ).scale = 2 from rfl]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply]
     push_cast
     module
@@ -204,7 +204,7 @@ theorem hookField_one_of_mem_wtSpace (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) {w : ℕ} {
     exact hw)
   -- the currents of `𝔤𝔩(M|L)` and their Sugawara vector do not contribute
   have hJ : prod (𝕜 := K) 0 (∑ a : I, reductionCurr p q Ψ (a, a)) x = 0 := by
-    rw [Cohomology.prod_sum_left]
+    rw [VertexAlgebraTools.prod_sum_left]
     exact Finset.sum_eq_zero fun a _ => mem_commutant.mp hc (a, a) 0
   have hΩ : prod (𝕜 := K) 1 ((reductionCurrents p q Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1))) x = 0 := by
     rw [← lift_glStress_reductionCurr p q h1]

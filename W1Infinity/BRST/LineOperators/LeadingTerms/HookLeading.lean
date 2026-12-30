@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLettersLeading
-public import W1Infinity.BRST.LineOperators.LeadingTerms.LettersLeading
+public import VertexAlgebraTools.WeylModules.LeadingParts
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineSubstitution
 
 /-!
@@ -24,13 +24,13 @@ closed vectors of the Weyl module that are singular for the currents of `𝔤�
   preserves the weights.
 
 *Proof.* The leading part of a vector of the Weyl module is a combination of words
-`Ê_{x₁}₍₋ᵢ₁₎ ⋯ Ê_{x_r}₍₋ᵢᵣ₎ m_j₍₋₁₎|0⟩` (`LettersLeading`). On such polynomials consider the map in the other direction,
-which replaces `t_k` by `∑_m Ê_{k+m,m}`, `y_a` by `Ê_{a,0}`, `x_a` by `Ê_{n-1,a}`, and `m_j` by `m_j₍₋₁₎`. If one
-applies it after the substitution, the result is the substitution of the letters by the projection `π` to the
-centralizer (`lettersProj`). So `θ(v) = 0` implies that this last substitution annihilates `Λ(v)`. For a closed vector
-`v` it follows that `Λ(v) = 0` (`LeadingData.mem_blockZero_of_closed`, `letters_leadingData`), so `v` is a combination
-of images of the creation modes of the currents of `𝔤𝔩(M|L)`. Their level `Ψ - 1` is irrational, so a singular vector of
-this form is zero (`eq_zero_of_singular`).
+`Ê_{x₁}₍₋ᵢ₁₎ ⋯ Ê_{x_r}₍₋ᵢᵣ₎ m_j₍₋₁₎|0⟩` (`VertexAlgebraTools.WeylModules.LeadingParts`). On such polynomials consider
+the map in the other direction, which replaces `t_k` by `∑_m Ê_{k+m,m}`, `y_a` by `Ê_{a,0}`, `x_a` by `Ê_{n-1,a}`, and
+`m_j` by `m_j₍₋₁₎`. If one applies it after the substitution, the result is the substitution of the letters by the
+projection `π` to the centralizer (`lettersProj`). So `θ(v) = 0` implies that this last substitution annihilates `Λ(v)`.
+For a closed vector `v` it follows that `Λ(v) = 0` (`LeadingData.mem_blockZero_of_closed`, `letters_leadingData`), so
+`v` is a combination of images of the creation modes of the currents of `𝔤𝔩(M|L)`. Their level `Ψ - 1` is irrational, so
+a singular vector of this form is zero (`eq_zero_of_singular`).
 -/
 
 @[expose] public section
@@ -39,7 +39,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -208,7 +208,7 @@ of the space of the closed vectors, it commutes with the action of `𝔤𝔩(M|L
 theorem isLeadingMap_hookLeading (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) :
     IsLeadingMap (hookExtCurrents q Ψ ρ) (closedWeyl q Ψ ρ) (hookLineEnergy q Ψ ρ) (innerRep ρ) (blockWeight ρ)
       (hookLeading q Ψ ρ) where
-  eq_zero _ hv hs h0 := eq_zero_of_singular (sub_one_irrational hΨ) (Cohomology.GlSuper.isShift_glForm K p (Ψ - 1))
+  eq_zero _ hv hs h0 := eq_zero_of_singular (sub_one_irrational hΨ) (GeneralLinear.isSugawaraForm_glForm K p (Ψ - 1))
     (nonempty_hookExtGraded q Ψ ρ).some (mem_singularVectors.mp hs) (mem_creationImage_of_hookLeading q Ψ ρ hv h0)
   zeroMode v _ x := hookLeading_zeroMode q Ψ ρ x v
   energy v _ := by

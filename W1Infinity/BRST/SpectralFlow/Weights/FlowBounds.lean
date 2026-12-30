@@ -1,13 +1,12 @@
 module
 
 public import W1Infinity.Boxes.Bounded
-public import W1Infinity.BRST.SpectralFlow.Count.FlowCount
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLift
-public import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowWeights
 
 import W1Infinity.BRST.LineOperators.Weights.LineLegs
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.SpectralFlow.Count.FlowCount
+import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
+import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLift
 
 /-!
 # The line spaces with a flow are bounded by plane partitions with three legs
@@ -42,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} {g : Fin n → ℕ} (hg : IsFlow p q g) {ρ : GlRep K (rowParity (n := n) p) J} {l m : YoungDiagram}

@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Correlators.MiuraSeries
-public import W1Infinity.Correlators.Expansion
+public import W1Infinity.Correlators.SphereFunctions
 
 import Mathlib.Tactic.Ring
 
@@ -27,30 +27,13 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Configuration VertexSuperAlgebra Ser
+open VertexAlgebraTools VertexSuperAlgebra Ser
 
 section Correlators
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-! ### Rational functions -/
-
-/-- The partial derivatives of rational functions, as additive maps. -/
-def ratD {n : ℕ} (i : Fin n) : ConfigRing n R →+ ConfigRing n R where
-  toFun f := ConfigRing.pderiv i f
-  map_zero' := map_zero _
-  map_add' := map_add _
-
-omit [Algebra ℚ R] in
-theorem expand_ratD {n : ℕ} (i : Fin n) (f : ConfigRing n R) :
-    expand R n (ratD i f) = D i (expand R n f) := expand_pderiv i f
-
-/-- **The sphere correlators as rational functions**: the coefficients of `∏ᵢ (-ε₃∂ᵢ)^{λ-sᵢ}` in the `λ`-th
-power, `λ = -ε₁ε₂ψ`, of the operator `∑ ∏ (-ε₁ε₂)/(xᵢ-xⱼ)² ∏ (-ε₃∂ₖ)`, summed over the sets of disjoint pairs of
-points. -/
-def sphereCor (ε₁ ε₂ ψ : R) {n : ℕ} (s : Fin n → ℕ) : ConfigRing n R :=
-  wickPow (algebraMap R (ConfigRing n R)) ratD (fun i j => ConfigRing.invDiff0 i j ^ 2)
-    (algebraMap R _ (ε₁ * ε₂)) (algebraMap R _ (eps₃ ε₁ ε₂)) (lamOf ε₁ ε₂ ψ) s
 
 /-- **Sphere correlators of `W_{1+∞}`** (Gaiotto–Rapčák–Zhou, Corollary 9, rank one). The vacuum
 expectation value of the fields `ε₁ε₂ u_{sᵢ}(xᵢ)`, computed from their modes, is the expansion of the rational
@@ -61,7 +44,7 @@ theorem cor_tgen (ε₁ ε₂ ψ : R) {n : ℕ} (s : Fin n → ℕ) :
       expand R n (sphereCor ε₁ ε₂ ψ s) := by
   refine (corFam_tgen ε₁ ε₂ ψ s).trans ?_
   unfold sphereCor serPow
-  rw [map_wickPow (expand R n) (der' := D) expand_ratD (RingHom.id R)
+  rw [map_wickPow (expand R n) (der' := D) expand_ratDeriv (RingHom.id R)
     (algebraMap R _) (const R n) (fun r => expand_algebraMap r), expand_algebraMap, expand_algebraMap]
   have e : (fun i j : Fin n => expand R n (ConfigRing.invDiff0 i j ^ 2)) = invSq :=
     funext fun i => funext fun j => expand_invDiff_sq i j

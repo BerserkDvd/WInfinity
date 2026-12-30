@@ -91,7 +91,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open Module Polynomial
+open VertexAlgebraTools GeneratingFunctions Module Polynomial
 open scoped TensorProduct
 open Bounded (boxPoly)
 

@@ -5,8 +5,6 @@ public import W1Infinity.Boxes.SlicesRecursion
 public import W1Infinity.BRST.Hook.Basic
 public import W1Infinity.BRST.LineOperators.Count.LineBranching
 
-import Mathlib.Algebra.CharP.Algebra
-
 /-!
 # Counting equivariant maps by chains of horizontal strips
 
@@ -61,7 +59,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 universe u
@@ -255,10 +253,6 @@ private theorem finrank_lineMaps_le' {z : Fin n → R} {ι : I → R} (h : Funct
   refine le_trans ?_ (finrank_lineMaps_le h hz hρ' hσ' w D E)
   let Λ : (J →₀ K) ⊗[K] LineFree K n (q ∘ ι) →ₗ[K] (Fin d →₀ K) ⊗[K] LineFree K n (q ∘ ι) :=
     TensorProduct.map g.symm.toLinearMap LinearMap.id
-  have hΛ : ∀ z, TensorProduct.map g.toLinearMap LinearMap.id (Λ z) = z := fun z => by
-    induction z using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul u f => simp [Λ]
   have h1 : (ρ.restrict (injective_of_elim h)).IsHom (ρ'.restrict (injective_of_elim h)) g.symm.toLinearMap :=
     ⟨fun x => hg.symm.map_op (ι x.1, ι x.2), hg.symm.map_sign⟩
   refine (finrank_le_sum (κ := Unit) (W := lineMaps n (ρ.restrict (injective_of_elim h)) (rowWeight z ρ) σ w D E)
@@ -276,8 +270,7 @@ private theorem finrank_lineMaps_le' {z : Fin n → R} {ι : I → R} (h : Funct
   · refine LinearMap.ext fun u => ?_
     have h2 : Λ (f (g' (g'.symm u))) = 0 := LinearMap.congr_fun (h0 ()) (g'.symm u)
     rw [g'.apply_symm_apply] at h2
-    rw [← hΛ (f u), h2, map_zero]
-    rfl
+    exact (g.symm.rTensor (LineFree K n (q ∘ ι))).map_eq_zero_iff.mp h2
 
 end Bases
 

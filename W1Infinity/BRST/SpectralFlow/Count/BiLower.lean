@@ -1,12 +1,9 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Count.BiCount
 public import W1Infinity.BRST.SpectralFlow.Count.BiNonzero
-public import W1Infinity.BRST.SpectralFlow.Count.LowerSteps
-public import W1Infinity.Boxes.BiSlices
-public import W1Infinity.BRST.Representations.GlPieriExists
 
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.SpectralFlow.Count.LowerSteps
+import W1Infinity.Boxes.BiSlices
 
 /-!
 # The lower bound of the two-sided table at the weight of the legs
@@ -67,7 +64,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### Chains with more steps -/

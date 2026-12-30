@@ -1,8 +1,6 @@
 module
 
-public import W1Infinity.Boxes.FlowChainSteps
-
-import Mathlib.Algebra.BigOperators.Fin
+public import W1Infinity.Boxes.FlowChains
 
 /-!
 # Two-sided chains of horizontal strips
@@ -36,9 +34,9 @@ used in proofs by induction.
   least as numerous as the disjoint union of the shorter chains.** These are the steps of the proofs by induction that a
   dimension is at most the number of the chains.
 
-*Proof.* As for `FlowChain` (`W1Infinity.Boxes.FlowChainSteps`): a longer chain determines its last diagram but one and
-the shorter chain. The new step `r_{D+1} = l` has the weight `D (|r_D| - |l|)`, and the new step `s_{E+1} = m` has the
-weight `(E + 1)(|s_E| - |m|)`.
+*Proof.* A longer chain determines its last diagram but one and the shorter chain (`BiChain.snocRight_injective`,
+`BiChain.snocLeft_injective`). The new step `r_{D+1} = l` has the weight `D (|r_D| - |l|)`, and the new step
+`s_{E+1} = m` has the weight `(E + 1)(|s_E| - |m|)`.
 -/
 
 @[expose] public section
@@ -47,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Finset
+open VertexAlgebraTools Finset
 
 /-! ### Two-sided chains -/
 
@@ -129,6 +127,16 @@ theorem right_snocRight (F : BiChain G G' ν m D E) (h1 : D ∈ G → IsHorizont
     (h2 : D ∉ G → IsHorizontalStrip l ν) : (F.snocRight h1 h2).right 0 = F.right 0 :=
   Fin.snoc_castSucc (α := fun _ => YoungDiagram) l F.right 0
 
+/-- A chain with one more step on the side of `l` determines `ν` and the original chain. -/
+theorem snocRight_injective {ν' : YoungDiagram} {F : BiChain G G' ν m D E} {F' : BiChain G G' ν' m D E}
+    {h1 : D ∈ G → IsHorizontalStrip ν l} {h2 : D ∉ G → IsHorizontalStrip l ν} {h1' : D ∈ G → IsHorizontalStrip ν' l}
+    {h2' : D ∉ G → IsHorizontalStrip l ν'} (e : F.snocRight h1 h2 = F'.snocRight h1' h2') :
+    (⟨ν, F⟩ : Σ ν, BiChain G G' ν m D E) = ⟨ν', F'⟩ := by
+  have e1 : F.right = F'.right := by
+    simpa [snocRight] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.right) e
+  obtain rfl : ν = ν' := by rw [← F.right_last, ← F'.right_last, e1]
+  rw [BiChain.ext e1 (congrArg (fun F => F.left) e)]
+
 /-- **One more step on the side of `m`.** A chain `⋯ = s_0, …, s_E = ν` is continued by `s_{E+1} = m`. If `E ∈ G'`,
 then `m/ν` is a horizontal strip, and otherwise `ν/m` is a horizontal strip. -/
 def snocLeft (F : BiChain G G' l ν D E) (h1 : E ∈ G' → IsHorizontalStrip ν m) (h2 : E ∉ G' → IsHorizontalStrip m ν) :
@@ -159,6 +167,16 @@ theorem weight_snocLeft (F : BiChain G G' l ν D E) (h1 : E ∈ G' → IsHorizon
 /-- The diagram `r_0` does not change if a step on the side of `m` is added. -/
 theorem right_snocLeft (F : BiChain G G' l ν D E) (h1 : E ∈ G' → IsHorizontalStrip ν m)
     (h2 : E ∉ G' → IsHorizontalStrip m ν) : (F.snocLeft h1 h2).right 0 = F.right 0 := rfl
+
+/-- A chain with one more step on the side of `m` determines `ν` and the original chain. -/
+theorem snocLeft_injective {ν' : YoungDiagram} {F : BiChain G G' l ν D E} {F' : BiChain G G' l ν' D E}
+    {h1 : E ∈ G' → IsHorizontalStrip ν m} {h2 : E ∉ G' → IsHorizontalStrip m ν} {h1' : E ∈ G' → IsHorizontalStrip ν' m}
+    {h2' : E ∉ G' → IsHorizontalStrip m ν'} (e : F.snocLeft h1 h2 = F'.snocLeft h1' h2') :
+    (⟨ν, F⟩ : Σ ν, BiChain G G' l ν D E) = ⟨ν', F'⟩ := by
+  have e1 : F.left = F'.left := by
+    simpa [snocLeft] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.left) e
+  obtain rfl : ν = ν' := by rw [← F.left_last, ← F'.left_last, e1]
+  rw [BiChain.ext (congrArg (fun F => F.right) e) e1]
 
 /-- **The chain without steps**, `l = r_0 = s_0`. -/
 def const (G G' : Finset ℕ) (l : YoungDiagram) : BiChain G G' l l 0 0 where
@@ -241,13 +259,10 @@ theorem exists_snocRight_injective (h1 : D ∈ G → ∀ k, IsHorizontalStrip (t
   · rw [weight_snocRight, x.2.2.1, hw x.1]
   · rw [right_snocRight]
     exact x.2.2.2
-  -- the longer chain determines the last diagram but one and the shorter chain
   · rintro ⟨k, F, hF⟩ ⟨k', F', hF'⟩ e
-    have e' := congrArg Subtype.val e
-    have e1 : F.right = F'.right := by
-      simpa [snocRight] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.right) e'
-    obtain rfl : k = k' := ht (by rw [← F.right_last, ← F'.right_last, e1])
-    obtain rfl : F = F' := BiChain.ext e1 (congrArg (fun F => F.left) e')
+    obtain ⟨hk, e⟩ := Sigma.mk.inj_iff.mp (snocRight_injective (Subtype.mk.inj e))
+    obtain rfl := ht hk
+    obtain rfl := eq_of_heq e
     rfl
 
 /-- **One more step on the side of `m`.** The chains for different diagrams `ν_k` in the place of `m` and with `E`
@@ -259,13 +274,10 @@ theorem exists_snocLeft_injective (h1 : E ∈ G' → ∀ k, IsHorizontalStrip (t
       Function.Injective e := by
   refine ⟨fun x => ⟨x.2.1.snocLeft (fun h => h1 h x.1) fun h => h2 h x.1, ?_, x.2.2.2⟩, ?_⟩
   · rw [weight_snocLeft, x.2.2.1, hw x.1]
-  -- the longer chain determines the last diagram but one and the shorter chain
   · rintro ⟨k, F, hF⟩ ⟨k', F', hF'⟩ e
-    have e' := congrArg Subtype.val e
-    have e1 : F.left = F'.left := by
-      simpa [snocLeft] using congrArg (fun F => Fin.init (α := fun _ => YoungDiagram) F.left) e'
-    obtain rfl : k = k' := ht (by rw [← F.left_last, ← F'.left_last, e1])
-    obtain rfl : F = F' := BiChain.ext (congrArg (fun F => F.right) e') e1
+    obtain ⟨hk, e⟩ := Sigma.mk.inj_iff.mp (snocLeft_injective (Subtype.mk.inj e))
+    obtain rfl := ht hk
+    obtain rfl := eq_of_heq e
     rfl
 
 end BiChain

@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Calogero.MiuraProduct
+public import VertexAlgebraTools.Correlators.OperatorComposition
 public import W1Infinity.Calogero.Powers
 public import W1Infinity.Correlators.NullReconstruction
 
@@ -58,9 +58,8 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
-open W1Inf PsiDS Foundation
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
+open W1Inf PsiDS
 open scoped TensorProduct
 
 universe u v w
@@ -170,11 +169,11 @@ the exponents `λ` and `μ`. The coefficients of the product `U(x) U'(x)` of the
 the functional `v ⊗ w ↦ ω(v) ω'(w)`. -/
 theorem tensor (h : HasCalogeroCorrelators ω U c lam) {ω' : V' →ₗ[R] R} {U' : ℕ → V'} {mu : R}
     (h' : HasCalogeroCorrelators ω' U' c mu) {Ω : V ⊗[R] V' →ₗ[R] R} (hΩ : ∀ v w, Ω (v ⊗ₜ w) = ω v * ω' w) :
-    HasCalogeroCorrelators Ω (miuraProduct lam U U') c (lam + mu) := fun n => by
+    HasCalogeroCorrelators Ω (operatorComposition lam U U') c (lam + mu) := fun n => by
   obtain ⟨A, hA, hA', hA''⟩ := h n
   obtain ⟨B, hB, hB', hB''⟩ := h' n
   exact ⟨A * tauVec (fun _ => lam) B, hA.comp hB _, hA'.comp hB', fun s =>
-    cor_miuraProduct hΩ (U := fun _ => U) (U' := fun _ => U') hA.nonPos hB.nonPos hA'' hB'' (fun _ => lam) s⟩
+    cor_operatorComposition hΩ (U := fun _ => U) (U' := fun _ => U') hA.nonPos hB.nonPos hA'' hB'' (fun _ => lam) s⟩
 
 end HasCalogeroCorrelators
 

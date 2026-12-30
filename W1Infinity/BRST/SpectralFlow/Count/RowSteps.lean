@@ -1,10 +1,8 @@
 module
 
 public import W1Infinity.BRST.Hook.Basic
-public import W1Infinity.BRST.Representations.GlContravariant
 public import W1Infinity.BRST.SpectralFlow.Count.DimensionBounds
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 
 /-!
@@ -41,7 +39,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### Weights that are combinations of the diagonal matrix units -/

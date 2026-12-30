@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.Spaces.HookComplexLetters
 
-import W1Infinity.BRST.Representations.GlHighest
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 
 /-!
@@ -43,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

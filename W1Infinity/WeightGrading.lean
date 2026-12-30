@@ -1,8 +1,10 @@
 module
 
 public import W1Infinity.Character
-public import W1Infinity.Foundation.Grading
+public import VertexAlgebraTools.Conformal.Gradings
 public import W1Infinity.LowSpin
+
+import VertexAlgebraTools.Conformal.EnergyOperators
 
 /-!
 # The grading of `W_{1+∞}` by conformal weight
@@ -24,10 +26,9 @@ operator algebra in the library Lean_VOA of F. K. Popov and L. Rastelli (arXiv:2
 
 ## Proofs
 
-The spaces of weight `n` are spanned by basis vectors, and the projection `W1Inf.wtProj n` keeps the basis vectors of
-weight `n` and removes the others; this gives the direct sum. Freeness and finiteness come from the basis
-`W1Inf.wtBasis` of the monomials of weight `n`, which form a finite set. The space of weight `0` is spanned by the
-vacuum by `W1Inf.eq_smul_vac`, and `W1Inf.stress_one` says that `L₀` is the weight.
+The operator `L₀` is an energy operator, and the monomials are a basis of eigenvectors (`W1Inf.stress_one`). So this is
+the grading of `VertexAlgebraTools.Conformal.EnergyOperators` for a basis with weights. There are finitely many
+monomials of weight `n`, and the only one of weight `0` is the vacuum.
 -/
 
 @[expose] public section
@@ -36,20 +37,19 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open Foundation
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
 variable (R : Type*) [CommRing R] [Algebra ℚ R] (ε₁ ε₂ ψ : R)
 
+/-- The space of weight `n` is the span of the monomials of weight `n`. -/
+private theorem wt_eq_basisWt : wt R ε₁ ε₂ ψ = basisWt basis wMonWeight :=
+  funext fun _ => Submodule.ext fun _ => mem_wt.trans (mem_basisWt (b := basis) (w := wMonWeight)).symm
+
 /-- `W_{1+∞}` is the direct sum of its spaces of fixed conformal weight. -/
-theorem isInternal_wt : DirectSum.IsInternal (wt R ε₁ ε₂ ψ) := by
-  classical
-  refine isInternal_of_proj _ wtProj wtProj_mem (fun _ _ hx => wtProj_of_mem hx)
-    (fun _ _ _ hde hx => wtProj_of_mem_ne hde hx) fun x => ?_
-  obtain ⟨S, -, hS⟩ := wt_decomp x
-  exact ⟨S, hS⟩
+theorem isInternal_wt : DirectSum.IsInternal (wt R ε₁ ε₂ ψ) :=
+  wt_eq_basisWt R ε₁ ε₂ ψ ▸ isInternal_basisWt basis wMonWeight
 
 /-- **The grading of `W_{1+∞}` by conformal weight**, over every base ring and for all parameters. The space of
 weight `n` is `wt R ε₁ ε₂ ψ n`, spanned by the basis vectors of the monomials of weight `n`. -/
@@ -66,42 +66,30 @@ def weightGrading : WeightGrading R (W1Inf R ε₁ ε₂ ψ) where
 theorem wt_eq_bot {n : ℤ} (hn : n < 0) : wt R ε₁ ε₂ ψ n = ⊥ :=
   (Submodule.eq_bot_iff _).mpr fun _ hx => eq_zero_of_wt_neg hn hx
 
+/-- The grading is the one that is defined by the eigenvalues of `L₀` on the monomials. -/
+private theorem weightGrading_eq : weightGrading R ε₁ ε₂ ψ =
+    eigenGrading (isEnergyOperator_prod_one (stress_zero ε₁ ε₂ ψ)) basis wMonWeight
+      fun m => stress_one ε₁ ε₂ ψ (basis_mem_wt m) := by
+  simp only [weightGrading, eigenGrading, wt_eq_basisWt]
+
 /-- The spaces of fixed weight are free: the monomials of weight `n` are a basis. -/
-theorem weightGrading_free : (weightGrading R ε₁ ε₂ ψ).Free := by
-  intro n
-  rcases lt_or_ge n 0 with hn | hn
-  · rw [weightGrading_wt, wt_eq_bot R ε₁ ε₂ ψ hn]
-    infer_instance
-  · obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    exact Module.Free.of_basis (wtBasis R ε₁ ε₂ ψ d)
+theorem weightGrading_free : (weightGrading R ε₁ ε₂ ψ).Free :=
+  weightGrading_eq R ε₁ ε₂ ψ ▸ eigenGrading_free _ _ _ _
 
 /-- The spaces of fixed weight are finitely generated: there are finitely many monomials of weight `n`. -/
-theorem weightGrading_finiteType : (weightGrading R ε₁ ε₂ ψ).FiniteType := by
-  intro n
-  rcases lt_or_ge n 0 with hn | hn
-  · rw [weightGrading_wt, wt_eq_bot R ε₁ ε₂ ψ hn]
-    infer_instance
-  · obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    exact Module.Finite.of_basis (wtBasis R ε₁ ε₂ ψ d)
+theorem weightGrading_finiteType : (weightGrading R ε₁ ε₂ ψ).FiniteType :=
+  weightGrading_eq R ε₁ ε₂ ψ ▸ eigenGrading_finiteType _ _ _ _ fun d => Set.finite_coe_iff.mp (finite_ofWeight d)
 
 /-- The grading is of CFT type: the space of weight `0` is spanned by the vacuum, and there are no vectors of
 negative weight. -/
-theorem weightGrading_cftType : (weightGrading R ε₁ ε₂ ψ).CFTType := by
-  refine ⟨le_antisymm (fun x hx => ?_) ?_, fun n hn => wt_eq_bot R ε₁ ε₂ ψ hn⟩
-  · rw [eq_smul_vac hx]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
-  · rw [Submodule.span_le, Set.singleton_subset_iff]
-    exact vac_mem_wt
+theorem weightGrading_cftType : (weightGrading R ε₁ ε₂ ψ).CFTType :=
+  weightGrading_eq R ε₁ ε₂ ψ ▸ eigenGrading_cftType _ _ _ _ vac_eq_basis.symm fun _ =>
+    ⟨wMonWeight_eq_zero, fun h => h ▸ wMonWeight_zero⟩
 
 /-- The conformal vector `W1Inf.stress` of `W1Inf.virasoro` is compatible with the grading: it has weight `2`, and
 `L₀` acts on the space of weight `n` as multiplication by `n`. -/
-theorem weightGrading_isCompatible : (weightGrading R ε₁ ε₂ ψ).IsCompatible (virasoro ε₁ ε₂ ψ) := by
-  refine ⟨stress_mem_wt ε₁ ε₂ ψ, fun {n} {v} hv => ?_⟩
-  rcases lt_or_ge n 0 with hn | hn
-  · rw [eq_zero_of_wt_neg hn hv, map_zero, smul_zero]
-  · obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    rw [virasoroElement_mode_apply, zero_add, Int.cast_natCast]
-    exact stress_one ε₁ ε₂ ψ hv
+theorem weightGrading_isCompatible : (weightGrading R ε₁ ε₂ ψ).IsCompatible (virasoro ε₁ ε₂ ψ) :=
+  weightGrading_eq R ε₁ ε₂ ψ ▸ eigenGrading_isCompatible _ _ _ _ rfl
 
 end W1Inf
 

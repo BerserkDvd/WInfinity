@@ -1,11 +1,8 @@
 module
 
-public import Mathlib.SetTheory.Cardinal.Finite
 public import W1Infinity.Boxes.SlicesWeight
 
 import Mathlib.Order.Fin.Clamp
-import Mathlib.Algebra.BigOperators.Fin
-import W1Infinity.Boxes.SkewStates
 
 /-!
 # Counting plane partitions by finite chains of horizontal strips
@@ -54,7 +51,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Finset
+open VertexAlgebraTools Finset
 
 variable {l m : YoungDiagram} {D E : ℕ}
 

@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 public import W1Infinity.BRST.SpectralFlow.CornerShift
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 import W1Infinity.BRST.SpectralFlow.ConstantFlowLines
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
@@ -73,7 +72,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 
@@ -154,7 +153,7 @@ theorem IsCornerPlanePartitionModule.legsSeq_eq_shiftSeq {Λ Λ' : Fin 3 → You
     [AddCommGroup U] [Module K U] [VertexModule K (brstCorner L M N Ψ).carrier U]
     (hU : IsCornerPlanePartitionModule hΨ L M N Λ U)
     (hU' : letI := brstShift hΨ L M N c U; IsCornerPlanePartitionModule hΨ L M N Λ' U) :
-    legsSeq 1 (-Ψ) (brstLevel L M N Ψ) Λ' = Yangian.shiftSeq c (legsSeq 1 (-Ψ) (brstLevel L M N Ψ) Λ) := by
+    legsSeq 1 (-Ψ) (brstLevel L M N Ψ) Λ' = GeneratingFunctions.shiftSeq c (legsSeq 1 (-Ψ) (brstLevel L M N Ψ) Λ) := by
   let _ := VertexModule.comap (M := U) (brstHom hΨ L M N)
   refine IsPlanePartitionModule.legsSeq_eq_shiftSeq (linearIndependent_of_irrational hΨ) hU (B' := ![L, M, N]) ?_
   rw [IsCornerPlanePartitionModule, comap_brstShift] at hU'

@@ -1,13 +1,8 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
 public import W1Infinity.BRST.LineOperators.Columns.ColumnEnergy
-public import W1Infinity.BRST.LineOperators.LeadingTerms.ZeroModeCasimir
 
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -31,9 +26,8 @@ triangular form of the operators that commute with the column algebra.
   cross matrix units span an ideal with the form zero. In particular the zero modes of the currents of the columns
   preserve `Y_w`, and their positive modes map `Y_w` to `indSpan (w - 1)`. `finiteDimensional_crossSpan`: `Y_w` is
   finite dimensional, if the basis of `ρ` is finite.
-* `sugawara_sub_casimirOp_mem`: for currents of `𝔤𝔩(M|L)` and a subspace `N` that is stable under their modes, the
-  Sugawara operator is `(2Ψ)⁻¹` times the Casimir operator of the zero modes modulo `N` on the vectors whose positive
-  modes lie in `N`.
+* `sugawara_column_sub_mem`: on `Y_w` the Sugawara operator of the currents of a column is `(2Ψ)⁻¹` times the Casimir
+  operator of their zero modes, modulo `indSpan (w - 1)` (by `sugawara_sub_casimirOp_mem`).
 * `columnCasimirOp`: **the Casimir operator `C = ∑_c C_c + ∑_r s_r Ê_rr₍₀₎` of the column algebra**, with the integers
   `s_r = sideDim` of the columns. It commutes with the zero modes of the currents of the columns
   (`columnCasimirOp_zero`), and `exists_columnCasimirOp_factors`: on a finite dimensional subspace that is stable under
@@ -45,7 +39,7 @@ triangular form of the operators that commute with the column algebra.
 
 *Proof of the triangular structure.* `X` commutes with the column algebra, so it acts on `u y` by `u X y`. On `Y_w`,
 `X - Ψ⁻¹ C - h(w)` lowers the filtration, and `∏ (C - μ)` vanishes on the finite dimensional space `Y_w` (a composition
-series: a highest weight vector of every column has an integral Casimir number, `exists_highest`, `casimir_int`). So
+series: a highest weight vector of every column has an integral Casimir number, `exists_casimir_eigen`). So
 `∏ (X - Ψ⁻¹ μ - h(w))` maps `indSpan w` to `indSpan (w - 1)`, and one proceeds by induction on `w`.
 -/
 
@@ -53,77 +47,12 @@ series: a highest weight vector of every column has an integral Casimir number, 
 
 noncomputable section
 
-namespace W1Infinity.BRST
-
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra
-
-open Cohomology (Currents Form prod_sum_left)
-open Cohomology.GlSuper (gl glInverse z)
-
-variable {K : Type*} [Field K] [Algebra ℚ K] {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι → Parity} {Ψ : K}
-  {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)} (X : Currents κ A)
-
-/-- **The Sugawara operator and the Casimir operator modulo a stable subspace.** Let `N` be stable under all modes of
-the currents, and let the positive modes map `x` into `N`. Then `L x - (2Ψ)⁻¹ C x` belongs to `N`, where `C` is the
-Casimir operator of the zero modes. -/
-theorem sugawara_sub_casimirOp_mem (h2 : (2 * Ψ)⁻¹ * (2 * Ψ) = 1) {N : Submodule K A}
-    (hN : ∀ a (m : ℤ), ∀ u ∈ N, prod (𝕜 := K) m (X.X a) u ∈ N) {x : A}
-    (hx : ∀ a (m : ℕ), prod (𝕜 := K) ((m : ℤ) + 1) (X.X a) x ∈ N) :
-    X.L (glInverse K p h2) x - (2 * Ψ)⁻¹ • casimirOp X x ∈ N := by
-  set Y := glInverse K p h2 with hY
-  -- a normal ordered product of two currents: all terms except one contain a positive mode applied to `x`
-  have h : ∀ a c, prod (𝕜 := K) 1 (prod (𝕜 := K) (-1) (X.X a) (X.X c)) x - glSign K p a c • z X c (z X a x) ∈
-      N := fun a c => by
-    rw [borcherds_normal_order (𝕜 := K) _ 1 (X.par a) (X.par c)]
-    obtain ⟨M₁, h₁⟩ := truncation_nat (𝕜 := K) (X.X c) x 1
-    obtain ⟨M₂, h₂⟩ := truncation_nat (𝕜 := K) (X.X a) x 0
-    rw [finiteSum_eq_sum_range (N := max M₁ M₂ + 1) fun j hj => by
-      have h3 := h₂ j (by omega)
-      rw [zero_add] at h3
-      rw [h₁ j (by omega), h3, map_zero, map_zero, smul_zero, add_zero], Finset.sum_range_succ', add_sub_assoc]
-    refine add_mem (sum_mem fun j _ => add_mem (hN a _ _ ?_) (Submodule.smul_mem _ _ (hN c _ _ ?_))) ?_
-    · have := hx c (j + 1)
-      rwa [show ((j + 1 : ℕ) : ℤ) + 1 = 1 + ((j + 1 : ℕ) : ℤ) by ring] at this
-    · exact hx a j
-    have e : prod (𝕜 := K) (1 - 1 - ((0 : ℕ) : ℤ)) (X.X c) (prod (𝕜 := K) ((0 : ℕ) : ℤ) (X.X a) x) =
-        z X c (z X a x) := by simp [z]
-    rw [e]
-    change _ + glSign K p a c • z X c (z X a x) - glSign K p a c • z X c (z X a x) ∈ _
-    rw [add_sub_cancel_right]
-    refine hN a _ _ ?_
-    have := hx c 0
-    rwa [show ((0 : ℕ) : ℤ) + 1 = 1 + ((0 : ℕ) : ℤ) by ring] at this
-  -- the sum of the remaining terms is the Casimir operator
-  have h1 : X.L Y x = ∑ a, ∑ c, Y.Y a c • prod (𝕜 := K) 1 (prod (𝕜 := K) (-1) (X.X a) (X.X c)) x := by
-    simp only [Currents.L, Currents.Ω, prod_sum_left, map_smul, LinearMap.smul_apply]
-  have h3 : ∑ a, ∑ c, Y.Y a c • glSign K p a c • z X c (z X a x) = (2 * Ψ)⁻¹ • casimirOp X x := by
-    rw [casimirOp_apply, ← GlRep.sum_strForm (p := p) (2 * Ψ)⁻¹ fun a b => z X a (z X b x), Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
-    rw [smul_smul, Y.symm c a, show (gl K p).ε c a = glSign K p c a from rfl]
-    congr 1
-    change glSign K p c a * ((2 * Ψ)⁻¹ * strForm p c a) * glSign K p c a = (2 * Ψ)⁻¹ * strForm p c a
-    linear_combination (2 * Ψ)⁻¹ * strForm p c a * glSign_mul_self (R := K) p c a
-  rw [h1, ← h3, ← Finset.sum_sub_distrib]
-  refine sum_mem fun a _ => ?_
-  rw [← Finset.sum_sub_distrib]
-  exact sum_mem fun c _ => by rw [← smul_sub]; exact Submodule.smul_mem _ _ (h a c)
-
-end W1Infinity.BRST
-
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
-
--- `free_root_weyl` for the Weyl module of `𝔭`
-example (hq : (q : ℕ) = 0) (α : ℕ) := (isRootFamily_negRoots p q Ψ hq α).free_root_weyl (ρ := negRep q Ψ ρ)
-  (negOPE_isLie p q Ψ)
-
--- `free_root_weyl` for the reduced complex, in every ghost number
-example [Finite J] (hq : (q : ℕ) = 0) (α : ℕ) (d : ℤ) := (isRootFamily_extRoots p q Ψ hq α).free_root_weyl_degSpan
-  (ρ := extRep q Ψ ρ) (extOPE_isLie p q Ψ) (hookExactnessLetters q Ψ ρ).extend.degree (fun _ => rfl) d
 
 /-- **A cross letter**: a creation mode `Ê_x₍ₘ₎`, `m < 0`, of a matrix unit `x = E_rs` of `𝔭` with `col r > col s`, so
 `deg x < 0`. These are the matrix units of `𝔭` that do not belong to the column algebra. -/
@@ -354,7 +283,7 @@ theorem map_mem_indSpan (X : Module.End K (NegExt q Ψ ρ))
 
 section ColumnCasimir
 
-open Cohomology.GlSuper (z glInverse exists_highest casimir_int wtSpace mem_wtSpace)
+open GeneralLinear (glInverse exists_casimir_eigen wtSpace mem_wtSpace)
 
 variable {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] (f : VertexAlgHom K (NegAlgebra p q Ψ) W)
 
@@ -371,7 +300,7 @@ theorem zero_comm_of_ne {r s t u : Row n I} (h1 : col q r = col q s) (h2 : col q
     prod (𝕜 := K) 0 (f (neg p q Ψ r s)) (prod (𝕜 := K) 0 (f (neg p q Ψ t u)) v) =
       Parity.koszulSign K (rowParity p r + rowParity p s) (rowParity p t + rowParity p u) •
         prod (𝕜 := K) 0 (f (neg p q Ψ t u)) (prod (𝕜 := K) 0 (f (neg p q Ψ r s)) v) := by
-  have e := Cohomology.comm_two (map_neg_homog f r s) (map_neg_homog f t u)
+  have e := VertexAlgebraTools.comm_two (map_neg_homog f r s) (map_neg_homog f t u)
     (fun j _ => columnCurrents_comm f h1 h2 h j) 0 0 v
   rw [show prod (𝕜 := K) 0 (f (neg p q Ψ r s)) (f (neg p q Ψ t u)) = 0 from
     columnCurrents_comm f h1 h2 h 0, map_zero, LinearMap.zero_apply, Int.cast_zero, zero_smul, add_zero,
@@ -392,7 +321,7 @@ theorem casimirOp_column_zero (i : Fin n) {r s : Row n I} (hrs : col q r = col q
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [map_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    simp only [z, columnCurrents_X]
+    simp only [GeneralLinear.matrixUnitZeroMode, columnCurrents_X]
     have ha : col q a.1 = i := a.2
     have hb : col q b.1 = i := b.2
     rw [zero_comm_of_ne f (hb.trans ha.symm) hrs (fun e => hi (e.symm.trans hb)) v, map_smul, map_smul,
@@ -424,15 +353,11 @@ theorem exists_columnCasimirOp_eigen (hwt : ⨆ l, rowWeight f l = ⊤) {P : Sub
       obtain ⟨P', hle, hne, hst, c, hc⟩ := ih
       have : FiniteDimensional K P' := Submodule.finiteDimensional_of_le hle
       -- a highest weight vector for the column `i`
-      obtain ⟨ht, hinj⟩ : ∃ ht : Column I q i → ℤ, Function.Injective ht :=
-        ⟨fun r => ((Fintype.equivFin _ r : ℕ) : ℤ),
-          Nat.cast_injective.comp (Fin.val_injective.comp (Fintype.equivFin _).injective)⟩
       have hwt' : ⨆ l, wtSpace (columnCurrents f i) l = ⊤ := eq_top_iff.mpr <| hwt.ge.trans <|
         iSup_le fun l => le_iSup_of_le (fun r => l r.1) fun v hv =>
           (mem_wtSpace _).mpr fun r => (mem_rowWeight f).mp hv r.1
-      obtain ⟨x, hx, hx0, ⟨l, hl⟩, hhw⟩ := exists_highest (columnCurrents f i) hwt' hne
-        (fun a v hv => hst _ _ (a.1.2.trans a.2.2.symm) v hv) ht
-      obtain ⟨d, hd⟩ := casimir_int (columnCurrents f i) hinj hl hhw
+      obtain ⟨x, hx, hx0, -, d, hd⟩ := exists_casimir_eigen (columnCurrents f i) hwt' hne
+        fun a v hv => hst _ _ (a.1.2.trans a.2.2.symm) v hv
       rw [← casimirOp_apply] at hd
       -- the eigenspace is stable under the zero modes of all columns
       refine ⟨P' ⊓ LinearMap.ker (casimirOp (columnCurrents f i) - (d : K) • LinearMap.id), inf_le_left.trans hle,
@@ -527,7 +452,7 @@ theorem diagOp_add_smul (y₁ y₂ : Row n I → K) (a : K) (v : NegExt q Ψ ρ)
 /-- On `crossSpan w` a column's Sugawara operator is `(2Ψ)⁻¹` times its Casimir operator, modulo `indSpan (w - 1)`. -/
 theorem sugawara_column_sub_mem (h2 : (2 * Ψ)⁻¹ * (2 * Ψ) = 1) (i : Fin n) {w : ℤ} {y : NegExt q Ψ ρ}
     (hy : y ∈ crossSpan q Ψ ρ w) :
-    (columnCurrents (negIncl q Ψ ρ) i).L (Cohomology.GlSuper.glInverse K (columnParity p q i) h2) y -
+    (columnCurrents (negIncl q Ψ ρ) i).L (GeneralLinear.glInverse K (columnParity p q i) h2) y -
       (2 * Ψ)⁻¹ • casimirOp (columnCurrents (negIncl q Ψ ρ) i) y ∈ indSpan q Ψ ρ (w - 1) := by
   have hd : ∀ a : Column I q i × Column I q i, deg q (a.1.1, a.2.1) = 0 := fun a => by
     unfold deg; rw [a.1.2, a.2.2]; exact sub_self _
@@ -603,7 +528,7 @@ theorem columnCasimirOp_mem_crossSpan {w : ℤ} {v : NegExt q Ψ ρ} (hv : v ∈
   refine add_mem (sum_mem fun i _ => ?_) (sum_mem fun r _ => Submodule.smul_mem _ _ (zero_mem_crossSpan r r hv))
   rw [casimirOp_apply]
   exact sum_mem fun a _ => sum_mem fun b _ => Submodule.smul_mem _ _ (by
-    simp only [Cohomology.GlSuper.z, columnCurrents_X]
+    simp only [GeneralLinear.matrixUnitZeroMode, columnCurrents_X]
     exact zero_mem_crossSpan _ _ (zero_mem_crossSpan _ _ hv))
 
 omit [Algebra ℚ K] in
@@ -794,28 +719,9 @@ theorem indSpan_eq_bot {w : ℤ} (hw : w < 0) : indSpan q Ψ ρ w = ⊥ := by
 eigenvalue `k` belongs to the subspace of `k`. -/
 theorem mem_of_mem_iSup_eigenspace {M : Type*} [AddCommGroup M] [Module K M] {T : Module.End K M}
     {S : ℤ → Submodule K M} (hS : ∀ i, S i ≤ Module.End.eigenspace T (i : K)) {v : M} (hv : v ∈ ⨆ i, S i) {k : ℤ}
-    (hk : v ∈ Module.End.eigenspace T (k : K)) : v ∈ S k := by
-  have : CharZero K := algebraRat.charZero K
-  classical
-  obtain ⟨f, hf, rfl⟩ := (Submodule.mem_iSup_iff_exists_finsupp S v).mp hv
-  have hind := (Module.End.eigenspaces_iSupIndep T).comp (Int.cast_injective (α := K))
-  have hsplit : (f.sum fun _ x => x) = (f.erase k).sum (fun _ x => x) + f k := by
-    conv_lhs => rw [← Finsupp.erase_add_single k f]
-    rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
-  have h2 : (f.erase k).sum (fun _ x => x) ∈ ⨆ (i : ℤ) (_ : i ≠ k), Module.End.eigenspace T (i : K) := by
-    refine Submodule.finsuppSum_mem _ _ _ _ fun i hi => ?_
-    have hik : i ≠ k := fun h => hi (by rw [h, Finsupp.erase_same])
-    rw [Finsupp.erase_ne hik]
-    exact Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem hik (hS i (hf i)))
-  have h1 : (f.erase k).sum (fun _ x => x) ∈ Module.End.eigenspace T (k : K) := by
-    have := sub_mem hk (hS k (hf k))
-    rwa [hsplit, add_sub_cancel_right] at this
-  have h3 := (Submodule.disjoint_def.mp (hind k)) _ h1 h2
-  rw [hsplit, h3, zero_add]
-  exact hf k
+    (hk : v ∈ Module.End.eigenspace T (k : K)) : v ∈ S k :=
+  VertexAlgebraTools.mem_of_mem_iSup_of_le VertexAlgebraTools.iSupIndep_eigenspace hS hv hk
 
 end Spanning
-
-
 
 end W1Infinity.BRST.Hook

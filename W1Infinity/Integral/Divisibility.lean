@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Construction.Interpolation.Truncation
-public import W1Infinity.VertexAlgebra.BosonScaling
 
 import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Tactic.FinCases
@@ -31,8 +30,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Divisibility in `ℚ[α, λ]` -/
 
@@ -113,7 +111,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
 /-- `evalMiuraPBW` is the creation word in the Miura generators. -/
 theorem evalMiuraPBW_eq_derivWord (α : 𝕜) (L : ℕ) (m : WMonomial) :
     evalMiuraPBW α L m =
-      derivWord 𝕜 (fun s => MultiHeisenbergVOA.miuraU α L (s + 1)) (wMonList m) := rfl
+      derivWord 𝕜 (fun s => FreeBosons.miuraU α L (s + 1)) (wMonList m) := rfl
 
 theorem linearIndependent_ofWeight (α : 𝕜) {L w : ℕ} (h : w ≤ L) :
     LinearIndependent 𝕜 fun m : WMonomialOfWeight w => evalMiuraPBW α L m.1 := by
@@ -139,17 +137,17 @@ theorem evalMiuraPBW_rank_zero (α : 𝕜) {m : WMonomial} (h : m ≠ 0) : evalM
   cases hl : wMonList m with
   | nil => exact absurd (wMonList_eq_nil hl) h
   | cons p l =>
-    have hT : ∀ r : ℕ, ((T (𝕜 := 𝕜))^[r]) (0 : MultiHeisenbergVOA 𝕜 0 (α + 1)) = 0 := by
+    have hT : ∀ r : ℕ, ((T (𝕜 := 𝕜))^[r]) (0 : FreeBosons 𝕜 0 (α + 1)) = 0 := by
       intro r
       induction r with
       | zero => rfl
       | succ r ih => rw [Function.iterate_succ_apply', ih, map_zero]
-    rw [derivWord_cons, MultiHeisenbergVOA.miuraU_zero_rank, hT, map_zero, LinearMap.zero_apply]
+    rw [derivWord_cons, FreeBosons.miuraU_zero_rank, hT, map_zero, LinearMap.zero_apply]
 
-theorem prod_nonneg_of_level_zero {L : ℕ} {κ : 𝕜} (hκ : κ = 0) (u v : MultiHeisenbergVOA 𝕜 L κ)
+theorem prod_nonneg_of_level_zero {L : ℕ} {κ : 𝕜} (hκ : κ = 0) (u v : FreeBosons 𝕜 L κ)
     {n : ℤ} (hn : 0 ≤ n) : prod (𝕜 := 𝕜) n u v = 0 := by
   subst hκ
-  exact (MultiHeisenbergVOA.prod_of_kappa_zero u).1 n hn v
+  exact (FreeBosons.prod_of_kappa_zero u).1 n hn v
 
 end Bosons
 
@@ -177,8 +175,8 @@ theorem lam_dvd_structConst (n : ℤ) {m₁ : WMonomial} (h₁ : m₁ ≠ 0) (m�
       rw [ite_eq_left hlt, evalMiuraPBW_rank_zero α h₁, map_zero, LinearMap.zero_apply,
         Finset.sum_eq_single (⟨0, hw⟩ : WMonomialOfWeight (prodWeight n m₁ m₂)),
         evalMiuraPBW_zero] at h
-      · have h1 := congrArg MultiHeisenbergVOA.counit h
-        rw [map_zero, map_smul, MultiHeisenbergVOA.counit_vac, smul_eq_mul, mul_one] at h1
+      · have h1 := congrArg FreeBosons.counit h
+        rw [map_zero, map_smul, FreeBosons.counit_vac, smul_eq_mul, mul_one] at h1
         exact h1.symm
       · intro m _ hm
         rw [evalMiuraPBW_rank_zero α fun h0 => hm (Subtype.ext h0), smul_zero]
@@ -211,44 +209,44 @@ variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] {L : ℕ}
 variable {u : 𝕜}
 
 theorem scaleBoson_miuraU {α α' : 𝕜} (hα : α = u * α') (hκ : α + 1 = u ^ 2 * (α' + 1)) (L s : ℕ) :
-    scaleBoson u (α + 1) (α' + 1) (MultiHeisenbergVOA.miuraU α L s) =
-      u ^ s • MultiHeisenbergVOA.miuraU α' L s := by
-  have hemb : ∀ (L : ℕ) (v : MultiHeisenbergVOA 𝕜 L (α + 1)),
-      scaleBoson u (α + 1) (α' + 1) (MultiHeisenbergVOA.embedSucc v) =
-        MultiHeisenbergVOA.embedSucc (scaleBoson u (α + 1) (α' + 1) v) := by
+    scaleBoson u (α + 1) (α' + 1) (FreeBosons.miuraU α L s) =
+      u ^ s • FreeBosons.miuraU α' L s := by
+  have hemb : ∀ (L : ℕ) (v : FreeBosons 𝕜 L (α + 1)),
+      scaleBoson u (α + 1) (α' + 1) (FreeBosons.embedSucc v) =
+        FreeBosons.embedSucc (scaleBoson u (α + 1) (α' + 1) v) := by
     intro L v
-    apply MultiHeisenbergVOA.ext
-    rw [scaleBoson_val, MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.embedSucc_apply,
-      MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.renameBosons_val, scaleBoson_val]
+    apply FreeBosons.ext
+    rw [scaleBoson_val, FreeBosons.embedSucc_apply, FreeBosons.embedSucc_apply,
+      FreeBosons.renameBosons_val, FreeBosons.renameBosons_val, scaleBoson_val]
     exact scaleBoson_embedSucc_val v.val
   have hvac : ∀ L : ℕ, scaleBoson u (α + 1) (α' + 1)
-      (MultiHeisenbergVOA.vac : MultiHeisenbergVOA 𝕜 L (α + 1)) = MultiHeisenbergVOA.vac :=
-    fun L => MultiHeisenbergVOA.ext (map_one (scalePoly L u))
+      (FreeBosons.vac : FreeBosons 𝕜 L (α + 1)) = FreeBosons.vac :=
+    fun L => FreeBosons.ext (map_one (scalePoly L u))
   induction L generalizing s with
   | zero =>
     cases s with
-    | zero => rw [MultiHeisenbergVOA.miuraU_zero_spin, hvac, pow_zero, one_smul,
-        MultiHeisenbergVOA.miuraU_zero_spin]
-    | succ s => rw [MultiHeisenbergVOA.miuraU_zero_rank, map_zero,
-        MultiHeisenbergVOA.miuraU_zero_rank, smul_zero]
+    | zero => rw [FreeBosons.miuraU_zero_spin, hvac, pow_zero, one_smul,
+        FreeBosons.miuraU_zero_spin]
+    | succ s => rw [FreeBosons.miuraU_zero_rank, map_zero,
+        FreeBosons.miuraU_zero_rank, smul_zero]
   | succ L ih =>
     cases s with
-    | zero => rw [MultiHeisenbergVOA.miuraU_zero_spin, hvac, pow_zero, one_smul,
-        MultiHeisenbergVOA.miuraU_zero_spin]
+    | zero => rw [FreeBosons.miuraU_zero_spin, hvac, pow_zero, one_smul,
+        FreeBosons.miuraU_zero_spin]
     | succ s =>
       have hh := scaleBoson_isVertexHom (L := L + 1) hκ
-      have e1 := hh.map_T (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s))
+      have e1 := hh.map_T (FreeBosons.embedSucc (FreeBosons.miuraU α L s))
       rw [hemb, ih] at e1
       have e2 := scaleBoson_mode hκ (0 : Fin (L + 1)) (-1)
-        (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α L s))
+        (FreeBosons.embedSucc (FreeBosons.miuraU α L s))
       rw [hemb, ih] at e2
-      rw [MultiHeisenbergVOA.miuraU_succ_succ, map_sub, map_add, hemb, ih, e2,
-        map_smul (scaleBoson u (α + 1) (α' + 1)) α, ← MultiHeisenbergVOA.T_eq, e1,
-        MultiHeisenbergVOA.miuraU_succ_succ, ← MultiHeisenbergVOA.T_eq]
+      rw [FreeBosons.miuraU_succ_succ, map_sub, map_add, hemb, ih, e2,
+        map_smul (scaleBoson u (α + 1) (α' + 1)) α, ← FreeBosons.T_eq, e1,
+        FreeBosons.miuraU_succ_succ, ← FreeBosons.T_eq]
       simp only [map_smul, LinearMap.smul_apply]
-      rw [show α • u ^ s • T (𝕜 := 𝕜) (MultiHeisenbergVOA.embedSucc
-          (MultiHeisenbergVOA.miuraU α' L s)) = u ^ (s + 1) • α' • T (𝕜 := 𝕜)
-          (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU α' L s)) by
+      rw [show α • u ^ s • T (𝕜 := 𝕜) (FreeBosons.embedSucc
+          (FreeBosons.miuraU α' L s)) = u ^ (s + 1) • α' • T (𝕜 := 𝕜)
+          (FreeBosons.embedSucc (FreeBosons.miuraU α' L s)) by
         rw [smul_smul, smul_smul, hα]; congr 1; ring]
       module
 
@@ -272,8 +270,8 @@ theorem scaleBoson_evalMiuraPBW {u α α' : 𝕜} (hα : α = u * α')
     scaleBoson u (α + 1) (α' + 1) (evalMiuraPBW α L m) =
       monScale (fun s => u ^ (s + 1)) m • evalMiuraPBW α' L m := by
   rw [evalMiuraPBW_eq_derivWord, (scaleBoson_isVertexHom hκ).map_derivWord]
-  have h : (fun s => scaleBoson u (α + 1) (α' + 1) (MultiHeisenbergVOA.miuraU α L (s + 1))) =
-      fun s => u ^ (s + 1) • MultiHeisenbergVOA.miuraU α' L (s + 1) :=
+  have h : (fun s => scaleBoson u (α + 1) (α' + 1) (FreeBosons.miuraU α L (s + 1))) =
+      fun s => u ^ (s + 1) • FreeBosons.miuraU α' L (s + 1) :=
     funext fun s => scaleBoson_miuraU hα hκ L (s + 1)
   rw [h, derivWord_smul (fun s => u ^ (s + 1)), evalMiuraPBW_eq_derivWord]
   exact congrArg (· • _) (monScale_eq_list (fun s => u ^ (s + 1)) m)

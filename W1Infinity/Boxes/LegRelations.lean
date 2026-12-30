@@ -2,13 +2,11 @@ module
 
 public import W1Infinity.Boxes.BoxSubmodules
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.CyclicTensor
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.SkewSystems
 import W1Infinity.Boxes.StateCount
-import W1Infinity.Boxes.TensorSpectrum
-import W1Infinity.Yangian.IrreducibleModule
-import W1Infinity.Yangian.LevelTwo
 
 /-!
 # Relations between the vectors `e_{j₁} ⋯ e_{jₙ} v` in modules of plane partitions
@@ -45,7 +43,7 @@ the legs. But only the box `c` can be removed from `T`, and in `D_{m-1}` the joi
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open Yangian (boxPsi)
 open VertexModule (IsSubmodule)
 
@@ -130,7 +128,7 @@ theorem eq_zero_of_mem_raised_prodMk (hv : IsHighestWeight ε₁ ε₂ ψ U ω v
     have hb0 : ∀ T, T ∉ 𝒮 → b T = 0 := fun T hT => by_contra fun h =>
       hT (hb (Finsupp.mem_support_iff.mpr h)).1
     refine ⟨a.support ∪ b.support, a, b, fun T hT => ⟨hsize T hT, hb0 T, ?_⟩, hz'⟩
-    have h3 := Yangian.BoxModel.smul_mem_of_sum_mem (s := {T : SkewPartition (legs Λ) | T.size = n}) (g := fun _ => 1)
+    have h3 := VertexAlgebraTools.smul_mem_of_sum_mem (s := {T : SkewPartition (legs Λ) | T.size = n}) (g := fun _ => 1)
       (y := fun T => (a T • x T, b T • y T)) (t := a.support ∪ b.support)
       (fun T hT m => hpair T (a T) (b T) (hT.trans_le hn) (hb0 T) m) (boxPsi_weights_injective hε Λ _).injOn (hD n)
       hsize (by simpa only [one_smul] using hz' ▸ hz) T hT
@@ -152,9 +150,9 @@ theorem eq_zero_of_mem_raised_prodMk (hv : IsHighestWeight ε₁ ε₂ ψ U ω v
   -- the vectors `y_T` are linearly independent
   have hdual : ∀ T ∈ 𝒮, T.size ≤ d → ∃ ξ : U →ₗ[K] K, ∀ T' ∈ 𝒮, T'.size ≤ d → ξ (y T') = if T' = T then 1 else 0 :=
     fun T hT hTd => by
-      have h1 : LinearIndepOn K y {T | T ∈ 𝒮 ∧ T.size ≤ d} := Yangian.BoxModel.linearIndepOn_of_eigenvalues
+      have h1 : LinearIndepOn K y {T | T ∈ 𝒮 ∧ T.size ≤ d} := VertexAlgebraTools.linearIndepOn_of_eigenvalues
         (fun T hT => hy0 T hT.1 hT.2) (fun T hT => hy T hT.1 hT.2) (boxPsi_weights_injective hε Λ _).injOn
-      obtain ⟨ξ, hξ⟩ := TensorSpectrum.exists_dual h1 ⟨T, hT, hTd⟩
+      obtain ⟨ξ, hξ⟩ := VertexAlgebraTools.exists_dual h1 ⟨T, hT, hTd⟩
       exact ⟨ξ, fun T' hT' hTd' => by simpa using hξ ⟨T', hT', hTd'⟩⟩
   -- for every `T ∈ 𝒮` there is such a vector with `b = 1`
   have htwo : ∀ T ∈ 𝒮, T.size ≤ d → ∃ a : K, (a • x T, y T) ∈ D T.size := fun T h𝒯 hT => by
@@ -275,7 +273,7 @@ theorem eq_zero_of_mem_raised_prodMk (hv : IsHighestWeight ε₁ ε₂ ψ U ω v
         have h2 := sub_eq_zero.mp (ih T'.size (by omega) (by omega) _ h1)
         exact Submodule.mem_span_singleton.mpr ⟨a, by rw [Prod.smul_mk, h2]⟩) (by
         rintro z ⟨T₂, a, b, -, -, -, hz⟩ p
-        exact hT' ▸ Yangian.BoxModel.polyOp_mem_raised hz p) (by
+        exact hT' ▸ Yangian.polyOp_mem_raised p hz) (by
         intro z hz n
         simp only [LinearMap.comp_apply]
         rw [hfst.map_yangianPsi]

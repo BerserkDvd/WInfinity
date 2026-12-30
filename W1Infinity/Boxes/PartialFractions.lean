@@ -1,10 +1,10 @@
 module
 
-public import W1Infinity.Yangian.Substitution
+public import VertexAlgebraTools.Series.VariableShift
 
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Tactic.LinearCombination
-import W1Infinity.Boxes.BoxSeries
+import VertexAlgebraTools.Series.GeneratingFunctions
 
 /-!
 # Partial fractions
@@ -27,8 +27,10 @@ noncomputable section
 
 namespace W1Infinity.PartialFractions
 
+open VertexAlgebraTools
+
 open PowerSeries (C X)
-open Yangian
+open GeneratingFunctions
 
 variable {K : Type*} [Field K]
 

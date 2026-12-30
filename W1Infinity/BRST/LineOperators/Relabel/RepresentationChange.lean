@@ -1,7 +1,5 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
-public import W1Infinity.BRST.LineOperators.Spaces.InducedMaps
 public import W1Infinity.BRST.LineOperators.Blocks.MatterModules
 
 /-!
@@ -38,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Weyl modules -/
@@ -165,7 +163,8 @@ theorem matterChange_matterChange {g' : (J₁ →₀ K) →ₗ[K] (J →₀ K)} 
 
 omit hg [Algebra ℚ K] [Fintype I] in
 /-- The inverse of a linear bijection that commutes with the matrix units commutes with the matrix units. -/
-theorem GlRep.symm_op {g : (J →₀ K) ≃ₗ[K] (J₁ →₀ K)} (hg : ∀ x v, g (ρ.op x v) = ρ₁.op x (g v)) (x : I × I)
+theorem _root_.VertexAlgebraTools.GlRep.symm_op {g : (J →₀ K) ≃ₗ[K] (J₁ →₀ K)} (hg : ∀ x v,
+    g (ρ.op x v) = ρ₁.op x (g v)) (x : I × I)
     (v : J₁ →₀ K) : g.symm (ρ₁.op x v) = ρ.op x (g.symm v) :=
   g.injective (by rw [g.apply_symm_apply, hg, g.apply_symm_apply])
 

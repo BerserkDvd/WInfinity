@@ -1,18 +1,13 @@
 module
 
-public import W1Infinity.BRST.Bounds
 public import W1Infinity.BRST.CoproductHom
 public import W1Infinity.BRST.CornerQuotient
-public import W1Infinity.BRST.CosetEven
 public import W1Infinity.BRST.Embedding
-public import W1Infinity.BRST.GradedCurrents
-public import W1Infinity.BRST.Restriction
 
 import W1Infinity.BRST.Hook.HookLimit
 import W1Infinity.BRST.LevelLimit
-import W1Infinity.BRST.LineSums
-import W1Infinity.BRST.OneIndex
 import W1Infinity.BRST.OneUpperBound
+import W1Infinity.BRST.Restriction
 import W1Infinity.BRST.UpperBound
 import W1Infinity.Counit
 import Mathlib.Tactic.FinCases
@@ -58,7 +53,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I]

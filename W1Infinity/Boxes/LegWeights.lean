@@ -2,11 +2,12 @@ module
 
 public import W1Infinity.Boxes.DegenerateModules
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.YoungDiagrams
+import VertexAlgebraTools.Algebra.YoungDiagrams
 import W1Infinity.Yangian.LevelTwo
 
 /-!
@@ -54,7 +55,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open PowerSeries (C X)
 
 /-! ### Low coefficients -/
@@ -100,10 +101,11 @@ theorem multiset_prod {α : Type*} (r : Multiset α) {F : α → PowerSeries K} 
 /-- The function of one row: `z(z + e)/((z - e')(z - e''))` with `z = u - h` and `e + e' + e'' = 0` is
 `1 - e'e''/u² + (ee'e'' - 2he'e'')/u³ + O(u⁻⁴)`. -/
 theorem row {e e' e'' : K} (he : e + e' + e'' = 0) (h : K) :
-    LowCoeffs ((1 - C h * X) * (1 - C (h - e) * X) * (Yangian.invOneSub (h + e') * Yangian.invOneSub (h + e'')))
+    LowCoeffs ((1 - C h * X) * (1 - C (h - e) * X) *
+      (GeneratingFunctions.invOneSub (h + e') * GeneratingFunctions.invOneSub (h + e'')))
       (-(e' * e'')) (e * e' * e'' - 2 * h * e' * e'') := by
   obtain rfl : e = -e' - e'' := by linear_combination he
-  constructor <;> simp [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, Yangian.invOneSub,
+  constructor <;> simp [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, GeneratingFunctions.invOneSub,
     PowerSeries.coeff_X, sub_mul, mul_assoc] <;> ring
 
 end LowCoeffs
@@ -120,12 +122,13 @@ theorem prod_eps_eq (i : Fin 3) : ![ε₁, ε₂, eps₃ ε₁ ε₂] i * ![ε�
 /-- The low coefficients of the function of a union of rows, without the factor `(u + σ₃ψ)/u`. -/
 theorem lowCoeffs_rows (r : Multiset (Fin 3 × Box)) :
     LowCoeffs ((((BoxSet.rowZeros r).map (boxWeight ε₁ ε₂)).map fun z => 1 - C z * X).prod *
-        (((BoxSet.rowPoles r).map (boxWeight ε₁ ε₂)).map Yangian.invOneSub).prod)
+        (((BoxSet.rowPoles r).map (boxWeight ε₁ ε₂)).map GeneratingFunctions.invOneSub).prod)
       (r.map fun s => -(![ε₁, ε₂, eps₃ ε₁ ε₂] (s.1 + 1) * ![ε₁, ε₂, eps₃ ε₁ ε₂] (s.1 + 2))).sum
       (r.map fun s => sigma₃ ε₁ ε₂ -
         2 * boxWeight ε₁ ε₂ s.2 * ![ε₁, ε₂, eps₃ ε₁ ε₂] (s.1 + 1) * ![ε₁, ε₂, eps₃ ε₁ ε₂] (s.1 + 2)).sum := by
   -- the function is the product of the functions of the rows
-  have h0 : Yangian.invOneSub (0 : K) = 1 := by simpa using Yangian.one_sub_mul_invOneSub (0 : K)
+  have h0 : GeneratingFunctions.invOneSub (0 : K) = 1 := by
+    simpa using GeneratingFunctions.one_sub_mul_invOneSub (0 : K)
   simp only [BoxSet.rowZeros, BoxSet.rowPoles, Multiset.map_cons, Multiset.map_bind, Multiset.prod_cons,
     Multiset.prod_bind, Multiset.insert_eq_cons, Multiset.map_singleton, Multiset.prod_singleton, boxWeight_zero, h0,
     one_mul, ← Multiset.prod_map_mul, boxWeight_add_single, boxWeight_add_compl]

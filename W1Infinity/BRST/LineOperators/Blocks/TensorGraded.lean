@@ -3,14 +3,13 @@ module
 public import W1Infinity.BRST.LineOperators.Blocks.EnergyOperators
 public import W1Infinity.BRST.LineOperators.Spaces.MatterGraded
 
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Gradings of tensor products
 
 Let `X₁` and `X₂` be the total currents of `𝔤𝔩(I₁)` and `𝔤𝔩(I₂)` in two matter algebras with letters `A₁` and `A₂`. This
-file shows that the actions of the currents `X₁ ⊗ 1` and `1 ⊗ X₂` on `A₁ ⊗ A₂` are graded (`Cohomology.GlSuper.Graded`),
+file shows that the actions of the currents `X₁ ⊗ 1` and `1 ⊗ X₂` on `A₁ ⊗ A₂` are graded (`GeneralLinear.Graded`),
 with the same weight spaces for both, if the algebras have finitely many letters. The field has characteristic zero.
 
 * `gradedOfEnergy`: an energy operator with finite dimensional eigenspaces defines a grading, if the currents have the
@@ -30,9 +29,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents Form tmulSpan)
-open Cohomology.GlSuper (gl Graded wtSpace mem_wtSpace)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl Graded wtSpace mem_wtSpace)
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -62,7 +60,7 @@ theorem finite_eigenspace_tensorSum (h₁ : ⨆ n : ℕ, eigenspace E₁ (n : K)
   have hS : ∀ k, S k ≤ eigenspace (tensorSum E₁ E₂) (k : K) :=
     iSup_le_eigenspace (S₁ := S₁) (S₂ := S₂) (fun _ => le_rfl) fun _ => le_rfl
   have htop : ⨆ k, S k = ⊤ := eq_top_iff.mpr (by
-    rw [← Cohomology.tmulSpan_top K V W]; exact tmulSpan_le_iSup (S₁ := S₁) (S₂ := S₂) h₁.ge h₂.ge)
+    rw [← VertexAlgebraTools.tmulSpan_top K V W]; exact tmulSpan_le_iSup (S₁ := S₁) (S₂ := S₂) h₁.ge h₂.ge)
   have h : eigenspace (tensorSum E₁ E₂) (n : K) = S n :=
     eigenspace_eq_of_iSup (μ := fun k : ℕ => (k : K)) Nat.cast_injective hS htop n
   have h3 : ∀ x : ℕ × ℕ, FiniteDimensional K (tmulSpan (S₁ x.1) (S₂ x.2)) := fun x => by
@@ -84,11 +82,11 @@ end Finite
 section Graded
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {A : Type*}
-  [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)} {E : Module.End K A}
+  [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)} {E : Module.End K A}
 
 /-- **A grading from an energy operator** with finite dimensional eigenspaces. The currents have the energy two, and
 their diagonal zero modes are diagonalizable with integral eigenvalues. -/
-def gradedOfEnergy (hE : IsEnergy E) (hf : ∀ n : ℕ, FiniteDimensional K (eigenspace E (n : K))) (X : Currents κ A)
+def gradedOfEnergy (hE : IsEnergy E) (hf : ∀ n : ℕ, FiniteDimensional K (eigenspace E (n : K))) (X : AffineCurrents κ A)
     (hX : ∀ a, E (X.X a) = (2 : K) • X.X a) (hwt : ⨆ l, wtSpace X l = ⊤) : Graded X where
   gr n := eigenspace E (n : K)
   fin := hf
@@ -110,36 +108,36 @@ section Weights
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {A B : Type*}
   [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] [AddCommGroup B] [Module K B] [VertexSuperAlgebra K B]
-  {κ : Form (gl K p)} {X : Currents κ A} (h : ⨆ l, wtSpace X l = ⊤)
+  {κ : InvariantForm (gl K p)} {X : AffineCurrents κ A} (h : ⨆ l, wtSpace X l = ⊤)
 include h
 
 /-- If the weight vectors of the currents `X` span the first factor, then those of the currents `X ⊗ 1` span the tensor
 product. -/
-theorem iSup_wtSpace_inl : ⨆ l, wtSpace (X.map (CosetInvariants.tensorInlHom (𝕜 := K) (W := B))) l = ⊤ := by
+theorem iSup_wtSpace_inl : ⨆ l, wtSpace (X.map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := B))) l = ⊤ := by
   refine eq_top_iff.mpr ?_
-  rw [← Cohomology.tmulSpan_top K A B]
+  rw [← VertexAlgebraTools.tmulSpan_top K A B]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨v, -, w, -, rfl⟩
-  have h1 : (⨆ l, wtSpace X l) ≤ (⨆ l, wtSpace (X.map (CosetInvariants.tensorInlHom (𝕜 := K) (W := B))) l).comap
+  have h1 : (⨆ l, wtSpace X l) ≤ (⨆ l, wtSpace (X.map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := B))) l).comap
       ((TensorProduct.mk K A B).flip w) := iSup_le fun l v hv => Submodule.mem_iSup_of_mem l ((mem_wtSpace _).mpr
-    fun i => (CosetInvariants.tensor_prod_vac_right_tmul 0 (X.X (i, i)) v w).trans (by
+    fun i => (VertexAlgebraTools.tensor_prod_vac_right_tmul 0 (X.X (i, i)) v w).trans (by
       rw [show prod (𝕜 := K) 0 (X.X (i, i)) v = _ from (mem_wtSpace X).mp hv i, ← TensorProduct.smul_tmul']; rfl))
   rw [h] at h1
   exact h1 trivial
 
 /-- If the weight vectors of the currents `X` span the second factor, then those of the currents `1 ⊗ X` span the tensor
 product. -/
-theorem iSup_wtSpace_inr : ⨆ l, wtSpace (X.map (CosetInvariants.tensorInrHom (𝕜 := K) (V := B))) l = ⊤ := by
+theorem iSup_wtSpace_inr : ⨆ l, wtSpace (X.map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := B))) l = ⊤ := by
   refine eq_top_iff.mpr ?_
-  rw [← Cohomology.tmulSpan_top K B A]
+  rw [← VertexAlgebraTools.tmulSpan_top K B A]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨w, -, v, -, rfl⟩
   have hp : ∀ i, proj (𝕜 := K) Parity.even (X.X (i, i)) = X.X (i, i) := fun i => by
     have h := X.par (i, i)
     rwa [show (gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
-  have h1 : (⨆ l, wtSpace X l) ≤ (⨆ l, wtSpace (X.map (CosetInvariants.tensorInrHom (𝕜 := K) (V := B))) l).comap
+  have h1 : (⨆ l, wtSpace X l) ≤ (⨆ l, wtSpace (X.map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := B))) l).comap
       (TensorProduct.mk K B A w) := iSup_le fun l v hv => Submodule.mem_iSup_of_mem l ((mem_wtSpace _).mpr
-    fun i => (CosetInvariants.tensor_prod_vac_left_even_tmul 0 (hp i) w v).trans (by
+    fun i => (VertexAlgebraTools.tensor_prod_vac_left_even_tmul 0 (hp i) w v).trans (by
       rw [show prod (𝕜 := K) 0 (X.X (i, i)) v = _ from (mem_wtSpace X).mp hv i, TensorProduct.tmul_smul]; rfl))
   rw [h] at h1
   exact h1 trivial
@@ -207,7 +205,7 @@ theorem finite_twoEnergy (n : ℕ) :
 
 /-- **The action of the total currents of the first factor** on the tensor product of two matter algebras with letters
 is graded, if the two representations have finite bases. -/
-def gradedInl : Graded ((matterExtCurrents Ψ ρ).map (CosetInvariants.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₂))) :=
+def gradedInl : Graded ((matterExtCurrents Ψ ρ).map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₂))) :=
   gradedOfEnergy ((isEnergy_matterExtEnergy Ψ ρ).tensor (isEnergy_matterExtEnergy Ψ ρ₂)) (finite_twoEnergy Ψ ρ ρ₂) _
     (fun x => by
       change tensorSum _ _ ((matterExtCurrents Ψ ρ).X x ⊗ₜ vac (𝕜 := K)) =
@@ -217,7 +215,7 @@ def gradedInl : Graded ((matterExtCurrents Ψ ρ).map (CosetInvariants.tensorInl
 
 /-- **The action of the total currents of the second factor** on the tensor product of two matter algebras with letters
 is graded, with the same weight spaces, if the two representations have finite bases. -/
-def gradedInr : Graded ((matterExtCurrents Ψ ρ₂).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := MatterExt Ψ ρ))) :=
+def gradedInr : Graded ((matterExtCurrents Ψ ρ₂).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := MatterExt Ψ ρ))) :=
   gradedOfEnergy ((isEnergy_matterExtEnergy Ψ ρ).tensor (isEnergy_matterExtEnergy Ψ ρ₂)) (finite_twoEnergy Ψ ρ ρ₂) _
     (fun x => by
       change tensorSum _ _ (vac (𝕜 := K) ⊗ₜ (matterExtCurrents Ψ ρ₂).X x) =

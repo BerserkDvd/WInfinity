@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.MiuraWeyl
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
-import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
-import W1Infinity.BRST.SpectralFlow.Reduction.FlowRanks
 import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
 import Mathlib.Tactic.Abel
 
@@ -43,9 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants
-open Cohomology (signTwist tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 namespace Hook
@@ -170,7 +166,7 @@ private theorem splitExt_flowPart (v : ExtExt q Ψ ρ) : splitExt Ψ h (flowPart
       · exact h4
       all_goals exact absurd rfl ha
     simp only [hF, h1, h2, character_pos, Sum.elim_inr, LinearMap.smul_apply, LinearMap.sub_apply,
-      Cohomology.prod_inr_tmul h3, Voa.prod_gen, TensorProduct.tmul_smul, TensorProduct.tmul_sub]
+      VertexAlgebraTools.prod_inr_tmul h3, Voa.prod_gen, TensorProduct.tmul_smul, TensorProduct.tmul_sub]
   rw [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.sum_apply, Finset.sum_congr rfl fun a _ => e3 a,
     Finset.sum_congr rfl fun a _ => e4 a, ← TensorProduct.sum_tmul, ← TensorProduct.tmul_sum]
   simp only [tensorDiff, flowPart, LinearMap.add_apply, TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.sum_apply,
@@ -200,7 +196,7 @@ theorem splitNeg_mem_closedFlow {v : NegExt q Ψ ρ} (hv : v ∈ closedFlow q g 
   obtain ⟨hw, hc⟩ := (mem_closedFlow_iff_extFlowQ q g Ψ ρ).mp hv
   obtain ⟨N, hN₀, hN₁⟩ := exists_ghostNumber q₁ Ψ ρ₁ fun v =>
     extFlowQ_mem_degSpan q₁ g₁ Ψ ρ₁ (negToExtExt_mem_degSpan q₁ Ψ ρ₁ v)
-  refine Cohomology.tmulSpan_mono (fun x hx => (mem_closedFlow_iff_extFlowQ q₁ g₁ Ψ ρ₁).mpr hx)
+  refine VertexAlgebraTools.tmulSpan_mono (fun x hx => (mem_closedFlow_iff_extFlowQ q₁ g₁ Ψ ρ₁).mpr hx)
     (fun x hx => (mem_closedFlow_iff_extFlowQ q₂ g₂ Ψ ρ₂).mpr hx)
     (mem_tmulSpan_of_tensorDiff_eq_zero (d₂ := extFlowQ q₂ g₂ Ψ ρ₂) (negToExtExt_injective q₁ Ψ ρ₁)
       (negToExtExt_injective q₂ Ψ ρ₂) hN₀ hN₁ (splitNeg_mem_weyl Ψ h hw) ?_)

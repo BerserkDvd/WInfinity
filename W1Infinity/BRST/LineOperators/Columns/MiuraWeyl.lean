@@ -2,10 +2,9 @@ module
 
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplitDifferential
 
-import W1Infinity.BRST.Cohomology.CoefficientsMap
-import W1Infinity.BRST.LineOperators.Spaces.HomTensor
+import VertexAlgebraTools.BRST.Functoriality
+import VertexAlgebraTools.MultiplicitySpaces.HomTensor
 import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
-import W1Infinity.BRST.TensorFamilies
 
 /-!
 # The projection to two groups of columns for the closed vectors of a Weyl module
@@ -36,30 +35,12 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants
-open Cohomology (signTwist tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Closed vectors in a tensor product -/
 
 section Tensor
-
-/-- The partial evaluation in the second factor and the tensor product of two linear maps. -/
-private theorem evalSnd_map {K V W V' W' : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
-    [AddCommGroup V'] [Module K V'] [AddCommGroup W'] [Module K W'] (f : V →ₗ[K] V') (g : W →ₗ[K] W')
-    (η : W' →ₗ[K] K) (t : V ⊗[K] W) : evalSnd η (TensorProduct.map f g t) = f (evalSnd (η ∘ₗ g) t) := by
-  induction t using TensorProduct.inductionOn with
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul v w => rw [TensorProduct.map_tmul, evalSnd_tmul, evalSnd_tmul, map_smul]; rfl
-
-/-- The partial evaluation in the first factor and the tensor product of two linear maps. -/
-private theorem evalFst_map {K V W V' W' : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
-    [AddCommGroup V'] [Module K V'] [AddCommGroup W'] [Module K W'] (f : V →ₗ[K] V') (g : W →ₗ[K] W')
-    (ξ : V' →ₗ[K] K) (t : V ⊗[K] W) : evalFst ξ (TensorProduct.map f g t) = g (evalFst (ξ ∘ₗ f) t) := by
-  induction t using TensorProduct.inductionOn with
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul v w => rw [TensorProduct.map_tmul, evalFst_tmul, evalFst_tmul, map_smul]; rfl
 
 variable {K V₁ V₂ E₁ E₂ : Type*} [Field K] [Algebra ℚ K] [AddCommGroup V₁] [Module K V₁] [VertexSuperAlgebra K V₁]
   [AddCommGroup V₂] [Module K V₂] [VertexSuperAlgebra K V₂] [AddCommGroup E₁] [Module K E₁] [VertexSuperAlgebra K E₁]
@@ -101,14 +82,14 @@ theorem mem_tmulSpan_of_tensorDiff_eq_zero {ι₁ : VertexAlgHom K V₁ E₁} {�
     rw [← signTwist_self (K := K) .odd v, h₁ hvw, signTwist_self]
   obtain ⟨g₂, hg₂⟩ := ι₂.toLinearMap.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr h₂)
   obtain ⟨g₁, hg₁⟩ := P.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr hPi)
-  rw [Cohomology.tmulSpan_eq_range]
+  rw [VertexAlgebraTools.tmulSpan_eq_range]
   exact exists_mapIncl_eq (S := W₁ ⊓ LinearMap.ker A) (T := W₂ ⊓ LinearMap.ker B) (t := t)
     (fun η => ⟨evalSnd_mem η ht, by
-      have h := evalSnd_map A ι₂.toLinearMap (η ∘ₗ g₂) t
+      have h := evalSnd_map (η ∘ₗ g₂) A ι₂.toLinearMap t
       rw [e2, map_zero, LinearMap.comp_assoc, hg₂, LinearMap.comp_id] at h
       exact h.symm⟩)
     fun ξ => ⟨evalFst_mem ξ ht, by
-      have h := evalFst_map P B (ξ ∘ₗ g₁) t
+      have h := evalFst_map (ξ ∘ₗ g₁) P B t
       rw [e3, map_zero, LinearMap.comp_assoc, hg₁, LinearMap.comp_id] at h
       exact h.symm⟩
 
@@ -159,14 +140,15 @@ theorem splitNeg_mem_weyl {v : NegExt q Ψ ρ} (hv : v ∈ weyl (negRep q Ψ ρ)
     -- the modes of the images of the hatted currents preserve the tensor product of the Weyl modules
     obtain ⟨a | a, rfl⟩ := S.rows.surjective r <;> obtain ⟨b | b, rfl⟩ := S.rows.surjective s
     · rw [splitNeg_neg_inl]
-      exact Cohomology.inl_mem_stab (fun m v hv => prod_mem_weyl _ _ m hv) m _ hv
+      exact VertexAlgebraTools.inl_mem_stab (fun m v hv => prod_mem_weyl _ _ m hv) m _ hv
     · have h1 := (S.exists_inl_iff _).mp ⟨a, rfl⟩
       have h2 := (S.exists_inr_iff _).mp ⟨b, rfl⟩
       rw [splitNeg_neg_eq_zero Ψ h fun h3 => absurd (h3.mp h1) (not_le.mpr h2), map_zero, LinearMap.zero_apply]
       exact zero_mem _
     · exact absurd (S.deg_inr_inl a b) (not_lt.mpr hx)
     · rw [splitNeg_neg_inr]
-      refine Cohomology.inr_mem_stab (p := rowParity p₂ a + rowParity p₂ b) ?_ (fun r v hv => proj_mem_weyl _ r hv)
+      refine VertexAlgebraTools.inr_mem_stab (p := rowParity p₂ a + rowParity p₂ b) ?_
+        (fun r v hv => proj_mem_weyl _ r hv)
         (fun m v hv => prod_mem_weyl _ _ m hv) m _ hv
       rw [← VertexAlgHom.map_proj, neg_homog]
 
@@ -191,7 +173,7 @@ theorem splitNeg_mem_closedWeyl {v : NegExt q Ψ ρ} (hv : v ∈ closedWeyl q Ψ
   let X := (hookExactnessLetters q₁ Ψ ρ₁).extend
   obtain ⟨N, hN₀, hN₁⟩ := exists_ghostNumber q₁ Ψ ρ₁ fun v =>
     X.der.mem_degSpan X.degree X.degree_Q (negToExtExt_mem_degSpan q₁ Ψ ρ₁ v)
-  refine Cohomology.tmulSpan_mono (fun x hx => (mem_closedWeyl_iff_extExtDiff q₁ Ψ ρ₁).mpr hx)
+  refine VertexAlgebraTools.tmulSpan_mono (fun x hx => (mem_closedWeyl_iff_extExtDiff q₁ Ψ ρ₁).mpr hx)
     (fun x hx => (mem_closedWeyl_iff_extExtDiff q₂ Ψ ρ₂).mpr hx)
     (mem_tmulSpan_of_tensorDiff_eq_zero (d₂ := extExtDiff q₂ Ψ ρ₂) (negToExtExt_injective q₁ Ψ ρ₁)
       (negToExtExt_injective q₂ Ψ ρ₂) hN₀ hN₁ (splitNeg_mem_weyl Ψ h hw) ?_)

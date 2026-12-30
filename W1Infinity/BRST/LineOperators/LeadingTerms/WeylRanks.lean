@@ -1,9 +1,6 @@
 module
 
-public import W1Infinity.BRST.Weyl.LettersVanishing
 public import W1Infinity.BRST.LineOperators.Spaces.HookExactness
-
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Exactness with ranks for Weyl modules
@@ -30,9 +27,9 @@ and its component of the degree `e - 1` have the same image under `Q`, and all t
 
 noncomputable section
 
-namespace W1Infinity.BRST.LinearOPE
+namespace VertexAlgebraTools.LinearOPE
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra
+open W1Infinity W1Infinity.BRST VertexSuperAlgebra
 
 /-! ### Operators that do not raise the rank -/
 
@@ -141,7 +138,7 @@ theorem ExactnessData.Letters.exists_weyl_apply_eq_rankLT {X : ExactnessData D Q
   have hg : ModeAlg.IsDegree K (D.extend ρ) fun x _ => ((Sum.elim X.g (fun _ => 0) x : ℤ) : K) := L.extend.degree
   have h2 : weyl ρ ⊓ rankLT (D.extend ρ) (Sum.elim X.r L.r') k ≤ ⨆ e : ℤ,
       (weyl ρ ⊓ rankLT (D.extend ρ) (Sum.elim X.r L.r') k) ⊓ degSpan (D.extend ρ) (Sum.elim X.g fun _ => 0) e := by
-    refine Cohomology.le_iSup_inf (D := fun _ : Unit => degOp (δ := fun a _ => Sum.elim X.g (fun _ => 0) a) hg)
+    refine VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => degOp (δ := fun a _ => Sum.elim X.g (fun _ => 0) a) hg)
       (μ := fun (e : ℤ) _ => (e : K)) (fun _ _ h => Int.cast_injective (congrFun h ()))
       (fun e x hx _ => (mem_degSpan_iff hg).mp hx) ?_ fun _ x hx => ⟨?_, ?_⟩
     · rw [eq_top_iff, ← Voa.span_word (D.extend ρ), Submodule.span_le]
@@ -163,4 +160,4 @@ theorem ExactnessData.Letters.exists_weyl_apply_eq_rankLT {X : ExactnessData D Q
     ((h2.trans (iSup_le fun e => le_iSup_of_le (e + 1) (by rw [add_sub_cancel_right]))) hu₂) (i := e) (e₂ ▸ hve)
   exact ⟨u₃, hu₃.1.1, hu₃.1.2, hu₃.2, e₃.trans e₂⟩
 
-end W1Infinity.BRST.LinearOPE
+end VertexAlgebraTools.LinearOPE

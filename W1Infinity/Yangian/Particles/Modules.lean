@@ -5,7 +5,6 @@ public import W1Infinity.Yangian.Particles.CurrentActions
 
 import W1Infinity.Yangian.EnergyModes
 import W1Infinity.Yangian.M2Action
-import W1Infinity.Yangian.ModuleCurrents
 
 /-!
 # Modules of `W_{1+∞}` as actions with creation operators
@@ -20,8 +19,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open Shifted
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions Shifted
+open W1Inf
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

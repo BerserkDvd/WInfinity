@@ -17,8 +17,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -26,13 +25,13 @@ namespace W1Inf
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-- The vertex algebra of rank zero: the ground ring. -/
-abbrev Trivial (R : Type*) [CommRing R] : Type _ := MultiHeisenbergVOA R 0 (0 : R)
+abbrev Trivial (R : Type*) [CommRing R] : Type _ := FreeBosons R 0 (0 : R)
 
 /-- The vacuum of the vertex algebra of rank zero is linearly independent. -/
 private theorem smul_vac_trivial_eq_zero {κ c : R}
-    (h : c • vac (𝕜 := R) (V := MultiHeisenbergVOA R 0 κ) = 0) : c = 0 := by
-  have h1 := congrArg MultiHeisenbergVOA.counit h
-  rwa [map_smul, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac, smul_eq_mul, mul_one,
+    (h : c • vac (𝕜 := R) (V := FreeBosons R 0 κ) = 0) : c = 0 := by
+  have h1 := congrArg FreeBosons.counit h
+  rwa [map_smul, FreeBosons.vac_eq, FreeBosons.counit_vac, smul_eq_mul, mul_one,
     map_zero] at h1
 
 /-- A normal ordered word in fields that are all zero is the vacuum, if the word is empty, and zero otherwise. -/

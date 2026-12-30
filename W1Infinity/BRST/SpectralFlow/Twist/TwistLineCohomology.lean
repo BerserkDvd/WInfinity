@@ -1,8 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistIntegrable
-public import W1Infinity.BRST.Cohomology.SquareZero
-public import W1Infinity.BRST.SpectralFlow.Modules.GaugeModuleIntegrable
+public import VertexAlgebraTools.MultiplicitySpaces.SquareZeroRealization
 
 /-!
 # The BRST step for the modules with the twist
@@ -39,9 +38,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule SquareZero isRealization_squareZero integrableSquareZero)
-open Cohomology.GlSuper (glInverse two_mul_ne)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glInverse two_mul_ne)
 
 /-- **The translation operator on a module over the reduction**: `[ω₍₀₎, a₍ₙ₎] = -n a₍ₙ₋₁₎` for the conformal vector `ω`
 of the reduction. -/

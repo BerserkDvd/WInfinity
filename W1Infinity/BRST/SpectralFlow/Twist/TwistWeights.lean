@@ -1,11 +1,9 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistEnergy
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowWeights
 
 import W1Infinity.BRST.LineOperators.LineFamily
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -49,7 +47,7 @@ universe u
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 /-- **A combination of modes extends along a tower to the same combination.** Let `D` be an operator on `X` with the
 relations `[D, e_d] = c_d e_d` of `towerOp`, and let `D = r₁ a₍ₘ₎ + r₂ b₍ₖ₎ + r` on `X`. Then the extension of `D`
@@ -77,7 +75,7 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 section Constant
 
@@ -361,7 +359,7 @@ theorem modeL_zero_twistLineWeight [Finite J'] {w : ℤ} {Φ : twistLine q hq Ψ
       (innerCurrents p q Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1)) := by
     have e : ∀ x, representative p q Ψ ((reductionCurrents p q Ψ).X x) = (innerCurrents p q Ψ).X x :=
       representative_reductionCurr p q Ψ
-    simp only [Cohomology.Currents.Ω, map_sum, map_smul, VertexAlgHom.map_prod, e]
+    simp only [AffineCurrents.Ω, map_sum, map_smul, VertexAlgHom.map_prod, e]
   have hT : (cosetClass p q Ψ (φ (stress 1 (-Ψ) (hookLevel p n Ψ)))).1 =
       reductionStress p q h0 - (reductionCurrents p q Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1)) := by
     refine representative_injective p q Ψ ?_

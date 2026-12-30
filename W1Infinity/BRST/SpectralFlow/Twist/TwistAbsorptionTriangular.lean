@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorption
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -37,7 +36,8 @@ With the statement of `TwistAbsorptionLeading` these three statements give the b
    finitely many vectors `b j`, since they are linearly independent in a finite dimensional space
    (`finite_setOf_eigenvalues_eq`). So the number of the vectors `b j'` of the joint eigenspace of `b j` with
    `r j' < r j` is a natural number, it is smaller for `b j'` than for `b j`, and against this degree the vectors
-   `u i⁻¹ w i` are unitriangular (`Twisting.linearIndependent_of_unitriangular`, `Twisting.mem_span_of_unitriangular`).
+   `u i⁻¹ w i` are unitriangular (`VertexAlgebraTools.linearIndependent_of_sub_mem`,
+   `ModeLocalization.mem_span_of_unitriangular`).
 2. `finite_absorptionEigen`. Twice the degree `dualTargetDeg` minus the charge is a positive weight of the letters
    (`absorptionWeight`, `absorptionWeight_energy`): the letters `t₍₋ᵢ₎`, `x₍₋w₋₁₎`, `y₍₋ᵢ₎` get `2i`, `2w + 1`,
    `2i - 1`. On the component `tensorCoord j z` of a joint eigenvector `z` with the eigenvalues `x`, `y` this weight is
@@ -49,9 +49,10 @@ With the statement of `TwistAbsorptionLeading` these three statements give the b
    plus `∑_j (K_j + 1)(α - m_j)` (`negEnergy_towerDiv_eigen`, from `towerOp_towerDiv`), and `Θ` transforms `E_T` into
    `E + c₀'` (`absorptionMap_energy`). On `V` the sum of the zero modes `Ê_aa₍₀₎` of the diagonal currents is the
    charge plus the constants of the flow (`sum_act_zero_diag`), and its commutator with an inverted letter `e_j` is
-   `-e_j` (`sum_adOp_towerE_act_zero`). So by the Ore formula with two terms (`act_towerDiv_of_ad_ad`) and
-   `e^{-(K+1+δ_j)} e_j = e^{-(K+1)}` it multiplies `e^{-(K+1)} w` by the charge of `w` plus the constants, minus
-   `∑_j (K_j + 1)` (`sum_act_zero_towerDiv`). `Θ` transforms the zero modes into `lineOp` (`absorptionMap_act_zero`).
+   `-e_j` (`sum_adOp_towerE_act_zero`). So by the Ore formula with two terms
+   (`ModeLocalization.twistTower_act_towerDiv_of_adOp`) and `e^{-(K+1+δ_j)} e_j = e^{-(K+1)}` it multiplies
+   `e^{-(K+1)} w` by the charge of `w` plus the constants, minus `∑_j (K_j + 1)` (`sum_act_zero_towerDiv`). `Θ`
+   transforms the zero modes into `lineOp` (`absorptionMap_act_zero`).
 -/
 
 @[expose] public section
@@ -62,7 +63,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Unitriangular families of joint eigenvectors -/
@@ -192,7 +193,7 @@ theorem linearIndependent_of_leading {T ι M : Type*} [AddCommMonoid T] [Module 
       simp only [w', he, smul_add, smul_smul, inv_mul_cancel₀ (hu _), one_smul, add_sub_cancel_left]
     rw [e]
     exact Submodule.smul_mem _ _ (Submodule.span_mono (Set.image_mono fun j' hj' => hdeg j j' hj') hs)
-  have hli' := Twisting.linearIndependent_of_unitriangular deg hb hw'b
+  have hli' := VertexAlgebraTools.linearIndependent_of_sub_mem deg hb hw'b
   have hww : ∀ i, w i = u i • w' (σ i) := fun i => by
     simp only [w', σ.symm_apply_apply, smul_smul, mul_inv_cancel₀ (hu i), one_smul]
   refine ⟨?_, le_antisymm ?_ ?_⟩
@@ -208,7 +209,7 @@ theorem linearIndependent_of_leading {T ι M : Type*} [AddCommMonoid T] [Module 
       (Submodule.span_mono (Set.image_subset_range _ _) hs)
   · rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    refine Submodule.span_le.mpr ?_ (Twisting.mem_span_of_unitriangular deg hw'b j)
+    refine Submodule.span_le.mpr ?_ (ModeLocalization.mem_span_of_unitriangular deg hw'b j)
     rintro _ ⟨j', -, rfl⟩
     exact Submodule.smul_mem (Submodule.span K (Set.range w)) _
       (Submodule.subset_span (Set.mem_range_self (σ.symm j')))
@@ -295,15 +296,6 @@ end Weight
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n}
 
-omit [Algebra ℚ K] [Fintype I] [DecidableEq I] in
-/-- A tensor of `(J →₀ K) ⊗ F` is determined by its components. -/
-private theorem eq_of_tensorCoord {F : Type*} [AddCommGroup F] [Module K F] {z z' : (J →₀ K) ⊗[K] F}
-    (h : ∀ i, tensorCoord i z = tensorCoord i z') : z = z' := by
-  classical
-  refine (TensorProduct.finsuppScalarLeft K F J).injective (Finsupp.ext fun i => ?_)
-  rw [TensorProduct.finsuppScalarLeft_apply, TensorProduct.finsuppScalarLeft_apply]
-  exact h i
-
 section Eigen
 
 variable (g : Fin n → ℕ) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -386,19 +378,19 @@ with the eigenvalue `d`: the eigenvalue is `d + ∑_j k_j P_j`, where `P_j = α 
 letter `e_j`. -/
 theorem negEnergy_towerDiv_eigen (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) {w : NegExt q Ψ ρ} {d : K}
     (hw : flowLineEnergy q g Ψ ρ w = d • w) :
-    negEnergy hq Ψ g ρ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w) =
+    negEnergy hq Ψ g ρ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w) =
       (d - ∑ j, (k j : K) * -((((negTwistData (p := p) q Ψ g).get j).P : ℤ) : K)) •
-        Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w := by
-  have hE := Twisting.towerOp_towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (flowLineEnergy q g Ψ ρ)
+        ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w := by
+  have hE := ModeLocalization.towerOp_towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (flowLineEnergy q g Ψ ρ)
     (fun D => -(D.P : K)) (fun _ hD => flowLineEnergy_mul_negTwistDatum g Ψ ρ hq hD) k w
-  change negEnergy hq Ψ g ρ (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w) =
-    Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (flowLineEnergy q g Ψ ρ w) -
+  change negEnergy hq Ψ g ρ (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w) =
+    ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (flowLineEnergy q g Ψ ρ w) -
       (∑ j, (k j : K) * -((((negTwistData (p := p) q Ψ g).get j).P : ℤ) : K)) •
-        Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w at hE
-  have h3 : Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (flowLineEnergy q g Ψ ρ w) =
-      d • Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w := by
+        ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w at hE
+  have h3 : ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k (flowLineEnergy q g Ψ ρ w) =
+      d • ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) k w := by
     rw [hw]
-    exact Twisting.towerDiv_smul (negTwistData q Ψ g) (negBundled q g Ψ ρ) k d w
+    exact ModeLocalization.towerDiv_smul (negTwistData q Ψ g) (negBundled q g Ψ ρ) k d w
   rw [hE, h3, sub_smul]
 
 /-- **The sum of the zero modes of the diagonal currents on `V`**: `∑_a Ê_aa₍₀₎` acts as the charge `chargeExt` plus
@@ -417,14 +409,14 @@ include hq in
 /-- **The commutator of an inverted letter with the sum of the zero modes of the diagonal currents** is `-e_j`:
 `[e_j, ∑_a Ê_aa₍₀₎] = -e_j` on `V`, since `[e_j, Ê_ab₍₀₎] = -δ_{b u_j} Ê_{a,r₀}₍P_j₎` and `e_j = Ê_{u_j,r₀}₍P_j₎`. -/
 theorem sum_adOp_towerE_act_zero (j : Fin (negTwistData (p := p) q Ψ g).length) (v : (negBundled q g Ψ ρ).carrier) :
-    ∑ a : I, Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
+    ∑ a : I, ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
         ((negBundled q g Ψ ρ).mod.act 0 (innerCurr p q Ψ (a, a))) v =
-      -Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j v := by
+      -ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j v := by
   simp only [adOp_towerE_act_zero hq, LinearMap.neg_apply, Finset.sum_neg_distrib]
   congr 1
   rw [Finset.sum_eq_single (twistPair hq Ψ (negCast hq Ψ g j)).1.1 (fun a _ ha => by
     rw [ite_eq_right ha, map_zero, LinearMap.zero_apply]) (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl,
-    Twisting.towerE]
+    ModeLocalization.towerE]
   congr 2
   rw [negTwistData_get hq Ψ g j]
   rfl
@@ -433,16 +425,10 @@ include hq in
 /-- **A denominator with a raised exponent absorbs the inverted letter**: `e^{-(k+1+δ_j)}(e_j v) = e^{-(k+1)} v`. -/
 theorem towerDiv_succ_add_single_towerE (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ)
     (j : Fin (negTwistData (p := p) q Ψ g).length) (v : (negBundled q g Ψ ρ).carrier) :
-    Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1 + Pi.single j 1)
-        (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j v) =
-      Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) v := by
-  have h := towerDiv_towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) (commute_towerE_negTwistData hq Ψ g ρ)
-    (k + Pi.single j 1) j v
-  rw [ite_eq_right (by simp)] at h
-  rw [show k + 1 + Pi.single j 1 = (k + Pi.single j 1) + 1 by abel, h]
-  congr 2
-  funext i
-  simp
+    ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1 + Pi.single j 1)
+        (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j v) =
+      ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) v :=
+  ModeLocalization.towerDiv_add_single_towerE _ _ (commute_towerE_negTwistData hq Ψ g ρ) (k + 1) j v
 
 include hq in
 /-- **The charge of `T(V)` on the vectors `e^{-(k+1)} w`** for an eigenvector `w` of the charge `chargeExt` with the
@@ -450,30 +436,31 @@ eigenvalue `d`: the sum of the zero modes of the diagonal currents multiplies `e
 constants of the flow, minus `∑_j (k_j + 1)`. -/
 theorem sum_act_zero_towerDiv (k : Fin (negTwistData (p := p) q Ψ g).length → ℕ) {w : NegExt q Ψ ρ} {d : K}
     (hw : chargeExt q Ψ ρ w = d • w) :
-    ∑ a : I, (Twisting.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act 0 (innerCurr p q Ψ (a, a))
-        (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w) =
+    ∑ a : I, (ModeLocalization.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act 0 (innerCurr p q Ψ (a, a))
+        (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w) =
       (d + ∑ a : I, flowConst K p q g (a, a) - ∑ j, (((k + 1) j : ℕ) : K)) •
-        Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w := by
-  have hcomm := commute_towerE_negTwistData hq Ψ g ρ
+        ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w := by
   -- the Ore formula with two terms, for every diagonal current
-  simp only [act_towerDiv_of_ad_ad _ _ hcomm 0 _ (adOp_adOp_act_zero hq Ψ g ρ _) (k + 1) w]
+  simp only [ModeLocalization.twistTower_act_towerDiv_of_adOp _ _ 0 _ (adOp_adOp_act_zero hq Ψ g ρ _) (k + 1) w]
   rw [Finset.sum_add_distrib, Finset.sum_comm]
   -- the terms without commutators: the charge and the constants of the flow
-  have h1 : ∑ a : I, Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1)
+  have h1 : ∑ a : I, ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1)
       ((negBundled q g Ψ ρ).mod.act 0 (innerCurr p q Ψ (a, a)) w) =
       (d + ∑ a : I, flowConst K p q g (a, a)) •
-        Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w := by
-    simp only [← Twisting.towerDivLin_apply]
+        ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w := by
+    simp only [← ModeLocalization.towerDivLin_apply]
     rw [← map_sum, sum_act_zero_diag, hw, ← add_smul]
     exact map_smul _ _ _
   -- the commutator terms: `-e_j`, absorbed by the denominator
-  have h2 : ∀ j, ∑ a : I, (((k + 1) j : ℕ) : K) • Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
-      (k + 1 + Pi.single j 1) (Twisting.adOp (Twisting.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
+  have h2 : ∀ j, ∑ a : I, (((k + 1) j : ℕ) : K) • ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+      (k + 1 + Pi.single j 1)
+        (ModeLocalization.adOp (ModeLocalization.towerE (negTwistData q Ψ g) (negBundled q g Ψ ρ) j)
         ((negBundled q g Ψ ρ).mod.act 0 (innerCurr p q Ψ (a, a))) w) =
-      -((((k + 1) j : ℕ) : K) • Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w) := fun j => by
+      -((((k + 1) j : ℕ) : K) • ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) w) :=
+        fun j => by
     rw [← Finset.smul_sum, ← smul_neg, ← towerDiv_succ_add_single_towerE hq Ψ g ρ k j w]
     congr 1
-    simp only [← Twisting.towerDivLin_apply]
+    simp only [← ModeLocalization.towerDivLin_apply]
     rw [← map_neg, ← map_sum, sum_adOp_towerE_act_zero hq Ψ g ρ j w]
   rw [h1, Finset.sum_congr rfl fun j _ => h2 j, Finset.sum_neg_distrib, ← Finset.sum_smul, ← sub_eq_add_neg,
     ← sub_smul]
@@ -495,24 +482,24 @@ theorem absorptionMap_towerDiv_eigen (hb : IsBlockOrder (I := I) J q g₀) (hg :
     (hy₁ : ∃ d : K, flowLineEnergy q g Ψ ρ y = d • y) (hy₂ : ∃ d : K, chargeExt q Ψ ρ y = d • y) :
     ∃ x z : K,
       modeEnergy n p (dualTargetDeg I n) (flowBlockWeight g ρ) (absorptionMap hq Ψ g ρ lt g₀ hg₀
-        (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
+        (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
           x • absorptionMap hq Ψ g ρ lt g₀ hg₀
-            (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y)) ∧
+            (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y)) ∧
       lineCharge n (innerRep ρ) (absorptionMap hq Ψ g ρ lt g₀ hg₀
-        (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
+        (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
           z • absorptionMap hq Ψ g ρ lt g₀ hg₀
-            (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y)) := by
+            (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y)) := by
   obtain ⟨⟨d₁, h₁⟩, ⟨d₂, h₂⟩⟩ := exists_eigen_negWordOp Ψ g ρ a hy₁ hy₂
   -- the energy: `Θ` transforms `E_T` into the energy of `ρ ⊗ F` plus a constant
   have hE := absorptionMap_energy hq Ψ g ρ lt g₀ hg₀ hb hg
-    (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))
+    (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))
   rw [negEnergy_towerDiv_eigen hq Ψ g ρ (k + 1) h₁, map_smul] at hE
   -- the charge: `Θ` transforms the zero modes of the currents into `lineOp`
   have hC : lineCharge n (innerRep ρ) (absorptionMap hq Ψ g ρ lt g₀ hg₀
-      (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
+      (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) =
       absorptionMap hq Ψ g ρ lt g₀ hg₀ (∑ b : I,
-        (Twisting.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act 0 (innerCurr p q Ψ (b, b))
-          (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) := by
+        (ModeLocalization.twistTower (negTwistData q Ψ g) (negBundled q g Ψ ρ)).mod.act 0 (innerCurr p q Ψ (b, b))
+          (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ) (k + 1) (negWordOp q Ψ ρ a y))) := by
     rw [lineCharge, LinearMap.sum_apply, map_sum]
     exact Finset.sum_congr rfl fun b _ => (absorptionMap_act_zero hq Ψ g ρ lt g₀ hg₀ hb (b, b) _).symm
   rw [sum_act_zero_towerDiv hq Ψ g ρ k h₂, map_smul] at hC

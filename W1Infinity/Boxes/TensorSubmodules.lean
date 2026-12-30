@@ -1,13 +1,13 @@
 module
 
+public import VertexAlgebraTools.Algebra.TensorFamilies
 public import W1Infinity.Boxes.CyclicTensor
 
-import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import W1Infinity.Yangian.LevelTwo
 
 /-!
 # Submodules of a tensor product and functionals on the second factor
@@ -47,6 +47,8 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
+open VertexAlgebraTools GeneratingFunctions
+
 open VertexModule (IsIrreducible IsSubmodule)
 open scoped TensorProduct
 
@@ -57,7 +59,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Ty
   {ω ω' : ℕ → K} {v : M} {w : N}
 
 /-- The map `1 ⊗ φ : M ⊗ N → M`, `x ⊗ z ↦ φ(z)x`, for a linear functional `φ` on `N`. -/
-def applyRight (φ : N →ₗ[K] K) : M ⊗[K] N →ₗ[K] M := (TensorProduct.rid K M).toLinearMap ∘ₗ φ.lTensor M
+def applyRight (φ : N →ₗ[K] K) : M ⊗[K] N →ₗ[K] M := VertexAlgebraTools.evalSnd φ
 
 omit [Algebra ℚ K] in
 /-- The value of `1 ⊗ φ` on `x ⊗ z` is `φ(z)x`. -/
@@ -68,7 +70,7 @@ attribute [local instance] tensorModule
 /-! ### The second factors of the vectors of a submodule -/
 
 /-- A submodule is stable under the operator `t`. -/
-theorem _root_.W1Infinity.VertexModule.IsSubmodule.yangianT_mem {S : Submodule K M}
+theorem _root_.VertexAlgebraTools.VertexModule.IsSubmodule.yangianT_mem {S : Submodule K M}
     (hS : IsSubmodule K (W1Inf K ε₁ ε₂ ψ) S) {x : M} (hx : x ∈ S) : yangianT ε₁ ε₂ ψ M x ∈ S := by
   have _ : CharZero K := algebraRat.charZero K
   -- `ψ₃ = 6t + 2σ₃ψ L₀`

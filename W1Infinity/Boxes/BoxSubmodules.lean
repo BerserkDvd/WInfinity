@@ -2,7 +2,8 @@ module
 
 public import W1Infinity.Boxes.BoxModules
 
-import W1Infinity.Boxes.JointEigenbasis
+import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.SkewSystems
 
 /-!
@@ -42,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf Polynomial
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf Polynomial
 open VertexModule (IsSubmodule IsHom)
 
 universe u
@@ -73,10 +74,8 @@ theorem legsSpan_le_iff {c c' : Box} (hc : c ∉ (legs Λ).boxes) (hc' : c' ∉ 
 /-- To show that an operator preserves the span of a set of basis vectors, it is enough to consider these vectors. -/
 private theorem apply_mem_span {A : Module.End K (legsModule hε ψ Λ).carrier} {S : Set (SkewPartition (legs Λ))}
     (h : ∀ T ∈ S, A (legsBasis hε ψ Λ T) ∈ Submodule.span K (legsBasis hε ψ Λ '' S)) :
-    ∀ x ∈ Submodule.span K (legsBasis hε ψ Λ '' S), A x ∈ Submodule.span K (legsBasis hε ψ Λ '' S) := fun x hx =>
-  (Submodule.span_le (p := (Submodule.span K (legsBasis hε ψ Λ '' S)).comap A)).mpr (by
-    rintro _ ⟨T, hT, rfl⟩
-    exact h T hT) hx
+    ∀ x ∈ Submodule.span K (legsBasis hε ψ Λ '' S), A x ∈ Submodule.span K (legsBasis hε ψ Λ '' S) := fun _ hx =>
+  (Submodule.map_span_le A _ _).mpr (Set.forall_mem_image.mpr h) (Submodule.mem_map_of_mem hx)
 
 /-- **The submodule of a box.** Let `c` be a box with `σ₃ψ + h_c = 0`. The vectors `x_T` for which `T` contains `c`
 span a submodule: the operators `f_j` do not remove the box `c`, because the amplitude is zero. -/
@@ -103,7 +102,7 @@ theorem isSubmodule_legsSpan {c : Box} (hc : sigma₃ ε₁ ε₂ * ψ + boxWeig
     exact Submodule.smul_mem _ _ ((legsBasis_mem_legsSpan hε).mpr hT)
 
 /-- A submodule is stable under the operators `∑ⱼ qⱼ e_j` and `∑ⱼ qⱼ f_j`. -/
-theorem VertexModule.IsSubmodule.polyOp_mem {M : Type*} [AddCommGroup M] [Module K M]
+theorem _root_.VertexAlgebraTools.VertexModule.IsSubmodule.polyOp_mem {M : Type*} [AddCommGroup M] [Module K M]
     [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] {S : Submodule K M} (hS : IsSubmodule K (W1Inf K ε₁ ε₂ ψ) S) (q : K[X])
     {x : M} (hx : x ∈ S) :
     Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q x ∈ S ∧ Yangian.polyOp (yangianF ε₁ ε₂ ψ M) q x ∈ S := by

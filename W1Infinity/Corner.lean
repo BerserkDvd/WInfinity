@@ -28,8 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -91,8 +90,8 @@ section Exchange
 
 /-- Fock spaces of equal level are identified. -/
 def castFock {N : ℕ} {κ κ' : R} (h : κ = κ') :
-    VertexAlgHom R (MultiHeisenbergVOA R N κ) (MultiHeisenbergVOA R N κ') :=
-  h ▸ VertexAlgHom.id (𝕜 := R) (MultiHeisenbergVOA R N κ)
+    VertexAlgHom R (FreeBosons R N κ) (FreeBosons R N κ') :=
+  h ▸ VertexAlgHom.id (𝕜 := R) (FreeBosons R N κ)
 
 theorem castFock_miura {N : ℕ} {κ κ' : R} (h : κ = κ') (p q : R) (s : ℕ) :
     castFock h (miura p q κ N s) = miura p q κ' N s := by
@@ -109,10 +108,10 @@ theorem gen_satisfiesOPE_exchange_univ :
   have hψ : paramHom (a : ℚ) b (N * level₃ a b) Par.ψ = N * level₃ b a := by
     rw [paramHom_ψ, level₃_symm]
   let φ : W1Inf Par Par.e₂ Par.e₁ Par.ψ →ₛₗ[paramHom (a : ℚ) b (N * level₃ a b)]
-      MultiHeisenbergVOA ℚ N (level₃ a b) :=
+      FreeBosons ℚ N (level₃ a b) :=
     ((castFock (level₃_symm b a)).comp (toFock b a N)).toLinearMap ∘ₛₗ
       map _ (paramHom_e₂ _ _ _) (paramHom_e₁ _ _ _) hψ
-  let Θ : Univ →ₛₗ[paramHom (a : ℚ) b (N * level₃ a b)] MultiHeisenbergVOA ℚ N (level₃ a b) :=
+  let Θ : Univ →ₛₗ[paramHom (a : ℚ) b (N * level₃ a b)] FreeBosons ℚ N (level₃ a b) :=
     (toFock a b N).toLinearMap ∘ₛₗ ofUniv _ _ _
   have hφ : IsVertexHom φ := (isVertexHom_of_hom _).comp (map_isVertexHom _ _ _ _)
   have hΘ : IsVertexHom Θ := (isVertexHom_of_hom _).comp (ofUniv_isVertexHom _ _ _)
@@ -171,16 +170,16 @@ variable (ε₁ ε₂ ε₃ : Rˣ) (h : (ε₁ : R) + ε₂ + ε₃ = 0)
 
 /-- `N` bosons of the third kind, level `-1/(ε₁ε₂)`. -/
 def toBosons₃ (N : ℕ) : VertexAlgHom R (W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂))
-    (MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) := toFock ε₁ ε₂ N
+    (FreeBosons R N (level₃ ε₁ ε₂)) := toFock ε₁ ε₂ N
 
 /-- `N` bosons of the first kind, level `-1/(ε₂ε₃)`. -/
 def toBosons₁ (N : ℕ) : VertexAlgHom R (W1Inf R ε₁ ε₂ (N * level₃ ε₂ ε₃))
-    (MultiHeisenbergVOA R N (level₃ ε₂ ε₃)) :=
+    (FreeBosons R N (level₃ ε₂ ε₃)) :=
   (toFock ε₂ ε₃ N).comp (rotate₁ (ε₁ : R) ε₂ ε₃ h _).symm.hom
 
 /-- `N` bosons of the second kind, level `-1/(ε₃ε₁)`. -/
 def toBosons₂ (N : ℕ) : VertexAlgHom R (W1Inf R ε₁ ε₂ (N * level₃ ε₃ ε₁))
-    (MultiHeisenbergVOA R N (level₃ ε₃ ε₁)) :=
+    (FreeBosons R N (level₃ ε₃ ε₁)) :=
   (toFock ε₃ ε₁ N).comp (rotate₂ (ε₁ : R) ε₂ ε₃ h _).symm.hom
 
 theorem toBosons₁_lowSpin (N : ℕ) (i : Fin 3) :
@@ -213,8 +212,8 @@ theorem sigma₃_mul_cornerLevel (N₁ N₂ N₃ : ℕ) :
 /-- **Mixed free-field realization**: `N₁`, `N₂`, `N₃` bosons of the three kinds. -/
 def corner (N₁ N₂ N₃ : ℕ) :
     VertexAlgHom R (W1Inf R ε₁ ε₂ (cornerLevel ε₁ ε₂ ε₃ N₁ N₂ N₃))
-      (MultiHeisenbergVOA R N₁ (level₃ ε₂ ε₃) ⊗[R] (MultiHeisenbergVOA R N₂ (level₃ ε₃ ε₁) ⊗[R]
-        MultiHeisenbergVOA R N₃ (level₃ ε₁ ε₂))) :=
+      (FreeBosons R N₁ (level₃ ε₂ ε₃) ⊗[R] (FreeBosons R N₂ (level₃ ε₃ ε₁) ⊗[R]
+        FreeBosons R N₃ (level₃ ε₁ ε₂))) :=
   (tensorHom (toBosons₁ ε₁ ε₂ ε₃ h N₁) (tensorHom (toBosons₂ ε₁ ε₂ ε₃ h N₂)
     (toBosons₃ ε₁ ε₂ N₃))).comp
     ((tensorHom (VertexAlgHom.id (𝕜 := R) _) (coprod (ε₁ : R) ε₂ (N₂ * level₃ ε₃ ε₁)
@@ -222,16 +221,16 @@ def corner (N₁ N₂ N₃ : ℕ) :
 
 /-- The current of the mixed realization is the sum of the three total currents. -/
 theorem corner_J (N₁ N₂ N₃ : ℕ) : corner ε₁ ε₂ ε₃ h N₁ N₂ N₃ (J (ε₁ : R) ε₂ _) =
-    (∑ i, MultiHeisenbergVOA.J i) ⊗ₜ (vac (𝕜 := R) ⊗ₜ vac (𝕜 := R)) +
-      vac (𝕜 := R) ⊗ₜ ((∑ i, MultiHeisenbergVOA.J i) ⊗ₜ vac (𝕜 := R)) +
-      vac (𝕜 := R) ⊗ₜ (vac (𝕜 := R) ⊗ₜ ∑ i, MultiHeisenbergVOA.J i) := by
+    (∑ i, FreeBosons.J i) ⊗ₜ (vac (𝕜 := R) ⊗ₜ vac (𝕜 := R)) +
+      vac (𝕜 := R) ⊗ₜ ((∑ i, FreeBosons.J i) ⊗ₜ vac (𝕜 := R)) +
+      vac (𝕜 := R) ⊗ₜ (vac (𝕜 := R) ⊗ₜ ∑ i, FreeBosons.J i) := by
   have e1 := toBosons₁_lowSpin ε₁ ε₂ ε₃ h N₁ 0
   have e2 := toBosons₂_lowSpin ε₁ ε₂ ε₃ h N₂ 0
-  have e1' : toBosons₁ ε₁ ε₂ ε₃ h N₁ (J (ε₁ : R) ε₂ _) = ∑ i, MultiHeisenbergVOA.J i :=
+  have e1' : toBosons₁ ε₁ ε₂ ε₃ h N₁ (J (ε₁ : R) ε₂ _) = ∑ i, FreeBosons.J i :=
     e1.trans ((toFock_J ε₂ ε₃ N₁).trans (miura_one_eq (mul_level₃ ε₂ ε₃) N₁))
-  have e2' : toBosons₂ ε₁ ε₂ ε₃ h N₂ (J (ε₁ : R) ε₂ _) = ∑ i, MultiHeisenbergVOA.J i :=
+  have e2' : toBosons₂ ε₁ ε₂ ε₃ h N₂ (J (ε₁ : R) ε₂ _) = ∑ i, FreeBosons.J i :=
     e2.trans ((toFock_J ε₃ ε₁ N₂).trans (miura_one_eq (mul_level₃ ε₃ ε₁) N₂))
-  have e3' : toBosons₃ ε₁ ε₂ N₃ (J (ε₁ : R) ε₂ _) = ∑ i, MultiHeisenbergVOA.J i :=
+  have e3' : toBosons₃ ε₁ ε₂ N₃ (J (ε₁ : R) ε₂ _) = ∑ i, FreeBosons.J i :=
     (toFock_J ε₁ ε₂ N₃).trans (miura_one_eq (mul_level₃ ε₁ ε₂) N₃)
   unfold corner cornerLevel
   rw [hom_comp_apply, hom_comp_apply, coprod_J, map_add, tensorHom_tmul, tensorHom_tmul,
@@ -243,8 +242,8 @@ theorem corner_J (N₁ N₂ N₃ : ℕ) : corner ε₁ ε₂ ε₃ h N₁ N₂ N
 /-- The corner algebra `Y_{N₁N₂N₃}`: the image of `W_{1+∞}` in the bosons of the three kinds, as in Bershtein, Feigin,
 Merzon, arXiv:1512.08779, Remark 5.1 (`q`-deformed). Litvinov, Spodyneiko, arXiv:1609.06271, use screening operators. -/
 def cornerAlgebra (N₁ N₂ N₃ : ℕ) : VertexSubalgebra R
-    (MultiHeisenbergVOA R N₁ (level₃ ε₂ ε₃) ⊗[R] (MultiHeisenbergVOA R N₂ (level₃ ε₃ ε₁) ⊗[R]
-      MultiHeisenbergVOA R N₃ (level₃ ε₁ ε₂))) :=
+    (FreeBosons R N₁ (level₃ ε₂ ε₃) ⊗[R] (FreeBosons R N₂ (level₃ ε₃ ε₁) ⊗[R]
+      FreeBosons R N₃ (level₃ ε₁ ε₂))) :=
   VertexSubalgebra.map (corner ε₁ ε₂ ε₃ h N₁ N₂ N₃) (VertexSubalgebra.top _)
 
 end Bosons

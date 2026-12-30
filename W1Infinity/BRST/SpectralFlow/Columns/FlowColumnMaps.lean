@@ -5,9 +5,8 @@ public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnSplit
 
 import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnAction
-import W1Infinity.BRST.SpectralFlow.Modules.FlowHomTensor
+import VertexAlgebraTools.MultiplicitySpaces.HomTensorActions
 import W1Infinity.BRST.SpectralFlow.Columns.FlowMiura
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Removing the last column, for the reduction with a flow
@@ -46,10 +45,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
-open W1Infinity.VOA.CosetInvariants
-open Cohomology (Currents Form tmulSpan)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
+open GeneralLinear (gl)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
@@ -67,7 +64,7 @@ section Common
 
 variable {S : ColumnSplit p q p₁ q₁ p₂ q₂} {ρ₁ : GlRep K (rowParity (n := n₁) p₁) J₁}
   {ρ₂ : GlRep K (rowParity (n := n₂) p₂) J₂} (h : S.IsLetterSplit ρ ρ₁ ρ₂ pr) (hg : S.IsFlowSplit g g₁ g₂)
-  (σ : GlRep K p J') {κ : Form (gl K p)} {Y : Currents κ (NegExt q₁ Ψ ρ₁ ⊗[K] NegExt q₂ Ψ ρ₂)}
+  (σ : GlRep K p J') {κ : InvariantForm (gl K p)} {Y : AffineCurrents κ (NegExt q₁ Ψ ρ₁ ⊗[K] NegExt q₂ Ψ ρ₂)}
   (hY : ∀ x, splitNeg Ψ h ((hookExtCurrents q Ψ ρ).X x) = Y.X x)
 
 /-- **The map of the line spaces with flows for the projection to two groups of columns**: `Φ ↦ (j ↦ f(Φ_j))`, where `f`

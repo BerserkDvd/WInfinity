@@ -1,13 +1,10 @@
 module
 
 public import W1Infinity.BRST.Embedding
-public import W1Infinity.BRST.Hook.Fields
 public import W1Infinity.BRST.Hook.Reduction
-public import W1Infinity.BRST.LineOperators.Relabel.GlReindexing
+public import VertexAlgebraTools.GeneralLinear.Reindexing
 
-import W1Infinity.BRST.Hook.ColumnTriples
 import W1Infinity.BRST.LineOperators.Columns.CurrentFields
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -49,8 +46,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit OneCalc
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit OneCalc
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
@@ -165,7 +161,7 @@ theorem blockTriple_freeCurrent (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) (H : FreeFields 
       (boson Ψ (-Ψ⁻¹ • h)) (matterTriple p Ψ A ψ) := by
   have h2 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
   have : CharZero K := algebraRat.charZero K
-  have e2 : oneHalf K = 1 / 2 := by rw [oneHalf, map_div₀, map_one, map_ofNat]
+  have e2 : ratHalf K = 1 / 2 := by rw [ratHalf, map_div₀, map_one, map_ofNat]
   have e3 : algebraMap ℚ K (1 / 3) = 1 / 3 := by rw [map_div₀, map_one, map_ofNat]
   have e12 : algebraMap ℚ K (1 / 12) = 1 / 12 := by rw [map_div₀, map_one, map_ofNat]
   funext i
@@ -207,7 +203,7 @@ theorem row_freeFields [IsEmpty I₀] : FreeFields (W := NegAlgebra p₀ (0 : Fi
       fun a => vac (𝕜 := K) ⊗ₜ matterPair p Ψ a := by
   have h3 := ((neg_hasOPE_of_isEmpty p₀ Ψ).map (tensorInlHom (𝕜 := K) (W := Matter p Ψ))).sum
     ((matter_hasOPE p Ψ).map (tensorInrHom (𝕜 := K) (V := NegAlgebra p₀ (0 : Fin 1) Ψ))) fun a b n =>
-      CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+      VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
   refine (congrArg (HasOPE _) (funext fun x => ?_)).mp h3
   rcases x with _ | _ | _ <;> rfl
 

@@ -21,6 +21,8 @@ regularized number of boxes (`W1Infinity.Boxes.LegSizes`). The two numbers agree
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 variable (l m : YoungDiagram)
 
 variable {l m} in

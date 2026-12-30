@@ -3,12 +3,11 @@ module
 public import W1Infinity.Boxes.PlanePartitionModules
 public import W1Infinity.Boxes.Recognition
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.AddBox
 import W1Infinity.Boxes.CyclicTensor
-import W1Infinity.Boxes.JointEigenbasis
-import W1Infinity.Boxes.TensorSpectrum
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Yangian.BoundedVectors
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Lowest vectors of bounded modules
@@ -44,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 
 /-! ### Modules that are sums of eigenspaces of `L₀` -/

@@ -55,7 +55,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf BoxSet RationalModules
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf BoxSet RationalModules
 open VertexModule (IsIrreducible annihilator)
 
 universe u
@@ -128,9 +128,9 @@ theorem annihilator_le_boxIdeal_sup_avoiding [DecidableEq K] (hN : N ∉ (legs �
     rw [List.map_singleton, zero_add, show -(sigma₃ ε₁ ε₂ * -χ) + boxWeight ε₁ ε₂ (c + Pi.single i 1) =
       boxWeight ε₁ ε₂ c by rw [boxWeight_add]; linear_combination hχ] at hq
     obtain ⟨M, _, _, _, ω, v, hM, hv0, hv, hω⟩ := exists_irreducible_of_psi (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ)
-      (p := Yangian.mulSeq (sigma₃ ε₁ ε₂) P.psi
-        (Yangian.shiftSeq (boxWeight ε₁ ε₂ (c + Pi.single i 1)) fun n => if n = 0 then -χ else 0))
-      (by simp [Yangian.mulSeq, PointedModule.psi, highestPsi_zero])
+      (p := GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) P.psi
+        (GeneratingFunctions.shiftSeq (boxWeight ε₁ ε₂ (c + Pi.single i 1)) fun n => if n = 0 then -χ else 0))
+      (by simp [GeneratingFunctions.mulSeq, PointedModule.psi, highestPsi_zero])
     let P' : PointedModule ε₁ ε₂ ψ := ⟨M, v, ω, hv0, hv⟩
     let l' := l ++ [(boxWeight ε₁ ε₂ c, boxWeight ε₁ ε₂ (c + Pi.single i 1))]
     have hl' : HasZerosPoles (sigma₃ ε₁ ε₂) P'.psi l' := by

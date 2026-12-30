@@ -1,8 +1,7 @@
 module
 
-public import W1Infinity.Yangian.EigenvalueSeries
-public import W1Infinity.CoproductLowSpin
-public import W1Infinity.VertexAlgebra.ModuleTensor
+public import VertexAlgebraTools.Series.GeneratingFunctions
+public import VertexAlgebraTools.Modules.TensorProducts
 public import W1Infinity.Yangian.Action
 
 import Mathlib.Tactic.LinearCombination
@@ -23,8 +22,8 @@ acts on it by (compare Schiffmann, Vasserot, arXiv:1202.2756, Theorem 7.9, and P
 * `e_j (v ⊗ w) = e_j v ⊗ w + v ⊗ g_j + σ₃ ∑_{i < j} p_i v ⊗ g_{j-1-i}`, `g_j = ∑ₖ C(j,k) (-σ₃ψ)^{j-k} e_k w`
   (`yangianE_tmul`), where `p_i` is the eigenvalue of `ψ_i` on `v`;
 * **the generating function `ψ(u) = 1 + σ₃ ∑ₙ ψ_n u^{-n-1}` has the eigenvalue `ψ_M(u) ψ_N(u + σ₃ψ)` on `v ⊗ w`**
-  (`yangianPsi_tmul`). Products of generating functions are written with `Yangian.mulSeq`, and the shift `u ↦ u - c`
-  with `Yangian.shiftSeq c`.
+  (`yangianPsi_tmul`). Products of generating functions are written with `GeneratingFunctions.mulSeq`, and the shift
+  `u ↦ u - c` with `GeneratingFunctions.shiftSeq c`.
 
 The proof: `t` minus its eigenvalue maps `e_j v ⊗ w` to `e_{j+1} v ⊗ w + σ₃ p_j v ⊗ e₀ w`, because `J₁ e_j v = p_j v`
 and `J_m e_j v = 0` for `m ≥ 2` (`modeJ_yangianE`), and it maps `v ⊗ e_j w` to `v ⊗ (e_{j+1} - σ₃ψ e_j) w`. The formula
@@ -37,8 +36,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 open Finset (range)
 
@@ -75,8 +73,8 @@ theorem act_T_J (n : ℤ) : VertexModule.act (R := R) (n + 1) (T (𝕜 := R) (J 
 /-- The modes of the stress tensor on a tensor product. -/
 theorem modeL_tmul (n : ℤ) : modeL ε₁ ε₂ (ψ + χ) (M ⊗[R] N) n (x ⊗ₜ y) =
     modeL ε₁ ε₂ ψ M n x ⊗ₜ y + x ⊗ₜ modeL ε₁ ε₂ χ N n y -
-      (half R * sigma₃ ε₁ ε₂ * ψ * (n + 1)) • (x ⊗ₜ[R] modeJ ε₁ ε₂ χ N n y) +
-      (half R * sigma₃ ε₁ ε₂ * χ * (n + 1)) • (modeJ ε₁ ε₂ ψ M n x ⊗ₜ[R] y) := by
+      (ratHalf R * sigma₃ ε₁ ε₂ * ψ * (n + 1)) • (x ⊗ₜ[R] modeJ ε₁ ε₂ χ N n y) +
+      (ratHalf R * sigma₃ ε₁ ε₂ * χ * (n + 1)) • (modeJ ε₁ ε₂ ψ M n x ⊗ₜ[R] y) := by
   change (VertexModule.tensor (R := R) (V := W1Inf R ε₁ ε₂ ψ) (W := W1Inf R ε₁ ε₂ χ)).act (n + 1)
     (coprod ε₁ ε₂ ψ χ (stress ε₁ ε₂ (ψ + χ))) (x ⊗ₜ y) = _
   rw [coprod_stress]
@@ -175,8 +173,8 @@ theorem modeV_zero_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε�
       ∑ m ∈ range K, ((m : R) + 1) •
         (modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) x ⊗ₜ[R] modeJ ε₁ ε₂ χ N (m + 1) y)) -
       (sigma₃ ε₁ ε₂ * ψ) • (x ⊗ₜ[R] modeL ε₁ ε₂ χ N 0 y) + (sigma₃ ε₁ ε₂ * χ) • (modeL ε₁ ε₂ ψ M 0 x ⊗ₜ[R] y) +
-      (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) • (modeJ ε₁ ε₂ ψ M 0 x ⊗ₜ[R] y) +
-      (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) • (x ⊗ₜ[R] modeJ ε₁ ε₂ χ N 0 y) := by
+      (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) • (modeJ ε₁ ε₂ ψ M 0 x ⊗ₜ[R] y) +
+      (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) • (x ⊗ₜ[R] modeJ ε₁ ε₂ χ N 0 y) := by
   have hTx := act_T_stress ε₁ ε₂ ψ x 0
   have hTy := act_T_stress ε₁ ε₂ χ y 0
   have hJx := act_T_T_J ε₁ ε₂ ψ x 0
@@ -197,7 +195,7 @@ theorem modeV_zero_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε�
   simp only [map_add, map_sub, map_smul, hF, hl, hr, hTx, hTy, hJx, hJy, TensorProduct.tmul_smul,
     ← TensorProduct.smul_tmul']
   change modeV ε₁ ε₂ ψ M 0 x ⊗ₜ y + x ⊗ₜ modeV ε₁ ε₂ χ N 0 y + _ + _ - _ + _ + _ = _
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   all_goals first
     | ring1
@@ -205,8 +203,8 @@ theorem modeV_zero_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε�
     | linear_combination (-sigma₃ ε₁ ε₂) * h2
     | linear_combination (sigma₃ ε₁ ε₂ * χ) * h2
     | linear_combination (-(sigma₃ ε₁ ε₂ * ψ)) * h2
-    | linear_combination (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) * h2
-    | linear_combination (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) * h2
+    | linear_combination (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) * h2
+    | linear_combination (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) * h2
 
 /-- The operator `∑_{m ≥ 1} m J₋ₘJₘ` on a tensor product. -/
 theorem bilocal_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε₂ ψ M (m + 1) x = 0)
@@ -219,12 +217,12 @@ theorem bilocal_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε₂ 
       ∑ m ∈ range K, ((m : R) + 1) •
         (modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) x ⊗ₜ[R] modeJ ε₁ ε₂ χ N (m + 1) y)) := by
   unfold Yangian.bilocal
-  rw [Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+  rw [VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, modeJ_tmul, hx m hm, hy m hm, TensorProduct.zero_tmul,
         TensorProduct.tmul_zero, add_zero, map_zero, smul_zero],
-    Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+    VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, hx m hm, map_zero, smul_zero],
-    Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+    VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
       rw [LinearMap.smul_apply, mul_apply_eq_comp, hy m hm, map_zero, smul_zero],
     TensorProduct.sum_tmul, TensorProduct.tmul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
     ← Finset.sum_add_distrib]
@@ -250,20 +248,20 @@ theorem yangianT_tmul {K : ℕ} (hx : ∀ m : ℕ, K ≤ m → modeJ ε₁ ε₂
     modeV_zero_tmul ε₁ ε₂ ψ χ x y hx hy, bilocal_tmul ε₁ ε₂ ψ χ x y hx hy, modeL_tmul, modeJ_tmul,
     TensorProduct.add_tmul, TensorProduct.sub_tmul, TensorProduct.tmul_add, TensorProduct.tmul_sub,
     TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', Int.cast_zero, zero_add]
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
-  have h6 : ratInv R 6 = half R * third R := by unfold ratInv half third; rw [← map_mul]; norm_num
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
+  have h6 : ratInv R 6 = ratHalf R * ratThird R := by unfold ratInv ratHalf ratThird; rw [← map_mul]; norm_num
   match_scalars
   all_goals first
     | ring1
     | linear_combination (sigma₃ ε₁ ε₂) * h2
     | linear_combination (-(sigma₃ ε₁ ε₂ * ψ)) * h2
     | linear_combination (ratInv R 6 * sigma₃ ε₁ ε₂) * h2
-    | linear_combination (half R ^ 2 * sigma₃ ε₁ ε₂ ^ 2 * χ * (ψ + χ)) * h3 +
+    | linear_combination (ratHalf R ^ 2 * sigma₃ ε₁ ε₂ ^ 2 * χ * (ψ + χ)) * h3 +
         (sigma₃ ε₁ ε₂ ^ 2 * χ * (2 * ψ + χ)) * h6 -
-        (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * χ * (2 * ψ + χ)) * h2
-    | linear_combination (half R * third R * sigma₃ ε₁ ε₂ ^ 2 * ψ * (2 * ψ + χ)) * h2 -
-        (half R ^ 2 * sigma₃ ε₁ ε₂ ^ 2 * ψ * (ψ + χ)) * h3 - (sigma₃ ε₁ ε₂ ^ 2 * ψ * (2 * ψ + χ)) * h6
+        (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * χ * (2 * ψ + χ)) * h2
+    | linear_combination (ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * ψ * (2 * ψ + χ)) * h2 -
+        (ratHalf R ^ 2 * sigma₃ ε₁ ε₂ ^ 2 * ψ * (ψ + χ)) * h3 - (sigma₃ ε₁ ε₂ ^ 2 * ψ * (2 * ψ + χ)) * h6
 
 end Tensor
 
@@ -433,12 +431,12 @@ theorem yangianT_tmul_right (j : ℕ) : yangianT ε₁ ε₂ (ψ + χ) (M ⊗[R]
 include hJ h0 ht hJ' h0' ht' hL' hp' in
 /-- `(t - θ)(v ⊗ g_j) = v ⊗ g_{j+1}` for the binomial transform `g` of `e_j w`, where `t (v ⊗ w) = θ (v ⊗ w)`. -/
 theorem yangianT_tmul_shift (j : ℕ) : yangianT ε₁ ε₂ (ψ + χ) (M ⊗[R] N)
-      (v ⊗ₜ Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) =
+      (v ⊗ₜ GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) =
     tensorEigenvalue ε₁ ε₂ ψ χ τ τ' q q' h' •
-        (v ⊗ₜ[R] Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) +
-      v ⊗ₜ[R] Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) (j + 1) := by
-  rw [Yangian.shiftSeq_succ]
-  unfold Yangian.shiftSeq
+        (v ⊗ₜ[R] GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) +
+      v ⊗ₜ[R] GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) (j + 1) := by
+  rw [GeneratingFunctions.shiftSeq_succ]
+  unfold GeneratingFunctions.shiftSeq
   simp only [TensorProduct.tmul_add, TensorProduct.tmul_sum, TensorProduct.tmul_smul, map_sum, map_smul,
     yangianT_tmul_right hJ h0 ht hJ' h0' ht' hL' hp', Finset.smul_sum]
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
@@ -449,40 +447,41 @@ include hJ h0 ht hp hJ' h0' ht' hL' hp' in
 `e_j v ⊗ w + v ⊗ g_j + σ₃ ∑_{i < j} p_i v ⊗ g_{j-1-i}`, where `g_j = ∑ₖ C(j,k) (-σ₃ψ)^{j-k} e_k w`. -/
 theorem yangianE_tmul (j : ℕ) : yangianE ε₁ ε₂ (ψ + χ) (M ⊗[R] N) j (v ⊗ₜ w) =
     yangianE ε₁ ε₂ ψ M j v ⊗ₜ w +
-      v ⊗ₜ Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j +
+      v ⊗ₜ GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j +
       sigma₃ ε₁ ε₂ • ∑ i ∈ range j, p i •
-        (v ⊗ₜ[R] Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) (j - 1 - i)) := by
+        (v ⊗ₜ[R] GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) (j - 1 - i)) := by
   have hT := yangianT_tmul_highest hJ h0 ht hJ' h0' ht' hL'
-  refine Yangian.eq_of_recursion (T := yangianT ε₁ ε₂ (ψ + χ) (M ⊗[R] N))
+  refine GeneratingFunctions.eq_of_recursion (T := yangianT ε₁ ε₂ (ψ + χ) (M ⊗[R] N))
     (θ := tensorEigenvalue ε₁ ε₂ ψ χ τ τ' q q' h')
     (A := fun j => yangianE ε₁ ε₂ ψ M j v ⊗ₜ[R] w)
-    (G := fun j => v ⊗ₜ[R] Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j)
+    (G := fun j => v ⊗ₜ[R] GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j)
     (E := fun j => yangianE ε₁ ε₂ (ψ + χ) (M ⊗[R] N) j (v ⊗ₜ[R] w)) (fun j => ?_)
     (yangianT_tmul_shift hJ h0 ht hJ' h0' ht' hL' hp') ?_ (yangianE_succ_apply hT) j
-  · simp only [Yangian.shiftSeq_zero]
+  · simp only [GeneratingFunctions.shiftSeq_zero]
     exact yangianT_tmul_left hJ h0 ht hp hJ' h0' ht' hL' j
-  · simp only [Yangian.shiftSeq_zero]
+  · simp only [GeneratingFunctions.shiftSeq_zero]
     exact modeJ_tmul ε₁ ε₂ ψ χ v w (-1)
 
 include hJ h0 ht hp hJ' h0' ht' hL' hp' in
 /-- **The eigenvalues of `ψ_n` on the tensor product of two highest weight vectors.** -/
 theorem yangianPsi_tmul (n : ℕ) : yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[R] N) n (v ⊗ₜ w) =
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) p (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) p') n • (v ⊗ₜ[R] w) := by
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) p (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) p') n •
+      (v ⊗ₜ[R] w) := by
   have h1 : modeJ ε₁ ε₂ ψ M 1 v = 0 := by simpa using hJ 0
   have h1' : modeJ ε₁ ε₂ χ N 1 w = 0 := by simpa using hJ' 0
   have h2 : modeJ ε₁ ε₂ (ψ + χ) (M ⊗[R] N) 1 (v ⊗ₜ w) = 0 := by
     rw [modeJ_tmul, h1, h1', TensorProduct.zero_tmul, TensorProduct.tmul_zero, add_zero]
   have hg : ∀ j, modeJ ε₁ ε₂ (ψ + χ) (M ⊗[R] N) 1
-      (v ⊗ₜ Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) =
-      Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) p' j • (v ⊗ₜ[R] w) := fun j => by
+      (v ⊗ₜ GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianE ε₁ ε₂ χ N k w) j) =
+      GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) p' j • (v ⊗ₜ[R] w) := fun j => by
     rw [modeJ_tmul, h1, TensorProduct.zero_tmul, zero_add]
-    unfold Yangian.shiftSeq
+    unfold GeneratingFunctions.shiftSeq
     simp only [map_sum, map_smul, ← yangianPsi_apply_eq h1', hp', TensorProduct.tmul_sum, TensorProduct.tmul_smul,
       Finset.sum_smul, smul_smul, smul_eq_mul]
   rw [yangianPsi_apply_eq h2, yangianE_tmul hJ h0 ht hp hJ' h0' ht' hL' hp', map_add, map_add, map_smul, map_sum, hg,
     modeJ_tmul, h1', TensorProduct.tmul_zero, add_zero, ← yangianPsi_apply_eq h1, hp, ← TensorProduct.smul_tmul']
   simp only [map_smul, hg, smul_smul]
-  rw [← Finset.sum_smul, smul_smul, ← add_smul, ← add_smul, Yangian.mulSeq]
+  rw [← Finset.sum_smul, smul_smul, ← add_smul, ← add_smul, GeneratingFunctions.mulSeq]
 
 end TensorHighest
 

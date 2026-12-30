@@ -5,7 +5,6 @@ public import W1Infinity.BRST.LineOperators.LeadingTerms.InvariantHoms
 public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterLift
 
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # The line spaces are not zero
@@ -42,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA LinearOPE
+open VertexAlgebraTools LinearOPE
 open Hook (Row rowParity innerRep hookLine hookLeading exists_hookLine_hookLeading_eq)
 open scoped TensorProduct
 

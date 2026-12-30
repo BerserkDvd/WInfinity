@@ -29,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -104,11 +103,11 @@ theorem lie_modeL_modeL (m n : ℤ) : ⁅modeL ε₁ ε₂ ψ M m, modeL ε₁ �
   · by_cases hmn : m + n = 0
     · rw [ite_eq_left hmn, ite_eq_left (by omega), smul_smul, genChoose_three]
       congr 1
-      have h2 := two_mul_half (R := R)
+      have h2 := two_mul_ratHalf (R := R)
       have h6 := mul_ratInv R (n := 6) (by norm_num)
       have h12 := mul_ratInv R (n := 12) (by norm_num)
       push_cast at h6 h12 ⊢
-      linear_combination (((m : R) ^ 3 - m) * centralCharge ε₁ ε₂ ψ) * (-(ratInv R 6 * half R) * h12 +
+      linear_combination (((m : R) ^ 3 - m) * centralCharge ε₁ ε₂ ψ) * (-(ratInv R 6 * ratHalf R) * h12 +
         6 * ratInv R 6 * ratInv R 12 * h2 + ratInv R 12 * h6)
     · rw [ite_eq_right hmn, ite_eq_right (by omega), smul_zero, smul_zero]
 

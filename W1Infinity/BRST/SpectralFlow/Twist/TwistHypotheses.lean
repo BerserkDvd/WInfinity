@@ -1,11 +1,9 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLineTheorem
-public import W1Infinity.BRST.SpectralFlow.Count.BiNonzero
-public import W1Infinity.BRST.SpectralFlow.Count.BiLower
 
+import W1Infinity.BRST.SpectralFlow.Count.BiLower
 import W1Infinity.BRST.SpectralFlow.FlowTheorem
-import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 
 /-!
 # The hypotheses on the line spaces with the twist hold for all labels
@@ -47,7 +45,7 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock Hook
 
 namespace Hook
 

@@ -4,6 +4,7 @@ public import W1Infinity.BRST.Bounds
 public import W1Infinity.BRST.Hook.Reduction
 
 import W1Infinity.BRST.Hook.HookBound
+import VertexAlgebraTools.LeadingTerms.LinearComplexes
 
 /-!
 # The upper bound for the coset with `N = M + 1`
@@ -29,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] (p : I → Parity) (Ψ : K)
 
@@ -41,7 +42,7 @@ private theorem deg_one (x : Row 1 I × Row 1 I) : deg (0 : Fin 1) x = 0 := by
 /-- **For one column every vector of the affine algebra of `𝔭` is closed**, because there are no ghosts. -/
 theorem mem_hookClosed_of_one (v : NegAlgebra p (0 : Fin 1) Ψ) : v ∈ (hookClosed p 0 Ψ).carrier := by
   have : IsEmpty (Pos I (0 : Fin 1)) := ⟨fun x => absurd (deg_one x.1) x.2.ne'⟩
-  rw [mem_hookClosed, Cohomology.MatterCurrents.Q, Cohomology.MatterCurrents.q, Finset.univ_eq_empty, Finset.sum_empty,
+  rw [mem_hookClosed, MatterCurrents.Q, MatterCurrents.q, Finset.univ_eq_empty, Finset.sum_empty,
     smul_zero, map_zero, LinearMap.zero_apply]
 
 /-- The row that belongs to an index of `𝔤𝔩(M+1|L)`. -/

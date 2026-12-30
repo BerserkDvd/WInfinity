@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.Module
+public import VertexAlgebraTools.Modules.Definition
 public import W1Infinity.MiuraFields
 public import W1Infinity.Spin3
 public import W1Infinity.Yangian.Basic
@@ -30,12 +30,13 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 /-- The modes of a vector form a smooth sequence of operators, also after a shift of the index. -/
-theorem VertexModule.smooth {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+theorem _root_.VertexAlgebraTools.VertexModule.smooth {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V]
+    [Module R V]
     [VertexAlgebra R V] [AddCommGroup M] [Module R M] [VertexModule R V M] (a : V) (c : ℤ) :
-    Yangian.Smooth fun n => VertexModule.act (R := R) (M := M) (n + c) a := fun v => by
+    VertexAlgebraTools.Smooth fun n => VertexModule.act (R := R) (M := M) (n + c) a := fun v => by
   obtain ⟨N, hN⟩ := VertexModule.truncation (R := R) a v
   exact ⟨(N - c).toNat, fun n hn => hN _ (by omega)⟩
 
@@ -72,10 +73,10 @@ theorem modeGen_zero (n : ℤ) : modeGen ε₁ ε₂ ψ M 0 n = modeJ ε₁ ε�
   rfl
 
 /-- The modes of the current with large index annihilate a given vector. -/
-theorem smooth_modeJ : Yangian.Smooth (modeJ ε₁ ε₂ ψ M) := fun v => VertexModule.truncation (J ε₁ ε₂ ψ) v
+theorem smooth_modeJ : VertexAlgebraTools.Smooth (modeJ ε₁ ε₂ ψ M) := fun v => VertexModule.truncation (J ε₁ ε₂ ψ) v
 
 /-- The modes of a Miura field with large index annihilate a given vector. -/
-theorem smooth_modeMiura (s : ℕ) : Yangian.Smooth (modeMiura ε₁ ε₂ ψ M s) := by
+theorem smooth_modeMiura (s : ℕ) : VertexAlgebraTools.Smooth (modeMiura ε₁ ε₂ ψ M s) := by
   unfold modeMiura
   simpa only [add_sub_assoc] using VertexModule.smooth (R := R) (M := M) (tgen ε₁ ε₂ ψ s) (s - 1)
 

@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.KacDeterminant.Invariance
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # The vacuum Kac determinant
@@ -35,8 +34,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R}
 

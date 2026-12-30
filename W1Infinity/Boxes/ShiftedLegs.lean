@@ -1,15 +1,13 @@
 module
 
-public import W1Infinity.Boxes.LegSteps
 public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.Yangian.SpectralShift
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.BosonStep
 import W1Infinity.Boxes.BoxPermutations
-import W1Infinity.Yangian.IrreducibleModule
+import W1Infinity.Boxes.LegSteps
 
 /-!
 # Shifts of the function of three legs
@@ -108,7 +106,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 /-! ### The relation of the depths -/
 
@@ -133,7 +131,7 @@ include hε
 /-- If `ψ_Λ(u) = ψ_Λ'(u - h_a)`, then the order of the pole of `ψ_Λ(u)` at `h_a + h_c` is the order of the pole of
 `ψ_Λ'(u)` at `h_c`. The set `avoiding B` contributes the zero of the factor `u + σ₃ψ = u - h_B`. -/
 private theorem pole_legs_of_shift (hB : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ B = 0)
-    (h : legsSeq ε₁ ε₂ ψ Λ = Yangian.shiftSeq (boxWeight ε₁ ε₂ a) (legsSeq ε₁ ε₂ ψ Λ')) (c : Box) :
+    (h : legsSeq ε₁ ε₂ ψ Λ = GeneratingFunctions.shiftSeq (boxWeight ε₁ ε₂ a) (legsSeq ε₁ ε₂ ψ Λ')) (c : Box) :
     (legs Λ).pole (a + c) - (avoiding B).pole (a + c) = (legs Λ').pole c - (avoiding B).pole c := by
   classical
   have hσ := sigma₃_ne_zero_of_independent hε
@@ -160,7 +158,7 @@ the functions of two triples of Young diagrams and for a box `a`. Then `M_B(a + 
 boxes `c`. Here `d` and `d'` are the depths with respect to `legs Λ` and `legs Λ'`, and
 `M_B(b) = max(B₁ - b₁, B₂ - b₂, B₃ - b₃)` is the depth with respect to `avoiding B` (`BoxSet.depth_avoiding`). -/
 theorem depth_legs_of_shift (hB : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ B = 0)
-    (h : legsSeq ε₁ ε₂ ψ Λ = Yangian.shiftSeq (boxWeight ε₁ ε₂ a) (legsSeq ε₁ ε₂ ψ Λ')) (c : Box) :
+    (h : legsSeq ε₁ ε₂ ψ Λ = GeneratingFunctions.shiftSeq (boxWeight ε₁ ε₂ a) (legsSeq ε₁ ε₂ ψ Λ')) (c : Box) :
     (avoiding B).depth (a + c) - (legs Λ).depth (a + c) = (avoiding B).depth c - (legs Λ').depth c := by
   have h1 : VanishesFar fun c => ((avoiding B).depth (a + c) - (legs Λ).depth (a + c)) -
       ((avoiding B).depth c - (legs Λ').depth c) := ⟨fun c => ?_, fun c l => ?_⟩
@@ -282,7 +280,7 @@ include hε hB hk
 `Λ' = (ν, l, mᵗ)`. Then `ψ_Λ'(u - kε₂)` is not the function of a triple `Λ` of Young diagrams. -/
 theorem legsSeq_ne_shiftSeq_snd (hM : M ≠ 0) (hMN : M ≤ N) (hν : (0, N - M) ∉ ν) (hl : (N, L) ∉ l)
     (hm : L + k ≤ m.rowLen 0) (Λ : Fin 3 → YoungDiagram) :
-    legsSeq ε₁ ε₂ ψ Λ ≠ Yangian.shiftSeq (k * ε₂) (legsSeq ε₁ ε₂ ψ ![ν, l, m.transpose]) := fun h => by
+    legsSeq ε₁ ε₂ ψ Λ ≠ GeneratingFunctions.shiftSeq (k * ε₂) (legsSeq ε₁ ε₂ ψ ![ν, l, m.transpose]) := fun h => by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hMN
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
   have h1 : ((k + 1 : ℕ) : K) * ε₂ = boxWeight ε₁ ε₂ ![0, k + 1, 0] := by simp [boxWeight]
@@ -296,7 +294,8 @@ and let `(M, L) ∉ m`. Let `ψ_Λ'(u)` be the function of the legs `Λ' = (ν, 
 function of a triple `Λ` of Young diagrams. -/
 theorem legsSeq_ne_shiftSeq_thd (hN : N ≠ 0) (hNM : N ≤ M) (hν : (M - N, 0) ∉ ν) (hl : L + k ≤ l.rowLen 0)
     (hm : (M, L) ∉ m) (Λ : Fin 3 → YoungDiagram) :
-    legsSeq ε₁ ε₂ ψ Λ ≠ Yangian.shiftSeq (k * eps₃ ε₁ ε₂) (legsSeq ε₁ ε₂ ψ ![ν, l, m.transpose]) := fun h => by
+    legsSeq ε₁ ε₂ ψ Λ ≠ GeneratingFunctions.shiftSeq (k * eps₃ ε₁ ε₂) (legsSeq ε₁ ε₂ ψ ![ν, l, m.transpose]) := fun h =>
+      by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hNM
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
   have h1 : ((k + 1 : ℕ) : K) * eps₃ ε₁ ε₂ = boxWeight ε₁ ε₂ ![0, 0, k + 1] := by simp [boxWeight]
@@ -339,7 +338,7 @@ asymptotic Young diagrams `Λ'`. Then `ψ_Λ'(u) = ψ_Λ(u - c)` for the functio
 step in the proof that the module determines its labels (`IsPlanePartitionModule.labels_unique`). -/
 theorem IsPlanePartitionModule.legsSeq_eq_shiftSeq (hU : IsPlanePartitionModule ε₁ ε₂ ψ Λ B U)
     (hU' : letI := shiftModule ε₁ ε₂ ψ U c; IsPlanePartitionModule ε₁ ε₂ ψ Λ' B' U) :
-    legsSeq ε₁ ε₂ ψ Λ' = Yangian.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ) := by
+    legsSeq ε₁ ε₂ ψ Λ' = GeneratingFunctions.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ) := by
   obtain ⟨v, hv⟩ := hU.hasLowest
   obtain ⟨v', hv'⟩ := letI := shiftModule ε₁ ε₂ ψ U c; hU'.hasLowest
   -- `v` is a highest weight vector of the shifted module, too, and it generates this module

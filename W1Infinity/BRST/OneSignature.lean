@@ -11,9 +11,9 @@ currents `F` of `𝔤𝔩(M+1|L)` are divided into four types, according to the 
 
     1:  u = F_oo,      2:  P_a = F_ao,      3:  Q_a = F_oa,      4:  A_ab = F_ab.
 
-In this way all sums run over the indices of `𝔤𝔩(M|L)`, and the calculus in `W1Infinity.BRST.Calculus.Algorithm` can be
-used. The operator products of the four types are listed in the signature `oneSig`. The coefficients are polynomials in
-two variables with the values `Ψ` and `d`.
+In this way all sums run over the indices of `𝔤𝔩(M|L)`, and the calculus in `VertexAlgebraTools.IndexCalculus.Algorithm`
+can be used. The operator products of the four types are listed in the signature `oneSig`. The coefficients are
+polynomials in two variables with the values `Ψ` and `d`.
 
 * `models_one`: the lists in `oneSig` are the operator products of the currents of `𝔤𝔩(M+1|L)` of the level `Ψ`.
 * `oneReal`: such currents in a vertex superalgebra are a realization of `oneSig`. So the results of the calculus hold
@@ -26,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.OneCalc
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 
 /-! ### The signature -/
 

@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Cohomology.CoefficientsModule
+public import VertexAlgebraTools.BRST.ModuleStructure
 public import W1Infinity.BRST.LineOperators.Spaces.HookData
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
 
@@ -37,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (GhostFields MatterCurrents)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}

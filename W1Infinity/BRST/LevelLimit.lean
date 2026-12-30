@@ -1,14 +1,12 @@
 module
 
-public import W1Infinity.BRST.InvariantGenerators
-public import W1Infinity.Boxes.PlanePartition
+public import W1Infinity.BRST.Fields
+public import VertexAlgebraTools.FreePairs.InvariantGenerators
 
 import W1Infinity.BRST.LimitBound
 import W1Infinity.BRST.LimitRealization
 import W1Infinity.BRST.ShiftedModes
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -63,7 +61,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit InvariantBilinears
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit FreePairs
 open W1Infinity.Fock
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
@@ -173,14 +171,14 @@ private theorem limitGen_energy {w₂ : Weight (pairOPE K p)} (h₂ : w₂.scale
 
 /-- The algebra of the limits is stable under the operators `∑_a y_a₍ᵣ₎x_a₍₋₁₋ₗ₎` with `l ≥ n`. -/
 private theorem limitGen_biModes (r : ℤ) {l : ℕ} (hl : n ≤ l) {v : (limitOPE K p n).Voa}
-    (hv : v ∈ nested K (Set.range (limitGen K p n))) :
-    biModes K (pairField _ p) r (-1 - l) v ∈ nested K (Set.range (limitGen K p n)) := by
+    (hv : v ∈ nestedSpan K (Set.range (limitGen K p n))) :
+    biModes K (pairField _ p) r (-1 - l) v ∈ nestedSpan K (Set.range (limitGen K p n)) := by
   have _ : CharZero K := algebraRat.charZero K
   have hS : ∀ s ∈ Set.range (limitGen K p n), proj (𝕜 := K) Parity.even s = s := by
     rintro _ ⟨m, rfl⟩; exact limitGen_even m
-  refine biModes_mem (pairField_hasOPE _ p) vac_mem_nested (fun j x hx y hy => nested_prod_mem hS j hx hy)
+  refine biModes_mem (pairField_hasOPE _ p) vac_mem_nestedSpan (fun j x hx y hy => nestedSpan_prod_mem hS j hx hy)
     (fun m hm => ?_) r hl hv
-  have h1 : limitGen K p n m ∈ nested K (Set.range (limitGen K p n)) := subset_nested ⟨m, rfl⟩
+  have h1 : limitGen K p n m ∈ nestedSpan K (Set.range (limitGen K p n)) := subset_nestedSpan ⟨m, rfl⟩
   rw [limitGen, dite_eq_right (not_lt.mpr hm)] at h1
   exact (Submodule.smul_mem_iff _ (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr m.factorial_ne_zero))).mp h1
 
@@ -204,11 +202,11 @@ private theorem exists_map_limitGen {w₁ : Weight (heisOPE κ)} {w₂ : Weight 
   -- the map that replaces the creation operators of `∂^m c_m` by those of `c_j`, `m = e(j)`
   obtain ⟨S, h0, hc, hp, hE⟩ := exists_unshift (p := p) (w₂ := w₂) e h₁ h₂ hw
   refine ⟨S, fun w v ⟨hv, hv'⟩ => ?_⟩
-  have hle : heisPairInv κ p n ≤ (nested K (Set.range (limitGen K p n))).map S := by
-    refine heisPairInv_le ⟨_, vac_mem_nested, h0⟩ ?_ ?_
+  have hle : heisPairInv κ p n ≤ (nestedSpan K (Set.range (limitGen K p n))).map S := by
+    refine heisPairInv_le ⟨_, vac_mem_nestedSpan, h0⟩ ?_ ?_
     · rintro j m hm _ ⟨v, hv, rfl⟩
       refine ⟨_, ?_, hc j m hm v⟩
-      have h3 := prod_mem_nested (R := K) (S := Set.range (limitGen K p n)) ⟨e j, rfl⟩ m hv
+      have h3 := prod_mem_nestedSpan (R := K) (S := Set.range (limitGen K p n)) ⟨e j, rfl⟩ m hv
       rw [limitGen, dite_eq_left (e j).2, map_smul, LinearMap.smul_apply] at h3
       exact (Submodule.smul_mem_iff _ (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))).mp h3
     · rintro m l hl _ ⟨v, hv, rfl⟩

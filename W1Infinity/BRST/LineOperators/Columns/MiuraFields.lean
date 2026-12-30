@@ -5,7 +5,6 @@ public import W1Infinity.BRST.LineOperators.Columns.ColumnSplit
 public import W1Infinity.BRST.LineOperators.Columns.CurrentFields
 
 import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -37,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 open Finset (range)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
@@ -406,9 +405,9 @@ theorem fieldOf_eq {G : Row n I → Row n I → W} (hG₁ : ∀ a b, G (S.rows (
   have : CharZero K := algebraRat.charZero K
   have h2 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
   -- the levels of the two groups in the coproduct formula
-  have hl : ∀ d m : K, oneHalf K * -(Ψ * (Ψ - 1)) * (m * Ψ⁻¹ - d / (Ψ * (Ψ - 1))) =
+  have hl : ∀ d m : K, ratHalf K * -(Ψ * (Ψ - 1)) * (m * Ψ⁻¹ - d / (Ψ * (Ψ - 1))) =
       -(1 / 2 * ((Ψ - 1) * m - d)) := fun d m => by
-    rw [oneHalf, map_div₀, map_one, map_ofNat]
+    rw [ratHalf, map_div₀, map_one, map_ofNat]
     field_simp
   rw [fieldOf, fieldOf, fieldOf, join_add_vec, S.joinAll_eq h0 h1, S.liftTOf_eq hG₁, S.liftVOf_eq hG₁, hookLevel,
     hookLevel, hl, hl]

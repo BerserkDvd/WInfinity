@@ -39,6 +39,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -47,7 +49,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace TensorSpectrum
 
-open W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 open Finset (range)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
@@ -64,7 +66,7 @@ theorem yangianPsi_sub_mem_of_scalar {p q h : K} (hM : modeJ ε₁ ε₂ ψ M 0 
     (hL : ⨆ j : ℕ, Module.End.eigenspace (modeL ε₁ ε₂ χ N 0 - h • 1) (j : K) = ⊤) (n : ℕ) :
     yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n - (TensorProduct.map (yangianPsi ε₁ ε₂ ψ M n) 1 +
       leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ ψ M i)
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) n) ∈
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) n) ∈
     raising (tensorGE M (modeL ε₁ ε₂ χ N 0 - h • 1)) 1 := by
   have hF : yangianF ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 = TensorProduct.map (yangianF ε₁ ε₂ ψ M 0) 1 +
       TensorProduct.map 1 (yangianF ε₁ ε₂ χ N 0) := TensorProduct.ext' fun x z => by
@@ -75,16 +77,16 @@ theorem yangianPsi_sub_mem_of_scalar {p q h : K} (hM : modeJ ε₁ ε₂ ψ M 0 
     refine mem_raising_of_lie hL ?_
     have h := (currentModes ε₁ ε₂ χ N).LJ 0 1
     rwa [zero_add, ← Int.cast_neg, ← sub_smul_one_lie] at h
-  have hE : ∀ n, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n ∈
+  have hE : ∀ n, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n ∈
       raising (energyGE (modeL ε₁ ε₂ χ N 0 - h • 1)) 1 := fun n =>
     Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (mem_raising_of_lie hL (by
       rw [sub_smul_one_lie, lie_modeL_zero_yangianE, Int.cast_one, one_smul]))
   -- `ψ_n = [e_n, f₀]`
   have h := lie_sub_leading_mem (f := yangianF ε₁ ε₂ ψ M 0) (fun _ => rfl) (f' := yangianF ε₁ ε₂ χ N 0)
-    (q := Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) (fun n => ?_)
+    (q := GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) (fun n => ?_)
     (neg_mem hJ) hE (yangianE_sub_mem_of_scalar hM hN hL n)
   · rwa [← hF] at h
-  · simp only [Yangian.shiftSeq, sum_lie, smul_lie]
+  · simp only [GeneratingFunctions.shiftSeq, sum_lie, smul_lie]
     rfl
 
 end TensorSpectrum
@@ -92,6 +94,8 @@ end TensorSpectrum
 /-! ### Joint eigenvectors in a tensor product -/
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
   [AddCommGroup N] [Module K N] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] [VertexModule K (W1Inf K ε₁ ε₂ χ) N]
@@ -111,13 +115,15 @@ theorem exists_joint_eigenvector_of_tensor_of_scalar {p q h : K} (hM : modeJ ε�
     (hy : y ∈ Submodule.span K {w | ∃ i, ∃ z ∈ S, w = m i ⊗ₜ[K] z}) {η : ℕ → K}
     (hη : letI := tensorModule ε₁ ε₂ ψ χ M N; ∀ n, yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n y = η n • y) :
     ∃ i, ∃ z ∈ S, z ≠ 0 ∧ ∃ ζ : ℕ → K, (∀ n, yangianPsi ε₁ ε₂ χ N n z = ζ n • z) ∧
-      η = Yangian.mulSeq (sigma₃ ε₁ ε₂) (ξ i) (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) ζ) := by
+      η = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (ξ i) (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) ζ) := by
   have _ : CharZero K := algebraRat.charZero K
   -- the shifted operator `L₀ - h` commutes with the shifted `ψ_n`
-  have hq : ∀ n, ⁅modeL ε₁ ε₂ χ N 0 - h • 1, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N) n⁆ = 0 :=
+  have hq : ∀ n, ⁅modeL ε₁ ε₂ χ N 0 - h • 1, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)
+    n⁆ = 0 :=
     fun n => by
       rw [sub_smul_one_lie]
-      simp only [Yangian.shiftSeq, lie_sum, lie_smul, lie_modeL_zero_yangianPsi, smul_zero, Finset.sum_const_zero]
+      simp only [GeneratingFunctions.shiftSeq, lie_sum, lie_smul, lie_modeL_zero_yangianPsi, smul_zero,
+        Finset.sum_const_zero]
   have hS' : ∀ z ∈ S, (modeL ε₁ ε₂ χ N 0 - h • 1) z ∈ S := fun z hz => by
     rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact S.sub_mem (hS z hz) (S.smul_mem h hz)
@@ -130,6 +136,8 @@ end W1Inf
 /-! ### No eigenvectors modulo a stable subspace -/
 
 namespace Yangian
+
+open GeneratingFunctions
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Ψ : ℕ → Module.End K V} {I : Submodule K V}
   {ζ : ℕ → K}

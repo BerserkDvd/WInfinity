@@ -1,10 +1,8 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Columns.PlainCharge
-public import W1Infinity.BRST.SpectralFlow.Modules.Flows
+public import VertexAlgebraTools.Modules.SpectralFlow
 
-import W1Infinity.BRST.GlLie
-import W1Infinity.BRST.Hook.HatLie
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -56,15 +54,14 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-- **The constants of the flow by a current.** Let the operator products `D` satisfy the Jacobi identity. Let `e_s` be
 even generators and `f_s` numbers such that the element `h = ∑_s f_s e_s` satisfies `(b₍₀₎h, a) = -q_b (b, a)` for all
 generators `a` and `b`, where `(·,·)` is the form of the double poles. Then the numbers `κ(c) = (c, h)` satisfy
 `κ(a₍₀₎b) = -q_b (a, b)`. -/
-theorem LinearOPE.IsLie.linComb_sum_double {R G S : Type*} [CommRing R] [Fintype S] {D : LinearOPE R G} (hD : IsLie D)
+theorem _root_.VertexAlgebraTools.LinearOPE.IsLie.linComb_sum_double {R G S : Type*} [CommRing R] [Fintype S]
+    {D : LinearOPE R G} (hD : IsLie D)
     {e : S → G} (he : ∀ s, D.par (e s) = Parity.even) {f : S → R} {q : G → R}
     (hq : ∀ a b, ∑ s, f s * Finsupp.linearCombination R (fun c => D.double c a) (D.lin b (e s)) = -q b * D.double b a)
     (a b : G) : Finsupp.linearCombination R (fun c => ∑ s, f s * D.double c (e s)) (D.lin a b) =
@@ -216,10 +213,10 @@ omit [Algebra ℚ K] in
 `E_j`, where `x = (r, s)`, and `i` and `j` have a positive degree, then the shift of the ghost `c^i` minus the shift of
 the ghost `c^j` is `f_r - f_s`. -/
 theorem ghostShift_of_ne_zero {x : Row n I × Row n I} {i j : Pos I q}
-    (h : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f x i.1 j.1 ≠ 0) :
+    (h : (GeneralLinear.gl K (rowParity (n := n) p)).f x i.1 j.1 ≠ 0) :
     ghostShift g i - ghostShift g j = rowFlow I g x.1 - rowFlow I g x.2 := by
   have h1 := charge_of_mem_support (rowFlow I g) (Finsupp.mem_support_iff.mpr
-    ((Cohomology.GlSuper.glBracket_apply K (rowParity (n := n) p) x i.1 j.1).trans_ne h))
+    ((GeneralLinear.glBracket_apply K (rowParity (n := n) p) x i.1 j.1).trans_ne h))
   unfold ghostShift
   omega
 
@@ -295,7 +292,7 @@ variable (p) in
 /-- **The spectral flow of the affine algebra of `𝔭`**: the hatted current `Ê_rs` has the charge `f_r - f_s`, where `f`
 is the flow of the rows. The constant of `Ê_rr` is `∑_s f_s (Ê_rr, Ê_ss)`. This is the flow by the current
 `∑_s f_s Ê_ss`. -/
-def negFlow : (negOPE p q Ψ).Flow where
+def negFlow : (negOPE p q Ψ).SpectralFlow where
   charge x := rowFlow I g x.1.1 - rowFlow I g x.1.2
   const x := if x.1.1 = x.1.2 then ∑ s, (rowFlow I g s : K) * columnForm p q Ψ x.1 (s, s) else 0
   lin x y z hz := by
@@ -380,7 +377,7 @@ theorem flowAct_neg {r s : Row n I} (h : deg q (r, s) ≤ 0) (m : ℤ) (v : NegE
       prod (𝕜 := K) (m + (rowFlow I g r - rowFlow I g s)) (negIncl q Ψ ρ (neg p q Ψ r s)) v +
         if m = 0 then (if r = s then rowConst p q g Ψ r • v else 0) else 0 := by
   rw [neg_eq_gen p q Ψ (z := (r, s)) h]
-  refine (LinearOPE.Flow.module_gen (negFlow p q g Ψ) _ m ⟨(r, s), h⟩ v).trans ?_
+  refine (LinearOPE.SpectralFlow.module_gen (negFlow p q g Ψ) _ m ⟨(r, s), h⟩ v).trans ?_
   refine congrArg₂ (· + ·) rfl (if_congr Iff.rfl ?_ rfl)
   by_cases hrs : r = s
   · subst hrs
@@ -393,7 +390,7 @@ theorem flowAct_neg {r s : Row n I} (h : deg q (r, s) ≤ 0) (m : ℤ) (v : NegE
 theorem flowAct_mem_weyl (k : ℤ) (c : NegAlgebra p q Ψ) {v : NegExt q Ψ ρ} (hv : v ∈ weyl (negRep q Ψ ρ)) :
     (flowAct q g Ψ ρ).act k c v ∈ weyl (negRep q Ψ ρ) := by
   refine VertexSuperModule.act_mem_of_gen (N := weyl (negRep q Ψ ρ)) (fun a n v hv => ?_) _ _ hv
-  rw [flowAct, LinearOPE.Flow.module_gen]
+  rw [flowAct, LinearOPE.SpectralFlow.module_gen]
   refine add_mem (prod_mem_weyl _ _ _ hv) ?_
   split_ifs
   · exact Submodule.smul_mem _ _ hv
@@ -422,7 +419,7 @@ theorem flowAct_innerCurr (x : I × I) (k : ℤ) (v : NegExt q Ψ ρ) : (flowAct
 letters. -/
 theorem flowAct_zero (c : NegAlgebra p q Ψ) (k : ℤ) (v : NegExt q Ψ ρ) :
     (flowAct q (fun _ => 0) Ψ ρ).act k c v = prod (𝕜 := K) k (negIncl q Ψ ρ c) v := by
-  rw [flowAct, LinearOPE.Flow.module_eq_self _ (fun a => ?_) fun a => ?_]
+  rw [flowAct, LinearOPE.SpectralFlow.module_eq_self _ (fun a => ?_) fun a => ?_]
   · rfl
   · change rowFlow I _ _ - rowFlow I _ _ = 0
     rw [rowFlow_zero, rowFlow_zero, sub_zero]

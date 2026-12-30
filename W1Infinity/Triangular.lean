@@ -1,15 +1,12 @@
 module
 
 public import W1Infinity.Character
-public import W1Infinity.Generation
-public import Mathlib.RingTheory.OrzechProperty
 
-import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-import Mathlib.RingTheory.Noetherian.Orzech
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import W1Infinity.Generation
 
 /-!
 # Change of strong generators
@@ -26,8 +23,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 

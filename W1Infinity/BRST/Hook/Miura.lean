@@ -1,13 +1,13 @@
 module
 
 public import W1Infinity.BRST.CoproductHom
-public import W1Infinity.BRST.Hook.ColumnProjection
-public import W1Infinity.BRST.Hook.ColumnTriples
 public import W1Infinity.BRST.Hook.Reduction
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import W1Infinity.BRST.CosetQuotients
+import W1Infinity.BRST.Hook.ColumnProjection
+import W1Infinity.BRST.Hook.ColumnTriples
 
 /-!
 # The Miura map for the Drinfeld–Sokolov reduction
@@ -48,8 +48,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit W1Inf W1Infinity.Fock Miura
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
+  Miura
 open scoped TensorProduct
 
 universe u
@@ -70,8 +70,8 @@ theorem superTensorHom_coprod_lowSpin {ε₁ ε₂ ψ χ : K} {A B : Type*} [Add
       (fun j => tensorInrHom (𝕜 := K) (V := A) (g (W1Inf.lowSpin ε₁ ε₂ χ j))) i := by
   have h : ∀ a b, prod (𝕜 := K) (-1) (tensorInlHom (𝕜 := K) (W := B) a) (tensorInrHom (𝕜 := K) (V := A) b) =
       a ⊗ₜ[K] b := fun a b => by
-    rw [CosetInvariants.tensorInlHom_apply, CosetInvariants.tensorInrHom_apply,
-      CosetInvariants.tensor_prod_vac_right_tmul, prod_vac_neg_one]
+    rw [VertexAlgebraTools.tensorInlHom_apply, VertexAlgebraTools.tensorInrHom_apply,
+      VertexAlgebraTools.tensor_prod_vac_right_tmul, prod_vac_neg_one]
   have hl : ∀ a : A, T (𝕜 := K) (tensorInlHom (𝕜 := K) (W := B) a) = tensorInlHom (𝕜 := K) (T (𝕜 := K) a) := fun a =>
     (VertexAlgHom.map_T _ a).symm
   have hr : ∀ b : B, T (𝕜 := K) (tensorInrHom (𝕜 := K) (V := A) b) = tensorInrHom (𝕜 := K) (T (𝕜 := K) b) := fun b =>
@@ -120,11 +120,11 @@ private theorem columnFamily_eq_zero {W J : Type*} [AddCommGroup W] {i : Fin n} 
 include hε in
 /-- **A column that contains no rows of `I`** is realized by one free boson. -/
 private theorem exists_boson_column (h0 : Ψ ≠ 0) {i : Fin n} (hi : i ≠ q) :
-    ∃ (G : Row n I → Row n I → MultiHeisenbergVOA K 1 Ψ⁻¹)
-      (f : VertexAlgHom K (W1Inf K 1 (-Ψ) Ψ⁻¹) (MultiHeisenbergVOA K 1 Ψ⁻¹)),
+    ∃ (G : Row n I → Row n I → FreeBosons K 1 Ψ⁻¹)
+      (f : VertexAlgHom K (W1Inf K 1 (-Ψ) Ψ⁻¹) (FreeBosons K 1 Ψ⁻¹)),
       IsRealizationOn p q hε {(i : ℕ)} ![0, 0, 1] G f (tripleOf p q Ψ G i) := by
   obtain ⟨f, hJ, hT, hV, hk⟩ := exists_boson_hom hε
-  set j : MultiHeisenbergVOA K 1 Ψ⁻¹ := MultiHeisenbergVOA.J 0 with hj
+  set j : FreeBosons K 1 Ψ⁻¹ := FreeBosons.J 0 with hj
   -- the column contains only the row `i` of the block
   have hrow : ∀ r : Row n I, col q r = i → r = .inl i := fun r hr => by
     rcases r with k | a
@@ -133,17 +133,17 @@ private theorem exists_boson_column (h0 : Ψ ≠ 0) {i : Fin n} (hi : i ≠ q) :
   have hF : HasOPE (glOPE (fun _ : Unit => Parity.even) (Ψ - columnDim p q i) 1) fun _ => -Ψ • j := by
     rw [columnDim, ite_eq_right hi]
     refine ⟨fun x => VertexAlgebra.proj_even_eq _, fun x y => ?_, fun x y => ?_, fun x y m hm => ?_⟩
-    · rw [map_smul, map_smul, LinearMap.smul_apply, MultiHeisenbergVOA.J_prod_zero, smul_zero, smul_zero]
+    · rw [map_smul, map_smul, LinearMap.smul_apply, FreeBosons.J_prod_zero, smul_zero, smul_zero]
       change _ = Finsupp.linearCombination K _ (glBracket _ x y) + (0 : K) • _
       rw [linComb_glBracket]
       simp
-    · have h1 := MultiHeisenbergVOA.J_prod_one (𝕜 := K) (κ := Ψ⁻¹) (0 : Fin 1) 0
+    · have h1 := FreeBosons.J_prod_one (𝕜 := K) (κ := Ψ⁻¹) (0 : Fin 1) 0
       rw [ite_eq_left rfl] at h1
       rw [map_smul, map_smul, LinearMap.smul_apply, h1, smul_smul, smul_smul]
       congr 1
       simp only [glOPE, strForm, strace, and_self, ite_true, sgn_even, mul_one, sub_add_cancel]
       field_simp
-    · rw [map_smul, map_smul, LinearMap.smul_apply, MultiHeisenbergVOA.J_prod_ge_two 0 0 hm, smul_zero, smul_zero]
+    · rw [map_smul, map_smul, LinearMap.smul_apply, FreeBosons.J_prod_ge_two 0 0 hm, smul_zero, smul_zero]
   refine ⟨columnFamily q i (fun _ => ()) fun _ => -Ψ • j, f, columnFamily_hasOPE p q Ψ
     (fun r s hr hs _ => (hrow r hr).trans (hrow s hs).symm) (fun r hr => by rw [hrow r hr]; rfl) hF,
     columnFamily_eq_zero q, hk, fun k => ?_⟩
@@ -153,7 +153,7 @@ private theorem exists_boson_column (h0 : Ψ ≠ 0) {i : Fin n} (hi : i ≠ q) :
   fin_cases k
   · exact hJ
   · refine hT.trans (congrArg (· • _) ?_)
-    rw [oneHalf, map_div₀, map_one, map_ofNat]; ring
+    rw [ratHalf, map_div₀, map_one, map_ofNat]; ring
   · refine hV.trans (congrArg (· • _) ?_)
     rw [map_div₀, map_one, map_ofNat]; ring
 

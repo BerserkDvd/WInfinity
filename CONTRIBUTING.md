@@ -16,6 +16,12 @@ Describe the mathematical question and the declarations it affects.
 
 ## Writing a theorem
 
+* A statement about arbitrary vertex algebras belongs to `VertexAlgebraTools`, in full
+  generality. Its directories have a fixed order. A file stands in the last directory
+  from which it uses something, and it imports only the directories that
+  [check_structure.py](check_structure.py) lists. If a file does not fit, it probably
+  treats two subjects. Statements about W-algebras belong to `W1Infinity` or
+  `RectangularW`.
 * Use the weakest hypotheses the proof needs. State when a parameter
   must be a unit, when you need a field and when its algebraic closure
   matters. Define a conjecture as a documented proposition and name any
@@ -30,8 +36,10 @@ Describe the mathematical question and the declarations it affects.
   a new source to the [table of sources](Reference.md#where-the-results-come-from).
 * Import the smallest module providing the result. Use `public import`
   for the interface and ordinary `import` for proof tools. Follow the
-  module layout of [Current](W1Infinity/VertexAlgebra/Current.lean).
-  Add each library module to [the umbrella](W1Infinity.lean).
+  module layout of [FreeBosons.CurrentModes](VertexAlgebraTools/FreeBosons/CurrentModes.lean).
+  Add each new module to the module that collects its directory, for example
+  [OperatorProducts](VertexAlgebraTools/OperatorProducts.lean), or to
+  [W1Infinity](W1Infinity.lean) or [RectangularW](RectangularW.lean).
 * Use `W1Inf.gen`, `W1Inf.map` and `W1Inf.toFock` for applications.
   Keep interpolation and normalization details in the construction.
   A result about configurations alone should remain usable without
@@ -40,7 +48,7 @@ Describe the mathematical question and the declarations it affects.
 ## Checking a change
 
 First build the affected module, for example
-`lake build --wfail W1Infinity.VertexAlgebra.Current`. Then run the
+`lake build --wfail VertexAlgebraTools.FreeBosons.CurrentModes`. Then run the
 [full checks](README.md#check-the-full-library) with the pinned toolchain and lockfile.
 Avoid `sorry`, extra axioms, `native_decide` and options that suppress
 warnings. Add a focused example when a public interface changes. Start

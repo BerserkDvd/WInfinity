@@ -28,7 +28,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools FreePairs VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
+  MatterFields
 open scoped TensorProduct
 
 /-! ### The calculations -/
@@ -91,8 +92,9 @@ def twoMatter : BlockGen I₁ I₂ → Matter p₁ Ψ ⊗[K] Matter p₂ Ψ :=
 
 /-- The operator products of the currents and pairs of the two factors. -/
 theorem twoMatter_hasOPE : HasOPE (blockOPE p₁ p₂ Ψ) (twoMatter p₁ p₂ Ψ) :=
-  ((matter_hasOPE p₁ Ψ).map CosetInvariants.tensorInlHom).sum ((matter_hasOPE p₂ Ψ).map CosetInvariants.tensorInrHom)
-    fun _ _ n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+  ((matter_hasOPE p₁ Ψ).map VertexAlgebraTools.tensorInlHom).sum
+    ((matter_hasOPE p₂ Ψ).map VertexAlgebraTools.tensorInrHom)
+    fun _ _ n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
 
 /-- The realization of `blockSig` in `Matter p₁ Ψ ⊗ Matter p₂ Ψ`. -/
 private def twoReal : Realization blockSig K (Matter p₁ Ψ ⊗[K] Matter p₂ Ψ) (I₁ ⊕ I₂) :=
@@ -132,31 +134,31 @@ private theorem represents₂ : blockE₂.Represents (twoReal p₁ p₂ Ψ) Sum.
 
 private theorem val_J₁ : (matterJFormula blockE₁).val (twoReal p₁ p₂ Ψ) noLabels =
     matterJ' K Ψ (matterCurr p₁ Ψ) (matterPair p₁ Ψ) ⊗ₜ[K] vac (𝕜 := K) :=
-  ((represents₁ p₁ p₂ Ψ).val_J (ev_pΨ _ _) rfl).trans (map_matterJ' CosetInvariants.tensorInlHom Ψ _ _).symm
+  ((represents₁ p₁ p₂ Ψ).val_J (ev_pΨ _ _) rfl).trans (map_matterJ' VertexAlgebraTools.tensorInlHom Ψ _ _).symm
 
 private theorem val_J₂ : (matterJFormula blockE₂).val (twoReal p₁ p₂ Ψ) noLabels =
     vac (𝕜 := K) ⊗ₜ[K] matterJ' K Ψ (matterCurr p₂ Ψ) (matterPair p₂ Ψ) :=
-  ((represents₂ p₁ p₂ Ψ).val_J (ev_pΨ _ _) rfl).trans (map_matterJ' CosetInvariants.tensorInrHom Ψ _ _).symm
+  ((represents₂ p₁ p₂ Ψ).val_J (ev_pΨ _ _) rfl).trans (map_matterJ' VertexAlgebraTools.tensorInrHom Ψ _ _).symm
 
 private theorem val_T₁ : (matterTFormula blockE₁ pd).val (twoReal p₁ p₂ Ψ) noLabels =
     matterT' K p₁ Ψ (matterCurr p₁ Ψ) (matterPair p₁ Ψ) ⊗ₜ[K] vac (𝕜 := K) :=
   ((represents₁ p₁ p₂ Ψ).val_T (ev_pΨ _ _) rfl (ev_pd _ _)).trans
-    (map_matterT' CosetInvariants.tensorInlHom p₁ Ψ _ _).symm
+    (map_matterT' VertexAlgebraTools.tensorInlHom p₁ Ψ _ _).symm
 
 private theorem val_T₂ : (matterTFormula blockE₂ pd').val (twoReal p₁ p₂ Ψ) noLabels =
     vac (𝕜 := K) ⊗ₜ[K] matterT' K p₂ Ψ (matterCurr p₂ Ψ) (matterPair p₂ Ψ) :=
   ((represents₂ p₁ p₂ Ψ).val_T (ev_pΨ _ _) rfl (ev_pd' _ _)).trans
-    (map_matterT' CosetInvariants.tensorInrHom p₂ Ψ _ _).symm
+    (map_matterT' VertexAlgebraTools.tensorInrHom p₂ Ψ _ _).symm
 
 private theorem val_V₁ : (matterVFormula blockE₁ pd).val (twoReal p₁ p₂ Ψ) noLabels =
     (2 : K) • matterV' K p₁ Ψ (matterCurr p₁ Ψ) (matterPair p₁ Ψ) ⊗ₜ[K] vac (𝕜 := K) :=
   ((represents₁ p₁ p₂ Ψ).val_V (ev_pΨ _ _) rfl (ev_pd _ _)).trans
-    (congrArg _ (map_matterV' CosetInvariants.tensorInlHom p₁ Ψ _ _).symm)
+    (congrArg _ (map_matterV' VertexAlgebraTools.tensorInlHom p₁ Ψ _ _).symm)
 
 private theorem val_V₂ : (matterVFormula blockE₂ pd').val (twoReal p₁ p₂ Ψ) noLabels =
     (2 : K) • vac (𝕜 := K) ⊗ₜ[K] matterV' K p₂ Ψ (matterCurr p₂ Ψ) (matterPair p₂ Ψ) :=
   ((represents₂ p₁ p₂ Ψ).val_V (ev_pΨ _ _) rfl (ev_pd' _ _)).trans
-    (congrArg _ (map_matterV' CosetInvariants.tensorInrHom p₂ Ψ _ _).symm)
+    (congrArg _ (map_matterV' VertexAlgebraTools.tensorInrHom p₂ Ψ _ _).symm)
 
 private theorem ev_two : ev (twoReal p₁ p₂ Ψ).val pd = sdim K p₁ ∧ ev (twoReal p₁ p₂ Ψ).val pd' = sdim K p₂ :=
   ⟨ev_pd _ _, ev_pd' _ _⟩
@@ -202,7 +204,7 @@ theorem restrict_T (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) :
   simp only [copTFormula, Expr.val_sub, Expr.val_smul, Expr.val, val_J₁, val_J₂, val_T₁, val_T₂, ev_two,
     T_tmul_vac, T_vac_tmul] at h
   have h1 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
-  have ho : oneHalf K = 2⁻¹ := by simp [oneHalf]
+  have ho : ratHalf K = 2⁻¹ := by simp [ratHalf]
   rw [cosetT, map_smul, h, cosetT, cosetT, cosetJ, cosetJ, copT, ho]
   simp only [map_smul, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul]
   match_scalars <;> field_simp
@@ -216,10 +218,10 @@ theorem restrict_V (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) :
   rw [(represents_split e hp).val_V (ev_pΨ _ _) rfl (ev_split e hp)] at h
   change _ = copVFormula.val (twoReal p₁ p₂ Ψ) _ at h
   simp only [copVFormula, Expr.val_add, Expr.val_sub, Expr.val_smul, Expr.val, val_J₁, val_J₂, val_T₁, val_T₂, val_V₁,
-    val_V₂, ev_two, ev_hMul, ev_hSub, ev_ofNat, T_tmul_vac, T_vac_tmul, CosetInvariants.tensor_prod_vac_right_tmul,
+    val_V₂, ev_two, ev_hMul, ev_hSub, ev_ofNat, T_tmul_vac, T_vac_tmul, VertexAlgebraTools.tensor_prod_vac_right_tmul,
     prod_vac_neg_one] at h
   have h1 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
-  have ho : oneHalf K = 2⁻¹ := by simp [oneHalf]
+  have ho : ratHalf K = 2⁻¹ := by simp [ratHalf]
   have h12 : algebraMap ℚ K (1 / 12) = 12⁻¹ := by simp
   have : CharZero K := algebraRat.charZero K
   have h2 := congrArg ((2 : K)⁻¹ • ·) h

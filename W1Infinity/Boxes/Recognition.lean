@@ -2,16 +2,15 @@ module
 
 public import W1Infinity.Boxes.BoxExtension
 public import W1Infinity.Boxes.DegenerateModules
-public import W1Infinity.VertexAlgebra.Submodule
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.StateCount
 import W1Infinity.Boxes.TensorAnnihilator
 import W1Infinity.Yangian.BoundedVectors
 import W1Infinity.Yangian.Classification
 import W1Infinity.Yangian.Homomorphisms
-import W1Infinity.Yangian.LevelTwo
 
 /-!
 # Recognition of the modules of plane partitions
@@ -52,7 +51,7 @@ numbers of all plane partitions without `N`.
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf Yangian
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf Yangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -84,7 +83,7 @@ theorem yangianF_eq_zero_of_modeL_zero {S : Submodule K U} (hS : VertexModule.Is
   have _ : CharZero K := algebraRat.charZero K
   -- `L₀` acts on `f_j x` by `h - 1`
   have h1 := modeL_zero_yangianF (h := h - 1) (by rw [sub_add_cancel]; exact hxh) j
-  refine IrreducibleModule.eq_zero_of_mem_iSup (fun n e => ?_) h1 (hsum (hS.yangian_mem j hx).2.1)
+  refine VertexAlgebraTools.eq_zero_of_mem_iSup (fun n e => ?_) h1 (hsum (hS.yangian_mem j hx).2.1)
   have h2 : ((n + 1 : ℕ) : K) = 0 := by push_cast; linear_combination e
   exact Nat.succ_ne_zero n (Nat.cast_eq_zero.mp h2)
 
@@ -172,7 +171,7 @@ theorem exists_basis_of_finrank_of_boxes (hN : sigma₃ ε₁ ε₂ * ψ + boxWe
         omega
       exact hsing c (-k - 1).toNat (fun i => by have := hk i; omega) hc)
   choose x hx0 hx using fun T : AvoidStates (legs Λ) N => key (T.1.weights ε₁ ε₂) ⟨T.1, T.2, rfl⟩
-  have hli : LinearIndependent K x := linearIndepOn_univ_iff.mp (BoxModel.linearIndepOn_of_eigenvalues
+  have hli : LinearIndependent K x := linearIndepOn_univ_iff.mp (VertexAlgebraTools.linearIndepOn_of_eigenvalues
     (fun T _ => hx0 T) (fun T _ => hx T) fun T _ T' _ e =>
       Subtype.ext (SkewPartition.weights_injective hε (boxPsi_injective hσ _ e)))
   refine ⟨.mk hli ?_, fun T n => by rw [Module.Basis.mk_apply]; exact hx T n⟩

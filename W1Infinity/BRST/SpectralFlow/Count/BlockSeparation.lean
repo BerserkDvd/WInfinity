@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.Count.EquivariantMaps
 
-import Mathlib.Logic.Function.Basic
-
 /-!
 # The separation of a block of letters, for general weights and sets of letters
 
@@ -22,7 +20,8 @@ with the other letters, then these spaces are representations of `𝔤𝔩(M|L)`
 * `exists_isSeparation_y`: the block of the letters `y_a₍ₘ₀₎`, `a ∈ I`. Here `S b` is the symmetric power `Sym^b(V)` of
   the defining representation.
 
-*Proof.* The maps `C_b` are the components of the linear map `separation` of `LetterBlocks`.
+*Proof.* The maps `C_b` are the components of the linear map `separation` of
+`VertexAlgebraTools.Representations.BlockSeparation`.
 -/
 
 @[expose] public section
@@ -31,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -137,14 +136,8 @@ theorem exists_isSeparation {γ : R → Fin n ⊕ (I ⊕ I)} (hγ : Function.Inj
   let π : ∀ b, ((Σ b, SymIndex r b) →₀ K) ⊗[K] LineFree K n p →ₗ[K] (SymIndex r b →₀ K) ⊗[K] LineFree K n p := fun b =>
     TensorProduct.map (sigmaProj K (fun b => SymIndex r b) b) LinearMap.id
   refine ⟨fun b => π b ∘ₗ separation K m₀ hcr, fun f hf => ?_, fun b x f => ?_, fun b f => ?_, fun b f hf => ?_⟩
-  · refine separation_injective (m₀ := m₀) hcr hc (Eq.trans (eq_zero_of_tensorCoord fun s => ?_) (map_zero _).symm)
-    have h3 : ∀ (b : ℕ) (s : SymIndex r b) (z : ((Σ b, SymIndex r b) →₀ K) ⊗[K] LineFree K n p),
-        tensorCoord ⟨b, s⟩ z = tensorCoord s (π b z) := fun b s z => by
-      induction z using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
-      | tmul u f => rfl
-    rw [h3]
-    exact (congrArg (tensorCoord s.2) (hf s.1)).trans (map_zero _)
+  · exact separation_injective (m₀ := m₀) hcr hc
+      ((eq_zero_of_map_sigmaProj (LinearEquiv.refl K _) hf).trans (map_zero _).symm)
   · rw [LinearMap.comp_apply, h1, LinearMap.comp_apply]
     exact map_lineOp (hS b) x _
   · rw [LinearMap.comp_apply, h2, LinearMap.comp_apply]

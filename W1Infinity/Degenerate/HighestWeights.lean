@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Degenerate.EndVectors
-public import W1Infinity.VertexAlgebra.Submodule
 public import W1Infinity.Yangian.HighestModule
 
 import W1Infinity.Yangian.Classification
@@ -19,7 +18,8 @@ file shows that `w` is a highest weight vector of `W_{1+∞}`, and it computes t
 eigenvalues of the generators `ψ_n` of the affine Yangian of `gl₁`.
 
 * `isEndVector_fieldLeft`, `isEndVector_fieldRight`: `w` satisfies the equations of `IsEndVector`. They contain only the
-  fields of spin one, two and three.
+  fields of spin one, two and three. Conversely, every vector of a module that satisfies these equations, with the
+  charge `∓1/ε`, is the vector `φ^∓(0)|0⟩` of a degenerate field (`W1Infinity.Degenerate.VacuumFields`).
 * `IsEndVector.exists_isHighestWeight`: **a vector with these equations is a highest weight vector.** The positive modes
   of the generators of all spins annihilate it, and it is an eigenvector of all zero modes.
 * `IsEndVector.psiSeries_left`, `IsEndVector.psiSeries_right`: the function is
@@ -52,8 +52,7 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open W1Infinity.VOA W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf Filter
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -152,9 +151,9 @@ theorem modeL_of_pos {n : ℤ} (hn : 0 < n) : modeL ε₁ ε₂ ψ M n w = 0 := 
 
 /-- `V₋₁` maps the vector to a combination of `L₋₁w` and `J₋₁w`. -/
 theorem modeV_neg_one : modeV ε₁ ε₂ ψ M (-1) w =
-    (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε'))) • modeL ε₁ ε₂ ψ M (-1) w -
-      (half R * (sigma₃ ε₁ ε₂ * ε')) • modeJ ε₁ ε₂ ψ M (-1) w := by
-  have h2 := two_mul_half (R := R)
+    (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε'))) • modeL ε₁ ε₂ ψ M (-1) w -
+      (ratHalf R * (sigma₃ ε₁ ε₂ * ε')) • modeJ ε₁ ε₂ ψ M (-1) w := by
+  have h2 := two_mul_ratHalf (R := R)
   have e0 : modeL ε₁ ε₂ ψ M 1 (modeL ε₁ ε₂ ψ M (-1) w) = (2 : R) • modeL ε₁ ε₂ ψ M 0 w := by
     rw [modeL_modeL 1 (by norm_num), h.modeL_of_pos one_pos, map_zero, zero_add]
     norm_num
@@ -167,30 +166,33 @@ theorem modeV_neg_one : modeV ε₁ ε₂ ψ M (-1) w =
     modeL_modeL 1 (by norm_num), e0, modeL_one_modeJ, h.modeL_of_pos one_pos, map_zero, zero_add,
     show (1 : ℤ) + -1 = 0 by norm_num, e1, h.weight, show (1 : ℤ) + -2 = -1 by norm_num, map_smul, map_smul] at h3
   push_cast at h3
-  linear_combination (norm := module) (half R * half R) • h3 - ((2 * half R + 1) * h2) • modeV ε₁ ε₂ ψ M (-1) w -
-    ((q * ε ^ 2 * (-2 * (1 - sigma₃ ε₁ ε₂ * ψ * ε') * half R ^ 2 + (sigma₃ ε₁ ε₂ * ψ * ε' - 2) * half R - 1)) * h2) •
-      modeL ε₁ ε₂ ψ M (-1) w - ((half R * (sigma₃ ε₁ ε₂ * ε')) * h2) • modeJ ε₁ ε₂ ψ M (-1) w
+  linear_combination (norm := module) (ratHalf R * ratHalf R) • h3 - ((2 * ratHalf R + 1) * h2) •
+    modeV ε₁ ε₂ ψ M (-1) w -
+    ((q * ε ^ 2 * (-2 * (1 - sigma₃ ε₁ ε₂ * ψ * ε') * ratHalf R ^ 2 + (sigma₃ ε₁ ε₂ * ψ * ε' - 2) * ratHalf R - 1)) *
+      h2) •
+      modeL ε₁ ε₂ ψ M (-1) w - ((ratHalf R * (sigma₃ ε₁ ε₂ * ε')) * h2) • modeJ ε₁ ε₂ ψ M (-1) w
 
 /-- The vector is an eigenvector of `V₀`. -/
 theorem exists_modeV_zero : ∃ c : R, modeV ε₁ ε₂ ψ M 0 w = c • w := by
-  have h3 := three_mul_third R
+  have h3 := three_mul_ratThird R
   have e := congrArg (modeL ε₁ ε₂ ψ M 1) h.modeV_neg_one
   rw [modeL_one_modeV, h.modeL_of_pos one_pos, map_zero, zero_add, map_sub, map_smul, map_smul,
     modeL_modeL 1 (by norm_num), modeL_one_modeJ, h.modeL_of_pos one_pos, map_zero, map_zero, zero_add, zero_add,
     show (1 : ℤ) + -1 = 0 by norm_num, h.weight, h.charge] at e
   push_cast at e
-  refine ⟨third R * (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) * (2 * (half R * (1 - sigma₃ ε₁ ε₂ * ψ * ε'))) -
-    half R * (sigma₃ ε₁ ε₂ * ε') * q), ?_⟩
-  linear_combination (norm := module) third R • e - h3 • modeV ε₁ ε₂ ψ M 0 w
+  refine ⟨ratThird R *
+    (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) * (2 * (ratHalf R * (1 - sigma₃ ε₁ ε₂ * ψ * ε'))) -
+    ratHalf R * (sigma₃ ε₁ ε₂ * ε') * q), ?_⟩
+  linear_combination (norm := module) ratThird R • e - h3 • modeV ε₁ ε₂ ψ M 0 w
 
 /-- The vector is an eigenvector of the operator `t` of the affine Yangian. -/
 theorem exists_yangianT : ∃ τ : R, yangianT ε₁ ε₂ ψ M w = τ • w := by
   obtain ⟨c, hc⟩ := h.exists_modeV_zero
   have hB : Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) w = 0 := by
-    rw [Yangian.bilocal, Yangian.locSum_apply]
+    rw [Yangian.bilocal, VertexAlgebraTools.locSum_apply]
     refine finiteSum_eq_zero fun m => ?_
     rw [LinearMap.smul_apply, mul_apply_eq_comp, h.modeJ_of_pos (by omega), map_zero, smul_zero]
-  refine ⟨half R * (c - sigma₃ ε₁ ε₂ * ψ * (half R * (1 - sigma₃ ε₁ ε₂ * ψ * ε')) +
+  refine ⟨ratHalf R * (c - sigma₃ ε₁ ε₂ * ψ * (ratHalf R * (1 - sigma₃ ε₁ ε₂ * ψ * ε')) +
     ratInv R 6 * sigma₃ ε₁ ε₂ * (q * q)), ?_⟩
   rw [yangianT, Yangian.hamiltonian]
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, mul_apply_eq_comp, h.weight, hc, hB,
@@ -200,10 +202,11 @@ theorem exists_yangianT : ∃ τ : R, yangianT ε₁ ε₂ ψ M w = τ • w := 
 /-- `[t, L₋₁]w` is a combination of `L₋₁w` and `J₋₁w`. -/
 theorem yangianT_modeL_neg_one {τ : R} (hτ : yangianT ε₁ ε₂ ψ M w = τ • w) :
     yangianT ε₁ ε₂ ψ M (modeL ε₁ ε₂ ψ M (-1) w) = τ • modeL ε₁ ε₂ ψ M (-1) w +
-      (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) • modeL ε₁ ε₂ ψ M (-1) w +
-        (half R * sigma₃ ε₁ ε₂ * (q - ε')) • modeJ ε₁ ε₂ ψ M (-1) w := by
+      (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) •
+        modeL ε₁ ε₂ ψ M (-1) w +
+        (ratHalf R * sigma₃ ε₁ ε₂ * (q - ε')) • modeJ ε₁ ε₂ ψ M (-1) w := by
   have H := currentModes ε₁ ε₂ ψ M
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   have hX : ⁅modeJ ε₁ ε₂ ψ M 0, modeL ε₁ ε₂ ψ M (-1)⁆ = 0 := by rw [H.JL, Int.cast_zero, zero_smul]
   have e1 : ⁅modeV ε₁ ε₂ ψ M 0, modeL ε₁ ε₂ ψ M (-1)⁆ = (2 : R) • modeV ε₁ ε₂ ψ M (-1) := by
     rw [← lie_skew, H.LV]
@@ -213,7 +216,7 @@ theorem yangianT_modeL_neg_one {τ : R} (hτ : yangianT ε₁ ε₂ ψ M w = τ 
     norm_num
   have e3 : ⁅Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M), modeL ε₁ ε₂ ψ M (-1)⁆ w =
       q • modeJ ε₁ ε₂ ψ M (-1) w := by
-    rw [H.bilocal_lie_L_neg_one, Yangian.quadSum, Yangian.locSum_apply]
+    rw [H.bilocal_lie_L_neg_one, Yangian.quadSum, VertexAlgebraTools.locSum_apply]
     refine (finiteSum_eq_single 0 fun m hm => ?_).trans ?_
     · rw [LinearMap.smul_apply, mul_apply_eq_comp, h.modeJ_of_pos (by omega), map_zero, smul_zero]
     · rw [LinearMap.smul_apply, mul_apply_eq_comp]
@@ -226,15 +229,15 @@ theorem yangianT_modeL_neg_one {τ : R} (hτ : yangianT ε₁ ε₂ ψ M w = τ 
   rw [hτ, map_smul] at e4
   rw [e4]
   refine (congrArg _ e).trans ?_
-  linear_combination (norm := module) (h2 * (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')))) •
-    modeL ε₁ ε₂ ψ M (-1) w - (h2 * (half R * (sigma₃ ε₁ ε₂ * ε'))) • modeJ ε₁ ε₂ ψ M (-1) w
+  linear_combination (norm := module) (h2 * (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')))) •
+    modeL ε₁ ε₂ ψ M (-1) w - (h2 * (ratHalf R * (sigma₃ ε₁ ε₂ * ε'))) • modeJ ε₁ ε₂ ψ M (-1) w
 
 /-- The coefficients in the recursion for the eigenvalues of the `ψ_n`: `p_{n+2} = a p_{n+1} + b p_n`. -/
 private theorem yangianE_recursion : ∃ τ : R, yangianT ε₁ ε₂ ψ M w = τ • w ∧
     (∀ n, yangianE ε₁ ε₂ ψ M (n + 1) w = yangianT ε₁ ε₂ ψ M (yangianE ε₁ ε₂ ψ M n w) - τ • yangianE ε₁ ε₂ ψ M n w) ∧
       ∀ n, yangianE ε₁ ε₂ ψ M (n + 2) w =
-        (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) •
-          yangianE ε₁ ε₂ ψ M (n + 1) w + (half R * sigma₃ ε₁ ε₂ * (q - ε')) • yangianE ε₁ ε₂ ψ M n w := by
+        (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) •
+          yangianE ε₁ ε₂ ψ M (n + 1) w + (ratHalf R * sigma₃ ε₁ ε₂ * (q - ε')) • yangianE ε₁ ε₂ ψ M n w := by
   obtain ⟨τ, hτ⟩ := h.exists_yangianT
   have h1 : ∀ n, yangianE ε₁ ε₂ ψ M (n + 1) w =
       yangianT ε₁ ε₂ ψ M (yangianE ε₁ ε₂ ψ M n w) - τ • yangianE ε₁ ε₂ ψ M n w := fun n => by
@@ -254,13 +257,14 @@ private theorem yangianE_recursion : ∃ τ : R, yangianT ε₁ ε₂ ψ M w = �
     refine (h1 (n + 2)).trans ?_
     rw [ih, map_add, map_smul, map_smul]
     linear_combination (norm := module)
-      -(q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) • ih.symm.trans (h1 (n + 1)) -
-        (half R * sigma₃ ε₁ ε₂ * (q - ε')) • h1 n
+      -(q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) •
+        ih.symm.trans (h1 (n + 1)) -
+        (ratHalf R * sigma₃ ε₁ ε₂ * (q - ε')) • h1 n
 
 /-- The eigenvalues of the `ψ_n` on the vector satisfy a recursion with two terms. -/
 private theorem yangianPsi_apply : ∀ {p : ℕ → R}, p 0 = ψ → p 1 = q → (∀ n, p (n + 2) =
-    (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) +
-      (half R * sigma₃ ε₁ ε₂ * (q - ε')) * p n) → ∀ n, yangianPsi ε₁ ε₂ ψ M n w = p n • w := by
+    (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) +
+      (ratHalf R * sigma₃ ε₁ ε₂ * (q - ε')) * p n) → ∀ n, yangianPsi ε₁ ε₂ ψ M n w = p n • w := by
   intro p h0 h1 h2
   obtain ⟨τ, -, -, hE⟩ := h.yangianE_recursion
   have hψ : ∀ n, yangianPsi ε₁ ε₂ ψ M n w = modeJ ε₁ ε₂ ψ M 1 (yangianE ε₁ ε₂ ψ M n w) := fun n => by
@@ -278,8 +282,8 @@ private theorem yangianPsi_apply : ∀ {p : ℕ → R}, p 0 = ψ → p 1 = q →
 annihilate them, and they are eigenvectors of the zero modes. -/
 theorem exists_isHighestWeight : ∃ ω, IsHighestWeight ε₁ ε₂ ψ M ω w := by
   obtain ⟨p, h0, h1, h2⟩ := exists_recursion ψ q
-    (q * ε ^ 2 * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ))
-    (half R * sigma₃ ε₁ ε₂ * (q - ε'))
+    (q * ε ^ 2 * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ))
+    (ratHalf R * sigma₃ ε₁ ε₂ * (q - ε'))
   exact W1Inf.exists_isHighestWeight (h.modeJ_of_pos one_pos) (h.yangianPsi_apply h0 h1 h2)
 
 omit h in
@@ -290,8 +294,9 @@ theorem yangianPsi_left (h : IsEndVector ε₁ ε₂ ψ ε ε' (-ε') w) (hε : 
     yangianPsi ε₁ ε₂ ψ M n w = p n • w :=
   h.yangianPsi_apply h0 h1 (fun n => by
     rw [h2]
-    linear_combination (ε * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) * hε +
-      sigma₃ ε₁ ε₂ * ε' * p n * two_mul_half (R := R)) n
+    linear_combination (ε * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) *
+      hε +
+      sigma₃ ε₁ ε₂ * ε' * p n * two_mul_ratHalf (R := R)) n
 
 omit h in
 /-- **The eigenvalues of the `ψ_n` on the vector of a field `φ⁺`**: `p₀ = ψ`, `p₁ = 1/ε` and
@@ -301,8 +306,9 @@ theorem yangianPsi_right (h : IsEndVector ε₁ ε₂ ψ ε ε' ε' w) (hε : ε
     yangianPsi ε₁ ε₂ ψ M n w = p n • w :=
   h.yangianPsi_apply h0 h1 (fun n => by
     rw [h2]
-    linear_combination -(ε * (1 - half R * (sigma₃ ε₁ ε₂ * ψ * ε')) - half R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) * hε +
-      sigma₃ ε₁ ε₂ * ψ * p (n + 1) * two_mul_half (R := R)) n
+    linear_combination -(ε * (1 - ratHalf R * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf R * (sigma₃ ε₁ ε₂ * ψ)) * p (n + 1) *
+      hε +
+      sigma₃ ε₁ ε₂ * ψ * p (n + 1) * two_mul_ratHalf (R := R)) n
 
 end IsEndVector
 
@@ -328,10 +334,10 @@ private theorem highestPsi_eq (hv : IsHighestWeight ε₁ ε₂ ψ M ω w) (hw :
 theorem psiSeries_left (h : IsEndVector ε₁ ε₂ ψ ε ε' (-ε') w) (hε : ε' * ε = 1) (hw : w ≠ 0)
     (hv : IsHighestWeight ε₁ ε₂ ψ M ω w) :
     (1 + PowerSeries.C ε * PowerSeries.X + PowerSeries.C (sigma₃ ε₁ ε₂ * ε') * PowerSeries.X ^ 2) *
-        Yangian.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) =
+        GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) =
       (1 + PowerSeries.C (sigma₃ ε₁ ε₂ * ψ) * PowerSeries.X) * (1 + PowerSeries.C ε * PowerSeries.X) := by
   obtain ⟨p, h0, h1, h2⟩ := exists_recursion ψ (-ε') (-ε) (-(sigma₃ ε₁ ε₂ * ε'))
-  rw [highestPsi_eq hv hw (h.yangianPsi_left hε h0 h1 fun n => (h2 n).trans (by ring)), Yangian.psiSeries]
+  rw [highestPsi_eq hv hw (h.yangianPsi_left hε h0 h1 fun n => (h2 n).trans (by ring)), GeneratingFunctions.psiSeries]
   have e := mk_recursion h2
   rw [h0, h1] at e
   simp only [map_neg, map_sub, map_mul] at e ⊢
@@ -342,11 +348,11 @@ theorem psiSeries_left (h : IsEndVector ε₁ ε₂ ψ ε ε' (-ε') w) (hε : �
 theorem psiSeries_right (h : IsEndVector ε₁ ε₂ ψ ε ε' ε' w) (hε : ε' * ε = 1) (hw : w ≠ 0)
     (hv : IsHighestWeight ε₁ ε₂ ψ M ω w) :
     (1 - PowerSeries.C (ε - sigma₃ ε₁ ε₂ * ψ) * PowerSeries.X) *
-        Yangian.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) =
+        GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) =
       1 + PowerSeries.C (2 * (sigma₃ ε₁ ε₂ * ψ) - ε) * PowerSeries.X +
         PowerSeries.C (sigma₃ ε₁ ε₂ * ψ * (sigma₃ ε₁ ε₂ * ψ - ε) + sigma₃ ε₁ ε₂ * ε') * PowerSeries.X ^ 2 := by
   obtain ⟨p, h0, h1, h2⟩ := exists_recursion ψ ε' (ε - sigma₃ ε₁ ε₂ * ψ) 0
-  rw [highestPsi_eq hv hw (h.yangianPsi_right hε h0 h1 fun n => (h2 n).trans (by ring)), Yangian.psiSeries]
+  rw [highestPsi_eq hv hw (h.yangianPsi_right hε h0 h1 fun n => (h2 n).trans (by ring)), GeneratingFunctions.psiSeries]
   have e := mk_recursion h2
   rw [h0, h1] at e
   simp only [map_zero, map_add, map_sub, map_mul, map_ofNat] at e ⊢
@@ -361,8 +367,8 @@ theorem IsEndVector.exists_linearEquiv (h : IsEndVector ε₁ ε₂ ψ ε ε' q 
     (hM' : VertexModule.IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M') :
     ∃ e : M ≃ₗ[K] M', VertexModule.IsHom K (W1Inf K ε₁ ε₂ ψ) (e : M →ₗ[K] M') := by
   obtain ⟨p, h0, h1, h2⟩ := exists_recursion ψ q
-    (q * ε ^ 2 * (1 - half K * (sigma₃ ε₁ ε₂ * ψ * ε')) - half K * (sigma₃ ε₁ ε₂ * ψ))
-    (half K * sigma₃ ε₁ ε₂ * (q - ε'))
+    (q * ε ^ 2 * (1 - ratHalf K * (sigma₃ ε₁ ε₂ * ψ * ε')) - ratHalf K * (sigma₃ ε₁ ε₂ * ψ))
+    (ratHalf K * sigma₃ ε₁ ε₂ * (q - ε'))
   obtain ⟨ω, hv⟩ := h.exists_isHighestWeight
   obtain ⟨ω', hv'⟩ := h'.exists_isHighestWeight
   refine (hv.exists_linearEquiv_iff_highestPsi hw hM hv' hw' hM').mpr ?_
@@ -382,7 +388,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M N : Ty
 private theorem energyOp_of_positive {x : M} (hx : ∀ m : ℤ, 0 < m → modeJ ε₁ ε₂ ψ M m x = 0) :
     energyOp ε₁ ε₂ ψ M x = modeV ε₁ ε₂ ψ M (-2) x +
       sigma₃ ε₁ ε₂ • modeJ ε₁ ε₂ ψ M (-2) (modeJ ε₁ ε₂ ψ M 0 x) := by
-  rw [energyOp, LinearMap.add_apply, LinearMap.smul_apply, Yangian.quadSum, Yangian.locSum_apply]
+  rw [energyOp, LinearMap.add_apply, LinearMap.smul_apply, Yangian.quadSum, VertexAlgebraTools.locSum_apply]
   congr 2
   refine (finiteSum_eq_single 0 fun m hm => ?_).trans ?_
   · rw [LinearMap.smul_apply, mul_apply_eq_comp, hx _ (by omega), map_zero, smul_zero]
@@ -414,9 +420,9 @@ private theorem isEndVector_of_null {q : R} {w : M} (hq : (q * ε) ^ 2 = 1)
     show (1 : ℤ) + -1 = 0 by norm_num, hc, ite_eq_left rfl] at h
   simp only [map_zero, smul_zero, zero_add] at h
   push_cast at h
-  have e := two_mul_half (R := R)
-  linear_combination (norm := module) (half R ^ 2) • h - ((2 * half R + 1) * e) • modeL ε₁ ε₂ ψ M 0 w +
-    (2 * half R ^ 2 * hq) • w + (half R * (1 - sigma₃ ε₁ ε₂ * ψ * ε') * e) • w
+  have e := two_mul_ratHalf (R := R)
+  linear_combination (norm := module) (ratHalf R ^ 2) • h - ((2 * ratHalf R + 1) * e) • modeL ε₁ ε₂ ψ M 0 w +
+    (2 * ratHalf R ^ 2 * hq) • w + (ratHalf R * (1 - sigma₃ ε₁ ε₂ * ψ * ε') * e) • w
 
 /-- The operator `E` annihilates vacuum vectors. -/
 private theorem IsVacuumVector.energyOp_eq_zero (hv : IsVacuumVector ε₁ ε₂ ψ v) : energyOp ε₁ ε₂ ψ M v = 0 := by
@@ -457,12 +463,12 @@ theorem isEndVector_fieldLeft (hε : ε' * ε = 1) (hφ : IsInsertion ε₁ ε�
       rw [h0 _ (by omega), map_zero, smul_zero], Finset.sum_range_succ, Finset.sum_range_one]
     norm_num
     module
-  have e := two_mul_half (R := R)
+  have e := two_mul_ratHalf (R := R)
   have L0 : modeL ε₁ ε₂ ψ N (-1) (φ 0 v) = φ 1 v := by
     have h := modeJ_one_energyOp (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (φ 0 v)
     rw [E0, jpos 1 one_pos, map_zero, zero_add, map_sub, map_smul, map_smul, j12, modeJ_comm, jpos 1 one_pos, map_zero,
       ite_eq_right (by norm_num), add_zero, smul_zero, sub_zero] at h
-    linear_combination (norm := module) -half R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 0 v) + (e * (ε' * ε)) • φ 1 v +
+    linear_combination (norm := module) -ratHalf R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 0 v) + (e * (ε' * ε)) • φ 1 v +
       hε • φ 1 v
   have L1 : modeL ε₁ ε₂ ψ N (-1) (φ 1 v) = (2 : R) • φ 2 v := by
     have h := modeJ_one_energyOp (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (φ 1 v)
@@ -471,7 +477,7 @@ theorem isEndVector_fieldLeft (hε : ε' * ε = 1) (hφ : IsInsertion ε₁ ε�
     have c3 : modeJ ε₁ ε₂ ψ N 1 (modeJ ε₁ ε₂ ψ N (-3) (φ 0 v)) = 0 := by
       rw [modeJ_comm, ite_eq_right (by norm_num), add_zero, jpos 1 one_pos, map_zero]
     rw [E1, j11, map_smul (energyOp ε₁ ε₂ ψ N), E0, map_sub, map_smul, map_smul, j13, map_add, map_smul, c2, c3] at h
-    linear_combination (norm := module) -half R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 1 v) +
+    linear_combination (norm := module) -ratHalf R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 1 v) +
       (2 * e * (ε' * ε)) • φ 2 v + (2 * hε) • φ 2 v
   refine isEndVector_of_null (by linear_combination (ε' * ε + 1) * hε) (fun m => jpos _ (by omega)) j0 ?_
   have h := energyOp_of_positive jpos
@@ -503,16 +509,16 @@ theorem isEndVector_fieldRight (hε : ε' * ε = 1) (hφ : IsInsertion ε₁ ε�
         add_zero]
   have E0 : energyOp ε₁ ε₂ ψ N (φ 0 v) = (2 * ε) • φ 2 v := (E 0).trans (by norm_num [mul_comm])
   have E1 : energyOp ε₁ ε₂ ψ N (φ 1 v) = (6 * ε) • φ 3 v := (E 1).trans (by norm_num [mul_comm])
-  have e := two_mul_half (R := R)
+  have e := two_mul_ratHalf (R := R)
   have L0 : modeL ε₁ ε₂ ψ N (-1) (φ 0 v) = φ 1 v := by
     have h := modeJ_one_energyOp (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (φ 0 v)
     rw [E0, jpos 1 one_pos, map_zero, zero_add, map_smul, j12] at h
-    linear_combination (norm := module) -half R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 0 v) + (e * (ε' * ε)) • φ 1 v +
+    linear_combination (norm := module) -ratHalf R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 0 v) + (e * (ε' * ε)) • φ 1 v +
       hε • φ 1 v
   have L1 : modeL ε₁ ε₂ ψ N (-1) (φ 1 v) = (2 : R) • φ 2 v := by
     have h := modeJ_one_energyOp (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (φ 1 v)
     rw [E1, j11, map_smul, map_smul, E0, j13] at h
-    linear_combination (norm := module) -half R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 1 v) +
+    linear_combination (norm := module) -ratHalf R • h - e • modeL ε₁ ε₂ ψ N (-1) (φ 1 v) +
       (2 * e * (ε' * ε)) • φ 2 v + (2 * hε) • φ 2 v
   refine isEndVector_of_null (by linear_combination (ε' * ε + 1) * hε) (fun m => jpos _ (by omega)) j0 ?_
   have h := energyOp_of_positive jpos

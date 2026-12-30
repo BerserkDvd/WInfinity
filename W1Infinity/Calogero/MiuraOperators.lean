@@ -45,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
 open W1Inf
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]

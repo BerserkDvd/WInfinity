@@ -2,11 +2,12 @@ cff-version: 1.2.0
 message: If you use WInfinity, please cite it as follows.
 type: software
 title: WInfinity
-version: 0.2.0
-date-released: 2026-12-29
+version: 0.3.0
+date-released: 2026-12-30
 abstract: >-
-  A Lean 4 library for the vertex algebra W_{1+∞}, its representations,
-  and the commutant W_∞ of its current.
+  Lean 4 libraries for the vertex algebra W_{1+∞}, its representations, the
+  commutant W_∞ of its current, and W-algebras with matrices of generating
+  fields, on top of a library of tools for arbitrary vertex algebras.
 authors:
   - family-names: Gaiotto
     given-names: Davide

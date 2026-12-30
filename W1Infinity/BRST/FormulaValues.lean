@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Calculus.Models
+public import VertexAlgebraTools.IndexCalculus.Models
 public import W1Infinity.BRST.Fields
 
 /-!
@@ -8,8 +8,8 @@ public import W1Infinity.BRST.Fields
 
 The fields `J`, `T`, `V` in the cosets are given by explicit expressions, in which one sums over the indices of
 `𝔤𝔩(N|L)`. To compute with them they are written as formulas of the calculus for operator products
-(`W1Infinity.BRST.Calculus.Expressions`). This file contains the common notation for these formulas and a tactic for
-their evaluation.
+(`VertexAlgebraTools.IndexCalculus.Expressions`). This file contains the common notation for these formulas and a tactic
+for their evaluation.
 
 * The coefficients are polynomials in the variables `pΨ`, `pd`, `pd'`. Their values (`vals`) are the level `Ψ` and the
   superdimensions `d`, `d'` of one or two sets of indices.
@@ -27,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.Calc
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.BRST LinearOPE Calc.Poly
+open VertexAlgebraTools IndexCalculus VertexSuperAlgebra W1Infinity.BRST LinearOPE IndexCalculus.Poly
 
 /-! ### The variables -/
 
@@ -151,16 +151,13 @@ def sum3 (e : Expr) (s : ℕ := 1) : Expr := .sum 10 s (.sum 11 s (.sum 12 s e))
 theorem fits_two {I : Type*} (a b : I) :
     Fits (fun _ : I => 1) [(2, 1), (3, 1)] (args (.idx a) (.idx b) .none .none) := ⟨rfl, rfl, by simp [args]⟩
 
-/-- `1/2 · 2 = 1`. -/
-theorem oneHalf_mul_two {K : Type*} [CommRing K] [Algebra ℚ K] : oneHalf K * 2 = 1 := by
-  rw [mul_two, oneHalf_add_oneHalf]
-
 /-- `eval_formula [l]` computes the value of a formula with the help of the equations `l`: it unfolds the values of
 sums, products and multiples and evaluates the labels, the signs and the polynomials. -/
 macro "eval_formula" "[" l:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic|
   simp (config := {decide := true}) only [$l,*, Expr.val_add, Expr.val_sub, Expr.val_smul, Expr.val, ev_hSub, ev_hAdd,
     ev_hMul, ev_ofNat, ev_pΨ, ev_one, ev_pd, ev_pd', Finset.filter_true, Function.update_apply, isIdx_idx, opt_idx,
-    ite_true, ite_false, List.map_cons, List.map_nil, Calc.sgn_cons, Calc.sgn_nil, sg1, mul_one, sg_ite, sum1, sum2,
+    ite_true, ite_false, List.map_cons, List.map_nil, IndexCalculus.sgn_cons, IndexCalculus.sgn_nil, sg1, mul_one,
+      sg_ite, sum1, sum2,
     sum3])
 
 end W1Infinity.Calc

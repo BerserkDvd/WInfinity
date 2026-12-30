@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.LowSpin
-public import W1Infinity.VertexAlgebra.Current
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -28,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
@@ -42,11 +40,11 @@ variable (ε₁ ε₂ ψ : R)
 /-- The field of spin three. -/
 def spin3 : W1Inf R ε₁ ε₂ ψ :=
   gen ε₁ ε₂ ψ 2 - (ε₁ * ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (gen ε₁ ε₂ ψ 1) +
-    (third R * (ε₁ * ε₂) ^ 2) •
+    (ratThird R * (ε₁ * ε₂) ^ 2) •
       prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ)) -
-    (half R * (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) -
-    (half R * sigma₃ ε₁ ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (T (𝕜 := R) (J ε₁ ε₂ ψ)) -
-    (half R * third R * ((sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
+    (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) -
+    (ratHalf R * sigma₃ ε₁ ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (T (𝕜 := R) (J ε₁ ε₂ ψ)) -
+    (ratHalf R * ratThird R * ((sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
       (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂))) • T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))
 
 end Defs
@@ -61,8 +59,8 @@ variable {S : Type*} [CommRing S] [Algebra ℚ S] {ε₁ ε₂ ψ : R} {ε₁' �
   unfold spin3
   rw [map_sub, map_sub, map_sub, map_add, map_sub, map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, map_smulₛₗ,
     map_smulₛₗ]
-  simp only [h.map_prod, h.map_T, map_gen, map_stress, map_mul, map_add, map_pow, map_half,
-    map_third, map_sigma₃, map_eps₃, map_ofNat, h₁, h₂, h₃]
+  simp only [h.map_prod, h.map_T, map_gen, map_stress, map_mul, map_add, map_pow, map_ratHalf,
+    map_ratThird, map_sigma₃, map_eps₃, map_ofNat, h₁, h₂, h₃]
 
 end Map
 
@@ -134,7 +132,7 @@ theorem current_one_stress : prod (𝕜 := R) 1 (J ε₁ ε₂ ψ) (stress ε₁
   have h := isCurrent_J ε₁ ε₂ ψ
   unfold stress
   rw [map_sub, map_sub, map_smul, map_smul, h.one_sq, h.one_T, current_one_gen_one, lamOf_eq]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   linear_combination (-(ε₁ * ε₂ * ψ)) * h2
 
@@ -142,7 +140,7 @@ theorem current_two_stress : prod (𝕜 := R) 2 (J ε₁ ε₂ ψ) (stress ε₁
   have h := isCurrent_J ε₁ ε₂ ψ
   unfold stress
   rw [map_sub, map_sub, map_smul, map_smul, h.two_sq, h.two_T, current_two_gen_one, lamOf_eq]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   unfold sigma₃
   linear_combination (-(ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) * ψ) * h2
@@ -171,14 +169,14 @@ theorem current_one_spin3 : prod (𝕜 := R) 1 (J ε₁ ε₂ ψ) (spin3 ε₁ �
     (2 : R) • stress ε₁ ε₂ ψ := by
   have h := isCurrent_J ε₁ ε₂ ψ
   have e1 : prod (𝕜 := R) 1 (J ε₁ ε₂ ψ) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) = T (𝕜 := R) (J ε₁ ε₂ ψ) := by
-    rw [prod_T_right, current_one_stress, sub_self, current_zero, smul_zero, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, current_one_stress, sub_self, current_zero, smul_zero, add_zero]
   unfold spin3
   rw [map_sub, map_sub, map_sub, map_add, map_sub, map_smul, map_smul, map_smul, map_smul, map_smul,
     h.one_cube, h.one_mul_T, h.one_TT, e1, h.one_neg_one, current_one_gen_one, current_one_gen_two,
     lamOf_eq, map_smul]
   unfold stress sigma₃
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   match_scalars
   · ring
   · linear_combination (ε₁ * ε₂) * h2 + ((ε₁ * ε₂) ^ 2 * ψ) * h3
@@ -189,14 +187,14 @@ theorem current_two_spin3 : prod (𝕜 := R) 2 (J ε₁ ε₂ ψ) (spin3 ε₁ �
   have h := isCurrent_J ε₁ ε₂ ψ
   have e1 : prod (𝕜 := R) 2 (J ε₁ ε₂ ψ) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) = (2 : R) • J ε₁ ε₂ ψ := by
     have e : (2 : ℤ) - 1 = 1 := by norm_num
-    rw [prod_T_right, current_two_stress, map_zero, zero_add, e, current_one_stress]
+    rw [VertexAlgebraTools.prod_T_right, current_two_stress, map_zero, zero_add, e, current_one_stress]
     push_cast; rfl
   unfold spin3
   rw [map_sub, map_sub, map_sub, map_add, map_sub, map_smul, map_smul, map_smul, map_smul, map_smul,
     h.two_cube, h.two_mul_T, h.two_TT, e1, h.two_neg_one, current_two_gen_one, current_two_gen_two,
     lamOf_eq, map_smul, prod_neg_one_vac]
   unfold sigma₃
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   linear_combination (-(ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂) -
     ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ) * h2
@@ -206,7 +204,7 @@ theorem current_three_spin3 : prod (𝕜 := R) 3 (J ε₁ ε₂ ψ) (spin3 ε₁
   have h := isCurrent_J ε₁ ε₂ ψ
   have e1 : prod (𝕜 := R) 3 (J ε₁ ε₂ ψ) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) = 0 := by
     have e : (3 : ℤ) - 1 = 2 := by norm_num
-    rw [prod_T_right, current_three_stress, map_zero, zero_add, e, current_two_stress, smul_zero]
+    rw [VertexAlgebraTools.prod_T_right, current_three_stress, map_zero, zero_add, e, current_two_stress, smul_zero]
   have e2 : prod (𝕜 := R) 3 (J ε₁ ε₂ ψ) (gen ε₁ ε₂ ψ 1) = 0 :=
     current_of_weight ε₁ ε₂ ψ (d := 2) (by exact_mod_cast gen_mem_wt 1) (by norm_num)
   unfold spin3
@@ -214,13 +212,13 @@ theorem current_three_spin3 : prod (𝕜 := R) 3 (J ε₁ ε₂ ψ) (spin3 ε₁
     h.three_cube, h.three_mul_T, h.three_TT, e1, h.three_neg_one, e2, current_three_gen_two,
     lamOf_eq, map_zero]
   unfold sigma₃
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   match_scalars
   linear_combination (-((ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
     (ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) * ψ) * h2 +
     (-((ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
-    (ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) * ψ * (2 * half R)) * h3
+    (ε₁ * ε₂ * eps₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) * ψ * (2 * ratHalf R)) * h3
 
 /-- `J₍ₖ₎V = 0` for `k ≥ 4`. -/
 theorem current_spin3_of_ge {k : ℤ} (hk : 4 ≤ k) :

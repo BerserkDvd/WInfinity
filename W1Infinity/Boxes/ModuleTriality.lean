@@ -6,7 +6,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.CornerTriality
 import W1Infinity.Scaling
-import W1Infinity.SimpleQuotient
 import W1Infinity.SymmetricForm
 
 /-!
@@ -44,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 universe u
 

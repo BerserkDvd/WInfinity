@@ -1,7 +1,7 @@
 module
 
-public import W1Infinity.BRST.Representations.GlAddStr
-public import W1Infinity.BRST.Representations.GlRow
+public import VertexAlgebraTools.Representations.SupertraceTwist
+public import VertexAlgebraTools.Representations.SymmetricPowerType
 public import W1Infinity.BRST.SpectralFlow.Count.DimensionBounds
 
 import Mathlib.Algebra.CharP.Algebra
@@ -40,12 +40,19 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 universe u
 
-namespace GlRep
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.GlRep
+
+open W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
+universe u
 
 /-! ### Exterior powers -/
 
@@ -81,21 +88,21 @@ theorem isContravariant_sym_addStr {b : ℕ} (hb : b ≤ Fintype.card I) :
     exact Finset.eq_univ_iff_forall.mpr fun a => List.mem_toFinset.mpr (ho.mem a)
   refine ⟨isIrreducible_addStr.mpr h1, o.reverse, ho.reverse, ?_, v, isLowest_iff.mpr ?_⟩
   · -- nothing is left of the diagram after the last index
-    rw [rest_of_odd _ fun i _ => hp i, eq_bot_iff_notMem, mem_innerPart, List.length_reverse, hL, mem_rowDiagram]
+    rw [diagramRest_of_odd _ fun i _ => hp i, eq_bot_iff_notMem, mem_innerPart, List.length_reverse, hL, mem_rowDiagram]
     omega
   · rw [List.reverse_reverse]
     refine ⟨hv.ne_zero, fun i => ?_, ?_⟩
     · -- the weight of the highest vector
       obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem (ho.mem i)
-      have h2 : reading p (rowDiagram b) o o[k] = if k < b then 1 else 0 := by
-        rw [reading_getElem_odd p ho.nodup (fun i _ => hp i) _ hk, colLen_rowDiagram]
+      have h2 : diagramReading p (rowDiagram b) o o[k] = if k < b then 1 else 0 := by
+        rw [diagramReading_getElem_odd p ho.nodup (fun i _ => hp i) _ hk, colLen_rowDiagram]
       have hk' : o.length - 1 - k < o.reverse.length := by rw [List.length_reverse]; omega
-      have h3 : reading p (rowDiagram (Fintype.card I - b)) o.reverse o[k] = if b ≤ k then 1 else 0 := by
+      have h3 : diagramReading p (rowDiagram (Fintype.card I - b)) o.reverse o[k] = if b ≤ k then 1 else 0 := by
         have h4 : o.reverse[o.length - 1 - k] = o[k] := by
           rw [List.getElem_reverse]
           congr 1
           omega
-        rw [← h4, reading_getElem_odd p ho.reverse.nodup (fun i _ => hp i) _ hk', colLen_rowDiagram]
+        rw [← h4, diagramReading_getElem_odd p ho.reverse.nodup (fun i _ => hp i) _ hk', colLen_rowDiagram]
         exact ite_congr (propext (by omega)) (fun _ => rfl) fun _ => rfl
       rw [addStr_op, hv.weight, strace, ite_eq_left rfl, hp, sgn_odd, ← add_smul]
       dsimp only
@@ -111,13 +118,6 @@ theorem isContravariant_sym_addStr {b : ℕ} (hb : b ≤ Fintype.card I) :
     · refine (List.Pairwise.and hv.raise ho.nodup).imp fun {a b} h => ?_
       rw [addStr_op, h.1, strace, ite_eq_right h.2, mul_zero, zero_smul, add_zero]
 
-omit [DecidableEq I] [CharZero K] in
-/-- There are no monomials of a degree larger than the number of the variables, if all variables are odd. -/
-private theorem isEmpty_symIndex {b : ℕ} (hb : Fintype.card I < b) : IsEmpty (SymIndex p b) := ⟨fun m => by
-  have h1 : ∑ i, m.1 i ≤ ∑ _i : I, 1 := Finset.sum_le_sum fun i _ => m.2.1 i (hp i)
-  rw [m.2.2, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ] at h1
-  omega⟩
-
 /-- **The Pieri rule for the holes.** Let all indices be odd, and let `L` be their number. Let `X` be a representation
 of contravariant type `l`. Then `X ⊗ (Sym^b(V) ⊗ str)` is a direct sum of representations of contravariant types `ν`,
 without repetition, where every `ν` arises from `l` by adding a horizontal strip with `L - b` cells. For `b > L` there
@@ -129,15 +129,19 @@ theorem exists_isSumContravariant_holes {X : GlRep K p J} {l : YoungDiagram} (hX
   · obtain ⟨T, h1, h2⟩ := hX.tensor_row (isContravariant_sym_addStr (K := K) hp hb)
     exact ⟨T, fun ν hν => ⟨(h1 ν hν).1, by rw [(h1 ν hν).2]; omega⟩, h2⟩
   · -- both sides are zero
-    have := isEmpty_symIndex hp (not_le.mp hb)
-    refine ⟨∅, fun ν hν => absurd hν (Finset.notMem_empty ν), fun _ => 0,
-      fun ν => absurd ν.2 (Finset.notMem_empty _), fun ν => absurd ν.2 (Finset.notMem_empty _), ?_⟩
-    have : IsEmpty (Σ _ : {ν : YoungDiagram // ν ∈ (∅ : Finset YoungDiagram)}, Fin 0) := ⟨fun x => x.2.elim0⟩
-    exact ⟨LinearEquiv.ofSubsingleton _ _, fun x v => Subsingleton.elim _ _, fun v => Subsingleton.elim _ _⟩
+    have := isEmpty_symIndex_of_odd hp (not_le.mp hb)
+    exact ⟨∅, fun ν hν => absurd hν (Finset.notMem_empty ν), isSumContravariant_empty _⟩
 
 end Holes
 
-end GlRep
+end VertexAlgebraTools.GlRep
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
+universe u
 
 /-! ### The step for the odd letters `y_a` of one mode -/
 

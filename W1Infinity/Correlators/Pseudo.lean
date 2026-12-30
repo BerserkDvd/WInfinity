@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.Correlators.MatchingOperator
-public import W1Infinity.Correlators.Matchings
 public import W1Infinity.Correlators.Miura
-public import W1Infinity.Operators.NonPositive
+public import VertexAlgebraTools.DifferentialOperators.NonPositive
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -24,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Fock W1Infinity.Configuration W1Infinity.Algebra
+open VertexAlgebraTools W1Infinity.Fock
 
 /-! ### The operator of one boson -/
 
@@ -110,7 +109,7 @@ theorem derivProd_nonPos_two {B : MultivarPsiDO n 𝕜} (hB : NonPos B) (χ : Fi
 theorem coeffMono_derivProd {B : MultivarPsiDO n 𝕜} (hB : NonPos B) (χ : Fin n → Bool) :
     ∀ l : List (Fin n), l.Nodup → ∀ s : Fin n → ℕ,
       (derivProd χ l * B).coeffMono (fun i => (if i ∈ l then 1 else 0) - (s i : ℤ)) =
-        steps W1Inf.ratD (-1) χ l (coeffFam B) s
+        firstOrderSteps ratDeriv (-1) χ l (coeffFam B) s
   | [], _, s => by
     rw [derivProd, one_mul]
     have e : (fun i => (if i ∈ ([] : List (Fin n)) then 1 else 0) - (s i : ℤ)) =
@@ -130,7 +129,7 @@ theorem coeffMono_derivProd {B : MultivarPsiDO n 𝕜} (hB : NonPos B) (χ : Fin
       · rw [Pi.single_eq_of_ne hi]
         simp [hi]
     have e2 : (derivProd χ l * B).coeffMono (fun i => (if i ∈ k :: l then 1 else 0) - (s i : ℤ)) =
-        lowerAt k (steps W1Inf.ratD (-1) χ l (coeffFam B)) s := by
+        lowerAt k (firstOrderSteps ratDeriv (-1) χ l (coeffFam B)) s := by
       rw [lowerAt_apply]
       split
       · rename_i h0
@@ -146,8 +145,8 @@ theorem coeffMono_derivProd {B : MultivarPsiDO n 𝕜} (hB : NonPos B) (χ : Fin
           push_cast [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h0)]; ring
         · rw [Function.update_of_ne hi]
           simp [hi]
-    rw [derivProd_cons_coeff, steps_cons, e1, ih, e2]
-    unfold stepAt
+    rw [derivProd_cons_coeff, firstOrderSteps_cons, e1, ih, e2]
+    unfold firstOrderStepAt
     split
     · rfl
     · rw [derivAt_apply, neg_one_mul, sub_neg_eq_add]; rfl
@@ -156,13 +155,13 @@ theorem coeffMono_derivProd {B : MultivarPsiDO n 𝕜} (hB : NonPos B) (χ : Fin
 at unpaired points. -/
 theorem wickOperator_eq (c : 𝕜) : wickOperator n c =
     ∑ σ ∈ matchingSet (Finset.univ : Finset (Fin n)),
-      ofCoeff (matchingCoeff Finset.univ c σ) * derivProd (moved σ) (List.finRange n) := by
+      ofCoeff (matchingCoeff Finset.univ c σ) * derivProd (movedPoints σ) (List.finRange n) := by
   unfold wickOperator
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [derivProd_eq _ _ (List.nodup_finRange n), ofCoeff_mul_xiPow]
   congr 1
   funext i
-  simp [fixedExponents, moved]
+  simp [fixedExponents, movedPoints]
 
 omit [Algebra ℚ 𝕜] in
 theorem matchingCoeff_eq (c : 𝕜) (σ : Equiv.Perm (Fin n)) : matchingCoeff Finset.univ c σ =
@@ -175,20 +174,20 @@ variable {B : MultivarPsiDO n 𝕜}
 
 /-- **One step**: if `B` has no positive powers of `∂ᵢ`, `B ↦ F_n(c) B ∏ ∂ᵢ⁻¹` acts on the coefficients by `wickOp`. -/
 theorem coeffFam_step (hB : NonPos B) (c : 𝕜) :
-    coeffFam (wickOperator n c * B * L0Pow (-1)) =
-      wickOp W1Inf.ratD (fun i j => ConfigRing.invDiff0 i j ^ 2)
+    coeffFam (wickOperator n c * B * prodDerivPow (-1)) =
+      wickOp ratDeriv (fun i j => ConfigRing.invDiff0 i j ^ 2)
         (-algebraMap 𝕜 (ConfigRing n 𝕜) c) (-1) (coeffFam B) := by
   funext s
   -- the coefficient as a sum over matchings
-  have h1 : coeffFam (wickOperator n c * B * L0Pow (-1)) s =
+  have h1 : coeffFam (wickOperator n c * B * prodDerivPow (-1)) s =
       ∑ σ ∈ matchingSet (Finset.univ : Finset (Fin n)), matchingCoeff Finset.univ c σ *
-        steps W1Inf.ratD (-1) (moved σ) (List.finRange n) (coeffFam B) s := by
-    unfold coeffFam L0Pow
+        firstOrderSteps ratDeriv (-1) (movedPoints σ) (List.finRange n) (coeffFam B) s := by
+    unfold coeffFam prodDerivPow
     rw [coeffMono_mul_xiPow, wickOperator_eq, Finset.sum_mul, coeffMono_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_
     rw [mul_assoc, coeffMono_ofCoeff_mul]
     congr 1
-    have h2 := coeffMono_derivProd hB (moved σ) (List.finRange n) (List.nodup_finRange n) s
+    have h2 := coeffMono_derivProd hB (movedPoints σ) (List.finRange n) (List.nodup_finRange n) s
     refine Eq.trans ?_ h2
     congr 1
     funext i
@@ -197,7 +196,7 @@ theorem coeffFam_step (hB : NonPos B) (c : 𝕜) :
   -- group the matchings by the set of moved points
   have h2 : ∀ χ : Fin n → Bool, haf (fun i j => - -algebraMap 𝕜 (ConfigRing n 𝕜) c *
       ConfigRing.invDiff0 i j ^ 2) χ =
-      ∑ σ ∈ (matchingSet (Finset.univ : Finset (Fin n))).filter fun σ => moved σ = χ,
+      ∑ σ ∈ (matchingSet (Finset.univ : Finset (Fin n))).filter fun σ => movedPoints σ = χ,
         matchingCoeff Finset.univ c σ := by
     intro χ
     rw [neg_neg, haf_eq_sum fun i j => by rw [ConfigRing.invDiff0_swap i j, neg_sq]]
@@ -208,15 +207,15 @@ theorem coeffFam_step (hB : NonPos B) (c : 𝕜) :
     constructor
     · rintro ⟨-, h3, h4⟩; exact ⟨⟨h3, fun i hi => absurd (Finset.mem_univ i) hi⟩, h4⟩
     · rintro ⟨⟨h3, -⟩, h4⟩; exact ⟨Finset.mem_univ _, h3, h4⟩
-  rw [← Finset.sum_fiberwise _ (fun σ => moved σ)]
+  rw [← Finset.sum_fiberwise _ (fun σ => movedPoints σ)]
   refine Finset.sum_congr rfl fun χ _ => ?_
   rw [h2, Finset.sum_mul]
   refine Finset.sum_congr rfl fun σ hσ => ?_
   rw [(Finset.mem_filter.mp hσ).2]
 
 theorem nonPos_step (hB : NonPos B) (c : 𝕜) :
-    NonPos (wickOperator n c * B * L0Pow (-1)) := fun β k hk => by
-  unfold L0Pow
+    NonPos (wickOperator n c * B * prodDerivPow (-1)) := fun β k hk => by
+  unfold prodDerivPow
   rw [coeffMono_mul_xiPow, wickOperator_eq, Finset.sum_mul, coeffMono_sum]
   refine Finset.sum_eq_zero fun σ _ => ?_
   rw [mul_assoc, coeffMono_ofCoeff_mul, derivProd_nonPos_two hB _ _ (List.nodup_finRange n) _ k,
@@ -225,14 +224,14 @@ theorem nonPos_step (hB : NonPos B) (c : 𝕜) :
 
 /-- The coefficients of the natural powers. -/
 theorem coeffFam_pow (c : 𝕜) (N : ℕ) :
-    NonPos (wickOperator n c ^ N * L0Pow (-(N : ℤ))) ∧
-    coeffFam (wickOperator n c ^ N * L0Pow (-(N : ℤ))) =
-      wickIter W1Inf.ratD (fun i j => ConfigRing.invDiff0 i j ^ 2)
+    NonPos (wickOperator n c ^ N * prodDerivPow (-(N : ℤ))) ∧
+    coeffFam (wickOperator n c ^ N * prodDerivPow (-(N : ℤ))) =
+      wickIter ratDeriv (fun i j => ConfigRing.invDiff0 i j ^ 2)
         (-algebraMap 𝕜 (ConfigRing n 𝕜) c) (-1) N := by
   induction N with
   | zero =>
-    have e : wickOperator n c ^ 0 * L0Pow (-((0 : ℕ) : ℤ)) = 1 := by
-      rw [pow_zero, one_mul, Nat.cast_zero, neg_zero, L0Pow_zero]
+    have e : wickOperator n c ^ 0 * prodDerivPow (-((0 : ℕ) : ℤ)) = 1 := by
+      rw [pow_zero, one_mul, Nat.cast_zero, neg_zero, prodDerivPow_zero]
     rw [e]
     refine ⟨fun β k hk => ?_, funext fun s => ?_⟩
     · rw [coeffMono_one, ite_eq_right fun h => by rw [h] at hk; exact lt_irrefl _ hk]
@@ -245,18 +244,18 @@ theorem coeffFam_pow (c : 𝕜) (N : ℕ) :
           have h1 := congrFun h i
           simpa using h1)]
   | succ N ih =>
-    have e : wickOperator n c ^ (N + 1) * L0Pow (-((N + 1 : ℕ) : ℤ)) =
+    have e : wickOperator n c ^ (N + 1) * prodDerivPow (-((N + 1 : ℕ) : ℤ)) =
         wickOperator n c *
-          (wickOperator n c ^ N * L0Pow (-(N : ℤ))) * L0Pow (-1) := by
+          (wickOperator n c ^ N * prodDerivPow (-(N : ℤ))) * prodDerivPow (-1) := by
       have e1 : (-((N + 1 : ℕ) : ℤ)) = -(N : ℤ) + -1 := by push_cast; ring
-      rw [e1, L0Pow_add, pow_succ']
+      rw [e1, prodDerivPow_add, pow_succ']
       simp only [mul_assoc]
     rw [e]
     exact ⟨nonPos_step ih.1 c, by rw [coeffFam_step ih.1, ih.2]; rfl⟩
 
 /-- For a natural number `λ = N` the power is the usual one. -/
 theorem miuraCorrelatorFactor_natCast (c : 𝕜) (N : ℕ) : wickPowerFactor n c (N : 𝕜) =
-    wickOperator n c ^ N * L0Pow (-(N : ℤ)) :=
+    wickOperator n c ^ N * prodDerivPow (-(N : ℤ)) :=
   fractionalPowFactor_nat (wickOperator_isMonic c) N
 
 /-- The coefficients of the `λ`-th power are polynomials in `λ`. -/
@@ -274,15 +273,15 @@ theorem nonPos_correlatorFactor (c lam : 𝕜) : NonPos (wickPowerFactor n c lam
 /-- **The coefficients of the `λ`-th power.** -/
 theorem coeffFam_correlatorFactor (c lam : 𝕜) (s : Fin n → ℕ) :
     coeffFam (wickPowerFactor n c lam) s =
-      wickPow (algebraMap 𝕜 (ConfigRing n 𝕜)) W1Inf.ratD (fun i j => ConfigRing.invDiff0 i j ^ 2)
+      wickPow (algebraMap 𝕜 (ConfigRing n 𝕜)) ratDeriv (fun i j => ConfigRing.invDiff0 i j ^ 2)
         (-algebraMap 𝕜 (ConfigRing n 𝕜) c) (-1) lam s := by
   -- both sides are polynomial in `λ`
-  have h2 : IsPolyFun 𝕜 fun lam : 𝕜 => wickPow (algebraMap 𝕜 (ConfigRing n 𝕜)) W1Inf.ratD
+  have h2 : IsPolyFun 𝕜 fun lam : 𝕜 => wickPow (algebraMap 𝕜 (ConfigRing n 𝕜)) ratDeriv
       (fun i j => ConfigRing.invDiff0 i j ^ 2) (-algebraMap 𝕜 (ConfigRing n 𝕜) c) (-1) lam s := by
     unfold wickPow
     refine IsPolyFun.sum _ fun k _ => ?_
     have h3 := IsPolyFun.genChoose_smul (𝕜 := 𝕜) k (IsPolyFun.const (𝕜 := 𝕜)
-      (nilPow W1Inf.ratD (fun i j => ConfigRing.invDiff0 i j ^ 2)
+      (nilPow ratDeriv (fun i j => ConfigRing.invDiff0 i j ^ 2)
         (-algebraMap 𝕜 (ConfigRing n 𝕜) c) (-1) k s))
     simpa only [Algebra.smul_def] using h3
   refine IsPolyFun.eq_of_nat (coeffFam_isPolyFun c s) h2 (fun N => ?_) lam
@@ -346,7 +345,7 @@ theorem lowerAt_scale (i : Fin n) (G : (Fin n → ℕ) → A) (s : Fin n → ℕ
 include hu in
 theorem steps_scale (q : A) (χ : Fin n → Bool) (G : (Fin n → ℕ) → A) :
     ∀ (l : List (Fin n)) (s : Fin n → ℕ), (l.map fun i => if χ i then u else 1).prod *
-      steps der (u * q) χ l (scaleFam u G) s = scaleFam u (steps der q χ l G) s
+      firstOrderSteps der (u * q) χ l (scaleFam u G) s = scaleFam u (firstOrderSteps der q χ l G) s
   | [], s => by rw [List.map_nil, List.prod_nil, one_mul]; rfl
   | i :: l, s => by
     have ih := steps_scale q χ G l
@@ -364,20 +363,21 @@ theorem steps_scale (q : A) (χ : Fin n → Bool) (G : (Fin n → ℕ) → A) :
         · exact ⟨k + 1, (pow_succ' u k).symm⟩
         · exact ⟨k, one_mul _⟩
     -- the lowered families
-    have hlow : ∀ s, P * lowerAt i (steps der (u * q) χ l (scaleFam u G)) s =
-        lowerAt i (scaleFam u (steps der q χ l G)) s := fun s => by
+    have hlow : ∀ s, P * lowerAt i (firstOrderSteps der (u * q) χ l (scaleFam u G)) s =
+        lowerAt i (scaleFam u (firstOrderSteps der q χ l G)) s := fun s => by
       rw [lowerAt_apply, lowerAt_apply]
       split
       · exact mul_zero _
       · exact ih _
-    rw [List.map_cons, List.prod_cons, ← hP, steps_cons, steps_cons]
-    unfold stepAt
+    rw [List.map_cons, List.prod_cons, ← hP, firstOrderSteps_cons, firstOrderSteps_cons]
+    unfold firstOrderStepAt
     split
     · rw [mul_assoc, hlow, lowerAt_scale]
-    · have h1 := lowerAt_scale (u := u) i (steps der q χ l G) s
+    · have h1 := lowerAt_scale (u := u) i (firstOrderSteps der q χ l G) s
       rw [one_mul, derivAt_apply, mul_sub, ih]
-      have e : scaleFam u (derivAt der q i (steps der q χ l G)) s =
-          scaleFam u (steps der q χ l G) s - q * der i (scaleFam u (lowerAt i (steps der q χ l G)) s) := by
+      have e : scaleFam u (derivAt der q i (firstOrderSteps der q χ l G)) s =
+          scaleFam u (firstOrderSteps der q χ l G) s - q *
+            der i (scaleFam u (lowerAt i (firstOrderSteps der q χ l G)) s) := by
         unfold scaleFam
         rw [derivAt_apply, der_pow_mul hu]; ring
       rw [e, ← h1, hu, ← hlow s, hk, der_pow_mul hu]
@@ -389,7 +389,7 @@ theorem wickOp_scale (c : Fin n → Fin n → A) (p q : A) (G : (Fin n → ℕ) 
   funext s
   rw [wickOp_apply]
   have h1 : scaleFam u (wickOp der c p q G) s = ∑ χ : Fin n → Bool,
-      haf (fun i j => -p * c i j) χ * scaleFam u (steps der q χ (List.finRange n) G) s := by
+      haf (fun i j => -p * c i j) χ * scaleFam u (firstOrderSteps der q χ (List.finRange n) G) s := by
     unfold scaleFam
     rw [wickOp_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun χ _ => by ring
@@ -444,7 +444,7 @@ theorem sphereCor_eq_coeff (ε₁ ε₂ ψ : R) (e : Rˣ) (he : eps₃ ε₁ ε�
     sphereCor ε₁ ε₂ ψ s = (-(e : R)) ^ (∑ i, s i) •
       (wickPowerFactor n (coupling ε₁ ε₂ e) (lamOf ε₁ ε₂ ψ)).coeffMono (fun i => -(s i : ℤ)) := by
   let u : ConfigRing n R := algebraMap R _ (-(e : R))
-  have hu : ∀ (i : Fin n) (a : ConfigRing n R), ratD i (u * a) = u * ratD i a := fun i a => by
+  have hu : ∀ (i : Fin n) (a : ConfigRing n R), ratDeriv i (u * a) = u * ratDeriv i a := fun i a => by
     change ConfigRing.pderiv i (u * a) = u * ConfigRing.pderiv i a
     rw [← Algebra.smul_def, ← Algebra.smul_def, map_smul]
   have h1 := coeffFam_correlatorFactor (coupling ε₁ ε₂ e) (lamOf ε₁ ε₂ ψ) s

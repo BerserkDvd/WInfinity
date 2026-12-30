@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Boxes.BiGaps
 public import W1Infinity.Boxes.FlowCuts
 
 /-!
@@ -33,6 +32,8 @@ file contains the statements for every Young diagram `ν`.
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 variable {ν l m : YoungDiagram} {L M N : ℕ}
 

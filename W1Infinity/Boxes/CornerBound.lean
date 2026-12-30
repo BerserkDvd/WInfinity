@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.Boxes.HeightFunction
 public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.Divisors
 
 import Mathlib.Tactic.LinearCombination
@@ -58,7 +58,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra RationalModules
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible annihilator)
 
 universe u
@@ -170,7 +170,9 @@ private theorem LeAnnihilator.mul (h : LeAnnihilator hε b Z Q) (x : K) (d : Box
   -- in `ψ_P(u) ψ_F(u + σ₃ψ)` the position of the second factor is moved by `-σ₃ψ`
   refine ⟨ψ + χ, P.tensor (F.shift (x + sigma₃ ε₁ ε₂ * ψ)), ?_, by rw [boxWeight_add]; linear_combination hb + hχ,
     PointedModule.boxIdeal_le_annihilator_tensor hε hb hχ hP (h2.trans (F.annihilator_le_shift _))⟩
-  have h3 : HasDivisor (sigma₃ ε₁ ε₂) (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (F.shift (x + sigma₃ ε₁ ε₂ * ψ)).psi)
+  have h3 :
+      HasDivisor (sigma₃ ε₁ ε₂)
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (F.shift (x + sigma₃ ε₁ ε₂ * ψ)).psi)
       {x + boxWeight ε₁ ε₂ d} {x} := by
     rw [PointedModule.psi_shift, h1]
     convert ((hasZerosPoles_ite (sigma₃ ε₁ ε₂) χ).hasDivisor.shiftSeq (x + sigma₃ ε₁ ε₂ * ψ)).shiftSeq

@@ -1,8 +1,6 @@
 module
 
 public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.VertexAlgebra.Closure
-public import W1Infinity.Yangian.SpectralShift
 
 import W1Infinity.Boxes.BosonStep
 
@@ -34,8 +32,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open Finset.HasAntidiagonal (antidiagonal mem_antidiagonal)
 
 /-! ### The shift is functorial -/
@@ -73,7 +70,8 @@ end Functorial
 /-- **A module structure is determined by the modes of generators.** Let `S` and `S'` be two structures of a module over
 the even vertex algebra `V` on the same space, and let the set `s` generate `V`. If the modes of the elements of `s`
 agree, then all modes agree. -/
-theorem VertexModule.act_eq_of_vertexClosure {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+theorem _root_.VertexAlgebraTools.VertexModule.act_eq_of_vertexClosure {R V M : Type*} [CommRing R] [Algebra ℚ R]
+    [AddCommGroup V] [Module R V]
     [VertexAlgebra R V] [AddCommGroup M] [Module R M] {S S' : VertexModule R V M} {s : Set V}
     (hs : vertexClosure R s = ⊤) (h : ∀ x ∈ s, ∀ (n : ℤ) v, S.act n x v = S'.act n x v) (n : ℤ) (x : V) (v : M) :
     S.act n x v = S'.act n x v := by
@@ -104,13 +102,13 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {Λ Λ' : Fi
 /-- **Lowest vectors and the spectral shift.** If the function of the legs `Λ'` is the function of the legs `Λ`, shifted
 by `c`, then a lowest vector for `Λ` is a lowest vector for `Λ'` in the module shifted by the current `cJ`. -/
 theorem IsLowestVector.shift {v : U} (hv : IsLowestVector ε₁ ε₂ ψ Λ v) {c : K}
-    (hc : legsSeq ε₁ ε₂ ψ Λ' = Yangian.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ)) :
+    (hc : legsSeq ε₁ ε₂ ψ Λ' = GeneratingFunctions.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ)) :
     letI := shiftModule ε₁ ε₂ ψ U c; IsLowestVector ε₁ ε₂ ψ Λ' v := by
   have h1 : ∀ j, (letI := shiftModule ε₁ ε₂ ψ U c; yangianF ε₁ ε₂ ψ U j) v = 0 := fun j => by
     rw [shift_yangianF, LinearMap.sum_apply]
     exact Finset.sum_eq_zero fun k _ => by rw [LinearMap.smul_apply, hv.yangianF_apply, smul_zero]
   have h2 : ∀ n, (letI := shiftModule ε₁ ε₂ ψ U c; yangianPsi ε₁ ε₂ ψ U n) v = legsSeq ε₁ ε₂ ψ Λ' n • v := fun n => by
-    rw [shift_yangianPsi_apply ε₁ ε₂ ψ c hv.yangianPsi_apply, hc, Yangian.shiftSeq]
+    rw [shift_yangianPsi_apply ε₁ ε₂ ψ c hv.yangianPsi_apply, hc, GeneratingFunctions.shiftSeq]
     rfl
   exact @IsLowestVector.of_yangianPsi K _ _ ε₁ ε₂ ψ Λ' U _ _ (shiftModule ε₁ ε₂ ψ U c) v hv.1 h1 h2
 
@@ -119,7 +117,7 @@ vector for the legs `Λ`, where the box `N` is tight. If the function of the leg
 shifted by `c`, and if `N` is tight for `Λ'`, then the module shifted by the current `cJ` is an irreducible module with
 a lowest vector for the legs `Λ'`. -/
 theorem IsTightModule.shift (hU : IsTightModule ε₁ ε₂ ψ Λ N U) {c : K} (hN : IsTight Λ' N)
-    (hc : legsSeq ε₁ ε₂ ψ Λ' = Yangian.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ)) :
+    (hc : legsSeq ε₁ ε₂ ψ Λ' = GeneratingFunctions.shiftSeq c (legsSeq ε₁ ε₂ ψ Λ)) :
     letI := shiftModule ε₁ ε₂ ψ U c; IsTightModule ε₁ ε₂ ψ Λ' N U := by
   have h1 := isIrreducible_shift hU.isIrreducible c
   obtain ⟨v, hv⟩ := hU.hasLowest

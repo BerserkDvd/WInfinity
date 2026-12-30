@@ -3,7 +3,6 @@ module
 public import W1Infinity.Boxes.PlanePartitionModules
 
 import Mathlib.Tactic.LinearCombination
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # The labels of a module of plane partitions
@@ -33,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsHom)
 
 universe u

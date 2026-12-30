@@ -26,8 +26,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity) (q : Fin n)
 
@@ -56,8 +56,8 @@ theorem posStr_eq (r s : Row n I) :
   have h1 : ∀ t u : Row n I, (gl K (rowParity (n := n) p)).f (r, s) (t, u) (t, u) =
       (if s = t ∧ r = t then 1 else 0) - (gl K (rowParity (n := n) p)).ε (r, s) (t, u) *
         (if u = r ∧ s = u then 1 else 0) := fun t u => by
-    change Cohomology.GlSuper.m K _ _ _ - glSign K _ _ _ * Cohomology.GlSuper.m K _ _ _ = _
-    simp only [Cohomology.GlSuper.m, and_true, true_and]
+    change GeneralLinear.matrixUnitMul K _ _ _ - glSign K _ _ _ * GeneralLinear.matrixUnitMul K _ _ _ = _
+    simp only [GeneralLinear.matrixUnitMul, and_true, true_and]
     rfl
   by_cases h : r = s
   · subst h

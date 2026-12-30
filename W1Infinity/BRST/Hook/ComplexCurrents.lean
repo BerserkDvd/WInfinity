@@ -28,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Closed
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -85,21 +85,21 @@ theorem hatC_ghostC {r s t u : Row n I} (h : deg q (r, s) ≤ 0) (h' : 0 < deg q
     Fintype.sum_sum_type, show (extOPE p q Ψ).simple _ _ = 0 from rfl] at h2
   simp only [Sum.elim_inl, Sum.elim_inr, zero_smul, Finset.sum_const_zero, zero_add, add_zero] at h2
   -- a sum with the structure constants of the product of matrix units
-  have h3 : ∑ z : Row n I × Row n I, Cohomology.GlSuper.m K (r, s) z (t, u) • ghostC p q Ψ z.1 z.2 =
+  have h3 : ∑ z : Row n I × Row n I, GeneralLinear.matrixUnitMul K (r, s) z (t, u) • ghostC p q Ψ z.1 z.2 =
       if r = t then ghostC p q Ψ s u else 0 := by
     rw [Finset.sum_eq_single (s, u)]
-    · simp [Cohomology.GlSuper.m]
+    · simp [GeneralLinear.matrixUnitMul]
     · intro z _ hz
-      rw [Cohomology.GlSuper.m, ite_eq_right fun h => hz (Prod.ext h.1.symm h.2.2), zero_smul]
+      rw [GeneralLinear.matrixUnitMul, ite_eq_right fun h => hz (Prod.ext h.1.symm h.2.2), zero_smul]
     · exact fun h => absurd (Finset.mem_univ _) h
   have h4 : ∑ z : Row n I × Row n I, (glSign K (rowParity (n := n) p) (r, s) z *
-      Cohomology.GlSuper.m K z (r, s) (t, u)) • ghostC p q Ψ z.1 z.2 =
+      GeneralLinear.matrixUnitMul K z (r, s) (t, u)) • ghostC p q Ψ z.1 z.2 =
       Parity.koszulSign K (rowParity p r + rowParity p s) (rowParity p t + rowParity p r) •
         if s = u then ghostC p q Ψ t r else 0 := by
     rw [Finset.sum_eq_single (t, r)]
-    · by_cases e : s = u <;> simp [Cohomology.GlSuper.m, glSign, e]
+    · by_cases e : s = u <;> simp [GeneralLinear.matrixUnitMul, glSign, e]
     · intro z _ hz
-      rw [Cohomology.GlSuper.m, ite_eq_right fun h => hz (Prod.ext h.2.1 h.1), mul_zero, zero_smul]
+      rw [GeneralLinear.matrixUnitMul, ite_eq_right fun h => hz (Prod.ext h.2.1 h.1), mul_zero, zero_smul]
     · exact fun h => absurd (Finset.mem_univ _) h
   refine (congrArg₂ (fun a b => prod (𝕜 := K) 0 a b) (ite_eq_left h) (dite_eq_left h')).trans (h2.trans ?_)
   rw [← h3, ← h4, ← Finset.sum_sub_distrib, Finset.smul_sum, ← sum_pos q _ fun z hz => by
@@ -127,7 +127,7 @@ theorem ghostC_hatC {r s t u : Row n I} (h : deg q (r, s) ≤ 0) (h' : 0 < deg q
       ((if r = t then ghostC p q Ψ s u else 0) -
         Parity.koszulSign K (rowParity p r + rowParity p s) (rowParity p t + rowParity p r) •
           (if s = u then ghostC p q Ψ t r else 0)) := by
-  have h1 := Cohomology.simple_symm (hatC_homog p q Ψ r s) (ghostC_homog p q Ψ t u)
+  have h1 := VertexAlgebraTools.simple_symm (hatC_homog p q Ψ r s) (ghostC_homog p q Ψ t u)
     (fun m hm => hatC_ghostC_pos p q Ψ r s t u hm) 0
   rw [Nat.cast_zero, ite_eq_left rfl, hatC_ghostC p q Ψ h h', smul_smul, ← neg_smul] at h1
   rw [h1]
@@ -138,7 +138,7 @@ theorem ghostC_hatC {r s t u : Row n I} (h : deg q (r, s) ≤ 0) (h' : 0 < deg q
 theorem hatC_ghostC_swap {r s t u : Row n I} : hatC p q Ψ r s ⊙ ghostC p q Ψ t u =
     Parity.koszulSign K (rowParity p r + rowParity p s) (rowParity p t + rowParity p u + .odd) •
       ghostC p q Ψ t u ⊙ hatC p q Ψ r s + ∂ (prod (𝕜 := K) 0 (hatC p q Ψ r s) (ghostC p q Ψ t u)) := by
-  have h := Cohomology.comm_one (hatC_homog p q Ψ r s) (ghostC_homog p q Ψ t u)
+  have h := VertexAlgebraTools.comm_one (hatC_homog p q Ψ r s) (ghostC_homog p q Ψ t u)
     (fun m hm => hatC_ghostC_pos p q Ψ r s t u hm) (-1) (-1) (vac (𝕜 := K))
   rwa [prod_vac_neg_one, prod_vac_neg_one, show (-1 : ℤ) + -1 = -2 by norm_num, prod_neg_two_vac] at h
 

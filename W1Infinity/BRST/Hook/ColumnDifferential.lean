@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.BRST.Hook.ColumnTriples
 public import W1Infinity.BRST.Hook.DifferentialCurrents
 
 import Mathlib.Tactic.FieldSimp
+import W1Infinity.BRST.Hook.ColumnTriples
 
 /-!
 # The BRST operator on the sum of the columns
@@ -31,13 +31,13 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Closed
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
 
 local infixr:75 " ⊙ " => prod (𝕜 := K) (V := HookComplex p q Ψ) (-1)
-local notation "Q" => Cohomology.MatterCurrents.Q (hookMatter p q Ψ)
+local notation "Q" => MatterCurrents.Q (hookMatter p q Ψ)
 local notation "E" => currB p q Ψ
 local notation "R" => currR p q Ψ
 local notation "L" => currL p q Ψ
@@ -237,10 +237,10 @@ theorem Q_sum_columns (k : Fin 3) {m : ℕ} (hm : m ≤ n) :
   have hw : proj (𝕜 := K) Parity.odd w = w := by
     rw [map_sub, map_sum, (hookMatter p q Ψ).q_par]
     exact congrArg _ (Finset.sum_congr rfl fun j _ => ghostB_odd p q Ψ j (j + 1))
-  let S : VertexSubalgebra K (HookComplex p q Ψ) := Cohomology.zeroKer {w} fun u hu =>
+  let S : VertexSubalgebra K (HookComplex p q Ψ) := VertexAlgebraTools.zeroKer {w} fun u hu =>
     ⟨Parity.odd, by rw [Set.mem_singleton_iff.mp hu, hw]⟩
   have hS : ∀ {x}, x ∈ S.carrier ↔ Q x = ∑ j ∈ Finset.range n, prod (𝕜 := K) 0 (C j (j + 1)) x := fun {x} => by
-    rw [Cohomology.mem_zeroKer, ← sub_eq_zero, ← Cohomology.prod_sum_left]
+    rw [VertexAlgebraTools.mem_zeroKer, ← sub_eq_zero, ← VertexAlgebraTools.prod_sum_left]
     refine ⟨fun h => ?_, fun h u hu => ?_⟩
     · have h1 := h w rfl
       rwa [map_sub, LinearMap.sub_apply] at h1
@@ -265,10 +265,10 @@ theorem Q_sum_columns (k : Fin 3) {m : ℕ} (hm : m ≤ n) :
 /-- The zero mode of `c^{j,j+1}` annihilates the triples of the other columns. -/
 theorem ghostB_complexTriple {j m : ℕ} (h : m ≠ j) (h' : m ≠ j + 1) (k : Fin 3) :
     prod (𝕜 := K) 0 (C j (j + 1)) (complexTriple p q Ψ m k) = 0 := by
-  let S : VertexSubalgebra K (HookComplex p q Ψ) := Cohomology.zeroKer {C j (j + 1)} fun u hu =>
+  let S : VertexSubalgebra K (HookComplex p q Ψ) := VertexAlgebraTools.zeroKer {C j (j + 1)} fun u hu =>
     ⟨Parity.odd, by rw [Set.mem_singleton_iff.mp hu, ghostB_odd]⟩
   have hS : ∀ {x}, x ∈ S.carrier ↔ prod (𝕜 := K) 0 (C j (j + 1)) x = 0 := fun {x} => by
-    rw [Cohomology.mem_zeroKer]
+    rw [VertexAlgebraTools.mem_zeroKer]
     exact ⟨fun h => h _ rfl, fun h u hu => by rw [Set.mem_singleton_iff.mp hu]; exact h⟩
   have hB : E m m ∈ S.carrier := hS.mpr <| by
     rw [ghostB_currB, ite_eq_right h.symm, ite_eq_right h'.symm, sub_zero]

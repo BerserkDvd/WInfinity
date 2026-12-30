@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.Words
+public import VertexAlgebraTools.Basic.Words
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -23,8 +23,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
   [VertexAlgebra R V]

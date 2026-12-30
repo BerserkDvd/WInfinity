@@ -31,6 +31,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
+open VertexAlgebraTools
+
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -202,10 +204,10 @@ theorem smul_lie_of_eq_lie {a b w : Module.End R M} {c : R} (hw : c • w = ⁅a
 
 /-- The image of `t₁,_q` is `-L_{q-1} - (q/2)σ₃ψ J_{q-1}`. -/
 theorem raise_one (q : ℕ) : raise R h.energy (fun n : ℕ => J n) 1 q =
-    -L ((q : ℤ) - 1) - (half R * q * (σ₃ * ψ)) • J ((q : ℤ) - 1) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (q + 1)) (by omega) ?_
+    -L ((q : ℤ) - 1) - (ratHalf R * q * (σ₃ * ψ)) • J ((q : ℤ) - 1) := by
+  refine eq_of_natCast_smul (R := R) (n := 2 * (q + 1)) (by omega) ?_
   rw [nat_smul_raise, Shifted.raise_zero, Nat.cast_succ, h.energy_lie_J_pos]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   push_cast
   linear_combination (norm := module) (h2 * (((q : R) + 1) * q * (σ₃ * ψ))) • J ((q : ℤ) - 1)
 
@@ -214,7 +216,7 @@ theorem lie_raise_one_J (q k : ℕ) : ⁅raise R h.energy (fun n : ℕ => J n) 1
     -(((k : R) + 1) • J ((q : ℤ) - k - 2)) -
       if q = k + 2 then (algebraMap ℚ R (1 / 2) * σ₃ * ψ ^ 2 * (q * (q - 1))) • (1 : Module.End R M) else 0 := by
   rw [h.raise_one, sub_lie, neg_lie, smul_lie, h.LJ, h.JJ, show (q : ℤ) - 1 + (-k - 1) = q - k - 2 by ring]
-  have e : half R = algebraMap ℚ R (1 / 2) := rfl
+  have e : ratHalf R = algebraMap ℚ R (1 / 2) := rfl
   by_cases hq : q = k + 2
   · rw [ite_eq_left (by omega), ite_eq_left hq, e]
     push_cast
@@ -234,7 +236,7 @@ theorem lie_J_energy_J (j k : ℕ) : ⁅J (-(j : ℤ) - 1), ⁅h.energy, J (-(k 
 /-- The image of `t₁,₂`. -/
 theorem raise_one_two : raise R h.energy (fun n : ℕ => J n) 1 2 = -L 1 - (σ₃ * ψ) • J 1 := by
   rw [h.raise_one, show ((2 : ℕ) : ℤ) - 1 = 1 by norm_num]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   push_cast
   linear_combination (norm := module) (-(h2 * (σ₃ * ψ))) • J 1
 
@@ -261,7 +263,7 @@ theorem lie_raise_one_two_V (n : ℤ) : ⁅raise R h.energy (fun n : ℕ => J n)
 /-- The bracket of `t₂,₁` with the creation operators. -/
 theorem lie_raise_two_J (k : ℕ) : ((k : R) + 1) • ⁅raise R h.energy (fun n : ℕ => J n) 2 1, J (-(k : ℤ) - 2)⁆ =
     ((k : R) + 2) • ⁅h.energy, J (-(k : ℤ) - 1)⁆ + (((k : R) + 2) * (k + 1) * (σ₃ * ψ)) • J (-(k : ℤ) - 3) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 4) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 4) (by norm_num) ?_
   have e1 : ((4 : ℕ) : R) • raise R h.energy (fun n : ℕ => J n) 2 1 =
       ⁅h.energy, raise R h.energy (fun n : ℕ => J n) 1 2⁆ := nat_smul_raise 1 1
   have e2 := h.energy_lie_J_neg (k + 1)
@@ -346,7 +348,7 @@ theorem lie_J_raise_three (k : ℕ) :
   -- the values
   rw [l1, lie_add, lie_smul, lie_smul, m3, l3] at g3 ⊢
   simp only [l2, l4, m3, m4, l3, d1, d2, d3, d4, d5, d6, lie_add, lie_sub, lie_smul] at g2
-  refine eq_of_natCast_smul_eq (R := R) (n := 4) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 4) (by norm_num) ?_
   push_cast at g2 g3 rel ⊢
   linear_combination (norm := module) (4 * ((k : R) + 1)) • g1 - ((k : R) + 1) • g2 - (4 : R) • g3 -
     (2 * ((k : R) + 1) * σ₃) • rel - (hu * (24 * ((k : R) + 1) * (k + 2))) • V (-(k : ℤ) - 5) -

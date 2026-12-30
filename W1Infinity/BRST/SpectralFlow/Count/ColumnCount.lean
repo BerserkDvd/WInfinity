@@ -1,13 +1,11 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Count.LineBranching
 public import W1Infinity.Boxes.FlowChainSteps
 public import W1Infinity.BRST.SpectralFlow.Count.HoleSteps
 
-import W1Infinity.BRST.Representations.GlExistence
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.Ring
+import W1Infinity.BRST.LineOperators.Count.LineBranching
 
 /-!
 # Counting equivariant maps with the letters `y_a` by chains of horizontal strips
@@ -42,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 universe u
@@ -77,7 +75,8 @@ private theorem dimLE_lineMaps_zero {d' : ℕ} {σ : GlRep K p (Fin d')} (hσ : 
     · obtain ⟨rfl, rfl⟩ := h3 (by omega)
       have h6 : Module.finrank K U = 1 := by omega
       rw [h6]
-      exact ⟨⟨fun _ => ⟨.const G l, FlowChain.weight_const, hσ.inHook⟩, fun i j _ => Subsingleton.elim i j⟩⟩
+      exact ⟨⟨fun _ => (flowChainsEquiv _ _).symm ⟨.const G ∅ l, BiChain.weight_const, hσ.inHook⟩,
+        fun i j _ => Subsingleton.elim i j⟩⟩
 
 /-- **The bound for letters `y_a` of positive weight.** Let `X` and `σ` be representations of `𝔤𝔩(M|L)` of contravariant
 types `l` and `m`. Consider the equivariant maps of the weight `w` from `σ` to `X ⊗ F` that contain only the letters

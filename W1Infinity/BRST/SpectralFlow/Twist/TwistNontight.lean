@@ -1,15 +1,8 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistDiagonal
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistTight
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistCuts
-public import W1Infinity.Boxes.LegTypeNontight
 
-import W1Infinity.Boxes.FlowCuts
-import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.LineOperators.LineTheorem
-import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import W1Infinity.BRST.SpectralFlow.FlowTheorem
 
 /-!
 # The modules with the twist for boxes that are not tight, and the diagonal labels
@@ -68,7 +61,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 
 /-! ### The hypothesis on the lowest line weight -/
 

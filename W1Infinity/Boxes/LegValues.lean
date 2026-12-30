@@ -3,6 +3,7 @@ module
 public import W1Infinity.Boxes.BoxValues
 public import W1Infinity.Boxes.LegWeights
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.ZeroModeLevels
@@ -47,7 +48,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ : K} (hε : LinearIndependent ℚ ![ε₁, ε₂])
 

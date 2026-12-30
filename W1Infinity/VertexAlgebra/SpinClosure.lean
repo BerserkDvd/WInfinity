@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.VertexAlgebra.LowWords
-public import W1Infinity.VertexAlgebra.Stress
+public import VertexAlgebraTools.Conformal.Modes
 
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
@@ -40,8 +40,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
   [VertexAlgebra R V]
@@ -399,10 +398,8 @@ theorem inner_succ {K : ℕ} (hK : 3 ≤ K) (h : ∀ k ≤ K, Leading R g k) (i 
 /-! ### Skew-symmetry and the products with `T` -/
 
 omit hg in
-theorem iter_T_zero (r : ℕ) : ((T (𝕜 := R))^[r]) (0 : V) = 0 := by
-  induction r with
-  | zero => rfl
-  | succ r ih => rw [Function.iterate_succ_apply', ih, map_zero]
+/-- The iterated translation of zero is zero. -/
+theorem iter_T_zero (r : ℕ) : ((T (𝕜 := R))^[r]) (0 : V) = 0 := iterate_map_zero _ r
 
 omit hg in
 /-- Skew-symmetry up to the first two terms. -/

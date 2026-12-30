@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Count.LetterProducts
 public import W1Infinity.BRST.SpectralFlow.Count.RowCount
 
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -34,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 namespace Hook
@@ -182,12 +180,10 @@ theorem finite_flowMaps_of_finite (hg : IsFlow p q g) [Finite J] [Finite J'] (ρ
         rw [Int.cast_sub, sub_smul]
         exact eq_sub_of_add_eq' h3
   refine Module.Finite.of_injective G fun f f' h => Subtype.ext (Finsupp.lhom_ext fun j c => ?_)
-  have h1 : f.1 (Finsupp.single j 1) - f'.1 (Finsupp.single j 1) = 0 := eq_zero_of_tensorCoord fun i => by
-    have h2 : tensorCoord i (f.1 (Finsupp.single j 1)) = tensorCoord i (f'.1 (Finsupp.single j 1)) :=
-      congrArg Subtype.val (congrFun (congrFun h j) i)
-    rw [map_sub, h2, sub_self]
+  have h1 : f.1 (Finsupp.single j 1) = f'.1 (Finsupp.single j 1) := eq_of_tensorCoord fun i =>
+    congrArg Subtype.val (congrFun (congrFun h j) i)
   have h2 : Finsupp.single j c = c • Finsupp.single j (1 : K) := by rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-  rw [h2, map_smul, map_smul, sub_eq_zero.mp h1]
+  rw [h2, map_smul, map_smul, h1]
 
 end Hook
 

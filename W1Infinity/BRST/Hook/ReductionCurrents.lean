@@ -2,8 +2,7 @@ module
 
 public import W1Infinity.BRST.Hook.Structure
 public import W1Infinity.BRST.Hook.ExtWeight
-public import W1Infinity.BRST.Hook.InnerCurrents
-public import W1Infinity.BRST.SubalgebraGrading
+public import VertexAlgebraTools.GeneralLinear.GradedSubalgebras
 
 /-!
 # The currents of `𝔤𝔩(M|L)` in the Drinfeld–Sokolov reduction
@@ -27,7 +26,8 @@ every `Ψ`.
 
 *Proof.* The currents, the conformal weights and the eigenvalues of the zero modes in the affine algebra of `𝔭` are
 known from `InnerCurrents`. The closed vectors form a vertex subalgebra that contains the currents and is stable under
-the energy operator (`hookClosed_le_iSup`), so the reduction inherits these properties (`SubalgebraGrading`).
+the energy operator (`hookClosed_le_iSup`), so the reduction inherits these properties
+(`VertexAlgebraTools.GeneralLinear.GradedSubalgebras`).
 -/
 
 @[expose] public section
@@ -36,9 +36,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (glForm glCurrents Graded)
-open Cohomology (inverseHom inverseHom_apply)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm glCurrents Graded)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -56,7 +55,7 @@ theorem reductionCurr_hasOPE : HasOPE (glOPE p (Ψ - 1 - sdim K p) 1) (reduction
   exact h.map (hookClass p q Ψ)
 
 /-- **The currents of `𝔤𝔩(M|L)` in the reduction**, for the BRST complex. Their level is `Ψ - 1`. -/
-def reductionCurrents : Cohomology.Currents (glForm K p (Ψ - 1 - sdim K p) 1) (HookReduction p q Ψ) :=
+def reductionCurrents : VertexAlgebraTools.AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (HookReduction p q Ψ) :=
   glCurrents (reductionCurr_hasOPE p q Ψ)
 
 /-! ### The representative of a class -/
@@ -146,6 +145,6 @@ instance : VertexAlgebra K (reductionCoset p q Ψ).carrier where
 /-- **The isomorphism of vertex algebras** `v ↦ [v]` from `hookCoset p q Ψ` to the commutant of `𝔤𝔩(M|L)` in the
 reduction. -/
 def cosetClassEquiv : VertexAlgEquiv K (hookCoset p q Ψ).carrier (reductionCoset p q Ψ).carrier :=
-  Cohomology.equivOfBijective (cosetClass p q Ψ) (cosetClass_bijective p q Ψ)
+  VertexAlgebraTools.equivOfBijective (cosetClass p q Ψ) (cosetClass_bijective p q Ψ)
 
 end W1Infinity.BRST.Hook

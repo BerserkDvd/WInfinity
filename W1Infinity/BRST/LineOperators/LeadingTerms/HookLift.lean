@@ -1,10 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLineBound
-public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLineRanks
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineLift
 
 import Mathlib.Tactic.Module
+import W1Infinity.BRST.LineOperators.LeadingTerms.HookLineRanks
 
 /-!
 # Every equivariant map is a leading part, `N = M + n`
@@ -47,8 +47,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
-open Cohomology.GlSuper (isShift_glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
+open GeneralLinear (isSugawaraForm_glForm)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -199,7 +199,7 @@ theorem exists_closedWeyl_hookLeading_eq (z : (J →₀ K) ⊗[K] LineFree K n p
 omit [Finite J] in
 /-- The currents of `𝔤𝔩(M|L)` preserve the space of the closed vectors of the Weyl module. -/
 private theorem hookExtCurrents_mem_stab (x : I × I) :
-    (hookExtCurrents q Ψ ρ).X x ∈ Cohomology.stab (closedWeyl q Ψ ρ) :=
+    (hookExtCurrents q Ψ ρ).X x ∈ VertexAlgebraTools.stab (closedWeyl q Ψ ρ) :=
   negIncl_mem_stab q Ψ ρ (innerCurr_mem p q Ψ x)
 
 variable {Ψ}
@@ -209,7 +209,7 @@ the currents of `𝔤𝔩(M|L)`, if `Ψ` is irrational and the basis of `ρ` is 
 theorem exists_singular_hookLeading_eq (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) (z : (J →₀ K) ⊗[K] LineFree K n p) :
     ∃ v ∈ closedWeyl q Ψ ρ, v ∈ singularVectors (hookExtCurrents q Ψ ρ) ∧ hookLeading q Ψ ρ v = z := by
   obtain ⟨v, hv, rfl⟩ := exists_closedWeyl_hookLeading_eq q Ψ ρ z
-  have hs := isShift_glForm K p (Ψ - 1)
+  have hs := isSugawaraForm_glForm K p (Ψ - 1)
   have G := (nonempty_hookExtGraded q Ψ ρ).some
   have hc := isCompl_singularVectors (sub_one_irrational hΨ) hs G
   refine ⟨singularProj (hookExtCurrents q Ψ ρ) v, singularProj_mem (sub_one_irrational hΨ) hs G

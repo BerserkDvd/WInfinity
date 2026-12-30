@@ -30,12 +30,12 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents Form stab)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {J' : Type*}
-  {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)} {X : Currents κ A}
+  {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)}
+    {X : AffineCurrents κ A}
   {N : Submodule K A} {E : Module.End K A} {T : Type*} [AddCommGroup T] [Module K T] {O : I × I → Module.End K T}
   {E' : Module.End K T} {P : Submodule K T}
 

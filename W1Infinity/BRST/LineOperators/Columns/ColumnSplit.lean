@@ -30,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra
+open VertexAlgebraTools
 
 namespace Hook
 

@@ -1,14 +1,13 @@
 module
 
-public import W1Infinity.Linear
 public import W1Infinity.Scaling
-public import W1Infinity.Counit
 
-import Mathlib.Algebra.Polynomial.Eval.Coeff
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import W1Infinity.Counit
+import W1Infinity.Linear
 
 /-!
 # The classical limit: `w_{1+∞}`
@@ -32,8 +31,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
@@ -487,7 +485,7 @@ theorem cl_zero (d : ℕ) : ∀ s t : ℕ, s + t = d + 1 →
     have hJT : prod (𝕜 := Polynomial ℚ) 1 (gen 0 0 X 0 : Cl)
         (T (𝕜 := Polynomial ℚ) (gen 0 0 X (d + 1))) =
         Polynomial.C ((d : ℚ) + 1) • T (𝕜 := Polynomial ℚ) (gen 0 0 X d) := by
-      rw [prod_T_right, cl_current_one, sub_self, hJ, smul_zero, add_zero, map_smul]
+      rw [VertexAlgebraTools.prod_T_right, cl_current_one, sub_self, hJ, smul_zero, add_zero, map_smul]
     have hT : T (𝕜 := Polynomial ℚ) (gen 0 0 X d : Cl) = basis (Finsupp.single (d, 1) 1) := by
       rw [basis_eq_derivWord, wMonList_single_one, derivWord_cons, derivWord_nil, prod_neg_one_vac]
       rfl

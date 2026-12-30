@@ -3,7 +3,6 @@ module
 public import W1Infinity.Calogero.MiuraOperators
 public import W1Infinity.Degenerate.LineEnds
 
-import W1Infinity.Yangian.ModuleMiura
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -44,9 +43,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Filter
 open Finset (range)
 
 section Data

@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.BRST.Hook.Hat
-public import W1Infinity.BRST.Realized
 
-import W1Infinity.BRST.GlLie
+import VertexAlgebraTools.OperatorProducts.JacobiCriterion
 
 /-!
 # The Jacobi identity for the hatted currents and the ghosts `c`
@@ -26,8 +25,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.VOA.CosetInvariants LinearOPE
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
@@ -42,7 +41,7 @@ theorem ext_linearIndependent : LinearIndependent K fun o : Option (Neg I q ⊕ 
   -- `π` maps `v ⊗ w` to `ε(w)v`, and `ρ` maps it to `δ(v)w`
   let π : HookComplex p q Ψ →ₗ[K] VGl (rowParity (n := n) p) Ψ :=
     (TensorProduct.rid K _).toLinearMap ∘ₗ TensorProduct.map LinearMap.id ε
-  let ρ : HookComplex p q Ψ →ₗ[K] Pairs K (posLie K p q).ghostPar :=
+  let ρ : HookComplex p q Ψ →ₗ[K] FreePairs K (posLie K p q).ghostPar :=
     (TensorProduct.lid K _).toLinearMap ∘ₗ TensorProduct.map δ LinearMap.id
   have hπl : ∀ v, π (tensorInlHom (𝕜 := K) v) = v := fun v => by
     change ε (Voa.vac _) • v = v
@@ -63,7 +62,7 @@ theorem ext_linearIndependent : LinearIndependent K fun o : Option (Neg I q ⊕ 
     simp only [map_smul, map_sum, hE, smul_zero, Finset.sum_const_zero, add_zero]
   have hc : ∀ a, π ((hookGhosts p q Ψ).c a) = 0 := fun a => by
     refine (hπr _).trans ?_
-    rw [show ε ((Cohomology.ghostFields (posLie K p q)).φ (.inl a)) = 0 from h2 _ _ _ (by norm_num), zero_smul]
+    rw [show ε ((VertexAlgebraTools.ghostFields (posLie K p q)).φ (.inl a)) = 0 from h2 _ _ _ (by norm_num), zero_smul]
   rw [Fintype.linearIndependent_iff]
   intro g hg
   rw [Fintype.sum_option, Fintype.sum_sum_type] at hg

@@ -1,12 +1,13 @@
 module
 
-public import W1Infinity.BRST.GlLie
 public import W1Infinity.BRST.LineEvenHom
-public import W1Infinity.BRST.LineOdd
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
+import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
+import W1Infinity.BRST.LineOdd
 
 /-!
 # One index: the homomorphism from `W_{1+∞}`
@@ -31,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
@@ -88,12 +89,12 @@ private def unitFields : Unit ⊕ (Unit ⊕ Unit) → Matter (fun _ : Unit => q)
 /-- The current `A` has the level `±Ψ`, which is `∓ε₁ε₂` for `ε₁ = 1`, `ε₂ = -Ψ`. -/
 private theorem unitFields_hasOPE : HasOPE (linesOPE (fun _ : Unit => q) Ψ) (unitFields q Ψ) := by
   have hA := (gen_hasOPE (glOPE (fun _ : Unit => q) (Ψ - sdim K fun _ : Unit => q) 1)).map
-    (CosetInvariants.tensorInlHom (𝕜 := K) (V := VGl (fun _ : Unit => q) Ψ) (W := Pairs K fun _ : Unit => q))
+    (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := VGl (fun _ : Unit => q) Ψ) (W := FreePairs K fun _ : Unit => q))
   have hP := (gen_hasOPE (pairOPE K fun _ : Unit => q)).map
-    (CosetInvariants.tensorInrHom (𝕜 := K) (V := VGl (fun _ : Unit => q) Ψ) (W := Pairs K fun _ : Unit => q))
+    (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := VGl (fun _ : Unit => q) Ψ) (W := FreePairs K fun _ : Unit => q))
   refine HasOPE.sum (φ₁ := fun _ => matterCurr (fun _ : Unit => q) Ψ ((), ())) ⟨fun _ => ?_, fun _ _ => ?_,
     fun _ _ => ?_, fun _ _ n hn => hA.ge_two ((), ()) ((), ()) n hn⟩ hP
-    fun _ _ n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
+    fun _ _ n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _
   · have e := hA.homog ((), ())
     rwa [show (glOPE (fun _ : Unit => q) (Ψ - sdim K fun _ : Unit => q) 1).par ((), ()) = Parity.even from
       Parity.add_self q] at e
@@ -121,7 +122,7 @@ private theorem matterJ_unit : (Ψ * (Ψ - 1))⁻¹ • matterJ' K Ψ A φ =
 private theorem matterT_unit : (2 * (Ψ * (Ψ - 1)))⁻¹ • matterT' K (fun _ => q) Ψ A φ =
     lineT q 1 (-Ψ) (-(Ψ * (Ψ - 1))⁻¹) (A ((), ())) (φ (.inr ())) (φ (.inl ())) := by
   have _ : CharZero K := algebraRat.charZero K
-  have c1 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have c1 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have c2 : ∀ u : Unit, ∀ v : Unit, sg K (fun _ : Unit => q) u v = sgn K q := fun _ _ => (sgn_eq q).symm
   rw [matterT', lineT, mul_inv, c1]
   simp only [Fintype.sum_unique, PUnit.default_eq_unit, c2, sdim_unit]
@@ -131,7 +132,7 @@ private theorem matterT_unit : (2 * (Ψ * (Ψ - 1)))⁻¹ • matterT' K (fun _ 
 private theorem matterV_unit : (6 * (Ψ * (Ψ - 1)))⁻¹ • matterV' K (fun _ => q) Ψ A φ =
     lineV q 1 (-Ψ) (-(Ψ * (Ψ - 1))⁻¹) (A ((), ())) (φ (.inr ())) (φ (.inl ())) := by
   have _ : CharZero K := algebraRat.charZero K
-  have c1 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have c1 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have c2 : ∀ u : Unit, ∀ v : Unit, sg K (fun _ : Unit => q) u v = sgn K q := fun _ _ => (sgn_eq q).symm
   have c3 : algebraMap ℚ K (1 / 6) = 1 / 6 := by simp
   rw [matterV', lineV, mul_inv, c1, c3]

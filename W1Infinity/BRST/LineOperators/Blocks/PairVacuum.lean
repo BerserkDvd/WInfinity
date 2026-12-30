@@ -2,9 +2,8 @@ module
 
 public import W1Infinity.BRST.LineOperators.Blocks.EnergyOperators
 public import W1Infinity.BRST.MatterStress
-public import W1Infinity.BRST.Restriction.Projection
+public import VertexAlgebraTools.FreePairs.Projection
 
-import W1Infinity.BRST.Cohomology.SuperLie
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -13,7 +12,8 @@ import Mathlib.Tactic.Ring
 # Free pairs in a tensor product: vectors without letters
 
 Let `x_j`, `y_j` be free pairs with `x_i(z)y_j(w) ~ δ_ij/(z-w)`, and let `U` be a vertex superalgebra. This file
-contains criteria for the vectors of `Pairs ⊗ U` that contain no letters `x`, `y`, that is, for the vectors `|0⟩ ⊗ u`.
+contains criteria for the vectors of `FreePairs ⊗ U` that contain no letters `x`, `y`, that is, for the vectors
+`|0⟩ ⊗ u`.
 
 * `pairStressX`, `pairStressY`: the vectors `∑ (-1)^{|j|} x_j ∂y_j` and `-∑ y_j ∂x_j`. Their modes `₍₁₎` are the
   operators of two conformal weights on the algebra of the free pairs: for the first one `x_j` has the weight one and
@@ -25,12 +25,12 @@ contains criteria for the vectors of `Pairs ⊗ U` that contain no letters `x`, 
 * `exists_killed_pairs`: let `W` be spanned by eigenvectors of the energy of the pairs with the eigenvalues
   `0, 1, 2, …`. Then a nonzero subspace of `W` that is stable under a set of annihilation operators `x_j₍ₙ₎`, `y_j₍ₙ₎`,
   `n ≥ 0`, contains a vector different from zero that they annihilate.
-* `eq_vac_tmul_of_killed`: a vector of `Pairs ⊗ U` that is annihilated by all modes `x_j₍ₙ₎`, `y_j₍ₙ₎`, `n ≥ 0`, is
+* `eq_vac_tmul_of_killed`: a vector of `FreePairs ⊗ U` that is annihilated by all modes `x_j₍ₙ₎`, `y_j₍ₙ₎`, `n ≥ 0`, is
   `|0⟩ ⊗ u`.
 * `eq_vac_tmul_of_energy`: the same conclusion holds if the modes `x_j₍ₙ₎`, `n ≥ 0`, annihilate the vector, and if its
   energy is zero for the weights one of `x_j` and zero of `y_j`.
-* `exists_tmul_vac_mem`: a nonzero subspace of `U ⊗ Pairs` that is stable under the modes `x_j₍ₙ₎`, `y_j₍ₙ₎`, `n ≥ 0`,
-  contains a vector `u ⊗ |0⟩` with `u ≠ 0`.
+* `exists_tmul_vac_mem`: a nonzero subspace of `U ⊗ FreePairs` that is stable under the modes `x_j₍ₙ₎`, `y_j₍ₙ₎`,
+  `n ≥ 0`, contains a vector `u ⊗ |0⟩` with `u ≠ 0`.
 * `killPairs_energy`: the projection along the pairs vanishes on the vectors of nonzero energy, for the weights one of
   `x_j` and zero of `y_j`.
 
@@ -47,8 +47,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (tmulSpan tmul_mem_tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -88,13 +87,15 @@ conformal vectors. -/
 private theorem pairStress_of_killed {t : W} (ht : ∀ a (n : ℕ), prod (𝕜 := K) (n : ℤ) (ψ a) t = 0) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) (pairStressX K q ψ) t = 0 ∧ prod (𝕜 := K) (n : ℤ) (pairStressY K ψ) t = 0 := by
   constructor
-  · rw [pairStressX, Cohomology.prod_sum_left]
+  · rw [pairStressX, VertexAlgebraTools.prod_sum_left]
     refine Finset.sum_eq_zero fun j _ => ?_
-    rw [map_smul, LinearMap.smul_apply, Cohomology.normal_of_killed (h.homog (.inl j)) (isHomog_T (h.homog (.inr j)))
-      (ht _) (Cohomology.prod_T_left_of_killed (ht _)), smul_zero]
-  · rw [pairStressY, map_neg, LinearMap.neg_apply, Cohomology.prod_sum_left, neg_eq_zero]
-    exact Finset.sum_eq_zero fun j _ => Cohomology.normal_of_killed (h.homog (.inr j)) (isHomog_T (h.homog (.inl j)))
-      (ht _) (Cohomology.prod_T_left_of_killed (ht _)) n
+    rw [map_smul, LinearMap.smul_apply,
+      VertexAlgebraTools.normal_of_killed (h.homog (.inl j)) (isHomog_T (h.homog (.inr j)))
+      (ht _) (prod_T_left_of_killed (ht _)), smul_zero]
+  · rw [pairStressY, map_neg, LinearMap.neg_apply, VertexAlgebraTools.prod_sum_left, neg_eq_zero]
+    exact Finset.sum_eq_zero fun j _ =>
+      VertexAlgebraTools.normal_of_killed (h.homog (.inr j)) (isHomog_T (h.homog (.inl j)))
+      (ht _) (prod_T_left_of_killed (ht _)) n
 
 omit [Fintype J] in
 /-- The products of a field with the derivative of another field, for the free pairs. -/
@@ -169,9 +170,9 @@ private theorem pairStress_gen_of_two_le (a : J ⊕ J) {n : ℕ} (hn : 2 ≤ n) 
   have h1 : ∀ b c, prod (𝕜 := K) (n : ℤ) (prod (𝕜 := K) (-1) (ψ b) (T (𝕜 := K) (ψ c))) (ψ a) = 0 := fun b c => by
     rw [normal_T_prod h, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), add_zero]
   constructor
-  · rw [pairStressX, Cohomology.prod_sum_left]
+  · rw [pairStressX, VertexAlgebraTools.prod_sum_left]
     exact Finset.sum_eq_zero fun j _ => by rw [map_smul, LinearMap.smul_apply, h1, smul_zero]
-  · rw [pairStressY, map_neg, LinearMap.neg_apply, Cohomology.prod_sum_left, neg_eq_zero]
+  · rw [pairStressY, map_neg, LinearMap.neg_apply, VertexAlgebraTools.prod_sum_left, neg_eq_zero]
     exact Finset.sum_eq_zero fun j _ => h1 _ _
 
 /-- The products of `∑ (-1)^{|j|} x_j ∂y_j` with the pairs: `x_j` has the weight one and `y_j` the weight zero. -/
@@ -180,7 +181,7 @@ theorem pairStressX_gen (a : J ⊕ J) : prod (𝕜 := K) 0 (pairStressX K q ψ) 
   have h0 := fun j => normal_T_prod h (.inl j) (.inr j) a 0
   have h1 := fun j => normal_T_prod h (.inl j) (.inr j) a 1
   simp only [Nat.cast_zero, Nat.cast_one, ite_true, one_ne_zero, ite_false, add_zero] at h0 h1
-  simp only [pairStressX, Cohomology.prod_sum_left, map_smul, LinearMap.smul_apply, h0, h1]
+  simp only [pairStressX, VertexAlgebraTools.prod_sum_left, map_smul, LinearMap.smul_apply, h0, h1]
   rcases a with k | k <;> simp only [pairOPE, Sum.elim_inl, Sum.elim_inr, zero_smul, _root_.neg_zero, add_zero,
     mul_zero, zero_add, ite_smul, smul_zero, neg_ite, neg_neg, smul_ite, smul_smul, sgn_mul_self, one_smul, mul_ite,
     mul_one, ← sgn_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_const_zero, Sum.isLeft_inl,
@@ -192,7 +193,7 @@ theorem pairStressY_gen (a : J ⊕ J) : prod (𝕜 := K) 0 (pairStressY K ψ) (�
   have h0 := fun j => normal_T_prod h (.inr j) (.inl j) a 0
   have h1 := fun j => normal_T_prod h (.inr j) (.inl j) a 1
   simp only [Nat.cast_zero, Nat.cast_one, ite_true, one_ne_zero, ite_false, add_zero] at h0 h1
-  simp only [pairStressY, map_neg, LinearMap.neg_apply, Cohomology.prod_sum_left, h0, h1]
+  simp only [pairStressY, map_neg, LinearMap.neg_apply, VertexAlgebraTools.prod_sum_left, h0, h1]
   rcases a with k | k <;> simp only [pairOPE, Sum.elim_inl, Sum.elim_inr, neg_smul, zero_smul, _root_.neg_zero,
     add_zero, zero_add, ite_smul, one_smul, mul_ite, mul_neg, mul_zero, ← sgn_eq, sgn_mul_self, Finset.sum_neg_distrib,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, neg_neg, Finset.sum_const_zero, Sum.isLeft_inl, Sum.isLeft_inr,
@@ -225,7 +226,8 @@ variable [Fintype J]
 
 /-- The mode `₍₁₎` of `∑ (-1)^{|j|} x_j ∂y_j` is the operator of the conformal weight for which `x_j` has the weight one
 and `y_j` the weight zero. (The operator `energy` gives twice the conformal weight.) -/
-theorem two_pairStressX_one (v : Pairs K q) : (2 : K) • prod (𝕜 := K) 1 (pairStressX K q (Voa.gen (pairOPE K q))) v =
+theorem two_pairStressX_one (v : FreePairs K q) :
+    (2 : K) • prod (𝕜 := K) 1 (pairStressX K q (Voa.gen (pairOPE K q))) v =
     (pairWeightX K q).energy v := by
   have h := pairStressX_gen (gen_hasOPE (pairOPE K q))
   refine two_oneMode_eq_energy (f := VertexAlgHom.id _) (pairStressXY_even (gen_hasOPE (pairOPE K q))).1
@@ -236,7 +238,7 @@ theorem two_pairStressX_one (v : Pairs K q) : (2 : K) • prod (𝕜 := K) 1 (pa
 
 /-- The mode `₍₁₎` of `-∑ y_j ∂x_j` is the operator of the conformal weight for which `x_j` has the weight zero and
 `y_j` the weight one. (The operator `energy` gives twice the conformal weight.) -/
-theorem two_pairStressY_one (v : Pairs K q) : (2 : K) • prod (𝕜 := K) 1 (pairStressY K (Voa.gen (pairOPE K q))) v =
+theorem two_pairStressY_one (v : FreePairs K q) : (2 : K) • prod (𝕜 := K) 1 (pairStressY K (Voa.gen (pairOPE K q))) v =
     (ghostWeight q).energy v := by
   have h := pairStressY_gen (gen_hasOPE (pairOPE K q))
   refine two_oneMode_eq_energy (f := VertexAlgHom.id _) (pairStressXY_even (gen_hasOPE (pairOPE K q))).2
@@ -247,7 +249,7 @@ theorem two_pairStressY_one (v : Pairs K q) : (2 : K) • prod (𝕜 := K) 1 (pa
 
 omit [Fintype J] in
 /-- The sum of the two energy operators is twice the energy operator for the weights `1/2` of all letters. -/
-private theorem energy_add (v : Pairs K q) : (pairWeightX K q).energy v + (ghostWeight q).energy v =
+private theorem energy_add (v : FreePairs K q) : (pairWeightX K q).energy v + (ghostWeight q).energy v =
     (2 : K) • (pairWeight q).energy v := by
   refine Voa.linearMap_ext (f := (pairWeightX K q).energy + (ghostWeight q).energy)
     (g := (2 : K) • (pairWeight q).energy) ?_ (fun a m v _ hv => ?_) v
@@ -269,7 +271,7 @@ private theorem energy_add (v : Pairs K q) : (pairWeightX K q).energy v + (ghost
 omit [Fintype J] in
 /-- For the weights `1/2` of all letters the vectors of the energy zero are the multiples of the vacuum. -/
 theorem ker_pairWeight_energy : LinearMap.ker (pairWeight (R := K) q).energy =
-    Submodule.span K {vac (𝕜 := K) (V := Pairs K q)} := by
+    Submodule.span K {vac (𝕜 := K) (V := FreePairs K q)} := by
   have : CharZero K := algebraRat.charZero K
   have h := (pairWeight (R := K) q).wtSpace_zero fun _ => Nat.one_pos
   rwa [Weight.wtSpace, Nat.cast_zero, Module.End.eigenspace_zero] at h
@@ -303,12 +305,12 @@ theorem pairEnergy_inl : pairEnergy K q (fun a => ψ a ⊗ₜ[K] vac (𝕜 := K)
     tensorSum (pairEnergy K q ψ) (0 : Module.End K U) := by
   have h : pairStressX K q (fun a => ψ a ⊗ₜ[K] vac (𝕜 := K) (V := U)) +
       pairStressY K (fun a => ψ a ⊗ₜ[K] vac (𝕜 := K)) = (pairStressX K q ψ + pairStressY K ψ) ⊗ₜ[K] vac (𝕜 := K) := by
-    refine Eq.trans ?_ (map_add (CosetInvariants.tensorInlHom (𝕜 := K) (V := W) (W := U)) _ _).symm
+    refine Eq.trans ?_ (map_add (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := W) (W := U)) _ _).symm
     rw [map_pairStressX, map_pairStressY]
     rfl
   refine TensorProduct.ext' fun v t => ?_
   rw [pairEnergy, h, tensorSum_tmul, LinearMap.zero_apply, TensorProduct.tmul_zero, add_zero]
-  exact CosetInvariants.tensor_prod_vac_right_tmul 1 _ v t
+  exact VertexAlgebraTools.tensor_prod_vac_right_tmul 1 _ v t
 
 variable (h : HasOPE (pairOPE K q) ψ)
 include h
@@ -318,14 +320,14 @@ theorem pairEnergy_inr : pairEnergy K q (fun a => vac (𝕜 := K) (V := U) ⊗�
     tensorSum (0 : Module.End K U) (pairEnergy K q ψ) := by
   have h1 : pairStressX K q (fun a => vac (𝕜 := K) (V := U) ⊗ₜ[K] ψ a) +
       pairStressY K (fun a => vac (𝕜 := K) ⊗ₜ[K] ψ a) = vac (𝕜 := K) ⊗ₜ[K] (pairStressX K q ψ + pairStressY K ψ) := by
-    refine Eq.trans ?_ (map_add (CosetInvariants.tensorInrHom (𝕜 := K) (V := U) (W := W)) _ _).symm
+    refine Eq.trans ?_ (map_add (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := U) (W := W)) _ _).symm
     rw [map_pairStressX, map_pairStressY]
     rfl
   have h2 : proj (𝕜 := K) Parity.even (pairStressX K q ψ + pairStressY K ψ) = pairStressX K q ψ + pairStressY K ψ := by
     rw [map_add, (pairStressXY_even h).1, (pairStressXY_even h).2]
   refine TensorProduct.ext' fun t v => ?_
   rw [pairEnergy, h1, tensorSum_tmul, LinearMap.zero_apply, TensorProduct.zero_tmul, zero_add]
-  exact CosetInvariants.tensor_prod_vac_left_even_tmul 1 h2 t v
+  exact VertexAlgebraTools.tensor_prod_vac_left_even_tmul 1 h2 t v
 
 /-- A vector that is annihilated by all modes `x_j₍ₙ₎`, `y_j₍ₙ₎`, `n ≥ 0`, has the energy zero. -/
 theorem pairEnergy_eq_zero {t : W} (ht : ∀ a (n : ℕ), prod (𝕜 := K) (n : ℤ) (ψ a) t = 0) : pairEnergy K q ψ t = 0 := by
@@ -341,7 +343,7 @@ theorem pairEnergy_prod (a : J ⊕ J) (n : ℤ) (t : W) : pairEnergy K q ψ (pro
   have h3 : ∀ j : ℕ, 2 ≤ j → prod (𝕜 := K) (j : ℤ) (pairStressX K q ψ + pairStressY K ψ) (ψ a) = 0 := fun j hj => by
     rw [map_add, LinearMap.add_apply, (pairStress_gen_of_two_le h a hj).1, (pairStress_gen_of_two_le h a hj).2,
       add_zero]
-  have h4 := Cohomology.comm_two h2 (h.homog a) h3 1 n t
+  have h4 := VertexAlgebraTools.comm_two h2 (h.homog a) h3 1 n t
   have h5 : prod (𝕜 := K) 1 (pairStressX K q ψ + pairStressY K ψ) (ψ a) = ψ a := by
     rw [map_add, LinearMap.add_apply, (pairStressX_gen h a).2, (pairStressY_gen h a).2]
     cases a.isLeft <;> simp
@@ -379,38 +381,39 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {J : Type*} [DecidableEq J] [Fint
 
 omit [Fintype J] in
 /-- The algebra of the free pairs is spanned by eigenvectors of the energy for the weights `1/2` of all letters. -/
-theorem hasEnergies_pairWeight : HasEnergies (pairWeight (R := K) q).energy (⊤ : Submodule K (Pairs K q)) :=
+theorem hasEnergies_pairWeight : HasEnergies (pairWeight (R := K) q).energy (⊤ : Submodule K (FreePairs K q)) :=
   hasEnergies_top (pairWeight q).iSup_wtSpace
 
 variable [VertexSuperAlgebra K U]
 
-/-- **Vectors without letters.** A vector of `Pairs ⊗ U` that is annihilated by all modes `x_j₍ₙ₎`, `y_j₍ₙ₎`, `n ≥ 0`,
-of the free pairs has the form `|0⟩ ⊗ u`. -/
-theorem eq_vac_tmul_of_killed {t : Pairs K q ⊗[K] U} (h : ∀ a (n : ℕ),
+/-- **Vectors without letters.** A vector of `FreePairs ⊗ U` that is annihilated by all modes `x_j₍ₙ₎`, `y_j₍ₙ₎`,
+`n ≥ 0`, of the free pairs has the form `|0⟩ ⊗ u`. -/
+theorem eq_vac_tmul_of_killed {t : FreePairs K q ⊗[K] U} (h : ∀ a (n : ℕ),
     prod (𝕜 := K) (n : ℤ) (Voa.gen (pairOPE K q) a ⊗ₜ vac (𝕜 := K)) t = 0) :
-    t = vac (𝕜 := K) ⊗ₜ Restriction.killPairs q t := by
+    t = vac (𝕜 := K) ⊗ₜ FreePairs.killPairs q t := by
   have : CharZero K := algebraRat.charZero K
   have h1 := pairEnergy_eq_zero ((gen_hasOPE (pairOPE K q)).map
-    (CosetInvariants.tensorInlHom (𝕜 := K) (V := Pairs K q) (W := U))) h
-  rw [show pairEnergy K q (fun a => CosetInvariants.tensorInlHom (𝕜 := K) (W := U) (Voa.gen (pairOPE K q) a)) = _ from
+    (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := FreePairs K q) (W := U))) h
+  rw [show pairEnergy K q (fun a => VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := U) (Voa.gen (pairOPE K q) a)) =
+    _ from
     pairEnergy_inl, pairEnergy_gen] at h1
   have h2 := hasEnergies_pairWeight.mem_tmulSpan_zero (hasEnergies_top iSup_eigenspace_zero)
-    (by rw [Cohomology.tmulSpan_top]; exact Submodule.mem_top) h1
+    (by rw [VertexAlgebraTools.tmulSpan_top]; exact Submodule.mem_top) h1
   rw [top_inf_eq, ker_pairWeight_energy] at h2
   refine (Submodule.span_le (p := LinearMap.eqLocus LinearMap.id
-    (TensorProduct.mk K (Pairs K q) U (vac (𝕜 := K)) ∘ₗ Restriction.killPairs q))).mpr ?_ h2
+    (TensorProduct.mk K (FreePairs K q) U (vac (𝕜 := K)) ∘ₗ FreePairs.killPairs q))).mpr ?_ h2
   rintro _ ⟨u, hu, w, -, rfl⟩
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hu
-  change (c • vac (𝕜 := K)) ⊗ₜ[K] w = vac (𝕜 := K) ⊗ₜ[K] Restriction.killPairs q ((c • vac (𝕜 := K)) ⊗ₜ[K] w)
-  rw [← TensorProduct.smul_tmul', map_smul, Restriction.killPairs_inr, TensorProduct.tmul_smul]
+  change (c • vac (𝕜 := K)) ⊗ₜ[K] w = vac (𝕜 := K) ⊗ₜ[K] FreePairs.killPairs q ((c • vac (𝕜 := K)) ⊗ₜ[K] w)
+  rw [← TensorProduct.smul_tmul', map_smul, FreePairs.killPairs_inr, TensorProduct.tmul_smul]
 
-/-- **Vectors without letters**, criterion with the energy. Let `t ∈ Pairs ⊗ U` be a vector that is annihilated by the
-modes `x_j₍ₙ₎`, `n ≥ 0`, and that has the energy zero for the weights one of `x_j` and zero of `y_j`. Then
+/-- **Vectors without letters**, criterion with the energy. Let `t ∈ FreePairs ⊗ U` be a vector that is annihilated by
+the modes `x_j₍ₙ₎`, `n ≥ 0`, and that has the energy zero for the weights one of `x_j` and zero of `y_j`. Then
 `t = |0⟩ ⊗ u`. The modes `y_j₍ₙ₎`, `n ≥ 0`, lower this energy, and there are no negative energies. -/
-theorem eq_vac_tmul_of_energy {t : Pairs K q ⊗[K] U} (h : ∀ j (n : ℕ),
+theorem eq_vac_tmul_of_energy {t : FreePairs K q ⊗[K] U} (h : ∀ j (n : ℕ),
     prod (𝕜 := K) (n : ℤ) (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ vac (𝕜 := K)) t = 0)
     (h0 : tensorSum (pairWeightX K q).energy (0 : Module.End K U) t = 0) :
-    t = vac (𝕜 := K) ⊗ₜ Restriction.killPairs q t := by
+    t = vac (𝕜 := K) ⊗ₜ FreePairs.killPairs q t := by
   have : CharZero K := algebraRat.charZero K
   refine eq_vac_tmul_of_killed fun a n => ?_
   rcases a with j | j
@@ -421,14 +424,14 @@ theorem eq_vac_tmul_of_energy {t : Pairs K q ⊗[K] U} (h : ∀ j (n : ℕ),
     zero_smul, TensorProduct.zero_tmul, map_zero, LinearMap.zero_apply, zero_sub, ← neg_smul, ← Int.cast_neg] at h1
   exact eq_zero_of_energy (iSup_eigenspace_tensorSum (pairWeightX K q).iSup_wtSpace iSup_eigenspace_zero) (by omega) h1
 
-/-- **Subspaces that are stable under the annihilation operators.** A nonzero subspace of `U ⊗ Pairs` that is stable
+/-- **Subspaces that are stable under the annihilation operators.** A nonzero subspace of `U ⊗ FreePairs` that is stable
 under the modes `x_j₍ₙ₎` and `y_j₍ₙ₎`, `n ≥ 0`, of the free pairs contains a vector `u ⊗ |0⟩` with `u ≠ 0`. -/
-theorem exists_tmul_vac_mem {N : Submodule K (U ⊗[K] Pairs K q)} (hN : ∀ a (n : ℕ), ∀ t ∈ N,
+theorem exists_tmul_vac_mem {N : Submodule K (U ⊗[K] FreePairs K q)} (hN : ∀ a (n : ℕ), ∀ t ∈ N,
     prod (𝕜 := K) (n : ℤ) (vac (𝕜 := K) ⊗ₜ Voa.gen (pairOPE K q) a) t ∈ N) (h0 : N ≠ ⊥) :
     ∃ u : U, u ≠ 0 ∧ u ⊗ₜ vac (𝕜 := K) ∈ N := by
   have : CharZero K := algebraRat.charZero K
-  have h := (gen_hasOPE (pairOPE K q)).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := U) (W := Pairs K q))
-  have hE : pairEnergy K q (fun a => CosetInvariants.tensorInrHom (𝕜 := K) (V := U) (Voa.gen (pairOPE K q) a)) =
+  have h := (gen_hasOPE (pairOPE K q)).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := U) (W := FreePairs K q))
+  have hE : pairEnergy K q (fun a => VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := U) (Voa.gen (pairOPE K q) a)) =
       tensorSum (0 : Module.End K U) (pairWeight q).energy := by
     rw [← pairEnergy_gen, ← pairEnergy_inr (gen_hasOPE (pairOPE K q))]
     rfl
@@ -438,9 +441,9 @@ theorem exists_tmul_vac_mem {N : Submodule K (U ⊗[K] Pairs K q)} (hN : ∀ a (
   have h2 := pairEnergy_eq_zero h fun a n => h1 (a, n) trivial
   rw [hE] at h2
   have h3 := (hasEnergies_top iSup_eigenspace_zero).mem_tmulSpan_zero hasEnergies_pairWeight
-    (by rw [Cohomology.tmulSpan_top]; exact Submodule.mem_top) h2
+    (by rw [VertexAlgebraTools.tmulSpan_top]; exact Submodule.mem_top) h2
   rw [top_inf_eq, top_inf_eq, ker_pairWeight_energy] at h3
-  obtain ⟨u, rfl⟩ : t ∈ LinearMap.range ((TensorProduct.mk K U (Pairs K q)).flip (vac (𝕜 := K))) := by
+  obtain ⟨u, rfl⟩ : t ∈ LinearMap.range ((TensorProduct.mk K U (FreePairs K q)).flip (vac (𝕜 := K))) := by
     refine Submodule.span_le.mpr ?_ h3
     rintro _ ⟨u, -, w, hw, rfl⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
@@ -450,8 +453,8 @@ theorem exists_tmul_vac_mem {N : Submodule K (U ⊗[K] Pairs K q)} (hN : ∀ a (
 omit [Fintype J] in
 /-- **The projection along the pairs annihilates the image of the energy operator** for the weights one of `x_j` and
 zero of `y_j`. So it vanishes on the vectors of nonzero energy. -/
-theorem killPairs_energy (t : Pairs K q ⊗[K] U) :
-    Restriction.killPairs q (tensorSum (pairWeightX K q).energy (0 : Module.End K U) t) = 0 := by
+theorem killPairs_energy (t : FreePairs K q ⊗[K] U) :
+    FreePairs.killPairs q (tensorSum (pairWeightX K q).energy (0 : Module.End K U) t) = 0 := by
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
   | tmul v u =>
@@ -468,8 +471,8 @@ theorem killPairs_energy (t : Pairs K q ⊗[K] U) :
       cases l with
       | nil => rw [show wordDeg (pairWeightX K q).deg [] = 0 from rfl, Int.cast_zero, zero_smul]
       | cons x l =>
-        rw [Voa.word_cons, ← Voa.prod_gen, ← CosetInvariants.tensor_prod_vac_right_tmul,
-          Restriction.killPairs_gen q _ (hl x List.mem_cons_self), smul_zero]
+        rw [Voa.word_cons, ← Voa.prod_gen, ← VertexAlgebraTools.tensor_prod_vac_right_tmul,
+          FreePairs.killPairs_gen q _ (hl x List.mem_cons_self), smul_zero]
 
 end Vacuum
 

@@ -49,7 +49,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 open scoped TensorProduct
 open Finset (range)
 
@@ -264,32 +264,37 @@ open PowerSeries (C X)
 variable {R : Type*} [CommRing R] {c : R} {p q : ℕ → R} {l l' : List (R × R)}
 
 /-- The function `ψ(u) = 1 + c ∑_n p_n u^{-n-1}` is `∏ᵢ (u - aᵢ)/(u - bᵢ)`, where `l` is the list of the pairs
-`(aᵢ, bᵢ)`. In terms of `y = u⁻¹` the factors are `1 - aᵢy` and `1 - bᵢy`. A zero may cancel a pole. -/
+`(aᵢ, bᵢ)`. In terms of `y = u⁻¹` the factors are `1 - aᵢy` and `1 - bᵢy`. A zero may cancel a pole. This is the notion
+`HasDivisor` for zeros and poles that are combined to pairs (`hasDivisor_coe_iff`). -/
 def HasZerosPoles (c : R) (p : ℕ → R) (l : List (R × R)) : Prop :=
-  (l.map fun x => 1 - C x.2 * X).prod * Yangian.psiSeries c p = (l.map fun x => 1 - C x.1 * X).prod
+  (l.map fun x => 1 - C x.2 * X).prod * GeneratingFunctions.psiSeries c p = (l.map fun x => 1 - C x.1 * X).prod
 
 /-- The function `(u + cχ)/u`. -/
 theorem hasZerosPoles_ite (c χ : R) : HasZerosPoles c (fun n => if n = 0 then χ else 0) [(-(c * χ), 0)] := by
   have h : PowerSeries.mk (fun n => if n = 0 then χ else 0) = C χ := by
     ext n
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_C]
-  rw [HasZerosPoles, Yangian.psiSeries, h, List.map_singleton, List.map_singleton, List.prod_singleton,
+  rw [HasZerosPoles, GeneratingFunctions.psiSeries, h, List.map_singleton, List.map_singleton, List.prod_singleton,
     List.prod_singleton, map_zero, map_neg, map_mul]
   ring
 
+/-- For the zeros and the poles in a list of pairs, `HasDivisor` says the same as `HasZerosPoles`. -/
+theorem hasDivisor_coe_iff : HasDivisor c p (l.map Prod.fst) (l.map Prod.snd) ↔ HasZerosPoles c p l := by
+  simp [hasDivisor_iff, HasZerosPoles, Function.comp_def]
+
+/-- A list of pairs of zeros and poles gives the multisets of the zeros and of the poles. -/
+theorem HasZerosPoles.hasDivisor (h : HasZerosPoles c p l) : HasDivisor c p (l.map Prod.fst) (l.map Prod.snd) :=
+  hasDivisor_coe_iff.mpr h
+
 /-- The product of two functions. -/
 theorem HasZerosPoles.mulSeq (hp : HasZerosPoles c p l) (hq : HasZerosPoles c q l') :
-    HasZerosPoles c (Yangian.mulSeq c p q) (l ++ l') := by
-  rw [HasZerosPoles, Yangian.series_mulSeq, List.map_append, List.map_append, List.prod_append, List.prod_append, ← hp,
-    ← hq]
-  ring
+    HasZerosPoles c (GeneratingFunctions.mulSeq c p q) (l ++ l') :=
+  hasDivisor_coe_iff.mp (by simpa using hp.hasDivisor.mulSeq hq.hasDivisor)
 
-/-- The function `ψ(u - a)`. This is `one_add_shift_series_of_prod` for lists. -/
+/-- The function `ψ(u - a)`. -/
 theorem HasZerosPoles.shiftSeq (h : HasZerosPoles c p l) (a : R) :
-    HasZerosPoles c (Yangian.shiftSeq a p) (l.map fun x => (x.1 + a, x.2 + a)) := by
-  rw [HasZerosPoles, ← Fin.prod_univ_fun_getElem, ← Fin.prod_univ_fun_getElem, mul_comm] at h
-  rw [HasZerosPoles, List.map_map, List.map_map, ← Fin.prod_univ_fun_getElem, ← Fin.prod_univ_fun_getElem, mul_comm]
-  exact one_add_shift_series_of_prod a Finset.univ (fun i : Fin l.length => l[i.1].2) (fun i => l[i.1].1) c p h
+    HasZerosPoles c (GeneratingFunctions.shiftSeq a p) (l.map fun x => (x.1 + a, x.2 + a)) :=
+  hasDivisor_coe_iff.mp (by simpa [Function.comp_def] using h.hasDivisor.shiftSeq a)
 
 end Products
 
@@ -301,45 +306,8 @@ open scoped PowerSeries
 variable {K : Type*} [Field K] {c : K} {p q : ℕ → K} {l : List (K × K)}
 
 /-- Let `c ≠ 0`. The function `ψ(u)` determines the sequence `p`. -/
-theorem HasZerosPoles.unique (hc : c ≠ 0) (hp : HasZerosPoles c p l) (hq : HasZerosPoles c q l) : p = q := by
-  have h0 : (l.map fun x => 1 - PowerSeries.C x.2 * PowerSeries.X).prod ≠ 0 := by
-    refine List.prod_ne_zero fun h => ?_
-    obtain ⟨x, -, hx⟩ := List.mem_map.mp h
-    have h1 := congrArg (PowerSeries.coeff 0) hx
-    simp at h1
-  have h1 := add_left_cancel (mul_left_cancel₀ h0 (hp.trans hq.symm))
-  have h2 : PowerSeries.C c ≠ (0 : K⟦X⟧) := by simpa using hc
-  funext n
-  simpa using congrArg (PowerSeries.coeff (n + 1)) (mul_left_cancel₀ h2 h1)
-
-/-- `∏ᵢ (u - aᵢ) = uⁿ ∏ᵢ (1 - aᵢy)` for `u = y⁻¹`, where `n` is the number of factors. -/
-theorem atInfinity_prod {ι : Type*} (l : List ι) (a : ι → K) :
-    Yangian.atInfinity (l.map fun i => X - C (a i)).prod = HahnSeries.single (-1) 1 ^ l.length *
-      HahnSeries.ofPowerSeries ℤ K (l.map fun i => 1 - PowerSeries.C (a i) * PowerSeries.X).prod := by
-  have h1 : HahnSeries.single (-1) 1 * HahnSeries.single 1 1 = (1 : HahnSeries ℤ K) := by
-    rw [HahnSeries.single_mul_single, neg_add_cancel, one_mul]
-    rfl
-  have h2 : ∀ a : K, Yangian.atInfinity (X - C a) = HahnSeries.single (-1) 1 *
-      HahnSeries.ofPowerSeries ℤ K (1 - PowerSeries.C a * PowerSeries.X) := fun a => by
-    have hX : Yangian.atInfinity (X : K[X]) = HahnSeries.single (-1) 1 := eval₂_X _ _
-    have hC : Yangian.atInfinity (C a) = HahnSeries.C a := eval₂_C _ _
-    rw [map_sub, hX, hC, map_sub, map_one (HahnSeries.ofPowerSeries ℤ K), map_mul, HahnSeries.ofPowerSeries_C,
-      HahnSeries.ofPowerSeries_X]
-    linear_combination HahnSeries.C a * h1
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    rw [List.map_cons, List.map_cons, List.prod_cons, List.prod_cons, map_mul, map_mul, ih, h2, List.length_cons,
-      pow_succ]
-    ring
-
-/-- In terms of polynomials in `u` the definition says `∏ᵢ (u - bᵢ) ψ(u) = ∏ᵢ (u - aᵢ)`. -/
-theorem hasZerosPoles_iff : HasZerosPoles c p l ↔ Yangian.atInfinity (l.map fun x => X - C x.2).prod *
-    (1 + HahnSeries.C c * Yangian.momentSeries p) = Yangian.atInfinity (l.map fun x => X - C x.1).prod := by
-  have h : (HahnSeries.single (-1) 1 : HahnSeries ℤ K) ^ l.length ≠ 0 :=
-    pow_ne_zero _ (HahnSeries.single_ne_zero one_ne_zero)
-  rw [atInfinity_prod, atInfinity_prod, Yangian.one_add_momentSeries, mul_assoc, mul_right_inj' h, ← map_mul,
-    HahnSeries.ofPowerSeries_injective.eq_iff, HasZerosPoles]
+theorem HasZerosPoles.unique (hc : c ≠ 0) (hp : HasZerosPoles c p l) (hq : HasZerosPoles c q l) : p = q :=
+  hp.hasDivisor.unique hc hq.hasDivisor
 
 /-- A product of `n` factors `u - bᵢ` is a monic polynomial of degree `n`. -/
 theorem monic_prod_and_natDegree {ι : Type*} (l : List ι) (b : ι → K) :
@@ -349,23 +317,29 @@ theorem monic_prod_and_natDegree {ι : Type*} (l : List ι) (b : ι → K) :
   rw [Multiset.map_coe, Multiset.prod_coe, List.map_map] at h1 h2
   exact ⟨h1, h2.trans (by simp)⟩
 
+/-- In terms of polynomials in `u` the definition says `∏ᵢ (u - bᵢ) ψ(u) = ∏ᵢ (u - aᵢ)`. -/
+theorem hasZerosPoles_iff : HasZerosPoles c p l ↔ GeneratingFunctions.atInfinity (l.map fun x => X - C x.2).prod *
+    (1 + HahnSeries.C c * GeneratingFunctions.momentSeries p) =
+      GeneratingFunctions.atInfinity (l.map fun x => X - C x.1).prod := by
+  have h (f : K × K → K) := (monic_prod_and_natDegree l f).2.le
+  -- `yⁿ ∏ᵢ (1/y - aᵢ) = ∏ᵢ (1 - aᵢy)`, where `n` is the number of factors
+  have h' (f : K × K → K) : (((l.map fun x => X - C (f x)).prod.reflect l.length : K[X]) : K⟦X⟧) =
+      (l.map fun x => 1 - PowerSeries.C (f x) * PowerSeries.X).prod := by
+    simpa [GeneratingFunctions.reflectSeries_apply, Function.comp_def] using GeneratingFunctions.reflectSeries_prod
+      (l.map f : Multiset K)
+  rw [GeneratingFunctions.one_add_momentSeries, GeneratingFunctions.atInfinity_mul_eq_iff (h Prod.snd) (h Prod.fst), h',
+    h', HasZerosPoles]
+
 /-- Let `c ≠ 0`. If `ψ(u)` is a product of `n` factors `(u - aᵢ)/(u - bᵢ)`, then the radical of the Hankel form of `p`
 is not zero, and the quotient of `K[X]` by it has dimension at most `n`. -/
-theorem HasZerosPoles.finrank_le (hc : c ≠ 0) (h : HasZerosPoles c p l) : Yangian.hankelIdeal p ≠ ⊥ ∧
-    Module.finrank K (K[X] ⧸ Yangian.hankelIdeal p) ≤ l.length := by
+theorem HasZerosPoles.finrank_le (hc : c ≠ 0) (h : HasZerosPoles c p l) : GeneratingFunctions.hankelIdeal p ≠ ⊥ ∧
+    Module.finrank K (K[X] ⧸ GeneratingFunctions.hankelIdeal p) ≤ l.length := by
   obtain ⟨hB, hn⟩ := monic_prod_and_natDegree l Prod.snd
-  have h1 : (l.map fun x => X - C x.2).prod ∈ Yangian.hankelIdeal p := by
-    refine Yangian.mem_hankelIdeal_iff_exists.mpr
-      ⟨C c⁻¹ * ((l.map fun x => X - C x.1).prod - (l.map fun x => X - C x.2).prod), ?_⟩
-    have h2 : Yangian.atInfinity (C c⁻¹) = HahnSeries.C c⁻¹ := eval₂_C _ _
-    have h3 : HahnSeries.C c⁻¹ * HahnSeries.C c = (1 : HahnSeries ℤ K) := by
-      rw [← map_mul, inv_mul_cancel₀ hc, map_one]
-    rw [map_mul, map_sub, ← hasZerosPoles_iff.mp h, h2]
-    linear_combination (-(Yangian.atInfinity (l.map fun x => X - C x.2).prod * Yangian.momentSeries p)) * h3
-  have h4 : Yangian.hankelIdeal p ≠ ⊥ := fun h0 => hB.ne_zero (by rwa [h0, Ideal.mem_bot] at h1)
-  obtain ⟨D, -, hD⟩ := Yangian.exists_monic_hankelIdeal_eq_span h4
+  have h1 := GeneratingFunctions.mem_hankelIdeal_of_atInfinity hc (hasZerosPoles_iff.mp h)
+  have h4 : GeneratingFunctions.hankelIdeal p ≠ ⊥ := fun h0 => hB.ne_zero (by rwa [h0, Ideal.mem_bot] at h1)
+  obtain ⟨D, -, hD⟩ := GeneratingFunctions.exists_monic_hankelIdeal_eq_span h4
   rw [hD, Ideal.mem_span_singleton] at h1
-  exact ⟨h4, by rw [Yangian.finrank_quotient hD, ← hn]; exact natDegree_le_of_dvd h1 hB.ne_zero⟩
+  exact ⟨h4, by rw [GeneratingFunctions.finrank_quotient hD, ← hn]; exact natDegree_le_of_dvd h1 hB.ne_zero⟩
 
 /-- Two monic polynomials of the same degree over an algebraically closed field, as products of linear factors. -/
 theorem exists_list_prod [IsAlgClosed K] {A B : K[X]} (hA : A.Monic) (hB : B.Monic) (h : A.natDegree = B.natDegree) :
@@ -383,14 +357,14 @@ theorem exists_list_prod [IsAlgClosed K] {A B : K[X]} (hA : A.Monic) (hB : B.Mon
 
 /-- Let `K` be algebraically closed and `c ≠ 0`. If the Hankel form of `p` has a nonzero radical, that is if
 `ψ(u) = 1 + c ∑_n p_n u^{-n-1}` is rational, then `ψ(u) = ∏ᵢ (u - aᵢ)/(u - bᵢ)` in lowest terms. -/
-theorem exists_hasZerosPoles [IsAlgClosed K] (hc : c ≠ 0) (h : Yangian.hankelIdeal p ≠ ⊥) :
+theorem exists_hasZerosPoles [IsAlgClosed K] (hc : c ≠ 0) (h : GeneratingFunctions.hankelIdeal p ≠ ⊥) :
     ∃ l : List (K × K), HasZerosPoles c p l ∧
       IsCoprime (l.map fun x => X - C x.1).prod (l.map fun x => X - C x.2).prod := by
-  obtain ⟨D, hD, -, h1, h2, h3, -⟩ := Yangian.exists_lowest_terms h
-  have hN : (C c * Yangian.hankelNumerator p D).degree < D.degree := (degree_C_mul hc).trans_lt h2
+  obtain ⟨D, hD, -, h1, h2, h3, -⟩ := GeneratingFunctions.exists_lowest_terms h
+  have hN : (C c * GeneratingFunctions.hankelNumerator p D).degree < D.degree := (degree_C_mul hc).trans_lt h2
   obtain ⟨l, hA, hB⟩ := exists_list_prod (hD.add_of_left hN) hD (natDegree_add_eq_left_of_degree_lt hN)
   refine ⟨l, hasZerosPoles_iff.mpr ?_, ?_⟩
-  · have h4 : Yangian.atInfinity (C c) = HahnSeries.C c := eval₂_C _ _
+  · have h4 : GeneratingFunctions.atInfinity (C c) = HahnSeries.C c := eval₂_C _ _
     rw [hA, hB, map_add, map_mul, h4, ← h1]
     ring
   · rw [hA, hB]
@@ -489,12 +463,13 @@ for `n ≥ 1`. -/
 theorem psi_vacuum (n : ℕ) : (vacuum ε₁ ε₂ χ).psi n = if n = 0 then χ else 0 := highestPsi_vac ε₁ ε₂ χ n
 
 /-- The function of the shifted module is `ψ_P(u - p)`. -/
-theorem psi_shift (P : PointedModule ε₁ ε₂ ψ) (p : K) : (P.shift p).psi = Yangian.shiftSeq p P.psi :=
+theorem psi_shift (P : PointedModule ε₁ ε₂ ψ) (p : K) : (P.shift p).psi = GeneratingFunctions.shiftSeq p P.psi :=
   psi_eq _ fun n => shift_yangianPsi_apply ε₁ ε₂ ψ p P.yangianPsi_vector n
 
 /-- The function of the tensor product is `ψ_P(u) ψ_Q(u + σ₃ψ)`, where `ψ` is the level of `P`. -/
 theorem psi_tensor (P : PointedModule ε₁ ε₂ ψ) (Q : PointedModule ε₁ ε₂ χ) :
-    (P.tensor Q).psi = Yangian.mulSeq (sigma₃ ε₁ ε₂) P.psi (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) Q.psi) := by
+    (P.tensor Q).psi = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) P.psi
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) Q.psi) := by
   obtain ⟨τ, hτ⟩ := P.isHighestWeight.exists_yangianT
   obtain ⟨τ', hτ'⟩ := Q.isHighestWeight.exists_yangianT
   obtain ⟨h, hh⟩ := (Q.isHighestWeight.mode_of_wt (stress_mem_wt ε₁ ε₂ χ)).2
@@ -542,9 +517,9 @@ variable {ε₁ ε₂ ψ : K}
 
 /-- The eigenvalues for a list with one pair more. -/
 theorem psi_vacuumTensor_cons (s : K) (x : K × K) (l : List (K × K)) :
-    (vacuumTensor ε₁ ε₂ s (x :: l)).psi = Yangian.mulSeq (sigma₃ ε₁ ε₂)
-      (Yangian.shiftSeq (x.2 + s) (vacuum ε₁ ε₂ ((x.2 - x.1) / sigma₃ ε₁ ε₂)).psi)
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ((x.2 - x.1) / sigma₃ ε₁ ε₂)))
+    (vacuumTensor ε₁ ε₂ s (x :: l)).psi = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
+      (GeneratingFunctions.shiftSeq (x.2 + s) (vacuum ε₁ ε₂ ((x.2 - x.1) / sigma₃ ε₁ ε₂)).psi)
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ((x.2 - x.1) / sigma₃ ε₁ ε₂)))
         (vacuumTensor ε₁ ε₂ (s + (x.2 - x.1)) l).psi) := by
   rw [← psi_shift]
   exact psi_tensor _ _
@@ -556,7 +531,7 @@ theorem hasZerosPoles_vacuumTensor (hσ : sigma₃ ε₁ ε₂ ≠ 0) (s : K) (l
   | nil =>
     have h : (vacuumTensor ε₁ ε₂ s []).psi = 0 := funext fun n => (psi_vacuum n).trans (ite_self _)
     have h0 : PowerSeries.mk (0 : ℕ → K) = 0 := rfl
-    rw [h, HasZerosPoles, Yangian.psiSeries, h0, mul_zero, mul_zero, add_zero, mul_one]
+    rw [h, HasZerosPoles, GeneratingFunctions.psiSeries, h0, mul_zero, mul_zero, add_zero, mul_one]
     rfl
   | cons x l ih =>
     have e : sigma₃ ε₁ ε₂ * ((x.2 - x.1) / sigma₃ ε₁ ε₂) = x.2 - x.1 := mul_div_cancel₀ _ hσ
@@ -589,7 +564,8 @@ open PowerSeries (C X) in
 /-- **The zeros and the poles of `ψ(u)`** for the module `vacuumTensor ε₁ ε₂ s l` are the numbers `aᵢ + s` and `bᵢ + s`:
 `ψ(u) = ∏ᵢ (u - aᵢ - s)/(u - bᵢ - s)`. The statement is an identity of power series in `y = u⁻¹`. -/
 theorem PointedModule.prod_mul_psi_vacuumTensor {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) (s : K) (l : List (K × K)) :
-    (l.map fun x => 1 - C (x.2 + s) * X).prod * Yangian.psiSeries (sigma₃ ε₁ ε₂) (vacuumTensor ε₁ ε₂ s l).psi =
+    (l.map fun x => 1 - C (x.2 + s) * X).prod * GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂)
+      (vacuumTensor ε₁ ε₂ s l).psi =
       (l.map fun x => 1 - C (x.1 + s) * X).prod := by
   have h := hasZerosPoles_vacuumTensor hσ s l
   rwa [HasZerosPoles, List.map_map, List.map_map] at h
@@ -609,11 +585,13 @@ variable {ε₁ ε₂ ψ : K} {ω : ℕ → K}
 shifted vacuum modules has the level `ψ` and the weights `ω`. The number of pairs in `l` can be chosen as the degree of
 the denominator `B` of `ψ(u) = A(u)/B(u)` in lowest terms. -/
 theorem exists_vacuumTensor_of_rational [IsAlgClosed K] (hσ : sigma₃ ε₁ ε₂ ≠ 0)
-    (h : Yangian.IsRational (Yangian.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω))) :
+    (h : GeneratingFunctions.IsRational (GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω))) :
     ∃ l : List (K × K), vacuumTensorLevel ε₁ ε₂ l = ψ ∧ (vacuumTensor ε₁ ε₂ 0 l).weights = ω ∧
-      ∃ A B : K[X], l.length = B.natDegree ∧ IsCoprime A B ∧ Yangian.atInfinity B *
-        (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = Yangian.atInfinity A := by
-  obtain ⟨l, hl, hAB⟩ := exists_hasZerosPoles hσ ((Yangian.hankelIdeal_ne_bot_iff_rational_one_add hσ).mpr h)
+      ∃ A B : K[X], l.length = B.natDegree ∧ IsCoprime A B ∧ GeneratingFunctions.atInfinity B *
+        (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) =
+          GeneratingFunctions.atInfinity A := by
+  obtain ⟨l, hl, hAB⟩ :=
+    exists_hasZerosPoles hσ ((GeneratingFunctions.hankelIdeal_ne_bot_iff_rational_one_add hσ).mpr h)
   have h1 := hasZerosPoles_vacuumTensor hσ 0 l
   simp only [add_zero, List.map_id'] at h1
   obtain ⟨h2, h3⟩ := highestPsi_inj.mp (h1.unique hσ hl)
@@ -629,8 +607,8 @@ theorem RationalModules.HasZerosPoles.levelOne_bound (hσ : sigma₃ ε₁ ε₂
     FiniteDimensional K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ∧
       Module.finrank K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ≤ l.length := by
   obtain ⟨h1, h2⟩ := h.finrank_le hσ
-  exact ⟨(Module.Finite.equiv_iff (levelOneEquiv hv0 hv)).mpr (Yangian.finiteDimensional_quotient_iff.mpr h1),
-    (levelOneEquiv hv0 hv).finrank_eq.trans_le h2⟩
+  exact ⟨(Module.Finite.equiv_iff (levelOneEquiv hv0 hv)).mpr
+    (GeneratingFunctions.finiteDimensional_quotient_iff.mpr h1), (levelOneEquiv hv0 hv).finrank_eq.trans_le h2⟩
 
 /-- **The number of factors.** Let `K` be algebraically closed, `σ₃ ≠ 0`, and let `v ≠ 0` be a highest weight vector of
 level `ψ` with the weights `ω`. If the space of level one modulo null vectors has finite dimension `n`, then there is a

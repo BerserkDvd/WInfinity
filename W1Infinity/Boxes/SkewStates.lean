@@ -1,10 +1,11 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Finprod
 public import W1Infinity.Boxes.SkewModel
 public import W1Infinity.Yangian.IrreducibleModule
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.Legs
+import W1Infinity.Boxes.SkewSystems
 import W1Infinity.Yangian.SingularVectors
 
 /-!
@@ -23,6 +24,8 @@ weight `-σ₃ψ`.
 
   with numbers `a(T,b)`, `c(T,b)` that are different from zero. The sums are over the boxes that can be added to `T` and
   removed from `T` without leaving the set of the labels. `L₀` acts on `x_T` by `h + |T|`, where `L₀v = hv`.
+* `exists_basis_skewStates_crystal`: the same with **the crystal identity** `a(T,b) c(T+b,b) = -r_T(h_b)`, where
+  `σ₃ r_T(s)` is the residue at `u = s` of the eigenvalue of `ψ(u)` on `x_T`.
 * `finrank_eigenspace_skewStates`: **the character.** The dimension of the eigenspace of `L₀` for `h + n` is the number
   of the labels with `n` boxes. This number is finite (`SkewPartition.finite_size`).
 * `SkewPartition.forall_added_iff`: if `σ₃ψ + h_N = 0` for a box `N`, then the condition on `T` says that `S₀ ∪ T` does
@@ -31,8 +34,10 @@ weight `-σ₃ψ`.
   (`BoxSet.firstOutside_eq_self`).
 
 An irreducible module has no singular vectors besides the multiples of `v` (`IsHighestWeight.eq_zero_of_yangianF`), and
-the residues at the boxes that can be added are not zero. So the first theorem follows from the theorem on box models
-(`Yangian.BoxModel.exists_isStates`) for the model `skewModel`.
+the residues at the boxes that can be added are not zero. So the theorem on box models
+(`Yangian.BoxModel.exists_isStates`) for the model `skewModel` gives a system of states
+(`exists_isStates_skewStates`). The formulas for `e_j` and `f_j` and the crystal identity hold for every system of
+states of this model (`W1Infinity.Boxes.SkewSystems`).
 -/
 
 @[expose] public section
@@ -41,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsIrreducible)
 
 /-! ### The first box outside of a set -/
@@ -140,25 +145,79 @@ instance SkewPartition.finite_size (S₀ : BoxSet) (n : ℕ) : Finite {T : SkewP
 
 section Module
 
-variable {M : Type*} [AddCommGroup M] [Module K M]
-
-omit [Module K M] [Algebra ℚ K] in
-/-- A sum over the weights of some boxes, whose weights are different, as a sum over the boxes. -/
-theorem sum_eq_finsum_boxes {s : Finset K} {p q : Box → Prop} (h : ∀ c, c ∈ s ↔ ∃ b, p b ∧ q b ∧ boxWeight ε₁ ε₂ b = c)
-    (hinj : ∀ b b', p b → q b → p b' → q b' → boxWeight ε₁ ε₂ b = boxWeight ε₁ ε₂ b' → b = b') (f : K → M) :
-    ∑ c ∈ s, f c = ∑ᶠ (b : Box) (_ : p b) (_ : q b), f (boxWeight ε₁ ε₂ b) := by
-  have e : (s : Set K) = boxWeight ε₁ ε₂ '' {b | p b ∧ q b} := by
-    ext c
-    simp [h, and_assoc]
-  rw [← finsum_mem_coe_finset, e, finsum_mem_image (s := {b | p b ∧ q b}) fun b hb b' hb' h =>
-    hinj b b' hb.1 hb.2 hb'.1 hb'.2 h]
-  refine finsum_congr fun b => ?_
-  by_cases h1 : p b <;> by_cases h2 : q b <;> simp [h1, h2]
-
-variable [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] (hM : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) {ω : ℕ → K} {v : M}
+variable {M : Type*} [AddCommGroup M] [Module K M] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M]
+  (hM : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) {ω : ℕ → K} {v : M}
   (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0) (hω : highestPsi ε₁ ε₂ ψ ω = divisorSeq ε₁ ε₂ ψ Z P)
 
 include hε hS hrem hM hv hv0 hω
+
+/-- **The system of states of the irreducible module that belongs to `S₀`.** Let `M` be an irreducible module of
+`W_{1+∞}` of level `ψ` with a highest weight vector `v` on which `ψ(u)` acts by the function of `S₀`. The labels of the
+states are the multisets of weights of the finite extensions of `S₀` that contain no box `b ∉ S₀` with `σ₃ψ + h_b = 0`.
+The states are a basis of `M`. -/
+theorem exists_isStates_skewStates : ∃ (x : Multiset K → M) (a c : Multiset K → K → K), x 0 = v ∧
+    (skewModel hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem).IsStates
+      (yangianE ε₁ ε₂ ψ M) (yangianF ε₁ ε₂ ψ M) (yangianPsi ε₁ ε₂ ψ M) x a c ∧
+    LinearIndependent K (fun T : SkewStates S₀ ε₁ ε₂ ψ => x (T.1.weights ε₁ ε₂)) ∧
+    ⊤ ≤ Submodule.span K (Set.range fun T : SkewStates S₀ ε₁ ε₂ ψ => x (T.1.weights ε₁ ε₂)) := by
+  classical
+  have _ : CharZero K := algebraRat.charZero K
+  have hσ := sigma₃_ne_zero_of_independent hε
+  let B := skewModel hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem
+  have hadd := skewModel_add hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem
+  -- the residues at the allowed boxes are not zero, so the theorem on box models applies
+  have hres : ∀ Λ ∈ B.mem, ∀ s ∈ B.add Λ, B.res Λ s ≠ 0 := by
+    rintro _ ⟨T, hT, rfl⟩ s hs
+    obtain ⟨b, h, -, rfl⟩ := (hadd T s).mp hs
+    exact mul_ne_zero (mul_ne_zero (inv_ne_zero hσ) (by rwa [add_comm])) (SkewPartition.residue_ne_zero _ _ _ _ _ _)
+  obtain ⟨x, a, c, rfl, hx⟩ := B.exists_isStates (yangian_relations ε₁ ε₂ ψ M) hσ hres hv0
+    (fun n => by rw [hv.yangianPsi_apply, hω]) hv.yangianF_apply fun n w hw hf => hv.eq_zero_of_yangianF hv0 hM n hw hf
+  refine ⟨x, a, c, rfl, hx, SkewModel.linearIndependent hx, ?_⟩
+  -- the module is generated by `v`, and the states with `n` boxes span the vectors `e_{j₁} ⋯ e_{jₙ} v`
+  rw [← hM.generated_eq_top hv0, hv.generated_eq_iSup_raised]
+  refine iSup_le fun n => ?_
+  rw [SkewModel.raised_eq_span hx]
+  refine Submodule.span_mono ?_
+  rintro _ ⟨T, hT, rfl⟩
+  exact ⟨⟨T, hT.1⟩, rfl⟩
+
+/-- **The irreducible module that belongs to `S₀`, with the crystal identity.** The basis `x_T` and the numbers
+`a(T,b)`, `c(T,b)` of `exists_basis_skewStates` satisfy `a(T,b) c(T+b,b) = -r_T(h_b)` and `c(T,b) a(T-b,b) = r_T(h_b)`,
+where `r_T(s) = (s + σ₃ψ)/σ₃ · T.residue s`. Here `σ₃ r_T(s)` is the residue at `u = s` of the eigenvalue of `ψ(u)` on
+`x_T`. -/
+theorem exists_basis_skewStates_crystal : ∃ (x : Module.Basis (SkewStates S₀ ε₁ ε₂ ψ) K M)
+    (a c : SkewStates S₀ ε₁ ε₂ ψ → Box → K), (∀ hT, x ⟨∅, hT⟩ = v) ∧
+    (∀ T n, yangianPsi ε₁ ε₂ ψ M n (x T) =
+      Yangian.boxPsi ε₁ ε₂ (divisorSeq ε₁ ε₂ ψ Z P) (T.1.weights ε₁ ε₂) n • x T) ∧
+    (∀ T j, yangianE ε₁ ε₂ ψ M j (x T) = ∑ᶠ (b : Box) (h : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0)
+      (hb : T.1.toBoxSet.IsAddable b), (boxWeight ε₁ ε₂ b ^ j * a T b) • x (T.insertBox hb h)) ∧
+    (∀ T j, yangianF ε₁ ε₂ ψ M j (x T) = ∑ᶠ (b : Box) (hb : b ∈ T.1.added) (h : T.1.toBoxSet.IsRemovable b),
+      (boxWeight ε₁ ε₂ b ^ j * c T b) • x (T.eraseBox hb h)) ∧
+    (∀ T b, sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0 → T.1.toBoxSet.IsAddable b → a T b ≠ 0) ∧
+    (∀ T, ∀ b ∈ T.1.added, T.1.toBoxSet.IsRemovable b → c T b ≠ 0) ∧
+    (∀ h : K, modeL ε₁ ε₂ ψ M 0 v = h • v → ∀ T, modeL ε₁ ε₂ ψ M 0 (x T) = (h + T.1.size) • x T) ∧
+    (∀ T b (h : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (hb : T.1.toBoxSet.IsAddable b),
+      a T b * c (T.insertBox hb h) b = -((sigma₃ ε₁ ε₂)⁻¹ * (boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ) *
+        T.1.residue ε₁ ε₂ Z P (boxWeight ε₁ ε₂ b))) ∧
+    ∀ T b (hb : b ∈ T.1.added) (h : T.1.toBoxSet.IsRemovable b),
+      c T b * a (T.eraseBox hb h) b = (sigma₃ ε₁ ε₂)⁻¹ * (boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ) *
+        T.1.residue ε₁ ε₂ Z P (boxWeight ε₁ ε₂ b) := by
+  classical
+  obtain ⟨x, a, c, rfl, hx, hli, hspan⟩ := exists_isStates_skewStates hε hS hrem hM hv hv0 hω
+  refine ⟨.mk hli hspan, fun T b => a (T.1.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b),
+    fun T b => c (T.1.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b), fun hT => ?_, fun T n => ?_, fun T j => ?_, fun T j => ?_,
+    fun T b h hb => SkewModel.amplitude_ne_zero hx T.2 hb h,
+    fun T b hb h => (SkewModel.amplitude_eq_zero_iff hx T.2 hb h).not.mpr (T.2 b hb), fun h hh T => ?_,
+    fun T b h hb => SkewModel.amplitude_mul_amplitude hx T.2 hb h,
+    fun T b hb h => SkewModel.amplitude_mul_amplitude_eraseBox hx T.2 hb h⟩ <;>
+    simp only [Module.Basis.mk_apply]
+  · rfl
+  · exact hx.psi _ ⟨T.1, T.2, rfl⟩ n
+  · exact SkewModel.E_eq_finsum hx T.2 j
+  · exact SkewModel.F_eq_finsum hx T.2 j
+  · refine modeL_zero_of_mem_raised hh T.1.size _ ?_
+    rw [SkewModel.raised_eq_span hx]
+    exact Submodule.subset_span ⟨T.1, ⟨T.2, rfl⟩, rfl⟩
 
 /-- **The irreducible module that belongs to `S₀`.** Let `M` be an irreducible module of `W_{1+∞}` of level `ψ` with a
 highest weight vector `v` on which `ψ(u)` acts by the function of `S₀`. Then `M` has a basis of vectors `x_T`, labelled
@@ -176,58 +235,9 @@ theorem exists_basis_skewStates : ∃ (x : Module.Basis (SkewStates S₀ ε₁ �
       (boxWeight ε₁ ε₂ b ^ j * c T b) • x (T.eraseBox hb h)) ∧
     (∀ T b, sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0 → T.1.toBoxSet.IsAddable b → a T b ≠ 0) ∧
     (∀ T, ∀ b ∈ T.1.added, T.1.toBoxSet.IsRemovable b → c T b ≠ 0) ∧
-    ∀ h : K, modeL ε₁ ε₂ ψ M 0 v = h • v → ∀ T, modeL ε₁ ε₂ ψ M 0 (x T) = (h + T.1.size) • x T := by
-  classical
-  have _ : CharZero K := algebraRat.charZero K
-  have hσ := sigma₃_ne_zero_of_independent hε
-  -- the system of states for the box model, where the boxes of the weight `-σ₃ψ` are not allowed
-  let B := skewModel hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem
-  have hadd := skewModel_add hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem
-  have hrm := skewModel_rem hε hS ψ (A := fun b => sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0) (fun _ => not_not.mp) hrem
-  have hres : ∀ Λ ∈ B.mem, ∀ s ∈ B.add Λ, B.res Λ s ≠ 0 := by
-    rintro _ ⟨T, hT, rfl⟩ s hs
-    obtain ⟨b, h, -, rfl⟩ := (hadd T s).mp hs
-    exact mul_ne_zero (mul_ne_zero (inv_ne_zero hσ) (by rwa [add_comm])) (SkewPartition.residue_ne_zero _ _ _ _ _ _)
-  obtain ⟨x, a, c, rfl, hx⟩ := B.exists_isStates (yangian_relations ε₁ ε₂ ψ M) hσ hres hv0
-    (fun n => by rw [hv.yangianPsi_apply, hω]) hv.yangianF_apply fun n w hw hf => hv.eq_zero_of_yangianF hv0 hM n hw hf
-  have hmem : ∀ T : SkewStates S₀ ε₁ ε₂ ψ, T.1.weights ε₁ ε₂ ∈ B.mem := fun T => ⟨T.1, T.2, rfl⟩
-  have hraised := Yangian.BoxModel.raised_eq_span hx.e hx.a_ne_zero
-  have hli : LinearIndependent K fun T : SkewStates S₀ ε₁ ε₂ ψ => x (T.1.weights ε₁ ε₂) :=
-    (hx.linearIndependent hσ).comp (fun T : SkewStates S₀ ε₁ ε₂ ψ => ⟨T.1.weights ε₁ ε₂, hmem T⟩) fun T T' h =>
-      Subtype.ext (SkewPartition.weights_injective hε (congrArg Subtype.val h))
-  have hspan : ⊤ ≤ Submodule.span K (Set.range fun T : SkewStates S₀ ε₁ ε₂ ψ => x (T.1.weights ε₁ ε₂)) := by
-    rw [← hM.generated_eq_top hv0, hv.generated_eq_iSup_raised]
-    refine iSup_le fun n => ?_
-    rw [hraised]
-    refine Submodule.span_mono ?_
-    rintro _ ⟨_, ⟨⟨T, hT, rfl⟩, -⟩, rfl⟩
-    exact ⟨⟨T, hT⟩, rfl⟩
-  -- `a(T - b, b) c(T, b)` is the residue up to the sign
-  have hc : ∀ Λ ∈ B.mem, ∀ s ∈ B.rem Λ, c Λ s ≠ 0 := fun Λ hΛ s hs => by
-    have h1 := Yangian.BoxModel.erase_mem hΛ hs
-    have h2 := Yangian.BoxModel.mem_add_erase hΛ hs
-    have h3 := hx.mul_eq _ h1 s h2
-    rw [Yangian.BoxModel.cons_erase hΛ hs] at h3
-    exact right_ne_zero_of_mul (h3 ▸ neg_ne_zero.mpr (hres _ h1 s h2))
-  refine ⟨.mk hli hspan, fun T b => a (T.1.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b),
-    fun T b => c (T.1.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b), fun hT => ?_, fun T n => ?_, fun T j => ?_, fun T j => ?_,
-    fun T b h hb => hx.a_ne_zero _ (hmem T) _ ((hadd T.1 _).mpr ⟨b, h, hb, rfl⟩),
-    fun T b hb h => hc _ (hmem T) _ ((hrm T.1 _).mpr ⟨b, hb, h, rfl⟩), fun h hh T => ?_⟩ <;>
-    simp only [Module.Basis.mk_apply]
-  · rfl
-  · exact hx.psi _ (hmem T) n
-  · rw [hx.e _ (hmem T), sum_eq_finsum_boxes (hadd T.1) fun b b' _ hb _ hb' h =>
-      BoxSet.eq_of_boxWeight_eq hε (.inl hb) (.inl hb') h]
-    exact finsum_congr fun b => finsum_congr fun h => finsum_congr fun hb =>
-      congrArg (_ • x ·) (SkewPartition.weights_insertBox ε₁ ε₂ hb).symm
-  · rw [hx.f _ (hmem T), sum_eq_finsum_boxes (hrm T.1) fun b b' _ hb _ hb' h =>
-      BoxSet.eq_of_boxWeight_eq hε (.inr hb) (.inr hb') h]
-    refine finsum_congr fun b => finsum_congr fun hb => finsum_congr fun h => ?_
-    rw [SkewPartition.weights_eraseBox ε₁ ε₂ h hb, Multiset.erase_cons_head]
-    rfl
-  · refine modeL_zero_of_mem_raised hh T.1.size _ ?_
-    rw [hraised]
-    exact Submodule.subset_span ⟨_, ⟨hmem T, SkewPartition.card_weights ε₁ ε₂ T.1⟩, rfl⟩
+    ∀ h : K, modeL ε₁ ε₂ ψ M 0 v = h • v → ∀ T, modeL ε₁ ε₂ ψ M 0 (x T) = (h + T.1.size) • x T :=
+  let ⟨x, a, c, h₁, h₂, h₃, h₄, h₅, h₆, h₇, _⟩ := exists_basis_skewStates_crystal hε hS hrem hM hv hv0 hω
+  ⟨x, a, c, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩
 
 omit [Algebra ℚ K] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] hε hS hrem hM hv hv0 hω in
 /-- If a basis consists of eigenvectors of `L` with the eigenvalues `μ i`, then the dimension of the eigenspace of `c`

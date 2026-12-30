@@ -1,8 +1,8 @@
 module
 
 public import W1Infinity.Degenerate.Junctions
-public import W1Infinity.FormalCalculus.SymbolAction
-public import W1Infinity.FormalCalculus.SymbolTranspose
+public import VertexAlgebraTools.DifferentialOperators.ModuleAction
+public import VertexAlgebraTools.DifferentialOperators.ModuleTranspose
 
 import W1Infinity.Degenerate.SurfaceLines
 import W1Infinity.Yangian.Particles.Application
@@ -53,9 +53,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open FormalCalculus Yangian.Particles
-open W1Infinity.VOA W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools FormalCalculus Yangian.Particles
+open GeneratingFunctions W1Infinity.W1Inf Filter
 open scoped TensorProduct
 open Finset (range)
 

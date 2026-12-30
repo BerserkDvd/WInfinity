@@ -1,10 +1,8 @@
 module
 
-public import W1Infinity.BRST.Representations.HighestVectors
 public import W1Infinity.BRST.LineOperators.Spaces.LettersTensor
 
-import W1Infinity.BRST.Cohomology.ModuleGenerators
-import W1Infinity.BRST.Cohomology.SuperLie
+import VertexAlgebraTools.Modules.SuperGenerators
 import Mathlib.Tactic.Abel
 
 /-!
@@ -46,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Maps that commute with the modes of the generators -/
@@ -61,7 +59,7 @@ variable {K G A B : Type*} [CommRing K] [Algebra ℚ K] {D : LinearOPE K G} [Add
 theorem intertwine (g : VertexAlgHom K D.Voa A) (g' : VertexAlgHom K D.Voa B) (hL : ∀ a (n : ℤ) v,
     L (prod (𝕜 := K) n (g (Voa.gen D a)) v) = prod (𝕜 := K) n (g' (Voa.gen D a)) (L v)) (u : D.Voa) (n : ℤ) (v : A) :
     L (prod (𝕜 := K) n (g u) v) = prod (𝕜 := K) n (g' u) (L v) :=
-  Cohomology.VertexSuperModule.map_act_of_gen (S := .ofHom g) (S' := .ofHom g') (N := ⊤) (fun _ _ _ _ => trivial)
+  VertexSuperModule.map_act_of_gen (S := .ofHom g) (S' := .ofHom g') (N := ⊤) (fun _ _ _ _ => trivial)
     (fun a n v _ => hL a n v) u n trivial
 
 variable {G₁ G₂ : Type*} {D₁ : LinearOPE K G₁} {D₂ : LinearOPE K G₂}
@@ -144,7 +142,7 @@ private theorem comm_letterMode (r : Parity) (a : G) (j : J) (m n : ℤ) (w : B)
     refine Finsupp.sum_congr fun i hi => ?_
     rw [map_smul, ρ.act_par a j i hi, Parity.add_assoc]
   rw [letterMode, LinearMap.comp_apply, LinearMap.comp_apply, signMap_prod (h.homog a),
-    Cohomology.comm_one (h.homog a) (proj_self (𝕜 := K) _ (F j)) fun k hk => by
+    VertexAlgebraTools.comm_one (h.homog a) (proj_self (𝕜 := K) _ (F j)) fun k hk => by
       obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
       rw [h2, Nat.cast_add, Nat.cast_one, h1, map_zero], h3, map_smul, smul_smul, Parity.koszulSign_add_right]
   congr 1
@@ -279,7 +277,8 @@ variable {K G J B : Type*} [CommRing K] [Algebra ℚ K] {D : LinearOPE K G} [Add
 parities of the basis vectors of the representation `ρ`. Suppose that the zero modes of the fields `φ a` act on the
 vectors `m_j` by `ρ`, that the positive modes annihilate them, and that their operator products with each other are
 regular. Then the family of all these vectors has the operator products of the list with letters. -/
-theorem LinearOPE.HasOPE.extend (h : HasOPE D φ) {ρ : LetterRep D J} (hp : ∀ j, proj (𝕜 := K) (ρ.par j) (m j) = m j)
+theorem _root_.VertexAlgebraTools.LinearOPE.HasOPE.extend (h : HasOPE D φ) {ρ : LetterRep D J}
+    (hp : ∀ j, proj (𝕜 := K) (ρ.par j) (m j) = m j)
     (h0 : ∀ a j, prod (𝕜 := K) 0 (φ a) (m j) = Finsupp.linearCombination K m (ρ.act a j))
     (h1 : ∀ a j (n : ℕ), prod (𝕜 := K) ((n : ℤ) + 1) (φ a) (m j) = 0)
     (hm : ∀ i j (n : ℕ), prod (𝕜 := K) (n : ℤ) (m i) (m j) = 0) : HasOPE (D.extend ρ) (Sum.elim φ m) := by
@@ -292,7 +291,7 @@ theorem LinearOPE.HasOPE.extend (h : HasOPE D φ) {ρ : LetterRep D J} (hp : ∀
       if n = 0 then -(Parity.koszulSign K (D.par a) (ρ.par j) • Finsupp.linearCombination K m (ρ.act a j)) else 0 :=
     fun j a n => by
       rw [← h0]
-      refine Cohomology.simple_symm (h.homog a) (hp j) (fun k hk => ?_) n
+      refine VertexAlgebraTools.simple_symm (h.homog a) (hp j) (fun k hk => ?_) n
       obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
       exact_mod_cast h1 a j k
   have hz : ∀ x : B, x + (0 : K) • vac (𝕜 := K) = x := fun x => by rw [zero_smul, add_zero]
@@ -329,8 +328,8 @@ variable {K I B : Type*} [Field K] [Algebra ℚ K] [DecidableEq I] {p : I → Pa
   [VertexSuperAlgebra K B] {α β : K} {φ : I × I → B}
 
 /-- The zero modes of currents of `𝔤𝔩(I)` satisfy the commutation relations of the matrix units. -/
-theorem LinearOPE.HasOPE.satisfies_zeroMode (h : HasOPE (glOPE p α β) φ) :
-    Satisfies (glSign K p) (glBracket p) fun x => prod (𝕜 := K) 0 (φ x) := fun x y v => by
+theorem _root_.VertexAlgebraTools.LinearOPE.HasOPE.satisfies_zeroMode (h : HasOPE (glOPE p α β) φ) :
+    SatisfiesRelations (glSign K p) (glBracket p) fun x => prod (𝕜 := K) 0 (φ x) := fun x y v => by
   have h1 := h.comm x y 0 0 v
   rw [const_eq_zero_of_nonneg _ _ _ le_rfl le_rfl, zero_smul, add_zero, add_zero] at h1
   exact h1

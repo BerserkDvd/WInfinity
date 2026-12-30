@@ -1,13 +1,10 @@
 module
 
+public import W1Infinity.BRST.Hook.RootFamilies
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistBasis
-public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
-public import W1Infinity.BRST.LineOperators.CornerFields
 public import W1Infinity.Boxes.BiCuts
 
-import W1Infinity.BRST.Representations.GlCut
-import W1Infinity.BRST.LineOperators.Columns.PlainCharge
-import W1Infinity.BRST.Twisting.BosonFlow
+import VertexAlgebraTools.Representations.Cuts
 
 /-!
 # The lowest vector of the modules with the twist, and the diagonal labels
@@ -60,7 +57,7 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 /-! ### Tightness and the diagonal labels -/
 
@@ -158,7 +155,11 @@ end Labels
 
 /-! ### The top vectors -/
 
-namespace GlRep
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.GlRep
+
+open W1Infinity.BRST.Hook W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
 
 variable {K : Type*} [Field K] {I₁ J₁ : Type*} [DecidableEq I₁] {p₁ : I₁ → Parity}
 
@@ -184,183 +185,11 @@ theorem IsIrreducible.par_eq (hp : ∀ i, p₁ i = Parity.even) {ρ₁ : GlRep K
   · have h2 : Finsupp.single j (1 : K) ∈ S := h1 ▸ Submodule.mem_top
     exact (Finsupp.mem_supported K _).mp h2 (Finsupp.mem_support_iff.mpr (by simp))
 
-end GlRep
+end VertexAlgebraTools.GlRep
 
-/-! ### The first piece of a tower of twists -/
+namespace W1Infinity.BRST
 
-namespace Twisting
-
-open W1Infinity.VOA VertexSuperAlgebra
-
-/-- **The monomials `e^k x`, `k ≠ 0`, vanish in the first piece of the tower**: if the operators `e_j` of the data
-commute on `X`, then `e^{-(1,…,1)} (e^k x) = 0` for every `k ≠ 0`, because `[e x/e] = [x/1] = 0`. -/
-theorem towerDiv_one_towerPow_eq_zero {K V : Type*} [Field K] [Algebra ℚ K] [AddCommGroup V] [Module K V]
-    [VertexSuperAlgebra K V] : ∀ (Ds : List (TwistDatum K V)) (X : BundledSignedModule K V),
-      (∀ i j, Commute (towerE Ds X i) (towerE Ds X j)) → ∀ (k : Fin Ds.length → ℕ), k ≠ 0 → ∀ x : X.carrier,
-        towerDiv Ds X 1 (towerPow Ds X k x) = 0
-  | [], _, _, k, hk, _ => absurd (funext fun j => j.elim0) hk
-  | d :: Ds, X, hcomm, k, hk, x => by
-    rw [towerPow_cons, mul_apply_eq_comp, towerDiv_cons]
-    by_cases h0 : k ⟨0, Nat.succ_pos _⟩ = 0
-    · -- the first exponent is zero: the other operators act on the numerators of the first step
-      have hk' : (fun j : Fin Ds.length => k j.succ) ≠ 0 := fun h => hk (funext fun j => by
-        refine Fin.cases ?_ (fun j => ?_) j
-        · exact h0
-        · exact congrFun h j)
-      have hc : ∀ j, Commute (X.mod.act d.P d.u) (towerE Ds X j) := fun j => hcomm ⟨0, Nat.succ_pos _⟩ j.succ
-      rw [h0, pow_zero, one_apply_eq_self, ← towerPow_twistStepDiv d Ds X hc]
-      exact towerDiv_one_towerPow_eq_zero Ds (twistStep d X)
-        (fun i j => commute_towerE_twistStep d Ds X (hcomm i.succ j.succ)) _ hk' _
-    · -- the first exponent is positive: the class of `e^{k₀} y / e` is zero
-      have h1 : twistStepDiv d X 1 ((X.mod.act d.P d.u ^ k ⟨0, Nat.succ_pos _⟩)
-          (towerPow Ds X (fun j => k j.succ) x)) = 0 := by
-        change twDiv _ _ 1 = 0
-        rw [twDiv_pow_apply, ite_eq_right (by omega)]
-      refine (congrArg (towerDiv Ds (twistStep d X) (fun j => (1 : Fin (d :: Ds).length → ℕ) j.succ)) h1).trans ?_
-      exact (towerDivLin Ds (twistStep d X) _).map_zero
-
-section Ore
-
-variable {K V : Type*} [Field K] [Algebra ℚ K] [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-
-/-- **The operator `e_j` cancels one denominator `e_j`**: `e^{-(k + δ_j)} (e_j x) = e^{-k} x`, when the operators of
-the data commute. -/
-theorem towerDiv_add_single_towerE : ∀ (Ds : List (TwistDatum K V)) (X : BundledSignedModule K V),
-    (∀ i j, Commute (towerE Ds X i) (towerE Ds X j)) → ∀ (k : Fin Ds.length → ℕ) (j : Fin Ds.length)
-      (x : X.carrier), towerDiv Ds X (k + Pi.single j 1) (towerE Ds X j x) = towerDiv Ds X k x
-  | [], _, _, _, j, _ => j.elim0
-  | d :: Ds, X, hc, k, ⟨0, h0⟩, x => by
-    rw [towerDiv_cons, towerDiv_cons]
-    have e1 : (fun j : Fin Ds.length =>
-        (k + Pi.single (⟨0, h0⟩ : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ) j.succ) =
-        fun j => k j.succ := funext fun j => by
-      rw [Pi.add_apply, Pi.single_apply, ite_eq_right (fun h => by simp [Fin.ext_iff] at h), add_zero]
-    have e2 : (k + Pi.single (⟨0, h0⟩ : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ) ⟨0, Nat.succ_pos _⟩ =
-        k ⟨0, Nat.succ_pos _⟩ + 1 := by
-      rw [Pi.add_apply, Pi.single_apply, ite_eq_left rfl]
-    rw [e1, e2]
-    congr 1
-    have h := twDiv_pow_apply (e := X.mod.act d.P d.u) x 1 (k ⟨0, Nat.succ_pos _⟩ + 1)
-    rw [pow_one, Nat.add_sub_cancel] at h
-    change twDiv _ ((X.mod.act d.P d.u) x) (k ⟨0, Nat.succ_pos _⟩ + 1) = twDiv _ x (k ⟨0, Nat.succ_pos _⟩)
-    rw [h]
-    split_ifs with h1
-    · rfl
-    · rw [show k ⟨0, Nat.succ_pos _⟩ = 0 by omega, twDiv_zero]
-  | d :: Ds, X, hc, k, ⟨i + 1, hi⟩, x => by
-    rw [towerDiv_cons, towerDiv_cons]
-    have e1 : (fun j : Fin Ds.length =>
-        (k + Pi.single (⟨i + 1, hi⟩ : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ) j.succ) =
-        (fun j => k j.succ) + Pi.single ⟨i, Nat.lt_of_succ_lt_succ hi⟩ 1 := funext fun j => by
-      rw [Pi.add_apply, Pi.add_apply, Pi.single_apply, Pi.single_apply]
-      congr 1
-      refine if_congr ⟨fun h => Fin.ext ?_, fun h => Fin.ext ?_⟩ rfl rfl
-      · have := congrArg Fin.val h
-        simp only [Fin.val_succ] at this
-        simp only
-        omega
-      · rw [Fin.val_succ, h]
-    have e2 : (k + Pi.single (⟨i + 1, hi⟩ : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ)
-        ⟨0, Nat.succ_pos _⟩ = k ⟨0, Nat.succ_pos _⟩ := by
-      rw [Pi.add_apply, Pi.single_apply, ite_eq_right (fun h => by simp [Fin.ext_iff] at h), add_zero]
-    rw [e1, e2]
-    have h3 : twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) (towerE (d :: Ds) X ⟨i + 1, hi⟩ x) =
-        towerE Ds (twistStep d X) ⟨i, Nat.lt_of_succ_lt_succ hi⟩ (twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) x) := by
-      change twistStepDiv d X _ (X.mod.act (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).P
-        (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).u x) = (twistStep d X).mod.act (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).P
-          (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).u (twistStepDiv d X _ x)
-      rw [twistStep_act, twistStepAct_twistStepDiv_of_commute d X
-        (actAdNil X.mod d.even d.P d.nil (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).P
-          (Ds.get ⟨i, Nat.lt_of_succ_lt_succ hi⟩).u) (hc ⟨0, Nat.succ_pos _⟩ ⟨i + 1, hi⟩)]
-      rfl
-    rw [h3]
-    exact towerDiv_add_single_towerE Ds (twistStep d X)
-      (fun i' j' => commute_towerE_twistStep d Ds X (hc i'.succ j'.succ)) _ _ _
-
-/-- **The Ore formula along the tower, to the first order.** If the double commutators `[e_i, [e_j, a₍ₙ₎]]` vanish on
-`X`, then `a₍ₙ₎ (e^{-k} x) = e^{-k} (a₍ₙ₎ x) + ∑_j k_j e^{-(k + δ_j)} ([e_j, a₍ₙ₎] x)`. -/
-theorem twistTower_act_towerDiv_of_adOp : ∀ (Ds : List (TwistDatum K V)) (X : BundledSignedModule K V) (n : ℤ)
-    (a : V), (∀ i j, adOp (towerE Ds X i) (adOp (towerE Ds X j) (X.mod.act n a)) = 0) →
-    ∀ (k : Fin Ds.length → ℕ) (x : X.carrier), (twistTower Ds X).mod.act n a (towerDiv Ds X k x) =
-      towerDiv Ds X k (X.mod.act n a x) +
-        ∑ j, (k j : K) • towerDiv Ds X (k + Pi.single j 1) (adOp (towerE Ds X j) (X.mod.act n a) x)
-  | [], X, n, a, _, k, x => by
-    exact (add_zero _).symm.trans (congrArg _ (Finset.sum_eq_zero fun j _ => j.elim0).symm)
-  | d :: Ds, X, n, a, h, k, x => by
-    -- the operators of the first step are the extensions of those of `X`
-    have hE : ∀ j : Fin Ds.length, towerE Ds (twistStep d X) j =
-        twistStepAct d X (actAdNil X.mod d.even d.P d.nil (Ds.get j).P (Ds.get j).u) := fun j =>
-      twistStep_act d X _ _
-    have hA : (twistStep d X).mod.act n a = twistStepAct d X (actAdNil X.mod d.even d.P d.nil n a) :=
-      twistStep_act d X n a
-    have hAd : ∀ j : Fin Ds.length, adOp (towerE Ds (twistStep d X) j) ((twistStep d X).mod.act n a) =
-        twistStepAct d X (actAdNil X.mod d.even d.P d.nil (Ds.get j).P (Ds.get j).u *
-          actAdNil X.mod d.even d.P d.nil n a - actAdNil X.mod d.even d.P d.nil n a *
-            actAdNil X.mod d.even d.P d.nil (Ds.get j).P (Ds.get j).u) := fun j => by
-      rw [hE, hA, adOp_apply, map_sub, map_mul, map_mul]
-    -- the hypothesis for the rest of the tower
-    have h' : ∀ i j, adOp (towerE Ds (twistStep d X) i) (adOp (towerE Ds (twistStep d X) j)
-        ((twistStep d X).mod.act n a)) = 0 := fun i j => by
-      rw [hAd, hE, adOp_apply, ← map_mul, ← map_mul, ← map_sub, ← map_zero (twistStepAct d X)]
-      congr 1
-      apply Subtype.ext
-      have h1 := h i.succ j.succ
-      rw [adOp_apply, adOp_apply] at h1
-      exact h1
-    change (twistTower Ds (twistStep d X)).mod.act n a (towerDiv Ds (twistStep d X) (fun j => k j.succ)
-      (twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) x)) = _
-    rw [twistTower_act_towerDiv_of_adOp Ds (twistStep d X) n a h' _ _]
-    -- the first step: `a₍ₙ₎ [x/e^K] = [a₍ₙ₎x/e^K] + K [(ad e)(a₍ₙ₎) x/e^{K+1}]`
-    have h2 : (twistStep d X).mod.act n a (twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) x) =
-        twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) (X.mod.act n a x) + (k ⟨0, Nat.succ_pos _⟩ : K) •
-          twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩ + 1) (adOp (X.mod.act d.P d.u) (X.mod.act n a) x) := by
-      have hN : (adOp (X.mod.act d.P d.u) ^ 2) ((actAdNil X.mod d.even d.P d.nil n a : adNil _) :
-          Module.End K X.carrier) = 0 := by
-        rw [pow_two, mul_apply_eq_comp]
-        exact h ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩
-      rw [hA, twistStepAct_twistStepDiv d X _ hN, Finset.sum_range_succ, Finset.sum_range_one, pow_zero, pow_one,
-        one_apply_eq_self, Nat.add_zero, Nat.choose_zero_right, Nat.cast_one, one_smul]
-      congr 2
-      rw [Nat.add_sub_cancel, Nat.choose_one_right]
-    -- the other steps: `(ad e_j)(a₍ₙ₎)` commutes with `e`
-    have h3 : ∀ j : Fin Ds.length, adOp (towerE Ds (twistStep d X) j) ((twistStep d X).mod.act n a)
-        (twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩) x) = twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩)
-          (adOp (towerE (d :: Ds) X j.succ) (X.mod.act n a) x) := fun j => by
-      have hc : Commute (X.mod.act d.P d.u) (adOp (towerE (d :: Ds) X j.succ) (X.mod.act n a)) := by
-        have h1 := h ⟨0, Nat.succ_pos _⟩ j.succ
-        rw [adOp_apply, sub_eq_zero] at h1
-        exact h1
-      rw [hAd]
-      exact twistStepAct_twistStepDiv_of_commute d X _ hc _ _
-    have hsum := Fin.sum_univ_succ (n := Ds.length) fun j : Fin (d :: Ds).length => (k j : K) •
-      towerDiv (d :: Ds) X (k + Pi.single j 1) (adOp (towerE (d :: Ds) X j) (X.mod.act n a) x)
-    rw [h2, towerDiv_add, towerDiv_smul]
-    refine Eq.trans ?_ (congrArg (towerDiv (d :: Ds) X k (X.mod.act n a x) + ·) hsum.symm)
-    rw [← add_assoc]
-    have e1 : (fun j : Fin Ds.length => (k + Pi.single (0 : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ)
-        j.succ) = fun j => k j.succ := funext fun j => by
-      rw [Pi.add_apply, Pi.single_apply, ite_eq_right (Fin.succ_ne_zero j), add_zero]
-    have e2 : (k + Pi.single (0 : Fin (d :: Ds).length) 1 : Fin (d :: Ds).length → ℕ) ⟨0, Nat.succ_pos _⟩ =
-        k ⟨0, Nat.succ_pos _⟩ + 1 := by
-      simp
-    have e3 : ∀ j : Fin Ds.length, (fun i : Fin Ds.length =>
-        (k + Pi.single j.succ 1 : Fin (d :: Ds).length → ℕ) i.succ) = (fun i => k i.succ) + Pi.single j 1 :=
-      fun j => funext fun i => by
-        simp only [Pi.add_apply, Pi.single_apply, Fin.succ_inj]
-    have e4 : ∀ j : Fin Ds.length, (k + Pi.single j.succ 1 : Fin (d :: Ds).length → ℕ) ⟨0, Nat.succ_pos _⟩ =
-        k ⟨0, Nat.succ_pos _⟩ := fun j => by
-      simp [Fin.ext_iff]
-    refine congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl ?_) (Finset.sum_congr rfl fun j _ => ?_)
-    · change _ = (k 0 : K) • towerDiv Ds (twistStep d X) _ (twistStepDiv d X _ _)
-      rw [e1, e2]
-      rfl
-    · rw [h3]
-      change _ = (k j.succ : K) • towerDiv Ds (twistStep d X) _ (twistStepDiv d X _ _)
-      rw [e3, e4]
-
-end Ore
-
-end Twisting
+open VertexAlgebraTools W1Infinity.BRST.Hook LinearOPE VertexSuperAlgebra
 
 /-! ### The lowest vector -/
 
@@ -426,27 +255,27 @@ theorem exists_twistTopMap_weight {ρ : GlRep K (rowParity (n := n) p) J} {l : Y
   obtain ⟨j'⟩ := hσ.1.1
   -- the map `v ↦ incl (v₁ ⊗ v)`
   let f : (J' →₀ K) →ₗ[K] (J →₀ K) := incl ∘ₗ
-    { toFun := fun v => pair v₁ v
-      map_add' := pair_add_right v₁
-      map_smul' := fun c v => pair_smul_right c v₁ v }
-  have hf : ∀ v, f v = incl (pair v₁ v) := fun _ => rfl
+    { toFun := fun v => coordTensor v₁ v
+      map_add' := coordTensor_add_right v₁
+      map_smul' := fun c v => coordTensor_smul_right c v₁ v }
+  have hf : ∀ v, f v = incl (coordTensor v₁ v) := fun _ => rfl
   refine ⟨f, fun h0 => ?_, fun x v => ?_, fun v => ⟨fun a c => ?_, fun c d hcd => ?_⟩, fun v c => ?_⟩
   · -- `incl` is injective, and `v₁ ⊗ m_j` is not zero
     have h1 := congrArg pr (LinearMap.congr_fun h0 (Finsupp.single j' 1))
     rw [LinearMap.zero_apply, map_zero, hf, hcut.pr_incl] at h1
-    have h2 : pair v₁ (Finsupp.single j' (1 : K)) (j₁, j') = 0 := by rw [h1]; rfl
-    rw [pair_apply, Finsupp.single_eq_same, mul_one] at h2
+    have h2 : coordTensor v₁ (Finsupp.single j' (1 : K)) (j₁, j') = 0 := by rw [h1]; rfl
+    rw [coordTensor_apply, Finsupp.single_eq_same, mul_one] at h2
     exact hj₁ (by rw [Finsupp.coe_zero, Pi.zero_apply]; exact h2)
-  · have h1 := hcut.incl_right x.1 x.2 (pair v₁ v)
-    rw [mapPair_pair, hsign] at h1
+  · have h1 := hcut.incl_right x.1 x.2 (coordTensor v₁ v)
+    rw [mapPair_coordTensor, hsign] at h1
     exact h1
-  · exact hincl a c (pair v₁ v)
-  · have h1 := hcut.incl_left c d (pair v₁ v)
-    rw [mapPair_pair, hv₁' c d hcd, pair_zero_left, map_zero] at h1
+  · exact hincl a c (coordTensor v₁ v)
+  · have h1 := hcut.incl_left c d (coordTensor v₁ v)
+    rw [mapPair_coordTensor, hv₁' c d hcd, coordTensor_zero_left, map_zero] at h1
     exact h1.symm
   · -- the weight of `v₁` at `c` is minus the length of the row `n - 1 - c` of `l`
-    have h1 := hcut.incl_left c c (pair v₁ v)
-    rw [mapPair_pair, hv₁.weight c, pair_smul_left, map_smul] at h1
+    have h1 := hcut.incl_left c c (coordTensor v₁ v)
+    rw [mapPair_coordTensor, hv₁.weight c, coordTensor_smul_left, map_smul] at h1
     refine h1.symm.trans (congrArg (· • f v) ?_)
     have hc : n - 1 - (c : ℕ) < ((List.finRange n).reverse).length := by
       rw [List.length_reverse, List.length_finRange]
@@ -454,7 +283,7 @@ theorem exists_twistTopMap_weight {ρ : GlRep K (rowParity (n := n) p) J} {l : Y
     have h2 : ((List.finRange n).reverse)[n - 1 - (c : ℕ)] = c := by
       rw [List.getElem_reverse]
       exact (List.getElem_finRange _).trans (Fin.ext (by simp only [List.length_finRange, Fin.val_cast]; omega))
-    have h3 := reading_getElem_even (rowParity (n := n) p ∘ e ∘ Sum.inl) ho.1 (fun i _ => hp₁ i)
+    have h3 := diagramReading_getElem_even (rowParity (n := n) p ∘ e ∘ Sum.inl) ho.1 (fun i _ => hp₁ i)
       (outerPart l n 0) hc
     rw [h2] at h3
     have h4 : (outerPart l n 0).rowLen (n - 1 - (c : ℕ)) = l.rowLen (n - 1 - (c : ℕ)) := by
@@ -564,13 +393,13 @@ theorem lowestClosed_mem_of_lowestTwist_eq_zero (hΨ : ∀ r : ℚ, algebraMap �
     lowestClosed hq Ψ ρ (g q) t ∈ twistLetterRange hq Ψ (g := g) ρ := by
   classical
   obtain ⟨ι, b, -, -, hb, hs, -⟩ := exists_flowBasis_towerPow hq Ψ ρ hg hΨ
-  have hcomm : ∀ i j, Commute (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
-      (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := fun i j => by
+  have hcomm : ∀ i j, Commute (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
+      (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := fun i j => by
     rw [towerE_twistData, towerE_twistData]
     exact commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ 0) (twistPair hq Ψ i).1.2 _ _
   -- the basis `e^k b_i` of `A`, the basis `e^{-(k+1)} b_i` of `T(A)`, and closed representatives of the `e^k b_i`
   let Bx := Module.Basis.mk hb hs.ge
-  let TB := Twisting.twistTowerBasis hcomm hb hs
+  let TB := ModeLocalization.twistTowerBasis hcomm hb hs
   choose y hy using fun i => (hg.closedFlowClass_bijective q Ψ ρ).2 (b i)
   let Θ : (Fin (twistData p q Ψ hq g).length → ℕ) × ι → closedFlow q g Ψ ρ := fun kb =>
     ⟨negWordOp q Ψ ρ (rootWord hq Ψ kb.1) (y kb.2).1, negWordOp_mem_closedFlow q Ψ ρ hq (fun z hz => by
@@ -579,17 +408,17 @@ theorem lowestClosed_mem_of_lowestTwist_eq_zero (hΨ : ∀ r : ℚ, algebraMap �
   have hΘ : ∀ kb, closedFlowClass q g Ψ ρ (Θ kb) = Bx kb := fun kb => by
     rw [Module.Basis.mk_apply, ← hy, towerPow_closedFlowClass]
   let x : closedFlow q g Ψ ρ := ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩
-  let τ := Twisting.towerDivLin (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+  let τ := ModeLocalization.towerDivLin (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
   set c := Bx.repr (closedFlowClass q g Ψ ρ x) with hc
   -- `τ` maps `e^k b_i` to zero for `k ≠ 0` and to the basis vector `e^{-(1,…,1)} b_i` of `T(A)` for `k = 0`
   have hτ : ∀ kb, τ (Bx kb) = if kb.1 = 0 then TB kb else 0 := fun kb => by
     rw [Module.Basis.mk_apply]
     split_ifs with hk
-    · rw [Twisting.twistTowerBasis_apply, hk]
-      change Twisting.towerDiv _ _ 1 ((List.ofFn fun j => Twisting.towerE (twistData p q Ψ hq g)
+    · rw [ModeLocalization.twistTowerBasis_apply, hk]
+      change ModeLocalization.towerDiv _ _ 1 ((List.ofFn fun j => ModeLocalization.towerE (twistData p q Ψ hq g)
         (flowBundled q g Ψ ρ) j ^ (0 : Fin (twistData p q Ψ hq g).length → ℕ) j).prod (b kb.2)) = _
       simp
-    · exact Twisting.towerDiv_one_towerPow_eq_zero _ _ hcomm kb.1 hk (b kb.2)
+    · exact ModeLocalization.towerDiv_one_towerPow_eq_zero _ _ hcomm kb.1 hk (b kb.2)
   -- so the coordinates of `x` at `k = 0` vanish
   have hc0 : ∀ i, c (0, i) = 0 := fun i => by
     have h1 : TB.coord (0, i) ∘ₗ τ = Bx.coord (0, i) := Bx.ext fun kb => by

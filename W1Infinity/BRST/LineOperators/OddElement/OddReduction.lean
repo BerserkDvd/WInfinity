@@ -1,11 +1,8 @@
 module
 
-public import W1Infinity.BRST.Representations.GlRelabel
-public import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
 public import W1Infinity.BRST.LineOperators.OddElement.OddDifferential
-public import W1Infinity.BRST.LineOperators.OddElement.OddFields
 
-import W1Infinity.Triality
+import W1Infinity.BRST.LineOperators.OddElement.OddFields
 
 /-!
 # The reduction of the line spaces by an odd nilpotent element
@@ -20,8 +17,8 @@ holds for the representations of contravariant type. Let `ρ₋` and `σ₋` be 
 The elements of the line space `hookLine q Ψ ρ σ` are the homomorphisms `Φ` from `σ` to the closed vectors of the Weyl
 module of `ρ`. Such a homomorphism is given by the vectors `Φ_s` for the basis vectors `s` of `σ`. Let `D` be the zero
 mode of the odd current `∑_t Ê_{i_t o_t}`. A vector `x` *reduces* to a vector `u` of the algebra for the index set `I`
-if `x = u + Dy` for some `y` (`Reduces`), where the algebra for `I` is regarded as a subalgebra of the algebra for the
-larger index set.
+if `x = u + Dy` for some `y` (`ReducesModExact`), where the algebra for `I` is regarded as a subalgebra of the algebra
+for the larger index set.
 
 * `oddHomReduction`: the map `Φ ↦ F(Φ)` between spaces of homomorphisms, for arbitrary subspaces `N` and `N₀` in the
   place of the spaces of closed vectors, such that the elements of `N` reduce to elements of `N₀`.
@@ -53,7 +50,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I T : Type*} [Fintype I] [Fintype T] {n : ℕ} {p : I → Parity}
 
@@ -118,12 +115,12 @@ private theorem negIncl_hom (u : NegAlgebra p q Ψ) : negIncl q Ψ ρ ((negOPE_i
 
 /-- A reduction in the algebra without letters is a reduction in the algebra with the letters of `ρ`. -/
 theorem reduces_negIncl {x : NegAlgebra (pairsParity (T := T) p) q Ψ} {u : NegAlgebra p q Ψ}
-    (h : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) x u) :
-    Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (negIncl q Ψ ρ x)
+    (h : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) x u) :
+    ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (negIncl q Ψ ρ x)
       (negIncl q Ψ (hookZeroPart ρ) u) := h.map (negIncl_hom q Ψ)
 
 /-- The currents of `𝔤𝔩(M|L)` for the larger index set reduce to the currents of `𝔤𝔩(M|L)` for `I`. -/
-theorem reduces_innerCurr (a b : I) : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
+theorem reduces_innerCurr (a b : I) : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ)
     (innerCurr (pairsParity p) q Ψ (.inl a, .inl b)) (innerCurr p q Ψ (a, b)) :=
   (neg_matrixReduces p q Ψ).reduces (.inr a) (.inr b)
 
@@ -134,7 +131,7 @@ of `σ` whose weights are zero for all additional indices. -/
 theorem oddCurr_homSpace (hσ : ∀ j a, σ.wt j a ≤ 0) (Φ : homSpace (hookExtCurrents q Ψ ρ) N σ)
     (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j}) :
     prod (𝕜 := K) 0 (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) = 0 := by
-  rw [oddCurr, map_sum, Cohomology.prod_sum_left]
+  rw [oddCurr, map_sum, VertexAlgebraTools.prod_sum_left]
   refine Finset.sum_eq_zero fun t _ => (homSpace_zero Φ.2 (.inr (.inl t), .inr (.inr t)) j).trans ?_
   exact (congrArg _ (σ.act_inr_of_isZeroAt (e := Equiv.refl (WithPairs I T)) hσ j.2 (.inl t) (.inr (.inr t)))).trans
     (map_zero _)
@@ -144,7 +141,7 @@ variable (hρ : ∀ j r, ρ.wt j r ≤ 0) (hσ : ∀ j a, σ.wt j a ≤ 0)
 section Homomorphisms
 
 variable {N₀ : Submodule K (NegExt q Ψ (hookZeroPart ρ))}
-  (hN : ∀ v ∈ N, ∀ u, Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u → u ∈ N₀)
+  (hN : ∀ v ∈ N, ∀ u, ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u → u ∈ N₀)
 
 include hN in
 /-- The classes of the vectors `Φ_s` in the cohomology of the odd derivation form a homomorphism for the zero parts. -/
@@ -164,8 +161,8 @@ private theorem reduct_mem_homSpace (Φ : homSpace (hookExtCurrents q Ψ ρ) N �
   · have h3 := σ.mapDomain_zeroPart_act (Equiv.refl (WithPairs I T)) (pairsParity_inl p) x j
     rw [← show Finsupp.mapDomain Subtype.val ((innerZeroPart σ).act x j) = σ.act (.inl x.1, .inl x.2) j from h3,
       Finsupp.linearCombination_mapDomain, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply]
-    exact Reduces.sum _ fun i _ => (h0 i).smul _
-  · exact Reduces.zero
+    exact ReducesModExact.sum _ fun i _ => (h0 i).smul _
+  · exact ReducesModExact.zero
 
 /-- **The reduction of the homomorphisms by the odd nilpotent element** `∑_t E_{i_t o_t}`. Let all weights of `ρ` and
 `σ` be at most zero, and let the elements of the subspace `N` reduce to elements of the subspace `N₀`. The map sends a
@@ -188,7 +185,7 @@ def oddHomReduction : homSpace (hookExtCurrents q Ψ ρ) N σ →ₗ[K]
 theorem oddHomReduction_apply_eq_iff (Φ : homSpace (hookExtCurrents q Ψ ρ) N σ)
     (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j}) (u : NegExt q Ψ (hookZeroPart ρ)) :
     (oddHomReduction hρ hσ hN Φ).1 j = u ↔
-      Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) u :=
+      ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) u :=
   (negExt_isReduction p q Ψ hρ).reduct_eq_iff (oddCurr_homSpace hσ Φ j)
 
 /-- **The vectors `Φ_s` reduce to the vectors `F(Φ)_s`**, where `F` is the reduction of the homomorphisms: the vector
@@ -196,7 +193,7 @@ theorem oddHomReduction_apply_eq_iff (Φ : homSpace (hookExtCurrents q Ψ ρ) N 
 -/
 theorem reduces_oddHomReduction (Φ : homSpace (hookExtCurrents q Ψ ρ) N σ)
     (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j}) :
-    Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((oddHomReduction hρ hσ hN Φ).1 j) :=
+    ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((oddHomReduction hρ hσ hN Φ).1 j) :=
   (oddHomReduction_apply_eq_iff hρ hσ hN Φ j _).mp rfl
 
 end Homomorphisms
@@ -222,13 +219,13 @@ def oddReduction : hookLine q Ψ ρ σ →ₗ[K] hookLine q Ψ (hookZeroPart ρ)
 `Φ_s` is the sum of the image of `F(Φ)_s` under the inclusion of the algebra for the index set `I` and of a vector `Dy`.
 -/
 theorem reduces_oddReduction (Φ : hookLine q Ψ ρ σ) (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j}) :
-    Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((oddReduction hρ hσ Φ).1 j) :=
+    ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((oddReduction hρ hσ Φ).1 j) :=
   reduces_oddHomReduction hρ hσ _ Φ j
 
 /-- The vector `F(Φ)_s` is the only vector to which `Φ_s` reduces. -/
 theorem oddReduction_apply_eq_iff (Φ : hookLine q Ψ ρ σ) (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j})
     (u : NegExt q Ψ (hookZeroPart ρ)) : (oddReduction hρ hσ Φ).1 j = u ↔
-      Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) u :=
+      ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) u :=
   oddHomReduction_apply_eq_iff hρ hσ _ Φ j u
 
 /-! ### The action of the cosets -/
@@ -243,7 +240,7 @@ modules over `C`. -/
 theorem isHom_oddReduction {C : Type*} [AddCommGroup C] [Module K C] [VertexAlgebra K C]
     (f : VertexAlgHom K C (hookCoset (pairsParity (T := T) p) q Ψ).carrier)
     (f₀ : VertexAlgHom K C (hookCoset p q Ψ).carrier)
-    (h : ∀ c, Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (f c).1 (f₀ c).1) :
+    (h : ∀ c, ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (f c).1 (f₀ c).1) :
     letI := hookLineAct ρ f σ
     letI := hookLineAct (hookZeroPart ρ) f₀ (innerZeroPart σ)
     VertexModule.IsHom K C (oddReduction (q := q) (Ψ := Ψ) hρ hσ) := by
@@ -266,31 +263,31 @@ variable {q Ψ} {ψ : K} {φ : VertexAlgHom K (W1Inf K 1 (-Ψ) ψ) (hookCoset (p
 compatible with the reduction. -/
 theorem reduces_hookHom (hφ : ∀ i, (φ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 = hookField (pairsParity p) q Ψ i)
     (hφ₀ : ∀ i, (φ₀ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 = hookField p q Ψ i) (c : W1Inf K 1 (-Ψ) ψ) :
-    Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (φ c).1 (φ₀ c).1 := by
+    ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (φ c).1 (φ₀ c).1 := by
   have h := (negAlgebra_isReduction (T := T) p q Ψ).toIsOddCharge
   let S : Submodule K (W1Inf K 1 (-Ψ) ψ) :=
-    { carrier := {c | Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (φ c).1 (φ₀ c).1}
+    { carrier := {c | ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (φ c).1 (φ₀ c).1}
       add_mem' := fun {c c'} hc hc' => by
-        change Reduces _ _ (φ (c + c')).1 (φ₀ (c + c')).1
+        change ReducesModExact _ _ (φ (c + c')).1 (φ₀ (c + c')).1
         rw [map_add, map_add]
-        exact Reduces.add hc hc'
+        exact ReducesModExact.add hc hc'
       zero_mem' := by
-        change Reduces _ _ (φ 0).1 (φ₀ 0).1
+        change ReducesModExact _ _ (φ 0).1 (φ₀ 0).1
         rw [map_zero, map_zero]
-        exact Reduces.zero
+        exact ReducesModExact.zero
       smul_mem' := fun a c hc => by
-        change Reduces _ _ (φ (a • c)).1 (φ₀ (a • c)).1
+        change ReducesModExact _ _ (φ (a • c)).1 (φ₀ (a • c)).1
         rw [map_smul, map_smul]
-        exact Reduces.smul a hc }
+        exact ReducesModExact.smul a hc }
   have hS : vertexClosure K (Set.range (W1Inf.lowSpin 1 (-Ψ) ψ)) ≤ S := vertexClosure_le ⟨by
-      change Reduces _ _ (φ (vac (𝕜 := K))).1 (φ₀ (vac (𝕜 := K))).1
+      change ReducesModExact _ _ (φ (vac (𝕜 := K))).1 (φ₀ (vac (𝕜 := K))).1
       rw [φ.map_vac, φ₀.map_vac]
-      exact Reduces.vac, by
+      exact ReducesModExact.vac, by
       rintro _ ⟨i, rfl⟩
-      change Reduces _ _ (φ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 (φ₀ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1
+      change ReducesModExact _ _ (φ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 (φ₀ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1
       rw [hφ, hφ₀]
       exact reduces_hookField p q Ψ i, fun m c c' hc hc' => by
-      change Reduces _ _ (φ (prod (𝕜 := K) m c c')).1 (φ₀ (prod (𝕜 := K) m c c')).1
+      change ReducesModExact _ _ (φ (prod (𝕜 := K) m c c')).1 (φ₀ (prod (𝕜 := K) m c c')).1
       rw [φ.map_prod, φ₀.map_prod]
       exact h.reduces_prod hc hc' m⟩
   exact hS (W1Inf.vertexClosure_lowSpin 1 (-Ψ) ψ ▸ Submodule.mem_top)

@@ -1,8 +1,7 @@
 module
 
-public import W1Infinity.Calogero.MiuraProduct
+public import VertexAlgebraTools.Correlators.OperatorComposition
 public import W1Infinity.Calogero.SphereCorrelators
-public import W1Infinity.CoproductLowSpin
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -40,8 +39,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
 open W1Inf PsiDS
 open scoped TensorProduct
 open Finset (range)
@@ -50,15 +48,9 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-! ### The coproduct of the Miura operators -/
 
-/-- The derivatives of the vacuum are zero. -/
-theorem iter_T_vac {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] {r : ℕ} (hr : r ≠ 0) :
-    (T (𝕜 := R))^[r] (vac (𝕜 := R) : V) = 0 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr
-  have h (m : ℕ) : (T (𝕜 := R))^[m] (0 : V) = 0 := by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Function.iterate_succ_apply', ih, map_zero]
-  rw [Function.iterate_succ_apply, T_vac, h]
+private theorem iter_T_smul {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] (r : ℕ) (c : R) (x : V) :
+    (T (𝕜 := R))^[r] (c • x) = c • (T (𝕜 := R))^[r] x := by
+  rw [← pow_apply_eq_iterate, map_smul, pow_apply_eq_iterate]
 
 /-- The coproduct of the coefficients `tgen s` of the Miura operator `M = ∑ₛ tgen s (-ε₃ ∂)^(λ-s)`:
 `Δ M(x) = M(x) M(x)`. -/
@@ -77,14 +69,9 @@ theorem coprod_tgen (ε₁ ε₂ ψ χ : R) (s : ℕ) : coprod ε₁ ε₂ ψ χ
     congr 1
     refine Finset.sum_congr rfl fun r hr => ?_
     have hr' := Finset.mem_range.mp hr
-    have hT : ∀ (k : ℕ) (c : R) (y : W1Inf R ε₁ ε₂ χ), (T (𝕜 := R))^[k] (c • y) = c • (T (𝕜 := R))^[k] y := by
-      intro k c y
-      induction k with
-      | zero => rfl
-      | succ k ih => rw [Function.iterate_succ_apply', ih, map_smul, Function.iterate_succ_apply']
     rw [show m - r = (m - 1 - r) + 1 by omega]
     change c r • (x ⊗ₜ[R] (T (𝕜 := R))^[r] ((ε₁ * ε₂) • gen ε₁ ε₂ χ (m - 1 - r))) = _
-    rw [hT, TensorProduct.tmul_smul, smul_comm]
+    rw [iter_T_smul, TensorProduct.tmul_smul, smul_comm]
   change coprod ε₁ ε₂ ψ χ ((ε₁ * ε₂) • gen ε₁ ε₂ (ψ + χ) s) = _
   rw [map_smul, coprod_gen, deltaGen]
   refine Eq.trans ?_ (Finset.sum_range_succ' _ (s + 1)).symm
@@ -159,19 +146,15 @@ theorem coprod_miuraField (k : Fin 3) (s : ℕ) : coprod (ε 0) (ε 1) ψ χ (mi
 have the levels `ψ` and `χ`. This holds for every direction `k` with `εₖ` invertible. -/
 theorem coprod_miuraCoeff {k : Fin 3} (hk : IsUnit (ε k)) (s : ℕ) :
     coprod (ε 0) (ε 1) ψ χ (miuraCoeff ε hε (ψ + χ) k s) =
-      miuraProduct (exponent ε ψ k) (miuraCoeff ε hε ψ k) (miuraCoeff ε hε χ k) s := by
-  have hT (r : ℕ) (c : R) (y : W1Inf R (ε 0) (ε 1) χ) : (T (𝕜 := R))^[r] (c • y) = c • (T (𝕜 := R))^[r] y := by
-    induction r with
-    | zero => rfl
-    | succ r ih => rw [Function.iterate_succ_apply', ih, map_smul, Function.iterate_succ_apply']
+      operatorComposition (exponent ε ψ k) (miuraCoeff ε hε ψ k) (miuraCoeff ε hε χ k) s := by
   have h1 : Ring.inverse (-ε k) * -ε k = 1 := Ring.inverse_mul_cancel _ hk.neg
-  unfold miuraCoeff miuraProduct
+  unfold miuraCoeff operatorComposition
   rw [map_smul, coprod_miuraField, Finset.smul_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun r hr => ?_
   rw [Finset.mem_range] at ha hr
-  rw [hT, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul, smul_smul, smul_smul]
+  rw [iter_T_smul, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul, smul_smul, smul_smul]
   congr 1
   obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le (show a + r ≤ s by omega)
   have h2 : Ring.inverse (-ε k) ^ r * (-ε k) ^ r = 1 := by rw [← mul_pow, h1, one_pow]
@@ -214,8 +197,9 @@ theorem vacCoeffTensor_coprod (ε₁ ε₂ ψ χ : R) (x : W1Inf R ε₁ ε₂ (
     | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
     | tmul x y =>
       rw [coprod_stress]
-      simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply, prod_left,
-        prod_right, hTJ, TensorProduct.tmul_zero, TensorProduct.zero_tmul, smul_zero, add_zero, sub_zero,
+      simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+        prod_tmul_vac_left, prod_vac_tmul_right, hTJ, TensorProduct.tmul_zero, TensorProduct.zero_tmul, smul_zero,
+          add_zero, sub_zero,
         vacCoeffTensor_tmul, vacCoeff_stress_one, zero_mul, mul_zero]
   induction x using homogeneous_induction with
   | h0 => rw [map_zero, map_zero, map_zero]
@@ -246,7 +230,7 @@ theorem miuraCorrelator_add {kind : Fin n → Fin 3} (hk : ∀ i, IsUnit (ε (ki
   have hB := (isNormalized_miuraCorrelator ε hε χ kind).nonPos
   refine (isNormalized_miuraCorrelator ε hε (ψ + χ) kind).nonPos.ext (NonPos.mul hA (NonPos.tauVec hB _))
     fun s => expand_injective ?_
-  rw [cor_miuraProduct (vacCoeffTensor_tmul (ε 0) (ε 1) ψ χ) hA hB (expand_miuraCorrelator ε hε ψ kind)
+  rw [cor_operatorComposition (vacCoeffTensor_tmul (ε 0) (ε 1) ψ χ) hA hB (expand_miuraCorrelator ε hε ψ kind)
     (expand_miuraCorrelator ε hε χ kind), expand_miuraCorrelator,
     ← cor_hom (coprod (ε 0) (ε 1) ψ χ) (vacCoeffTensor_coprod (ε 0) (ε 1) ψ χ), VertexAlgHom.map_vac]
   simp only [coprod_miuraCoeff ε hε ψ χ (hk _)]

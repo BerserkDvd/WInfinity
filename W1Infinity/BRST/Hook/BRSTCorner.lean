@@ -40,9 +40,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
-open Cohomology (Currents virasoroOfInjective virasoroOfSurjective)
-open Cohomology.GlSuper (glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
+open GeneralLinear (glForm)
 
 /-! ### The conformal vector of a BRST reduction -/
 
@@ -54,7 +53,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [Decidabl
 currents of `𝔤𝔩(M|L)` are primary fields of the weight one. Then the class of the total conformal vector is a conformal
 vector of the BRST cohomology relative to `J`, with the central charge of the total conformal vector. -/
 def gaugeVirasoro {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] (h1 : Ψ ≠ 1)
-    (X : Currents (glForm K p (Ψ - 1 - sdim K p) 1) A) (v : VirasoroElement K A)
+    (X : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) A) (v : VirasoroElement K A)
     (hv : ∀ (a : I × I) (n : ℕ), prod (𝕜 := K) (n : ℤ) (X.X a) v.omega = if n = 1 then X.X a else 0) (J : Set (I × I)) :
     VirasoroElement K ((gaugeData X).matter.H J 0) :=
   virasoroOfSurjective ((gaugeData X).matter.cohomologyClass_surjective J)

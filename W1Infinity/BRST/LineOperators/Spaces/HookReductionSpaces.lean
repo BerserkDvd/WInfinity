@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.Hook.ReductionCurrents
 public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 
-import W1Infinity.BRST.Cohomology.Quotient
-
 /-!
 # The Drinfeld–Sokolov reduction of a Weyl module as a subspace of a vertex superalgebra
 
@@ -39,9 +37,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents MatterCurrents stab IsGradedSubspace)
-open Cohomology.GlSuper (glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -63,7 +60,7 @@ def reductionIncl : VertexAlgHom K (HookReduction p q Ψ) (HookReductionExt q Ψ
   (isComplexHom_complexIncl q Ψ ρ).mapH ∅
 
 /-- **The currents of `𝔤𝔩(M|L)`** in the reduction of the algebra with letters. Their level is `Ψ - 1`. -/
-def reductionExtCurrents : Currents (glForm K p (Ψ - 1 - sdim K p) 1) (HookReductionExt q Ψ ρ) :=
+def reductionExtCurrents : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (HookReductionExt q Ψ ρ) :=
   (reductionCurrents p q Ψ).map (reductionIncl q Ψ ρ)
 
 /-- **The Drinfeld–Sokolov reduction of the Weyl module `V^Ψ_ρ`** as a subspace of the reduction of the algebra with
@@ -73,7 +70,7 @@ def reductionWeyl : Submodule K (HookReductionExt q Ψ ρ) :=
     ((complexExtMatter q Ψ ρ).cohomologyClass ∅).toLinearMap
 
 /-- The reduction of the Weyl module contains with a vector its even and its odd part. -/
-theorem reductionWeyl_graded : IsGradedSubspace (reductionWeyl q Ψ ρ) := by
+theorem reductionWeyl_graded : IsSuperSubspace (reductionWeyl q Ψ ρ) := by
   rintro r _ ⟨x, hx, rfl⟩
   refine ⟨proj (𝕜 := K) r x, ?_, (VertexAlgHom.map_proj _ r x)⟩
   exact proj_mem_weyl _ r hx
@@ -129,15 +126,16 @@ theorem hookWeylCohomologyMap_injective [Finite J] : Function.Injective (hookWey
 /-- **The closed vectors in the affine algebra of `𝔭` with letters**: the vectors `v` with `Qv = 0` in the complex with
 letters. They form a vertex subalgebra. -/
 def closedExt : VertexSubalgebra K (NegExt q Ψ ρ) :=
-  Cohomology.comapSubalgebra (toComplexExt q Ψ ρ)
-    (Cohomology.zeroKer {complexIncl q Ψ ρ (hookMatter p q Ψ).q} <| by
+  VertexAlgebraTools.comapSubalgebra (toComplexExt q Ψ ρ)
+    (VertexAlgebraTools.zeroKer {complexIncl q Ψ ρ (hookMatter p q Ψ).q} <| by
       rintro _ rfl
       exact ⟨Parity.odd, by rw [← VertexAlgHom.map_proj, (hookMatter p q Ψ).q_par]⟩)
 
 /-- The elements of `closedExt`. -/
 theorem mem_closedExt {v : NegExt q Ψ ρ} :
     v ∈ (closedExt q Ψ ρ).carrier ↔ complexExtQ q Ψ ρ (toComplexExt q Ψ ρ v) = 0 := by
-  rw [closedExt, Cohomology.comapSubalgebra, Submodule.mem_comap, Cohomology.mem_zeroKer, Set.forall_mem_singleton]
+  rw [closedExt, VertexAlgebraTools.comapSubalgebra, Submodule.mem_comap, VertexAlgebraTools.mem_zeroKer,
+    Set.forall_mem_singleton]
   rfl
 
 /-- The closed vectors of the affine algebra of `𝔭` are closed vectors in the algebra with letters. -/
@@ -148,18 +146,18 @@ theorem negIncl_mem_closedExt {c : NegAlgebra p q Ψ} (hc : c ∈ (hookClosed p 
 /-- The homomorphism from the closed vectors of the affine algebra of `𝔭` to the closed vectors in the algebra with
 letters. -/
 def closedIncl : VertexAlgHom K (hookClosed p q Ψ).carrier (closedExt q Ψ ρ).carrier :=
-  Cohomology.subalgebraHom (negIncl q Ψ ρ) fun _ => negIncl_mem_closedExt q Ψ ρ
+  VertexAlgebraTools.subalgebraHom (negIncl q Ψ ρ) fun _ => negIncl_mem_closedExt q Ψ ρ
 
 /-- The currents of `𝔤𝔩(M|L)` in the algebra of the closed vectors of the affine algebra of `𝔭`. Their level is
 `Ψ - 1`. -/
 def closedCurrents (p : I → Parity) (q : Fin n) (Ψ : K) :
-    Currents (glForm K p (Ψ - 1 - sdim K p) 1) (hookClosed p q Ψ).carrier :=
-  Cohomology.GlSuper.glCurrents (φ := fun x : I × I =>
+    AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (hookClosed p q Ψ).carrier :=
+  GeneralLinear.glCurrents (φ := fun x : I × I =>
       (⟨innerCurr p q Ψ x, innerCurr_mem p q Ψ x⟩ : (hookClosed p q Ψ).carrier))
     (HasOPE.of_injective (f := (hookClosed p q Ψ).valHom) Subtype.val_injective (innerCurr_hasOPE p q Ψ))
 
 /-- The currents of `𝔤𝔩(M|L)` in the algebra of the closed vectors of the affine algebra of `𝔭` with letters. -/
-def closedExtCurrents : Currents (glForm K p (Ψ - 1 - sdim K p) 1) (closedExt q Ψ ρ).carrier :=
+def closedExtCurrents : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (closedExt q Ψ ρ).carrier :=
   (closedCurrents p q Ψ).map (closedIncl q Ψ ρ)
 
 /-- The inclusion in the affine algebra of `𝔭` with letters maps the currents to the currents. -/
@@ -175,7 +173,7 @@ theorem mem_closedExtWeyl {v : (closedExt q Ψ ρ).carrier} : v ∈ closedExtWey
   ⟨fun h => ⟨h, (mem_closedExt q Ψ ρ).mp v.2⟩, fun h => h.1⟩
 
 /-- The space of the closed vectors of the Weyl module contains with a vector its even and its odd part. -/
-theorem closedExtWeyl_graded : IsGradedSubspace (closedExtWeyl q Ψ ρ) := fun r _ hv => proj_mem_weyl _ r hv
+theorem closedExtWeyl_graded : IsSuperSubspace (closedExtWeyl q Ψ ρ) := fun r _ hv => proj_mem_weyl _ r hv
 
 /-- The modes of the closed vectors of the affine algebra of `𝔭` preserve the closed vectors of the Weyl module. -/
 theorem closedIncl_mem_stab (c : (hookClosed p q Ψ).carrier) : closedIncl q Ψ ρ c ∈ stab (closedExtWeyl q Ψ ρ) :=
@@ -221,7 +219,7 @@ private theorem toComplexExt_mem {v : NegExt q Ψ ρ} (hv : v ∈ (closedExt q �
 with letters. -/
 def closedExtClass : VertexAlgHom K (closedExt q Ψ ρ).carrier (HookReductionExt q Ψ ρ) :=
   ((complexExtMatter q Ψ ρ).cohomologyClass ∅).comp
-    (Cohomology.subalgebraHom (toComplexExt q Ψ ρ) fun _ hv => by exact toComplexExt_mem q Ψ ρ hv)
+    (VertexAlgebraTools.subalgebraHom (toComplexExt q Ψ ρ) fun _ hv => by exact toComplexExt_mem q Ψ ρ hv)
 
 /-- The map `v ↦ [v]` is compatible with the homomorphisms from the algebras without letters. -/
 theorem closedExtClass_closedIncl (c : (hookClosed p q Ψ).carrier) :

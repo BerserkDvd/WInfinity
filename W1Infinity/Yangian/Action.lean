@@ -32,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Yangian.HighestModule
 public import W1Infinity.Yangian.Levels
 
 import W1Infinity.Yangian.IrreducibleModule
@@ -42,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsHom)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -55,13 +54,14 @@ variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V
 
 variable (R V) in
 /-- The vacuum generates the adjoint module, because `a₍₋₁₎|0⟩ = a`. -/
-theorem VertexModule.generated_vac : letI := VertexModule.adjoint R V
+theorem _root_.VertexAlgebraTools.VertexModule.generated_vac : letI := VertexModule.adjoint R V
     VertexModule.generated R V (VertexSuperAlgebra.vac (𝕜 := R) : V) = ⊤ :=
   letI := VertexModule.adjoint R V
   top_le_iff.mp fun a _ => Submodule.subset_span ⟨-1, a, prod_neg_one_vac (R := R) a⟩
 
 /-- A vector `v` generates the submodule `generated v`, considered as a module of its own. -/
-theorem VertexModule.generated_self_eq_top {M : Type*} [AddCommGroup M] [Module R M] [VertexModule R V M] (v : M) :
+theorem _root_.VertexAlgebraTools.VertexModule.generated_self_eq_top {M : Type*} [AddCommGroup M] [Module R M]
+    [VertexModule R V M] (v : M) :
     letI := VertexModule.ofSubmodule (VertexModule.isSubmodule_generated (R := R) (V := V) v)
     VertexModule.generated R V (⟨v, VertexModule.self_mem_generated v⟩ : VertexModule.generated R V v) = ⊤ := by
   have hG := VertexModule.isSubmodule_generated (R := R) (V := V) v
@@ -76,7 +76,17 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' : T
   [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M']
   {f : M →ₗ[R] M'}
 
-namespace VertexModule.IsHom
+end W1Infinity
+
+namespace VertexAlgebraTools.VertexModule.IsHom
+
+open W1Infinity.W1Inf W1Infinity GeneratingFunctions
+
+open VertexModule (IsHom)
+attribute [local instance 100] LieRing.ofAssociativeRing
+variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' : Type*} [AddCommGroup M] [Module R M]
+  [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M']
+  {f : M →ₗ[R] M'}
 
 variable (hf : IsHom R (W1Inf R ε₁ ε₂ ψ) f)
 
@@ -102,7 +112,17 @@ theorem map_modeL_zero (x : M) : f (modeL ε₁ ε₂ ψ M 0 x) = modeL ε₁ ε
 theorem map_raised (v : M) (n : ℕ) : (Yangian.raised (yangianE ε₁ ε₂ ψ M) v n).map f =
     Yangian.raised (yangianE ε₁ ε₂ ψ M') (f v) n := Yangian.map_raised hf.map_yangianE v n
 
-end VertexModule.IsHom
+end VertexAlgebraTools.VertexModule.IsHom
+
+namespace W1Infinity
+
+open VertexAlgebraTools W1Infinity.W1Inf GeneratingFunctions
+
+open VertexModule (IsHom)
+attribute [local instance 100] LieRing.ofAssociativeRing
+variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' : Type*} [AddCommGroup M] [Module R M]
+  [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M']
+  {f : M →ₗ[R] M'}
 
 namespace W1Inf
 
@@ -157,7 +177,21 @@ section Dimensions
 variable {K : Type*} [Field K] {M M' : Type*} [AddCommGroup M] [Module K M] [AddCommGroup M'] [Module K M']
   {f : M →ₗ[K] M'}
 
-namespace VertexModule.IsHom
+end Dimensions
+
+end W1Infinity
+
+namespace VertexAlgebraTools.VertexModule.IsHom
+
+open W1Infinity.W1Inf W1Infinity GeneratingFunctions
+
+open VertexModule (IsHom)
+attribute [local instance 100] LieRing.ofAssociativeRing
+variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' : Type*} [AddCommGroup M] [Module R M]
+  [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M']
+  {f : M →ₗ[R] M'}
+variable {K : Type*} [Field K] {M M' : Type*} [AddCommGroup M] [Module K M] [AddCommGroup M'] [Module K M']
+  {f : M →ₗ[K] M'}
 
 variable [Algebra ℚ K] {ε₁ ε₂ ψ : K} [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M']
   (hf : IsHom K (W1Inf K ε₁ ε₂ ψ) f)
@@ -182,7 +216,22 @@ theorem finrank_eigenspace_le (hi : Function.Injective f) {μ : K}
   rw [(Submodule.equivMapOfInjective f hi ((modeL ε₁ ε₂ ψ M 0).eigenspace μ)).finrank_eq]
   exact Submodule.finrank_mono (hf.map_eigenspace_le μ)
 
-end VertexModule.IsHom
+end VertexAlgebraTools.VertexModule.IsHom
+
+namespace W1Infinity
+
+open VertexAlgebraTools W1Infinity.W1Inf GeneratingFunctions
+
+open VertexModule (IsHom)
+attribute [local instance 100] LieRing.ofAssociativeRing
+variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M M' : Type*} [AddCommGroup M] [Module R M]
+  [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M']
+  {f : M →ₗ[R] M'}
+
+section Dimensions
+
+variable {K : Type*} [Field K] {M M' : Type*} [AddCommGroup M] [Module K M] [AddCommGroup M'] [Module K M']
+  {f : M →ₗ[K] M'}
 
 /-- Let `f : M → M'` be a linear map that commutes with operators `e_j`. If the span of the vectors
 `e_{j₁} ⋯ e_{jₙ} v` is finite dimensional, and its dimension is not larger than the one of the span of the vectors

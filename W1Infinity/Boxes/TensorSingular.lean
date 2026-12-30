@@ -3,13 +3,12 @@ module
 public import W1Infinity.Boxes.BoxExtension
 public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.TensorProjection
-public import W1Infinity.Yangian.Divisors
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.LegType
 import W1Infinity.Boxes.SkewSystems
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Highest weight vectors in tensor products of modules of plane partitions
@@ -41,7 +40,7 @@ statement on `L₀` follows from `ψ₂ = 2L₀`, because every box changes the 
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf Polynomial
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Polynomial
 open VertexModule (IsIrreducible IsHom)
 open Yangian (polyOp boxPsi)
 open scoped TensorProduct
@@ -98,7 +97,7 @@ module of level `ψ + χ` with the function `ψ_v(u) ∏_{h ∈ Λ} φ(u - h) ψ
 theorem modeL_zero_of_highestPsi_eq_mulSeq (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v)
     (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hvw : v ⊗ₜ[K] w ≠ 0) {c : K}
     (hc : modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 (v ⊗ₜ w) = c • v ⊗ₜ w) (hΩ : IsHighestWeight ε₁ ε₂ (ψ + χ) U ωΩ Ω)
-    {Λ : Multiset K} (h : highestPsi ε₁ ε₂ (ψ + χ) ωΩ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    {Λ : Multiset K} (h : highestPsi ε₁ ε₂ (ψ + χ) ωΩ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
       (boxPsi ε₁ ε₂ (highestPsi ε₁ ε₂ ψ ω) Λ) (shiftedPsi ε₁ ε₂ ψ χ ω')) :
     modeL ε₁ ε₂ (ψ + χ) U 0 Ω = (c + Multiset.card Λ) • Ω := by
   have _ : CharZero K := algebraRat.charZero K
@@ -113,7 +112,7 @@ theorem modeL_zero_of_highestPsi_eq_mulSeq (hσ : sigma₃ ε₁ ε₂ ≠ 0) (h
   change (2 : K) • modeL ε₁ ε₂ (ψ + χ) U 0 Ω = (2 : K) • (c + Multiset.card Λ) • Ω
   rw [h2, h, smul_smul]
   congr 1
-  simp only [Yangian.mulSeq, Finset.sum_range_succ, Finset.sum_range_zero, e0, e1, e2] at h3 ⊢
+  simp only [GeneratingFunctions.mulSeq, Finset.sum_range_succ, Finset.sum_range_zero, e0, e1, e2] at h3 ⊢
   linear_combination -h3
 
 end Weight
@@ -142,7 +141,7 @@ functional `φ` on `N` vanish on all vectors `e_j z`. Suppose that the function 
 If `Ω` is a highest weight vector of `M ⊗ N`, then the operators `∑ₙ (Aq)ₙ f_n` annihilate `(1 ⊗ φ)Ω`, for all
 polynomials `q`. -/
 theorem polyOp_yangianF_applyRight (hσ : sigma₃ ε₁ ε₂ ≠ 0) {Z' Q' : Multiset K}
-    (hd : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (q : K[X]) :
+    (hd : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (q : K[X]) :
     polyOp (yangianF ε₁ ε₂ ψ M) (((Z'.map (· + -(sigma₃ ε₁ ε₂ * ψ))).map fun z => X - C z).prod * q)
       (applyRight φ Ω) = 0 := by
   have hd' := hd.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ))
@@ -174,9 +173,10 @@ private theorem exists_state_of_highest_tensor_of_isStates {hS : S₀.HasDivisor
       (yangianPsi ε₁ ε₂ ψ M) x a c) (hspan : ⊤ ≤ Submodule.span K (x '' (skewModel hε hS ψ hA hrem).mem))
     (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hM : VertexModule.generated K (W1Inf K ε₁ ε₂ ψ) v = ⊤)
     (hNirr : IsIrreducible K (W1Inf K ε₁ ε₂ χ) N) (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hw0 : w ≠ 0)
-    (hdN : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
+    (hdN : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
     (hΩ : IsHighestWeight ε₁ ε₂ (ψ + χ) (M ⊗[K] N) ωΩ Ω) :
-    ∃ T : SkewPartition S₀, (∀ b ∈ T.added, A b) ∧ highestPsi ε₁ ε₂ (ψ + χ) ωΩ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    ∃ T : SkewPartition S₀, (∀ b ∈ T.added, A b) ∧ highestPsi ε₁ ε₂ (ψ + χ) ωΩ =
+        GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
         (boxPsi ε₁ ε₂ (divisorSeq ε₁ ε₂ ψ Z P) (T.weights ε₁ ε₂)) (shiftedPsi ε₁ ε₂ ψ χ ω') ∧
       ∀ b ∈ T.added, T.toBoxSet.IsRemovable b → sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0 →
         boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ ∈ Z' := by
@@ -214,9 +214,9 @@ theorem exists_state_of_highest_tensor (hS : S₀.HasDivisor ε₁ ε₂ Z P)
     (hMirr : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hω : highestPsi ε₁ ε₂ ψ ω = divisorSeq ε₁ ε₂ ψ Z P)
     (hNirr : IsIrreducible K (W1Inf K ε₁ ε₂ χ) N) (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hw0 : w ≠ 0)
-    (hdN : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
+    (hdN : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
     (hΩ : IsHighestWeight ε₁ ε₂ (ψ + χ) (M ⊗[K] N) ωΩ Ω) :
-    ∃ T : SkewStates S₀ ε₁ ε₂ ψ, highestPsi ε₁ ε₂ (ψ + χ) ωΩ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    ∃ T : SkewStates S₀ ε₁ ε₂ ψ, highestPsi ε₁ ε₂ (ψ + χ) ωΩ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
         (boxPsi ε₁ ε₂ (highestPsi ε₁ ε₂ ψ ω) (T.1.weights ε₁ ε₂)) (shiftedPsi ε₁ ε₂ ψ χ ω') ∧
       ∀ b ∈ T.1.added, T.1.toBoxSet.IsRemovable b → boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ ∈ Z' := by
   have _ : CharZero K := algebraRat.charZero K
@@ -253,9 +253,9 @@ theorem exists_state_of_highest_tensor_of_basis {Λ : Fin 3 → YoungDiagram} {N
     (y : Module.Basis (AvoidStates (legs Λ) N₀) K M) (hy : ∀ T n, yangianPsi ε₁ ε₂ ψ M n (y T) =
       boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ Λ) (T.1.weights ε₁ ε₂) n • y T)
     (hNirr : IsIrreducible K (W1Inf K ε₁ ε₂ χ) N) (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hw0 : w ≠ 0)
-    (hdN : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
+    (hdN : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') Z' Q') (hΩ0 : Ω ≠ 0)
     (hΩ : IsHighestWeight ε₁ ε₂ (ψ + χ) (M ⊗[K] N) ωΩ Ω) :
-    ∃ T : AvoidStates (legs Λ) N₀, highestPsi ε₁ ε₂ (ψ + χ) ωΩ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    ∃ T : AvoidStates (legs Λ) N₀, highestPsi ε₁ ε₂ (ψ + χ) ωΩ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
         (boxPsi ε₁ ε₂ (highestPsi ε₁ ε₂ ψ ω) (T.1.weights ε₁ ε₂)) (shiftedPsi ε₁ ε₂ ψ χ ω') ∧
       ∀ b ∈ T.1.added, T.1.toBoxSet.IsRemovable b → sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0 →
         boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ ∈ Z' := by

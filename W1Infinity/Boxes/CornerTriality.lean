@@ -4,6 +4,7 @@ public import W1Infinity.Boxes.CornerQuotients
 public import W1Infinity.Truncation
 
 import Mathlib.Tactic.FieldSimp
+import W1Infinity.StressWeights
 
 /-!
 # Triality of the corner algebras
@@ -32,7 +33,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### The central charge -/
 
@@ -90,7 +91,7 @@ include hε in
 /-- `Y_{0,0,N}` is the algebra `W_N` together with its `U(1)` current, which is realized in `N` free bosons by the Miura
 transformation. -/
 theorem exists_corner_equiv_wN (N : ℕ) :
-    ∃ φ : VertexAlgHom K (YAlgebra ε₁ ε₂ ε₃ h 0 0 N) (MultiHeisenbergVOA K N (level₃ ε₁ ε₂)),
+    ∃ φ : VertexAlgHom K (YAlgebra ε₁ ε₂ ε₃ h 0 0 N) (FreeBosons K N (level₃ ε₁ ε₂)),
       Function.Injective φ ∧ LinearMap.range φ.toLinearMap = (wN ε₁ ε₂ N).carrier ∧
       ∀ s, φ (toY ε₁ ε₂ ε₃ h 0 0 N (gen (ε₁ : K) ε₂ _ s)) = toFock ε₁ ε₂ N (gen (ε₁ : K) ε₂ _ s) := by
   obtain ⟨χ, hχ, hgen, _, hker⟩ := exists_hom_corner h hε (N₁ := 0) (N₂ := 0) (N₃ := N) (ψ := N * level₃ ε₁ ε₂) (by
@@ -153,8 +154,8 @@ theorem comap_boxIdeal_of_stress {ε₁ ε₂ ψ ε₁' ε₂' ψ' : K} (hε : L
   -- `e` preserves the conformal weight
   have he' : e.symm (stress ε₁ ε₂ ψ) = stress ε₁' ε₂' ψ' := by rw [← he, VertexAlgEquiv.symm_apply_apply]
   have hwt : ∀ n : ℕ, (wt K ε₁ ε₂ ψ n).comap e.hom.toLinearMap = wt K ε₁' ε₂' ψ' n := fun n => by
-    refine le_antisymm (fun x hx => ?_) fun x hx => hom_mem_wt_of_stress (φ := e.hom) he hx
-    have h := hom_mem_wt_of_stress (φ := e.symm.hom) he' (Submodule.mem_comap.mp hx)
+    refine le_antisymm (fun x hx => ?_) fun x hx => map_mem_wt_of_stress (φ := e.hom) he hx
+    have h := map_mem_wt_of_stress (φ := e.symm.hom) he' (Submodule.mem_comap.mp hx)
     exact e.symm_apply_apply x ▸ h
   have key : ∀ n : ℕ, (boxIdeal hε ψ b).comap e.hom.toLinearMap ⊓ wt K ε₁' ε₂' ψ' n = ⊥ ↔
       boxIdeal hε ψ b ⊓ wt K ε₁ ε₂ ψ n = ⊥ := fun n => by

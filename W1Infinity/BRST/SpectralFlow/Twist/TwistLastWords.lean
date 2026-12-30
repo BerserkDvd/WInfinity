@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistCrossWords
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
+
+import W1Infinity.BRST.SpectralFlow.Twist.TwistCrossWords
 
 /-!
 # Normal words and the projection to the last column
@@ -66,7 +67,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -483,7 +484,7 @@ theorem splitNeg_gen_lastLetterInl (y : Neg I₀ (0 : Fin 1) × ℤ) :
   have e : Voa.gen ((negOPE p q.castSucc Ψ).extend (negRep q.castSucc Ψ ρ)) (.inl (lastLetterInl p p₀ q y).1) =
       negIncl q.castSucc Ψ ρ (neg p q.castSucc Ψ ((ColumnSplit.last p p₀ q).rows (.inl y.1.1.1))
         ((ColumnSplit.last p p₀ q).rows (.inl y.1.1.2))) := (negIncl_neg q.castSucc Ψ ρ _).symm
-  rw [e, ColumnSplit.splitNeg_neg_inl, CosetInvariants.tensorInlHom_apply, negIncl_neg (0 : Fin 1) Ψ ρ₁ y.1.2]
+  rw [e, ColumnSplit.splitNeg_neg_inl, VertexAlgebraTools.tensorInlHom_apply, negIncl_neg (0 : Fin 1) Ψ ρ₁ y.1.2]
 
 /-- The projection of a current of the other columns. -/
 theorem splitNeg_gen_lastLetterInr (y : Neg I q × ℤ) :
@@ -493,7 +494,7 @@ theorem splitNeg_gen_lastLetterInr (y : Neg I q × ℤ) :
   have e : Voa.gen ((negOPE p q.castSucc Ψ).extend (negRep q.castSucc Ψ ρ)) (.inl (lastLetterInr p p₀ q y).1) =
       negIncl q.castSucc Ψ ρ (neg p q.castSucc Ψ ((ColumnSplit.last p p₀ q).rows (.inr y.1.1.1))
         ((ColumnSplit.last p p₀ q).rows (.inr y.1.1.2))) := (negIncl_neg q.castSucc Ψ ρ _).symm
-  rw [e, ColumnSplit.splitNeg_neg_inr, CosetInvariants.tensorInrHom_apply, negIncl_neg q Ψ ρ₂ y.1.2]
+  rw [e, ColumnSplit.splitNeg_neg_inr, VertexAlgebraTools.tensorInrHom_apply, negIncl_neg q Ψ ρ₂ y.1.2]
 
 /-- **The operator of a word on the tensor product**: the product of the modes of the images of its letters. -/
 def splitWordOp (b : List (Neg I q.castSucc × ℤ)) : Module.End K (NegExt (0 : Fin 1) Ψ ρ₁ ⊗[K] NegExt q Ψ ρ₂) :=
@@ -531,7 +532,7 @@ theorem exists_splitWordOp_letterVec (j₁ : J₁) (j₂ : J₂) : ∀ b : List 
     rw [hstep, e, map_smul]
     rcases mem_range_lastLetter (p := p) (p₀ := p₀) q y (hb y List.mem_cons_self) with ⟨y₁, rfl⟩ | ⟨y₂, rfl⟩
     · refine ⟨ε, hε, ?_⟩
-      rw [splitNeg_gen_lastLetterInl, CosetInvariants.tensor_prod_vac_right_tmul, Voa.prod_gen, List.filterMap_cons,
+      rw [splitNeg_gen_lastLetterInl, VertexAlgebraTools.tensor_prod_vac_right_tmul, Voa.prod_gen, List.filterMap_cons,
         List.filterMap_cons, lastProjInl_inl, lastProjInr_inl, negWordOp_cons]
       rfl
     · have hA := Voa.word_homog ((negOPE p₀ (0 : Fin 1) Ψ).extend (negRep (0 : Fin 1) Ψ ρ₁))
@@ -540,7 +541,7 @@ theorem exists_splitWordOp_letterVec (j₁ : J₁) (j₂ : J₂) : ∀ b : List 
       refine ⟨ε * Parity.koszulSign K ((negOPE p q Ψ).par y₂.1) (Voa.wordPar ((negOPE p₀ (0 : Fin 1) Ψ).extend
         (negRep (0 : Fin 1) Ψ ρ₁)) (weylList (b.filterMap (lastProjInl p p₀ q)) j₁)),
         mul_ne_zero hε (koszulSign_ne_zero _ _), ?_⟩
-      rw [splitNeg_gen_lastLetterInr, CosetInvariants.tensor_prod_vac_left_homog_tmul _
+      rw [splitNeg_gen_lastLetterInr, VertexAlgebraTools.tensor_prod_vac_left_homog_tmul _
         (Voa.gen_homog ((negOPE p q Ψ).extend (negRep q Ψ ρ₂)) (.inl y₂.1)) hA, Voa.prod_gen, smul_smul,
         List.filterMap_cons, List.filterMap_cons, lastProjInl_inr, lastProjInr_inr, negWordOp_cons]
       rfl
@@ -562,17 +563,17 @@ theorem splitNeg_diagOp (v : NegExt q.castSucc Ψ ρ) :
       X ⊗ₜ (vac (𝕜 := K) : NegExt q Ψ ρ₂) + (vac (𝕜 := K) : NegExt (0 : Fin 1) Ψ ρ₁) ⊗ₜ Y := by
     rw [map_sum, map_sum, ← (ColumnSplit.last p p₀ q).rows.sum_comp, Fintype.sum_sum_type]
     simp only [map_smul, ColumnSplit.splitNeg_neg_inl, ColumnSplit.splitNeg_neg_inr,
-      CosetInvariants.tensorInlHom_apply, CosetInvariants.tensorInrHom_apply, X, Y, map_sum,
+      VertexAlgebraTools.tensorInlHom_apply, VertexAlgebraTools.tensorInrHom_apply, X, Y, map_sum,
       TensorProduct.sum_tmul, TensorProduct.tmul_sum, TensorProduct.smul_tmul', TensorProduct.tmul_smul]
   have hX : prod (𝕜 := K) 0 (X ⊗ₜ (vac (𝕜 := K) : NegExt q Ψ ρ₂)) =
       TensorProduct.map (prod (𝕜 := K) 0 X) LinearMap.id :=
     TensorProduct.ext' fun c d => by
-      rw [CosetInvariants.tensor_prod_vac_right_tmul, TensorProduct.map_tmul, LinearMap.id_apply]
+      rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, TensorProduct.map_tmul, LinearMap.id_apply]
   have hY : prod (𝕜 := K) 0 ((vac (𝕜 := K) : NegExt (0 : Fin 1) Ψ ρ₁) ⊗ₜ Y) =
       TensorProduct.map LinearMap.id (prod (𝕜 := K) 0 Y) :=
     TensorProduct.ext' fun c d => by
-      rw [CosetInvariants.tensor_prod_vac_left_even_tmul _ (proj_even_diag (negIncl _ _ ρ₂) _), TensorProduct.map_tmul,
-        LinearMap.id_apply]
+      rw [VertexAlgebraTools.tensor_prod_vac_left_even_tmul _ (proj_even_diag (negIncl _ _ ρ₂) _),
+        TensorProduct.map_tmul, LinearMap.id_apply]
   rw [diagOp, VertexAlgHom.map_prod, ha, map_add, LinearMap.add_apply, hX, hY]
   rfl
 
@@ -629,15 +630,15 @@ theorem pr_op_eq_zero {x : Row (n + 1) I × Row (n + 1) I} (hx : deg q.castSucc 
 
 /-- The operators `1 ⊗ e` of the data `1 ⊗ D` act on the second factor of a pure tensor. -/
 theorem towerE_map_inr_tmul {V W : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-    [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] (Ds : List (Twisting.TwistDatum K W))
-    (X : Twisting.BundledSignedModule K V) (Y : Twisting.BundledSignedModule K W)
-    (j : Fin (Ds.map (Twisting.TwistDatum.inr V)).length) (x : X.carrier) (y : Y.carrier) :
-    Twisting.towerE (Ds.map (Twisting.TwistDatum.inr V)) (X.tensor Y) j (x ⊗ₜ y) =
-      x ⊗ₜ Twisting.towerE Ds Y (j.cast (List.length_map _)) y := by
-  have h : (Ds.map (Twisting.TwistDatum.inr V)).get j =
-      Twisting.TwistDatum.inr V (Ds.get (j.cast (List.length_map _))) := by simp
-  rw [Twisting.towerE, Twisting.towerE, h]
-  exact Twisting.tensor_act_vac_tmul X.sign Y.mod _ x y
+    [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] (Ds : List (ModeLocalization.TwistDatum K W))
+    (X : ModeLocalization.BundledSignedModule K V) (Y : ModeLocalization.BundledSignedModule K W)
+    (j : Fin (Ds.map (ModeLocalization.TwistDatum.inr V)).length) (x : X.carrier) (y : Y.carrier) :
+    ModeLocalization.towerE (Ds.map (ModeLocalization.TwistDatum.inr V)) (X.tensor Y) j (x ⊗ₜ y) =
+      x ⊗ₜ ModeLocalization.towerE Ds Y (j.cast (List.length_map _)) y := by
+  have h : (Ds.map (ModeLocalization.TwistDatum.inr V)).get j =
+      ModeLocalization.TwistDatum.inr V (Ds.get (j.cast (List.length_map _))) := by simp
+  rw [ModeLocalization.towerE, ModeLocalization.towerE, h]
+  exact ModeLocalization.tensor_act_vac_tmul X.sign Y.mod _ x y
 
 /-- **The projection `π(x)` in `A₁ ⊗ R₊A'` on the representatives**, for `ρ`, `ρ₁`, `ρ₂` with finite bases: if the
 projection of the class of a closed vector `x` lies in the sum of the images of the operators `1 ⊗ e_j` of the twist,
@@ -645,8 +646,8 @@ then every linear functional on `V₁ ⊗ V₂` that vanishes on the vectors `a 
 isomorphisms `v ↦ [v]` of the closed vectors and the reductions map `e_j v` to `e_j [v]` (`towerE_closedFlowClass`). -/
 theorem splitNeg_functional_eq_zero (hg : IsFlowShape q.castSucc g) {x : NegExt q.castSucc Ψ ρ}
     (hx : x ∈ closedFlow q.castSucc g Ψ ρ)
-    (hπ : lastBase Ψ h hg (closedFlowClass q.castSucc g Ψ ρ ⟨x, hx⟩) ∈ ⨆ j, LinearMap.range (Twisting.towerE
-      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    (hπ : lastBase Ψ h hg (closedFlowClass q.castSucc g Ψ ρ ⟨x, hx⟩) ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE
+      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
         ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j))
     (ψ : (NegExt (0 : Fin 1) Ψ ρ₁ ⊗[K] NegExt q Ψ ρ₂) →ₗ[K] K)
     (hψ : ∀ (j : Fin (twistData p q Ψ hq (g ∘ Fin.castSucc)).length) (a : NegExt (0 : Fin 1) Ψ ρ₁)
@@ -672,14 +673,14 @@ theorem splitNeg_functional_eq_zero (hg : IsFlowShape q.castSucc g) {x : NegExt 
     simp only [Φ, LinearMap.comp_apply]
     rw [e, mapIncl_lastSplit]
   -- `Φ` vanishes on the images of the operators `1 ⊗ e_j`
-  have h2 : ∀ j, ∀ a b, Φ (Twisting.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
-      (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+  have h2 : ∀ j, ∀ a b, Φ (ModeLocalization.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+      (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
         ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j
           (a ⊗ₜ b)) = 0 := by
     intro j a b
     rw [towerE_map_inr_tmul]
     obtain ⟨y, rfl⟩ := e₂.surjective b
-    have e3 : Twisting.towerE (twistData p q Ψ hq (g ∘ Fin.castSucc)) (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)
+    have e3 : ModeLocalization.towerE (twistData p q Ψ hq (g ∘ Fin.castSucc)) (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)
         (j.cast (List.length_map _)) (e₂ y) = e₂ ⟨Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ₂))
           (.inl (twistLetter hq Ψ (j.cast (List.length_map _))).1) (twistLetter hq Ψ (j.cast (List.length_map _))).2
             y.1, op_mem_closedFlow hq Ψ ρ₂ (twistLetter_mem hq Ψ _) y.2⟩ :=
@@ -699,13 +700,13 @@ theorem splitNeg_functional_eq_zero (hg : IsFlowShape q.castSucc g) {x : NegExt 
     erw [e4]
     rw [TensorProduct.mapIncl, TensorProduct.map_tmul, Submodule.subtype_apply, Submodule.subtype_apply]
     exact hψ _ _ _
-  have h3 : (⨆ j, LinearMap.range (Twisting.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
-      (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+  have h3 : (⨆ j, LinearMap.range (ModeLocalization.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+      (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
         ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j)) ≤
       LinearMap.ker Φ :=
     iSup_le fun j => by
-      have h4 : Φ ∘ₗ Twisting.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
-          (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+      have h4 : Φ ∘ₗ ModeLocalization.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+          (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
             ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j = 0 :=
         TensorProduct.ext' fun a b => h2 j a b
       rintro _ ⟨t, rfl⟩

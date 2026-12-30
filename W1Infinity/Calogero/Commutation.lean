@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.DifferentialOperators.PairDerivatives
 public import W1Infinity.Calogero.WardIdentity
 
 import Mathlib.Tactic.LinearCombination
@@ -32,8 +33,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA VertexSuperAlgebra W1Infinity.Configuration Ser
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero VertexSuperAlgebra Ser
 open PsiDS
 open Finset (range)
 
@@ -41,174 +41,7 @@ universe u v
 
 variable {R : Type u} [CommRing R] {n : ℕ}
 
-/-! ### Derivatives of the potential -/
-
-/-- `∂ⱼᴮ (xᵢ - xⱼ)⁻² = (B+1)! (xᵢ - xⱼ)^(-B-2)`. -/
-theorem iter_pderiv_right {i j : Fin n} (h : i ≠ j) (B : ℕ) : (ConfigRing.pderiv (𝕜 := R) j).iter B
-    (ConfigRing.invDiff0 i j ^ 2) = ((B + 1).factorial : ConfigRing n R) * ConfigRing.invDiff0 i j ^ (B + 2) := by
-  have hpow (m : ℕ) : ConfigRing.pderiv (𝕜 := R) j (ConfigRing.invDiff0 i j ^ m) =
-      (m : ConfigRing n R) * ConfigRing.invDiff0 i j ^ (m + 1) := by
-    induction m with
-    | zero => rw [pow_zero, AlgDeriv.map_one, Nat.cast_zero, zero_mul]
-    | succ m ih =>
-      rw [pow_succ, AlgDeriv.leibniz, ih, ConfigRing.pderiv_invDiff0, ite_eq_right h.symm, ite_eq_left rfl]
-      push_cast
-      ring
-  induction B with
-  | zero => rw [AlgDeriv.iter_zero]; simp
-  | succ B ih =>
-    rw [AlgDeriv.iter_succ, ih, AlgDeriv.map_mul_of_left_eq_zero _ (AlgDeriv.map_natCast _ _), hpow,
-      Nat.factorial_succ (B + 1)]
-    push_cast
-    ring
-
-/-- `∂ᵢᴬ ∂ⱼᴮ (xᵢ - xⱼ)⁻² = (-1)ᴬ (A+B+1)! (xᵢ - xⱼ)^(-A-B-2)`. -/
-theorem iterMulti_pair {i j : Fin n} (h : i ≠ j) (A B : ℕ) :
-    (CommDerivFamily.configRing n R).iterMulti (Pi.single i A + Pi.single j B) (ConfigRing.invDiff0 i j ^ 2) =
-      ((-1) ^ A * ((A + B + 1).factorial : ConfigRing n R)) * ConfigRing.invDiff0 i j ^ (A + B + 2) := by
-  have hpow (m : ℕ) : ConfigRing.pderiv (𝕜 := R) i (ConfigRing.invDiff0 i j ^ m) =
-      -((m : ConfigRing n R) * ConfigRing.invDiff0 i j ^ (m + 1)) := by
-    induction m with
-    | zero => rw [pow_zero, AlgDeriv.map_one, Nat.cast_zero, zero_mul, neg_zero]
-    | succ m ih =>
-      rw [pow_succ, AlgDeriv.leibniz, ih, ConfigRing.pderiv_invDiff0, ite_eq_left rfl]
-      push_cast
-      ring
-  rw [CommDerivFamily.iterMulti_add, CommDerivFamily.iterMulti_single, CommDerivFamily.iterMulti_single]
-  change (ConfigRing.pderiv i).iter A ((ConfigRing.pderiv j).iter B _) = _
-  rw [iter_pderiv_right h]
-  induction A with
-  | zero => rw [AlgDeriv.iter_zero]; simp
-  | succ A ih =>
-    have hc : ConfigRing.pderiv (𝕜 := R) i ((-1) ^ A * ((A + B + 1).factorial : ConfigRing n R)) = 0 := by
-      have h1 : ((-1) ^ A * ((A + B + 1).factorial : ConfigRing n R)) =
-          (((-1) ^ A * ((A + B + 1).factorial : ℤ) : ℤ) : ConfigRing n R) := by push_cast; rfl
-      rw [h1, AlgDeriv.map_intCast]
-    rw [AlgDeriv.iter_succ, ih, AlgDeriv.map_mul_of_left_eq_zero _ hc, hpow, show A + 1 + B + 1 = A + B + 1 + 1 by ring,
-      Nat.factorial_succ (A + B + 1)]
-    push_cast
-    ring
-
-/-- A derivative at a third point annihilates `(xᵢ - xⱼ)⁻²`. -/
-theorem iterMulti_eq_zero {i j k : Fin n} (hi : k ≠ i) (hj : k ≠ j) {r : Fin n → ℕ} (hr : r k ≠ 0) :
-    (CommDerivFamily.configRing n R).iterMulti r (ConfigRing.invDiff0 i j ^ 2) = 0 := by
-  have h1 : r = (r - Pi.single k 1) + Pi.single k 1 := funext fun l => by
-    by_cases hl : l = k
-    · subst hl; simp; omega
-    · simp [Pi.single_eq_of_ne hl]
-  rw [h1, CommDerivFamily.iterMulti_add, CommDerivFamily.iterMulti_single_one]
-  change (CommDerivFamily.configRing n R).iterMulti _ (ConfigRing.pderiv k _) = 0
-  rw [ConfigRing.pderiv_invDiff0_sq, ite_eq_right hi, ite_eq_right hj, map_zero]
-
-/-! ### Sums over pairs -/
-
 variable [Algebra ℚ R]
-
-omit [Algebra ℚ R] in
-/-- The multi-index `s - A 1ᵢ - B 1ⱼ` in terms of its entries. -/
-theorem sub_pair {i j : Fin n} (h : i ≠ j) (s : Fin n → ℕ) (A B : ℕ) : s - (Pi.single i A + Pi.single j B) =
-    Function.update (Function.update s i (s i - A)) j (s j - B) := funext fun k => by
-  rw [Pi.sub_apply, Pi.add_apply]
-  by_cases hj : k = j
-  · subst hj; rw [Function.update_self, Pi.single_eq_same, Pi.single_eq_of_ne h.symm, zero_add]
-  · rw [Function.update_of_ne hj, Pi.single_eq_of_ne hj, add_zero]
-    by_cases hi : k = i
-    · subst hi; rw [Function.update_self, Pi.single_eq_same]
-    · rw [Function.update_of_ne hi, Pi.single_eq_of_ne hi, Nat.sub_zero]
-
-/-- The product of binomial coefficients for a multi-index with the entries `A` at `i` and `B` at `j`. -/
-theorem multiGenChooseVec_pair {i j : Fin n} (h : i ≠ j) (x : Fin n → R) (A B : ℕ) :
-    multiGenChooseVec (fun k => x k + ((Pi.single i A + Pi.single j B : Fin n → ℕ) k : R))
-      (Pi.single i A + Pi.single j B) = genChoose (x i + A) A * genChoose (x j + B) B := by
-  have hi : (Pi.single i A + Pi.single j B : Fin n → ℕ) i = A := by simp [Pi.single_eq_of_ne h]
-  have hj : (Pi.single i A + Pi.single j B : Fin n → ℕ) j = B := by simp [Pi.single_eq_of_ne h.symm]
-  unfold multiGenChooseVec
-  rw [Finset.prod_eq_mul i j h]
-  · simp only [hi, hj]
-  · rintro k - ⟨h1, h2⟩
-    have hk : (Pi.single i A + Pi.single j B : Fin n → ℕ) k = 0 := by
-      simp [Pi.single_eq_of_ne h1, Pi.single_eq_of_ne h2]
-    rw [hk, genChoose_zero_right]
-  · exact fun h => absurd (Finset.mem_univ i) h
-  · exact fun h => absurd (Finset.mem_univ j) h
-
-/-- A sum over the derivatives of `(xᵢ - xⱼ)⁻²` is a sum over the derivatives in `xᵢ` and `xⱼ`. -/
-theorem sum_iterMulti_pair {i j : Fin n} (h : i ≠ j) (x : Fin n → R) (G : (Fin n → ℕ) → ConfigRing n R)
-    (s : Fin n → ℕ) : ∑ r ∈ (multiIdxLeCoord s).erase 0, multiGenChooseVec (fun k => x k + r k) r •
-        (G (s - r) * (CommDerivFamily.configRing n R).iterMulti r (ConfigRing.invDiff0 i j ^ 2)) =
-      ∑ A ∈ range (s i + 1), ∑ B ∈ range (s j + 1), if A = 0 ∧ B = 0 then 0 else
-        ((genChoose (x i + A) A * genChoose (x j + B) B) * ((-1) ^ A * (A + B + 1).factorial)) •
-          (ConfigRing.invDiff0 i j ^ (A + B + 2) *
-            G (Function.update (Function.update s i (s i - A)) j (s j - B))) := by
-  let g (r : Fin n → ℕ) : ConfigRing n R := if r = 0 then 0 else multiGenChooseVec (fun k => x k + r k) r •
-    (G (s - r) * (CommDerivFamily.configRing n R).iterMulti r (ConfigRing.invDiff0 i j ^ 2))
-  let e (p : ℕ × ℕ) : Fin n → ℕ := Pi.single i p.1 + Pi.single j p.2
-  have hei (p : ℕ × ℕ) : e p i = p.1 := by simp [e, Pi.single_eq_of_ne h]
-  have hej (p : ℕ × ℕ) : e p j = p.2 := by simp [e, Pi.single_eq_of_ne h.symm]
-  have h1 : ∑ r ∈ (multiIdxLeCoord s).erase 0, multiGenChooseVec (fun k => x k + r k) r •
-        (G (s - r) * (CommDerivFamily.configRing n R).iterMulti r (ConfigRing.invDiff0 i j ^ 2)) =
-      ∑ r ∈ multiIdxLeCoord s, g r := by
-    rw [← Finset.add_sum_erase _ g (mem_multiIdxLeCoord.mpr fun i => Nat.zero_le _ : 0 ∈ multiIdxLeCoord s)]
-    simp only [g, ite_true, zero_add]
-    exact Finset.sum_congr rfl fun r hr => (ite_eq_right (Finset.ne_of_mem_erase hr)).symm
-  rw [h1, ← Finset.sum_product']
-  symm
-  refine Finset.sum_of_injOn e (fun p _ q _ hpq => ?_) (fun p hp => ?_) (fun r hr hr' => ?_) fun p hp => ?_
-  · exact Prod.ext (by rw [← hei p, ← hei q, hpq]) (by rw [← hej p, ← hej q, hpq])
-  · obtain ⟨hA, hB⟩ := Finset.mem_product.mp (Finset.mem_coe.mp hp)
-    rw [Finset.mem_range] at hA hB
-    refine Finset.mem_coe.mpr (mem_multiIdxLeCoord.mpr fun k => ?_)
-    by_cases hi : k = i
-    · rw [hi, hei]; omega
-    · by_cases hj : k = j
-      · rw [hj, hej]; omega
-      · simp [e, Pi.single_eq_of_ne hi, Pi.single_eq_of_ne hj]
-  · -- a derivative at a third point occurs
-    simp only [g]
-    split
-    · rfl
-    obtain ⟨k, hki, hkj, hk⟩ : ∃ k, k ≠ i ∧ k ≠ j ∧ r k ≠ 0 := by
-      by_contra! hall
-      refine hr' ⟨(r i, r j), ?_, funext fun k => ?_⟩
-      · have := mem_multiIdxLeCoord.mp hr
-        exact Finset.mem_coe.mpr (Finset.mem_product.mpr
-          ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (this i)), Finset.mem_range.mpr (Nat.lt_succ_of_le (this j))⟩)
-      · by_cases hi : k = i
-        · rw [hi, hei]
-        · by_cases hj : k = j
-          · rw [hj, hej]
-          · rw [hall k hi hj]; simp [e, Pi.single_eq_of_ne hi, Pi.single_eq_of_ne hj]
-    rw [iterMulti_eq_zero hki hkj hk, mul_zero, smul_zero]
-  · obtain ⟨A, B⟩ := p
-    simp only [g]
-    have h2 : (A = 0 ∧ B = 0) ↔ e (A, B) = 0 := by
-      refine ⟨fun h0 => by rw [h0.1, h0.2]; simp [e], fun h0 => ⟨?_, ?_⟩⟩
-      · exact (hei (A, B)).symm.trans (by rw [h0]; rfl)
-      · exact (hej (A, B)).symm.trans (by rw [h0]; rfl)
-    refine if_congr h2 rfl ?_
-    simp only [e]
-    rw [multiGenChooseVec_pair h, iterMulti_pair h, sub_pair h]
-    have h3 : ((-1) ^ A * ((A + B + 1).factorial : ConfigRing n R)) =
-        algebraMap R (ConfigRing n R) ((-1) ^ A * (A + B + 1).factorial) := by
-      rw [map_mul, map_pow, map_neg, map_one, map_natCast]
-    rw [h3, Algebra.smul_def, Algebra.smul_def, map_mul]
-    ring
-
-/-- An expression that is antisymmetric under the exchange of `(i, A)` and `(j, B)` has the sum zero. -/
-theorem sum_antisymm (s : Fin n → ℕ) (T : Fin n → Fin n → ℕ → ℕ → ConfigRing n R)
-    (h : ∀ i j A B, T i j A B = -T j i B A) :
-    ∑ i, ∑ j, ∑ A ∈ range (s i + 1), ∑ B ∈ range (s j + 1), T i j A B = 0 := by
-  have h1 : ∑ i, ∑ j, ∑ A ∈ range (s i + 1), ∑ B ∈ range (s j + 1), T i j A B =
-      -∑ i, ∑ j, ∑ A ∈ range (s i + 1), ∑ B ∈ range (s j + 1), T i j A B := by
-    conv_lhs => rw [Finset.sum_comm]
-    simp only [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun B _ => h _ _ _ _
-  have h2 : algebraMap ℚ (ConfigRing n R) (1 / 2) * 2 = 1 := by
-    rw [← map_ofNat (algebraMap ℚ (ConfigRing n R)) 2, ← map_mul]; norm_num
-  generalize ∑ i, ∑ j, ∑ A ∈ range (s i + 1), ∑ B ∈ range (s j + 1), T i j A B = S at h1
-  linear_combination (algebraMap ℚ (ConfigRing n R) (1 / 2)) * h1 - S * h2
 
 /-! ### The theorem -/
 
@@ -244,42 +77,6 @@ theorem ward_coeff {a₁ a₂ : Rˣ} {b₁ σ : R} (hσ : a₁ * b₁ = -σ) (g 
   generalize (if A = 0 then (2 : R) else 1) = v
   linear_combination (v * σ * ((a₁⁻¹ : Rˣ) : R) * (a₁ : R) ^ A * (a₂ : R) ^ B * g * g₂ * (-1) ^ A * f₁ * f₂ * f₃) * h2
 
-omit [Algebra ℚ R] in
-/-- The number `∏ aᵢ^(-sᵢ)`. -/
-def invPow (a : Fin n → Rˣ) (s : Fin n → ℕ) : R := ∏ i, (((a i)⁻¹ : Rˣ) : R) ^ s i
-
-omit [Algebra ℚ R] in
-/-- `∏ aᵢ^0 = 1`. -/
-theorem invPow_zero (a : Fin n → Rˣ) : invPow a 0 = 1 := by simp [invPow]
-
-omit [Algebra ℚ R] in
-/-- Raising one exponent by one divides the number `∏ aᵢ^(-sᵢ)` by `aᵢ`. -/
-theorem mul_invPow (a : Fin n → Rˣ) (s : Fin n → ℕ) (i : Fin n) :
-    (a i : R) * invPow a (s + Pi.single i 1) = invPow a s := by
-  unfold invPow
-  have h : ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ (s + Pi.single i 1 : Fin n → ℕ) k =
-      ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ s k := Finset.prod_congr rfl fun k hk => by
-    rw [Pi.add_apply, Pi.single_eq_of_ne (Finset.ne_of_mem_erase hk), add_zero]
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← Finset.mul_prod_erase Finset.univ (fun k => _ ^ s k)
-    (Finset.mem_univ i), h, Pi.add_apply, Pi.single_eq_same, pow_succ]
-  linear_combination ((((a i)⁻¹ : Rˣ) : R) ^ s i * ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ s k) *
-    (a i).mul_inv
-
-omit [Algebra ℚ R] in
-/-- Lowering one exponent by `A` multiplies the number `∏ aᵢ^(-sᵢ)` by `aᵢᴬ`. -/
-theorem invPow_update (a : Fin n → Rˣ) (s : Fin n → ℕ) (i : Fin n) {A : ℕ} (hA : A ≤ s i) :
-    invPow a (Function.update s i (s i - A)) = invPow a s * (a i : R) ^ A := by
-  unfold invPow
-  have h : ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ Function.update s i (s i - A) k =
-      ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ s k := Finset.prod_congr rfl fun k hk => by
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← Finset.mul_prod_erase Finset.univ (fun k => _ ^ s k)
-    (Finset.mem_univ i), h, Function.update_self]
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hA
-  have h1 : (((a i)⁻¹ : Rˣ) : R) ^ A * (a i : R) ^ A = 1 := by rw [← mul_pow, (a i).inv_mul, one_pow]
-  rw [hm, Nat.add_sub_cancel_left, pow_add]
-  linear_combination (-((((a i)⁻¹ : Rˣ) : R) ^ m * ∏ k ∈ Finset.univ.erase i, (((a k)⁻¹ : Rˣ) : R) ^ s k)) * h1
-
 /-- **Correlators of Miura operators commute with a Calogero Hamiltonian.** Take `n` Miura families for the same current
 `J` and the same field `X`, with the parameters `aᵢ` (invertible), `bᵢ`, `λᵢ`, such that all products `aᵢbᵢ` are equal
 to `-σ`. Let the functional `ω` vanish on the images of the creation modes of `J` and on the image of `X₍₀₎`, and let
@@ -310,17 +107,13 @@ theorem commutesWith_of_isMiura {a : Fin n → Rˣ} {b lam : Fin n → R} {t : F
   have h1 : ∑ i, (a i : R) • (2 * ConfigRing.pderiv i (invPow a (s + Pi.single i 1) • F (s + Pi.single i 1)) +
       ConfigRing.pderiv i (ConfigRing.pderiv i (invPow a s • F s))) = invPow a s • ∑ i, ∑ j, ∑ A ∈ range (s i + 1),
         ∑ B ∈ range (s j + 1), (-((if B = 0 then 0 else if A = 0 then 2 else 1) * q i j A B)) • W i j A B := by
-    have hs (i : Fin n) : s + Pi.single i 1 = Function.update s i (s i + 1) := funext fun k => by
-      by_cases hk : k = i
-      · subst hk; rw [Pi.add_apply, Pi.single_eq_same, Function.update_self]
-      · rw [Pi.add_apply, Pi.single_eq_of_ne hk, Function.update_of_ne hk, add_zero]
     have h2 : ∑ i, (a i : R) • (2 * ConfigRing.pderiv i (invPow a (s + Pi.single i 1) • F (s + Pi.single i 1)) +
         ConfigRing.pderiv i (ConfigRing.pderiv i (invPow a s • F s))) =
           invPow a s • ∑ i, (2 * ConfigRing.pderiv i (F (Function.update s i (s i + 1))) +
             (a i : R) • ConfigRing.pderiv i (ConfigRing.pderiv i (F s))) := by
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [map_smul, map_smul, map_smul, smul_add, smul_add, mul_smul_comm, smul_smul, mul_invPow, hs,
+      rw [map_smul, map_smul, map_smul, smul_add, smul_add, mul_smul_comm, smul_smul, mul_invPow, add_single_one,
         smul_comm (invPow a s)]
     rw [h2, ward_rational ht hJ hX hF s]
     refine congrArg _ (Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun A _ =>

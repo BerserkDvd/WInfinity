@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.Hook.HookCohomology
-public import W1Infinity.BRST.LineOperators.Spaces.GaugeCoefficientsMap
+public import VertexAlgebraTools.MultiplicitySpaces.WeylCoefficientsMap
 public import W1Infinity.BRST.LineOperators.Spaces.HookReductionSpaces
 public import W1Infinity.BRST.LineOperators.Weights.HookWeylWeight
 
@@ -48,7 +48,7 @@ Weyl modules, the first map identifies the closed vectors of the Weyl module wit
 with coefficients depends only on the module of the coefficients. So the line cohomology is the cohomology with
 coefficients in `closedWeyl q Ψ ρ`, for every level and every ghost number (`closedWeylCohomologyEquiv`). The affine
 algebra of `𝔭` with letters is graded by conformal weights with finite dimensional weight spaces, so for irrational `Ψ`
-the theorem on the BRST reduction with coefficients applies (`GaugeCoefficients`).
+the theorem on the BRST reduction with coefficients applies (`VertexAlgebraTools.MultiplicitySpaces.WeylCoefficients`).
 -/
 
 @[expose] public section
@@ -57,8 +57,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
 
@@ -98,7 +97,7 @@ section Closed
 /-- The inclusion of the coset in the algebra of the closed vectors of the affine algebra of `𝔭`. -/
 private def cosetIncl (p : I → Parity) (q : Fin n) (Ψ : K) :
     VertexAlgHom K (hookCoset p q Ψ).carrier (hookClosed p q Ψ).carrier :=
-  Cohomology.subalgebraHom (VertexAlgHom.id _) fun _ hv => hv.1
+  VertexAlgebraTools.subalgebraHom (VertexAlgHom.id _) fun _ hv => hv.1
 
 variable (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
 
@@ -157,7 +156,7 @@ Drinfeld–Sokolov reduction, and `m_j` is the basis of `μ`. -/
 theorem hookLineCohomologyEquiv_apply (Φ : hookLine q Ψ ρ μ.dual) :
     ∃ h, hookLineCohomologyEquiv q ρ hΨ hc Φ = (gaugeCoeffData (reductionExtCurrents q Ψ ρ) μ).matter.coeffClass
       (gaugeCoeffSpace Ψ (reductionWeyl q Ψ ρ) μ) Set.univ 0
-        ⟨lineVec Ψ μ (hookLineReduction q Ψ ρ μ.dual Φ).1, h⟩ := by
+        ⟨invariantCocycle Ψ μ (hookLineReduction q Ψ ρ μ.dual Φ).1, h⟩ := by
   obtain ⟨Φ, rfl⟩ := (closedExtLine q Ψ ρ μ.dual).surjective Φ
   obtain ⟨h, e⟩ := gaugeCoeffEquivOfMaps_apply (X₁ := closedExtCurrents q Ψ ρ) (valHom_closedExtCurrents q Ψ ρ)
     (fun _ => (mem_closedExtWeyl q Ψ ρ).mp) (fun _ _ h => Subtype.ext h) (exists_closedExt_val_eq q Ψ ρ)

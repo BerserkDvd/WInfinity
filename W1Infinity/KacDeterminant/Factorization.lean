@@ -2,8 +2,8 @@ module
 
 public import W1Infinity.KacDeterminant.GenericRoots
 public import W1Infinity.KacDeterminant.Leading
-public import W1Infinity.StressWeights
-public import W1Infinity.Triality
+
+import W1Infinity.StressWeights
 
 /-!
 # The vacuum Kac determinant as a product of the factors of the boxes
@@ -36,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Isomorphisms and the Gram matrix -/
 

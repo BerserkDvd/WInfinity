@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistComplexRange
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistMiura
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistPlainWords
+public import VertexAlgebraTools.WeylModules.NormalWords
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistPlainCoeff
 
 import Mathlib.Tactic.Abel
@@ -52,7 +50,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 section Rep
 
@@ -303,7 +301,7 @@ theorem mem_twistLetterRange_of_order (hρ : ρ.IsIrreducible) {k₀ : ℤ} (hk�
     exact hv fun j hj => h ⟨j, hj⟩
   -- `Φ_a(y₀)` lies in `R₊M`
   have hΦ : ∀ a : Pos I q, plainCoeff q Ψ ρ a y₀ ∈ twistGlRange q Ψ ρ hq (g := g) := fun a => by
-    have h1 := rightContract_mem_twistGlRange q Ψ ρ hq a hQ
+    have h1 := evalSnd_mem_twistGlRange q Ψ ρ hq a hQ
     have h2 := plainCoeff_mem_twistGlRange q Ψ ρ hq a hy₁
     have h3 : y₀ = y - y₁ := by rw [hsplit]; abel
     rw [h3, map_sub]

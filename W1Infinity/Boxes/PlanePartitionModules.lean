@@ -8,10 +8,8 @@ public import W1Infinity.Boxes.TightBoxes
 
 import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.AddBox
-import W1Infinity.Boxes.BoxSubmodules
 import W1Infinity.Boxes.CyclicTensor
-import W1Infinity.Boxes.JointEigenbasis
-import W1Infinity.Boxes.PlanePartitionModel
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.QuotientAnnihilator
 import W1Infinity.Boxes.StructureTheorem
 import W1Infinity.Yangian.QuasiFinite
@@ -64,7 +62,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open Yangian (boxPsi)
 open VertexModule (IsHom IsIrreducible annihilator)
 

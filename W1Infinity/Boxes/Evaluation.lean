@@ -1,9 +1,6 @@
 module
 
-public import Mathlib.RingTheory.Derivation.Basic
 public import W1Infinity.Boxes.CornerKernel
-public import W1Infinity.Spin3Miura
-public import W1Infinity.Symbol
 public import W1Infinity.VertexAlgebra.SymbolIdentity
 
 import Mathlib.Tactic.LinearCombination
@@ -50,7 +47,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 /-! ### Symbol maps -/
@@ -100,7 +97,7 @@ theorem SymbolMap.tensorSymbol_prod {Φ : V →ₗ[R] A} {Φ' : W →ₗ[R] A} (
     (a c : V) (b d : W) (s : Finset ℤ) (hs : ∀ r ∉ s, r = 0 ∨ r ≤ -2 ∨ n - 1 - r = 0 ∨ n - 1 - r ≤ -2) :
     tensorSymbol Φ Φ' (prod (𝕜 := R) n (a ⊗ₜ[R] b) (c ⊗ₜ[R] d)) =
       ∑ r ∈ s, Φ (prod (𝕜 := R) r a c) * Φ' (prod (𝕜 := R) (n - 1 - r) b d) := by
-  obtain ⟨m, M, hm, hM⟩ := exists_bounds (R := R) n a c b d
+  obtain ⟨m, M, hm, hM⟩ := exists_prod_tmul_bounds (R := R) n a c b d
   rw [prod_tmul n a c b d hm hM, map_sum]
   refine Finset.sum_congr_of_eq_on_inter (fun r _ hr => ?_) (fun r _ hr => ?_) fun _ _ _ => rfl
   · rw [tensorSymbol_tmul]
@@ -152,6 +149,8 @@ theorem SymbolMap.tensor {Φ : V →ₗ[R] A} {Φ' : W →ₗ[R] A} (hΦ : Symbo
 end SymbolMap
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-! ### Symbol maps on which the field of spin three acts by a derivation -/
 
@@ -248,18 +247,18 @@ theorem IsSpin3Symbol.tensor {φ : VertexAlgHom R (W1Inf R ε₁ ε₂ ψ) A} {�
 /-! ### Bosons with constant values -/
 
 /-- The value of a boson field at constant currents `J_i = yᵢ`. -/
-def constantValue {N : ℕ} {κ : R} (y : Fin N → B) : MultiHeisenbergVOA R N κ →ₗ[R] B :=
+def constantValue {N : ℕ} {κ : R} (y : Fin N → B) : FreeBosons R N κ →ₗ[R] B :=
   (MvPolynomial.aeval y).toLinearMap ∘ₗ symbol
 
 omit [Algebra ℚ R] in
 /-- The value of a field is the value of its symbol. -/
-theorem constantValue_apply {N : ℕ} {κ : R} (y : Fin N → B) (v : MultiHeisenbergVOA R N κ) :
+theorem constantValue_apply {N : ℕ} {κ : R} (y : Fin N → B) (v : FreeBosons R N κ) :
     constantValue y v = MvPolynomial.aeval y (symbol v) := rfl
 
 omit [Algebra ℚ R] in
 /-- The value of the current `∑ᵢ J_i` is `∑ᵢ yᵢ`. -/
 theorem constantValue_sum_J {N : ℕ} {κ : R} (y : Fin N → B) :
-    constantValue (κ := κ) y (∑ i, MultiHeisenbergVOA.J i) = ∑ i, y i := by
+    constantValue (κ := κ) y (∑ i, FreeBosons.J i) = ∑ i, y i := by
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [constantValue_apply, symbol_J, MvPolynomial.aeval_X]
 
@@ -275,7 +274,7 @@ theorem symbolMap_constantValue {N : ℕ} {κ : R} (y : Fin N → B) : SymbolMap
     rw [constantValue_apply, (symbol_prod_aux v w).1 0 le_rfl, ite_eq_right (by norm_num), map_zero]
 
 /-- The symbol of `V₍₁₎v` for a boson field `v` is `-ε₁ε₂ ∑ᵢ xᵢ² ∂ᵢ` applied to the symbol of `v`. -/
-theorem symbol_spin3_prod (ε₁ ε₂ : Rˣ) {N : ℕ} (v : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) :
+theorem symbol_spin3_prod (ε₁ ε₂ : Rˣ) {N : ℕ} (v : FreeBosons R N (level₃ ε₁ ε₂)) :
     symbol (prod (𝕜 := R) 1 (toFock ε₁ ε₂ N (spin3 (ε₁ : R) ε₂ _)) v) =
       (-(ε₁ * ε₂ : R)) • sqDeriv R N (symbol v) := by
   unfold sqDeriv
@@ -284,7 +283,7 @@ theorem symbol_spin3_prod (ε₁ ε₂ : Rˣ) {N : ℕ} (v : MultiHeisenbergVOA 
   rw [Derivation.map_smul, pderiv_psum_three, smul_mul_assoc, smul_smul, mul_assoc, ← map_ofNat MvPolynomial.C 3,
     MvPolynomial.C_mul', smul_smul]
   congr 1
-  linear_combination (ε₁ * ε₂ : R) * mul_level₃ ε₁ ε₂ + (level₃ ε₁ ε₂ * (ε₁ * ε₂ : R) ^ 2) * three_mul_third (R := R)
+  linear_combination (ε₁ * ε₂ : R) * mul_level₃ ε₁ ε₂ + (level₃ ε₁ ε₂ * (ε₁ * ε₂ : R) ^ 2) * three_mul_ratThird (R := R)
 
 omit [Algebra ℚ R] in
 /-- If `D xᵢ = c xᵢ²` for a derivation `D`, then the evaluation of polynomials at `x` intertwines `c ∑ᵢ Xᵢ² ∂ᵢ` with
@@ -321,8 +320,8 @@ variable (ε₁ ε₂ ε₃ : Rˣ) (h : (ε₁ : R) + ε₂ + ε₃ = 0) {N₁ N
 
 /-- The evaluation of the free-field realization of `Y_{N₁N₂N₃}` at constant currents `-κᵢ y`. -/
 def cornerValue (y₁ : Fin N₁ → B) (y₂ : Fin N₂ → B) (y₃ : Fin N₃ → B) :
-    MultiHeisenbergVOA R N₁ (level₃ ε₂ ε₃) ⊗[R] (MultiHeisenbergVOA R N₂ (level₃ ε₃ ε₁) ⊗[R]
-      MultiHeisenbergVOA R N₃ (level₃ ε₁ ε₂)) →ₗ[R] B :=
+    FreeBosons R N₁ (level₃ ε₂ ε₃) ⊗[R] (FreeBosons R N₂ (level₃ ε₃ ε₁) ⊗[R]
+      FreeBosons R N₃ (level₃ ε₁ ε₂)) →ₗ[R] B :=
   tensorSymbol (constantValue fun i => (-level₃ ε₂ ε₃ : R) • y₁ i)
     (tensorSymbol (constantValue fun i => (-level₃ ε₃ ε₁ : R) • y₂ i)
       (constantValue fun i => (-level₃ ε₁ ε₂ : R) • y₃ i))

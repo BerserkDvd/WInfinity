@@ -5,11 +5,9 @@ public import W1Infinity.BRST.LineOperators.Weights.LineLevels
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowClosedStress
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowLegsWeight
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -59,7 +57,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} {g : Fin n → ℕ} {Ψ : K}

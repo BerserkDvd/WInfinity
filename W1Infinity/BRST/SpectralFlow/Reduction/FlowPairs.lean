@@ -29,7 +29,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA LinearOPE
+open VertexAlgebraTools LinearOPE
 
 variable {I : Type*} {n : ℕ} {p : I → Parity} (q : Fin n) (g : Fin n → ℕ)
 

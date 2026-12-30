@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Calogero.PairKernel
+public import VertexAlgebraTools.DifferentialOperators.CalogeroKernels
 public import W1Infinity.Calogero.SphereCorrelators
 
 import Mathlib.Tactic.Ring
@@ -28,7 +28,7 @@ This file starts with these definitions. For degenerate fields as operators betw
 `H_x = -∑ᵢ ε_{kᵢ} ∂ᵢ² - ∑_{i≠j} σ₃/(ε_{kᵢ} ε_{kⱼ}) (xᵢ - xⱼ)⁻²`.
 
 A function is normalized if the coefficient `Kₛ(x)` is a homogeneous polynomial of degree `s₁ + ⋯ + sₙ` in the inverse
-differences `1/(xᵢ - xⱼ)`, and `K₀ = 1`.
+differences `1/(xᵢ - xⱼ)`, and `K₀ = 1` (`IsNormalizedPair`).
 
 Gaiotto and Zeng, arXiv:2603.08783, §3.3, state the uniqueness for Miura operators of one kind, with the global
 conformal symmetry where the theorem has the normalization. They use the equation for the four-point function of fields
@@ -44,42 +44,12 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
 open W1Inf PsiDS Ser
 
 variable {R : Type*} [CommRing R] {n : ℕ}
 
-/-! ### Normalized functions of pairs of points -/
-
-/-- **Normalized functions of pairs of points.** The function `∏ᵢ (x'ᵢ - xᵢ)^{-1-λᵢ} ∑ₛ Kₛ(x) ∏ᵢ (x'ᵢ - xᵢ)^{sᵢ}` is
-normalized if `K₀ = 1`, and `Kₛ` is a homogeneous polynomial of degree `s₁ + ⋯ + sₙ` in the inverse differences
-`1/(xᵢ - xⱼ)`. -/
-structure IsNormalizedPair (K : (Fin n → ℕ) → ConfigRing n R) : Prop where
-  /-- The leading coefficient is one. -/
-  leading : K 0 = 1
-  /-- The coefficients are homogeneous polynomials in the inverse differences. -/
-  mem : ∀ s, K s ∈ invSpan R n ^ natWeight s
-
-/-- The operator with a normalized kernel is normalized. -/
-theorem IsNormalizedPair.isNormalized {K : (Fin n → ℕ) → ConfigRing n R} (h : IsNormalizedPair K) (lam : Fin n → R) :
-    IsNormalized (ofFam fun s => multiDescPoch lam s • K s) where
-  nonPos := nonPos_ofFam _
-  leading := by rw [coeffFam_ofFam, multiDescPoch_zero, one_smul, h.leading]
-  mem s := by rw [coeffFam_ofFam]; exact Submodule.smul_mem _ _ (h.mem s)
-
 variable [Algebra ℚ R]
-
-/-- **Uniqueness.** At most one normalized function of `n` pairs of points with the exponents `λ₁, …, λₙ` solves the
-equation `H_x G = H_{x'} G`, if all `eᵢ` are invertible and the numbers `1 + λᵢ` are different from `0, 1, 2, …`. -/
-theorem eq_of_isPairSolution {e lam : Fin n → R} {c : Fin n → Fin n → R} (he : ∀ i, IsUnit (e i))
-    (h0 : ∀ i (m : ℕ), IsUnit (1 + lam i - m)) {K K' : (Fin n → ℕ) → ConfigRing n R} (hK : IsNormalizedPair K)
-    (hK' : IsNormalizedPair K') (h : IsPairSolution e c lam K) (h' : IsPairSolution e c lam K') : K = K' := by
-  have h1 := eq_of_commutesWith he (hK.isNormalized lam) (hK'.isNormalized lam) ((commutesWith_ofFam_iff h0).mpr h)
-    ((commutesWith_ofFam_iff h0).mpr h')
-  refine funext fun s => (isUnit_multiDescPoch h0 s).smul_left_cancel.mp ?_
-  have h2 := congrArg (fun A => coeffFam A s) h1
-  simpa only [coeffFam_ofFam] using h2
 
 /-! ### The correlators -/
 

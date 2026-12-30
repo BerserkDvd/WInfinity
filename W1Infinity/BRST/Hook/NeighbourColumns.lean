@@ -23,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Closed
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Neighbour
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Neighbour
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)

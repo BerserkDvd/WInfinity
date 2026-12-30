@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
-public import W1Infinity.BRST.Representations.GlOrders
 
-import W1Infinity.BRST.Representations.GlCut
-import W1Infinity.BRST.Representations.GlRelabel
+import VertexAlgebraTools.Representations.Cuts
+import VertexAlgebraTools.Representations.Reindexing
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Removing the last or the first column
@@ -50,7 +48,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I₀ I₁ I₂ J J₀ J₁ J₂ J' : Type*} [Fintype I] [DecidableEq I]

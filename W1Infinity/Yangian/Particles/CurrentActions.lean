@@ -33,7 +33,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open Shifted
+open VertexAlgebraTools Shifted
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing

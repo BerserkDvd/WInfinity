@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.Counit
 public import W1Infinity.Yangian.M2Vacuum
+
+import W1Infinity.Counit
 
 /-!
 # The vacuum line and the missing creation mode
@@ -19,7 +20,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open Yangian.Shifted
 
 attribute [local instance] VertexModule.adjoint
@@ -57,8 +58,8 @@ theorem vacCoeff_m2Action_zero (a : M2 (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε
   rw [hr, map_smul, VertexAlgHom.map_vac] at hΩ
   have hv := h v
   rw [counit_apply, counit_apply, map_smul, ← hΩ, smul_smul] at hv
-  have he := congrArg MultiHeisenbergVOA.counit hv
-  simpa only [map_smul, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac,
+  have he := congrArg FreeBosons.counit hv
+  simpa only [map_smul, FreeBosons.vac_eq, FreeBosons.counit_vac,
     smul_eq_mul, mul_one] using he
 
 /-- The source level alone determines when the vacuum map intertwines M2.

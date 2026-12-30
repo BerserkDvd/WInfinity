@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.LineOperators.CornerPlanePartitions
-public import W1Infinity.Boxes.BoxPermutations
 public import W1Infinity.Boxes.PlanePartitionTriality
 
 import Mathlib.Tactic.FieldSimp
@@ -59,7 +58,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 
 universe u v w
 

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.Basic
 public import W1Infinity.BRST.LineSums
-public import W1Infinity.BRST.Weights
 
 /-!
 # The fields `J`, `T`, `V` in the Drinfeld–Sokolov reduction
@@ -29,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 
 /-! ### Triples of fields -/
 

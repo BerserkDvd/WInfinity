@@ -1,7 +1,7 @@
 module
 
-public import W1Infinity.FormalCalculus.SymbolAction
-public import W1Infinity.FormalCalculus.SymbolTranspose
+public import VertexAlgebraTools.DifferentialOperators.ModuleAction
+public import VertexAlgebraTools.DifferentialOperators.ModuleTranspose
 public import W1Infinity.Yangian.Particles.Symbols
 
 import Mathlib.Tactic.LinearCombination
@@ -27,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open FormalCalculus
+open VertexAlgebraTools FormalCalculus
 open Finset (range)
 
 /-! ### The operator itself -/
@@ -61,6 +61,19 @@ theorem creation_fun_zero (r m : ℕ) : creation (fun _ => (0 : Module.End R M))
   | zero => rfl
   | succ r ih => rw [creation, ih, smul_zero]
 
+omit [Algebra ℚ R] in
+/-- Without a current the series of the creation operators is zero. -/
+theorem seriesOp_creation_zero : seriesOp (creation (fun _ => (0 : Module.End R M)) 1) = 0 := by
+  rw [show creation (fun _ => (0 : Module.End R M)) 1 = 0 from funext fun m => creation_fun_zero 1 m, map_zero]
+
+omit [Algebra ℚ R] in
+/-- The operator `∂ - ax⁻¹` does not raise the order of a symbol. -/
+private theorem coeff_deriv_sub_eq_zero (a : R) {n : ℕ} {C : HahnSeries ℤ (HahnSeries ℤ M)}
+    (hC : ∀ s : ℤ, (n : ℤ) < s → C.coeff s = 0) (s : ℤ) (hs : (n : ℤ) < s) :
+    ((mapCoeff (derivX (0 : R)) + (-a) • mulX (-1) : Module.End R (HahnSeries ℤ (HahnSeries ℤ M))) C).coeff s = 0 := by
+  rw [LinearMap.add_apply, LinearMap.smul_apply, HahnSeries.coeff_add, HahnSeries.coeff_smul, coeff_mapCoeff,
+    coeff_mulX, hC s hs, hC _ (by omega), map_zero, smul_zero, add_zero]
+
 variable {C} (hC : ∀ s : ℤ, (n : ℤ) < s → C.coeff s = 0) (hε : ε' * ε = 1)
 include hC hε
 
@@ -71,11 +84,7 @@ theorem symbolApply_crossLeftEnergy (E : Module.End R M) (J : ℤ → Module.End
       symbolApply B (-ε) s₀ n (mapCoeff (mapCoeff E) C) Ψ + ε • derivX s₀ (derivX s₀ (symbolApply B (-ε) s₀ n C Ψ)) +
         (2 * τ) • symbolApply B (-ε) s₀ n (mapCoeff (seriesOp (creation J 1)) C) Ψ := by
   have ha : -ε' * -ε = 1 := by rw [neg_mul_neg, hε]
-  have hD : ∀ s : ℤ, (n : ℤ) < s →
-      ((mapCoeff (derivX (0 : R)) + (-ε') • mulX (-1) : Module.End R (HahnSeries ℤ (HahnSeries ℤ M))) C).coeff s = 0 :=
-    fun s hs => by
-      rw [LinearMap.add_apply, LinearMap.smul_apply, HahnSeries.coeff_add, HahnSeries.coeff_smul, coeff_mapCoeff,
-        coeff_mulX, hC s hs, hC _ (by omega), map_zero, smul_zero, add_zero]
+  have hD := coeff_deriv_sub_eq_zero ε' hC
   rw [← symbolApply_deriv_left B (-ε) s₀ n hC Ψ ha, ← symbolApply_deriv_left B (-ε) s₀ n hD Ψ ha, crossLeftEnergy, addE,
     LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, mul_apply_eq_comp, map_add,
     map_add, map_smul, map_smul, LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply]
@@ -87,12 +96,11 @@ theorem symbolApply_crossRightEnergy :
       ε • symbolApply B (-ε) s₀ n C (derivX s₀ (derivX s₀ Ψ)) := by
   have hD : ∀ s : ℤ, (n : ℤ) < s → (mulX (R := R) (-1) C).coeff s = 0 := fun s hs => by
     rw [coeff_mulX, hC _ (by omega)]
-  have e0 : seriesOp (creation (fun _ => (0 : Module.End R M)) 1) = 0 := by
-    rw [show creation (fun _ => (0 : Module.End R M)) 1 = 0 from funext fun m => creation_fun_zero 1 m, map_zero]
-  rw [crossRightEnergy, addE, e0, map_zero, mapCoeff_zero, mapCoeff_zero, smul_zero, add_zero, zero_add,
-    LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul, map_smul,
-    map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply, symbolApply_deriv_right B (-ε) s₀ n hD,
-    symbolApply_deriv_right B (-ε) s₀ n hC, smul_smul, smul_smul, smul_smul, smul_smul]
+  rw [crossRightEnergy, addE, seriesOp_creation_zero, map_zero, mapCoeff_zero, mapCoeff_zero, smul_zero, add_zero,
+    zero_add, LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul,
+    map_smul, map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
+    symbolApply_deriv_right B (-ε) s₀ n hD, symbolApply_deriv_right B (-ε) s₀ n hC, smul_smul, smul_smul, smul_smul,
+    smul_smul]
   congr 1
   linear_combination (ε * (ε' * ε) + ε) * hε
 
@@ -133,11 +141,7 @@ theorem transposeApply_crossLeftEnergy (E : Module.End R M) (J : ℤ → Module.
         ε • transposeApply B (-ε) s₀ n C (derivX s₀ (derivX s₀ Ψ)) +
           (2 * τ) • transposeApply B (-ε) s₀ n (mapCoeff (seriesOp (creation J 1)) C) Ψ := by
   have ha : -ε' * -ε = 1 := by rw [neg_mul_neg, hε]
-  have hD : ∀ s : ℤ, (n : ℤ) < s →
-      ((mapCoeff (derivX (0 : R)) + (-ε') • mulX (-1) : Module.End R (HahnSeries ℤ (HahnSeries ℤ M))) C).coeff s = 0 :=
-    fun s hs => by
-      rw [LinearMap.add_apply, LinearMap.smul_apply, HahnSeries.coeff_add, HahnSeries.coeff_smul, coeff_mapCoeff,
-        coeff_mulX, hC s hs, hC _ (by omega), map_zero, smul_zero, add_zero]
+  have hD := coeff_deriv_sub_eq_zero ε' hC
   rw [← neg_neg (transposeApply B (-ε) s₀ n C (derivX s₀ (derivX s₀ Ψ))),
     ← transposeApply_deriv_left B (-ε) s₀ n hC (derivX s₀ Ψ) ha, ← transposeApply_deriv_left B (-ε) s₀ n hD Ψ ha,
     crossLeftEnergy, addE, LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
@@ -151,11 +155,9 @@ theorem transposeApply_crossRightEnergy :
       ε • derivX s₀ (derivX s₀ (transposeApply B (-ε) s₀ n C Ψ)) := by
   have hD : ∀ s : ℤ, (n : ℤ) < s → (mulX (R := R) (-1) C).coeff s = 0 := fun s hs => by
     rw [coeff_mulX, hC _ (by omega)]
-  have e0 : seriesOp (creation (fun _ => (0 : Module.End R M)) 1) = 0 := by
-    rw [show creation (fun _ => (0 : Module.End R M)) 1 = 0 from funext fun m => creation_fun_zero 1 m, map_zero]
-  rw [crossRightEnergy, addE, e0, map_zero, mapCoeff_zero, mapCoeff_zero, smul_zero, add_zero, zero_add,
-    LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul, map_smul,
-    map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
+  rw [crossRightEnergy, addE, seriesOp_creation_zero, map_zero, mapCoeff_zero, mapCoeff_zero, smul_zero, add_zero,
+    zero_add, LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul,
+    map_smul, map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
     transposeApply_deriv_right B (-ε) s₀ n hD, transposeApply_deriv_right B (-ε) s₀ n hC, map_smul, smul_smul,
     smul_smul, smul_smul, smul_smul]
   congr 1

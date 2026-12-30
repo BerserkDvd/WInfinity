@@ -1,13 +1,12 @@
 module
 
-public import W1Infinity.BRST.Representations.GlAddStrTypes
+public import VertexAlgebraTools.Representations.SupertraceTwistTypes
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 public import W1Infinity.BRST.SpectralFlow.CornerShift
 public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlowCohomology
 
 import W1Infinity.Boxes.ModuleIsomorphisms
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # The modules with three labels for all diagrams `ν`
@@ -113,7 +112,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 

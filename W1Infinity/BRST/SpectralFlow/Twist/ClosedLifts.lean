@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistData
 public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlow
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLift
-public import W1Infinity.BRST.Weyl.RootBasis
+public import VertexAlgebraTools.WeylModules.Freeness
 
 import W1Infinity.BRST.LineOperators.Columns.WeylWeights
+import W1Infinity.BRST.SpectralFlow.Twist.TwistData
 
 /-!
 # Closed lifts of words of prescribed charge and energy
@@ -25,7 +25,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -155,12 +155,6 @@ section Components
 
 variable {V : Type*} [AddCommGroup V] [Module K V] {T : Module.End K V}
 
-omit [Fintype I] [DecidableEq I] in
-/-- The eigenspaces of an operator for different integral eigenvalues are independent. -/
-theorem iSupIndep_eigenspace_int : iSupIndep fun w : ℤ => Module.End.eigenspace T (w : K) := by
-  have : CharZero K := algebraRat.charZero K
-  exact (Module.End.eigenspaces_iSupIndep T).comp Int.cast_injective
-
 variable (hT : ⨆ w : ℤ, Module.End.eigenspace T (w : K) = ⊤)
 
 omit [Fintype I] [DecidableEq I] in
@@ -169,7 +163,8 @@ include hT in
 integral eigenvalues. -/
 theorem isCompl_eigenspace_int (w : ℤ) : IsCompl (Module.End.eigenspace T (w : K))
     (⨆ (v : ℤ) (_ : v ≠ w), Module.End.eigenspace T (v : K)) := by
-  refine ⟨(iSupIndep_def.mp iSupIndep_eigenspace_int) w, codisjoint_iff.mpr (eq_top_iff.mpr (hT ▸ iSup_le fun v => ?_))⟩
+  refine ⟨iSupIndep_def.mp VertexAlgebraTools.iSupIndep_eigenspace w,
+    codisjoint_iff.mpr (eq_top_iff.mpr (hT ▸ iSup_le fun v => ?_))⟩
   by_cases h : v = w
   · subst h
     exact le_sup_left
@@ -209,7 +204,7 @@ theorem eigenComp_mem {N : Submodule K V} (hN : ∀ x ∈ N, T x ∈ N) {x : V} 
     eigenComp hT w x ∈ N := by
   have : CharZero K := algebraRat.charZero K
   have h1 : N ≤ ⨆ v : ℤ, N ⊓ Module.End.eigenspace T (v : K) :=
-    Cohomology.le_iSup_inf (D := fun _ : Unit => T) (μ := fun (v : ℤ) _ => (v : K))
+    VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => T) (μ := fun (v : ℤ) _ => (v : K))
       (fun a b h => Int.cast_injective (congrFun h ())) (fun _ _ hx _ => Module.End.mem_eigenspace_iff.mp hx) hT
       fun _ => hN
   refine Submodule.iSup_induction (fun v : ℤ => N ⊓ Module.End.eigenspace T (v : K))
@@ -234,7 +229,7 @@ theorem le_of_le_sup_raise {V : Type*} [AddCommGroup V] [Module K V] {T : Module
     (hlow : ∀ w < w₀, ∀ x ∈ A, x ∈ Module.End.eigenspace T (w : K) → x = 0) : A ≤ A'' := by
   have : CharZero K := algebraRat.charZero K
   have hsplit : A ≤ ⨆ w : ℤ, A ⊓ Module.End.eigenspace T (w : K) :=
-    Cohomology.le_iSup_inf (D := fun _ : Unit => T) (μ := fun (v : ℤ) _ => (v : K))
+    VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => T) (μ := fun (v : ℤ) _ => (v : K))
       (fun a b h => Int.cast_injective (congrFun h ())) (fun _ _ hx _ => Module.End.mem_eigenspace_iff.mp hx) hT
       fun _ => hA
   -- induction on the eigenvalue
@@ -285,44 +280,8 @@ filtration and `σ k` linear maps that vanish on `Fil k`. If `F i ∈ Fil (r i +
 theorem linearIndependent_of_symbols {V W ι : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
     {Fil : ℕ → Submodule K V} (hFil : Monotone Fil) {σ : ℕ → V →ₗ[K] W} (hσ0 : ∀ k, ∀ v ∈ Fil k, σ k v = 0)
     {F : ι → V} {r : ι → ℕ} (hF : ∀ i, F i ∈ Fil (r i + 1))
-    (hσ : ∀ k, LinearIndependent K fun i : {i // r i = k} => σ k (F i)) : LinearIndependent K F := by
-  classical
-  rw [linearIndependent_iff']
-  -- induction on a bound for the ranks
-  suffices h : ∀ k (s : Finset ι) (c : ι → K), (∀ i ∈ s, r i < k) → ∑ i ∈ s, c i • F i = 0 → ∀ i ∈ s, c i = 0 from
-    fun s c hs i hi => h ((s.sup r) + 1) s c (fun i hi => Nat.lt_succ_of_le (Finset.le_sup hi)) hs i hi
-  intro k
-  induction k with
-  | zero => exact fun s c hs _ i hi => absurd (hs i hi) (Nat.not_lt_zero _)
-  | succ k ih =>
-    intro s c hs hsum
-    have hsplit := Finset.sum_filter_add_sum_filter_not s (fun i => r i = k) fun i => c i • F i
-    -- the summands of smaller rank do not contribute to the symbol of rank `k`
-    have h2 : σ k (∑ i ∈ s.filter fun i => ¬r i = k, c i • F i) = 0 := hσ0 k _ (Submodule.sum_mem _ fun i hi => by
-      rw [Finset.mem_filter] at hi
-      exact Submodule.smul_mem _ _ (hFil (by have := hs i hi.1; omega) (hF i)))
-    have h3 : ∑ i ∈ s.filter (fun i => r i = k), c i • σ k (F i) = 0 := by
-      have h4 := congrArg (σ k) (hsplit.trans hsum)
-      rw [map_add, h2, add_zero, map_zero, map_sum] at h4
-      simpa only [map_smul] using h4
-    have h5 : ∀ i ∈ s.filter (fun i => r i = k), c i = 0 := by
-      intro i hi
-      have h6 := (linearIndependent_iff'.mp (hσ k)) ((s.filter fun i => r i = k).subtype fun i => r i = k)
-        (fun x => c x) (by
-          rw [Finset.sum_subtype_eq_sum_filter (f := fun j => c j • σ k (F j)), Finset.filter_filter]
-          simpa using h3)
-        ⟨i, (Finset.mem_filter.mp hi).2⟩ (by simpa using hi)
-      exact h6
-    have h7 : ∑ i ∈ s.filter (fun i => ¬r i = k), c i • F i = 0 := by
-      rw [Finset.sum_congr rfl fun i hi => by rw [h5 i hi, zero_smul], Finset.sum_const_zero, zero_add] at hsplit
-      exact hsplit.trans hsum
-    intro i hi
-    by_cases hik : r i = k
-    · exact h5 i (Finset.mem_filter.mpr ⟨hi, hik⟩)
-    · exact ih _ c (fun j hj => by
-        rw [Finset.mem_filter] at hj
-        have := hs j hj.1
-        omega) h7 i (Finset.mem_filter.mpr ⟨hi, hik⟩)
+    (hσ : ∀ k, LinearIndependent K fun i : {i // r i = k} => σ k (F i)) : LinearIndependent K F :=
+  VertexAlgebraTools.linearIndependent_of_leading r σ (fun i k h => hσ0 k _ (hFil h (hF i))) hσ
 
 /-! ### The charge and the energy on the affine algebra of `𝔭` with letters -/
 
@@ -331,7 +290,7 @@ section Charge
 omit [Fintype I] [DecidableEq I] [Algebra ℚ K] in
 variable (K) in
 /-- The weight of a generator of the algebra with letters for the row `r`. -/
-def genRowWt (r : Row n I) : Neg I q ⊕ J → ℤ := Sum.elim (fun x => Cohomology.GlSuper.diagWt r x.1) fun j => ρ.wt j r
+def genRowWt (r : Row n I) : Neg I q ⊕ J → ℤ := Sum.elim (fun x => GeneralLinear.diagWt r x.1) fun j => ρ.wt j r
 
 /-- The zero mode of `Ê_rr` multiplies the generators by integers. -/
 private theorem prod_neg_gen (r : Row n I) (x : Neg I q ⊕ J) :
@@ -340,7 +299,7 @@ private theorem prod_neg_gen (r : Row n I) (x : Neg I q ⊕ J) :
   rcases x with x | j
   · rw [gen_inl, ← VertexAlgHom.map_prod, neg_diag, map_smul]
     congr 1
-    simp only [genRowWt, Cohomology.GlSuper.diagWt, Sum.elim_inl]
+    simp only [genRowWt, GeneralLinear.diagWt, Sum.elim_inl]
     push_cast
     by_cases h : r = x.1.2
     · simp [h]
@@ -356,7 +315,7 @@ theorem prod_neg_op (r : Row n I) (x : Neg I q ⊕ J) (m : ℤ) (v : NegExt q Ψ
       Voa.op _ x m (prod (𝕜 := K) 0 (negIncl q Ψ ρ (neg p q Ψ r r)) v) + (genRowWt K q ρ r x : K) • Voa.op _ x m v := by
   have h := map_neg_homog (negIncl q Ψ ρ) r r
   rw [Parity.add_self] at h
-  rw [← Voa.prod_gen, Cohomology.even_deriv h, prod_neg_gen, map_smul, LinearMap.smul_apply, Voa.prod_gen,
+  rw [← Voa.prod_gen, VertexAlgebraTools.even_deriv h, prod_neg_gen, map_smul, LinearMap.smul_apply, Voa.prod_gen,
     Voa.prod_gen, add_comm]
 
 omit [Fintype I] [DecidableEq I] [Algebra ℚ K] in

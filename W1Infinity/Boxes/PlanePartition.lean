@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.Parameters
-public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Algebra.Order.Pi
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Data.Pi.Interval
-public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.UpperLower.Basic
 
 import Mathlib.Algebra.Order.Sub.Prod

@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 4 of 7
+[WInfinity](../README.md) / 4 of 9
 
 # Degenerate fields on the sphere
 
@@ -141,13 +141,13 @@ the products of fields by
 ```lean
 import W1Infinity.Calogero.PairCorrelators
 
-open W1Infinity Calogero
+open VertexAlgebraTools W1Infinity Calogero
 
 example {R : Type*} [CommRing R] [Algebra ℚ R] {n : ℕ} {ε : Fin 3 → R}
     (hε : ∑ i, ε i = 0) {ψ : R} {kind : Fin n → Fin 3}
     (hk : ∀ i, IsUnit (ε (kind i)))
     (h₀ : ∀ i (m : ℕ), IsUnit (1 + exponent ε ψ (kind i) - m))
-    {K : (Fin n → ℕ) → Configuration.ConfigRing n R}
+    {K : (Fin n → ℕ) → VertexAlgebraTools.ConfigRing n R}
     (hK : IsNormalizedPair K)
     (h : IsPairSolution (fun i => -ε (kind i))
       (fun i j => (∏ l, ε l) * Ring.inverse (ε (kind i) * ε (kind j)))
@@ -158,7 +158,7 @@ example {R : Type*} [CommRing R] [Algebra ℚ R] {n : ℕ} {ε : Fin 3 → R}
 
 The proof goes back to operators. A function $G$ with $H_xG=H_{x'}G$ is the kernel of
 an operator that commutes with $H$
-([`commutesWith_ofFam_iff`](../W1Infinity/Calogero/PairKernel.lean)), and there the
+([`commutesWith_ofFam_iff`](../VertexAlgebraTools/DifferentialOperators/CalogeroKernels.lean)), and there the
 uniqueness theorem of the previous guide applies.
 
 ## Two pairs
@@ -219,7 +219,7 @@ of generating currents
 ([`pairCorrelator_current_ne`](../W1Infinity/Calogero/FourPoint.lean)).
 For the currents of the same kind $k$ there is a sum of $s$ terms, with the
 coefficients $h_m$ of the hypergeometric function
-([`crossFamily_column`](../W1Infinity/Calogero/TwoPairs.lean)),
+([`crossFamily_column`](../VertexAlgebraTools/DifferentialOperators/TwoPairs.lean)),
 
 $$
 \frac{\lambda_k(\lambda_k-1)\cdots(\lambda_k-s+1)}{(x'-y)^s}
@@ -261,14 +261,14 @@ relations.
 ```lean
 import W1Infinity.Calogero.PairReconstruction
 
-open W1Infinity W1Inf Calogero
+open VertexAlgebraTools W1Infinity W1Inf Calogero
 
 example {R : Type*} [CommRing R] [Algebra ℚ R] {V : Type*} [AddCommGroup V]
-    [Module R V] [VOA.VertexAlgebra R V] {ω : V →ₗ[R] R} {W : ℕ → V} {β ψ : R}
+    [Module R V] [VertexAlgebraTools.VertexAlgebra R V] {ω : V →ₗ[R] R} {W : ℕ → V} {β ψ : R}
     (h₀ : ∀ m : ℕ, IsUnit (1 + β * (β - 1) * ψ - m))
     (h : HasPairCorrelators ω W (β * (β - 1)) (β * (β - 1) * ψ)) :
     GeneratesSimpleQuotient β (1 - β) ψ ω
-      (fun s => Algebra.descPoch (β * (β - 1) * ψ) s • W s) :=
+      (fun s => VertexAlgebraTools.descPoch (β * (β - 1) * ψ) s • W s) :=
   h.generatesSimpleQuotient h₀
 ```
 
@@ -284,7 +284,7 @@ vector $v$, and fields $a,b,\ldots$ that generate the algebra. The numbers
 $\chi(a_{(m)}b_{(n)}\cdots v)$ are the coefficients of the correlators
 $\langle\chi|a(x)b(y)\cdots|v\rangle$. Two modules with the same numbers have isomorphic
 quotients by the null vectors
-([`VertexModule.exists_equiv_nullQuotient`](../W1Infinity/VertexAlgebra/ModuleRadical.lean)).
+([`VertexModule.exists_nullQuotient_equiv_of_sameMatrixElements`](../VertexAlgebraTools/Modules/NullVectors.lean)).
 In the approach of Gaberdiel and Goddard,
 [arXiv:hep-th/9810019](https://arxiv.org/abs/hep-th/9810019), §§8–9, representations are
 defined by such correlators, which are called amplitudes there. In our case these are the
@@ -314,12 +314,16 @@ and the one of $\varphi_k^+$ if and only if it is the second one
 ([`isEndVector_left_iff`, `isEndVector_right_iff`](../W1Infinity/Degenerate/ModuleReconstruction.lean)).
 In Lean `IsEndVector` contains the equations of the vector $\varphi_k^\mp(0)|0\rangle$. The
 modes $J_1,J_2,\ldots$ annihilate it, its charge and its conformal weight are given, and it
-satisfies a linear relation at level two.
+satisfies a linear relation at level two. Conversely, every vector $w$ of a module with these
+properties is the vector $\varphi_k^\mp(0)|0\rangle$ of exactly one degenerate field from the
+vacuum module to this module. On an element $a$ of the algebra this field is
+$\varphi(x)a=e^{xL_{-1}}Y(a,-x)w$
+([`bijOn_leftEnd`, `bijOn_rightEnd`](../W1Infinity/Degenerate/VacuumFields.lean)).
 
 ```lean
 import W1Infinity.Degenerate.ModuleReconstruction
 
-open W1Infinity W1Inf Calogero Degenerate
+open VertexAlgebraTools W1Infinity GeneratingFunctions W1Infinity.W1Inf Calogero Degenerate
 
 example {K : Type*} [Field K] [Algebra ℚ K] {ε : Fin 3 → K} (hε : ∑ i, ε i = 0)
     {ψ : K} {M : Type*} [AddCommGroup M] [Module K M]
@@ -334,8 +338,8 @@ example {K : Type*} [Field K] [Algebra ℚ K] {ε : Fin 3 → K} (hε : ∑ i, �
   (hv.isEndVector_left_iff hε hM hχ hkl hjk hjl hl h₀).mpr h
 ```
 
-If no $\varepsilon_i$ is zero, these irreducible modules exist at every level, and they are
-unique up to isomorphism. At generic levels they correspond to the simplest modules of
+If no $\varepsilon_i$ is zero, these irreducible modules exist at every level, with the fields
+from the vacuum module to them, and they are unique up to isomorphism. At generic levels they correspond to the simplest modules of
 $W_\infty$, with the current added: the minimal representations of Gaberdiel and Gopakumar,
 [arXiv:1205.2472](https://arxiv.org/abs/1205.2472), which have one state at level one.
 (This comparison is not proved in Lean.) Hornfeck,
@@ -345,7 +349,10 @@ found that all charges are determined.
 
 For irrational $\varepsilon_2/\varepsilon_1$ the irreducible module of $\varphi_k^-$ has a
 basis labelled by plane partitions with one box at infinity in the direction $k$
-([`IsEndVector.exists_basis`](../W1Infinity/Degenerate/PlanePartitions.lean)). Gaberdiel,
+([`IsEndVector.exists_basis`](../W1Infinity/Degenerate/PlanePartitions.lean)). Conversely, let
+$M$ be the irreducible module with one box at infinity in the direction $k$, at any level. Then the
+highest weight vector of $M$ is the vector $\varphi_k^-(0)|0\rangle$ of a degenerate field from the
+vacuum module to $M$ (`IsHighestWeight.exists_leftEnd_iff` in the same file). Gaberdiel,
 Gopakumar, Li and Peng, [arXiv:1702.05100](https://arxiv.org/abs/1702.05100), §2.1, describe
 the minimal representations in this way. At generic levels all these plane partitions occur.
 At special levels those that contain a certain box are left out. The module of

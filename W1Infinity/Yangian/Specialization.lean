@@ -15,6 +15,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R S : Type*} [CommRing R] [CommRing S]
@@ -88,14 +90,8 @@ theorem specialize_surjective (hg : Function.Surjective g) :
   | he j => exact ⟨_, specialize_e g h₂ h₃ j⟩
   | hf j => exact ⟨_, specialize_f g h₂ h₃ j⟩
   | hpsi j => exact ⟨_, specialize_psi g h₂ h₃ j⟩
-  | add x y hx hy =>
-    obtain ⟨a, rfl⟩ := hx
-    obtain ⟨b, rfl⟩ := hy
-    exact ⟨a + b, map_add _ _ _⟩
-  | mul x y hx hy =>
-    obtain ⟨a, rfl⟩ := hx
-    obtain ⟨b, rfl⟩ := hy
-    exact ⟨a * b, map_mul _ _ _⟩
+  | add x y hx hy => exact (specialize g h₂ h₃).range.add_mem hx hy
+  | mul x y hx hy => exact (specialize g h₂ h₃).range.mul_mem hx hy
 
 /-- The identity specialization fixes all elements of the affine Yangian. -/
 @[simp] theorem specialize_id (x : AffineYangian σ₂ σ₃) : specialize (RingHom.id R) rfl rfl x = x := by

@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.ColumnEnergy
 public import W1Infinity.BRST.LineOperators.Columns.PlainCharge
 
-import W1Infinity.BRST.Representations.GlHighest
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -62,7 +60,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 
 /-! ### Lowest components -/
@@ -245,7 +243,7 @@ theorem weyl_le_of_mem_of_raising {S : Submodule K (NegExt q Ψ ρ)}
   have hG : ∀ (r s : Row n I) (m : ℤ), ∀ v ∈ G, prod (𝕜 := K) m (negIncl q Ψ ρ (neg p q Ψ r s)) v ∈ G :=
     fun r s m v hv => ⟨hS r s m v hv.1, prod_mem_weyl _ _ m hv.2⟩
   let P : ℤ → Submodule K (NegExt q Ψ ρ) := fun i => G ⊓ eigenspace D (i : K)
-  have hGP : G ≤ ⨆ i, P i := Cohomology.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
+  have hGP : G ≤ ⨆ i, P i := VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
     (fun i j h => Int.cast_injective (congrFun h ())) (fun i x hx _ => mem_eigenspace_iff.mp hx)
     iSup_eigenspace_col fun _ x hx => by
       rw [hD, diagOp_apply]
@@ -402,7 +400,7 @@ theorem exists_lowest_ne_zero {k : ℤ} (hk : ∃ j, letterCol q ρ j = k) (hmin
     rw [hD, diagOp_apply]
     exact sum_mem fun r _ => Submodule.smul_mem _ _ (prod_mem_weyl _ _ 0 hx)
   have hGP : weyl (negRep q Ψ ρ) ≤ ⨆ i : ℤ, weyl (negRep q Ψ ρ) ⊓ eigenspace D (i : K) :=
-    Cohomology.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
+    VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
       (fun i j h => Int.cast_injective (congrFun h ())) (fun i x hx _ => mem_eigenspace_iff.mp hx)
       iSup_eigenspace_col fun _ x hx => hG x hx
   obtain ⟨k', x, hx, hx0, u, hu, rfl⟩ := exists_lowest_component (hGP hc.1) h0

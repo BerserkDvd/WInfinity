@@ -1,12 +1,11 @@
 module
 
-public import W1Infinity.Corner
 public import W1Infinity.NullVectors
-public import W1Infinity.Scaling
-public import W1Infinity.Truncation
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import W1Infinity.Scaling
+import W1Infinity.Truncation
 
 /-!
 # Isomorphisms between simple quotients
@@ -25,47 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
-
-/-! ### Quotients by corresponding ideals -/
-
-section General
-
-variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W]
-
-/-- An isomorphism descends to the quotients by corresponding ideals. -/
-def VertexIdeal.quotEquiv (I : VertexIdeal R V) (J : VertexIdeal R W) (e : VertexAlgEquiv R V W)
-    (h : ∀ x, x ∈ I.carrier ↔ e x ∈ J.carrier) : VertexAlgEquiv R I.Quotient J.Quotient where
-  toLinearEquiv := Submodule.Quotient.equiv I.carrier J.carrier e.toLinearEquiv (by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (h x).mp hx
-    · intro hy
-      exact ⟨e.symm y, (h _).mpr (by rw [VertexAlgEquiv.apply_symm_apply]; exact hy),
-        VertexAlgEquiv.apply_symm_apply e y⟩)
-  map_vac' := congrArg J.proj e.map_vac'
-  map_prod' n a b := by
-    obtain ⟨x, rfl⟩ := I.proj_surjective a
-    obtain ⟨y, rfl⟩ := I.proj_surjective b
-    exact congrArg J.proj (e.map_prod' n x y)
-
-theorem VertexIdeal.quotEquiv_quot (I : VertexIdeal R V) (J : VertexIdeal R W) (e : VertexAlgEquiv R V W)
-    (h : ∀ x, x ∈ I.carrier ↔ e x ∈ J.carrier) (x : V) : I.quotEquiv J e h (I.quot x) = J.quot (e x) := rfl
-
-/-- Composition of isomorphisms. -/
-def VertexAlgEquiv.trans {U : Type*} [AddCommGroup U] [Module R U] [VertexAlgebra R U]
-    (e : VertexAlgEquiv R V W) (f : VertexAlgEquiv R W U) : VertexAlgEquiv R V U where
-  toLinearEquiv := e.toLinearEquiv.trans f.toLinearEquiv
-  map_vac' := (congrArg f.toLinearEquiv e.map_vac').trans f.map_vac'
-  map_prod' n a b := (congrArg f.toLinearEquiv (e.map_prod' n a b)).trans (f.map_prod' n _ _)
-
-theorem VertexAlgEquiv.trans_apply {U : Type*} [AddCommGroup U] [Module R U] [VertexAlgebra R U]
-    (e : VertexAlgEquiv R V W) (f : VertexAlgEquiv R W U) (x : V) : e.trans f x = f (e x) := rfl
-
-end General
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Simple quotients -/
 
@@ -104,8 +63,8 @@ variable {W : Type*} [AddCommGroup W] [Module K W] [VertexAlgebra K W] {ω : W �
 
 /-- Two families of fields generate isomorphic algebras, up to null vectors for the functional `ω`. -/
 def GenerateIsomorphic (ω : W →ₗ[K] K) (t t' : ℕ → W) : Prop :=
-  ∃ (h : ∀ w, (ω.comp (generated K t).carrier.subtype) (T (𝕜 := K) w) = 0)
-    (h' : ∀ w, (ω.comp (generated K t').carrier.subtype) (T (𝕜 := K) w) = 0),
+  ∃ (h : ∀ w, (ω.comp (VertexSubalgebra.generated K t).carrier.subtype) (T (𝕜 := K) w) = 0)
+    (h' : ∀ w, (ω.comp (VertexSubalgebra.generated K t').carrier.subtype) (T (𝕜 := K) w) = 0),
     Nonempty (VertexAlgEquiv K (NullQuotient h) (NullQuotient h'))
 
 /-- Families that generate simple quotients of isomorphic algebras `W_{1+∞}` generate isomorphic algebras. -/

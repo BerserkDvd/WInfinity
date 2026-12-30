@@ -6,6 +6,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
+LIBRARIES = ("VertexAlgebraTools", "W1Infinity", "RectangularW")
+ANY = "(?:" + "|".join(LIBRARIES) + ")"
 
 
 def examples(path, *, required=True):
@@ -23,7 +25,7 @@ def examples(path, *, required=True):
             if line.rstrip() != "```":
                 raise ValueError(f"{path}:{start}: missing closing fence")
             code = "\n".join(lines[start:number - 1]) + "\n"
-            if not re.search(r"^import W1Infinity(?:\.\w+)+\s*$", code, re.M):
+            if not re.search(rf"^import {ANY}(?:\.\w+)+\s*$", code, re.M):
                 raise ValueError(f"{path}:{start}: expected a focused import")
             yield start + 1, code
             found = True
@@ -38,7 +40,7 @@ def companion_entries(root, text):
     """Check each source link against the exported declaration header."""
     topic = None
     seen = set()
-    link = re.compile(r"\[`([\w.]+)`\]\((W1Infinity/[\w/]+)\.lean#L(\d+)\)")
+    link = re.compile(rf"\[`([\w.]+)`\]\(({ANY}/[\w/]+)\.lean#L(\d+)\)")
     for line in text.splitlines():
         if line.startswith("## "):
             topic = line[3:]
@@ -70,11 +72,28 @@ def checked_index(root, companion, reference):
     return entries
 
 
+def named_links(root, text):
+    """A link from the name of a definition or a theorem must lead to the file that contains it."""
+    link = re.compile(r"\[`([^`]+)`\]\((?:\.\./)*([\w/]+)\.lean(?:#L\d+)?\)")
+    for name, path in link.findall(text):
+        leaf = re.escape(name.split()[0].split(".")[-1])
+        source = (root / (path + ".lean")).read_text(encoding="utf-8")
+        if not ("/" + path).endswith("/" + name.replace(".", "/")) and not re.search(
+                rf"\b(?:def|theorem|abbrev|structure|class|inductive|instance|lemma) (?:\S+\.)?{leaf}(?![\w'.])", source):
+            raise ValueError(f"{path}.lean does not contain {name}")
+        yield name, path
+
+
+def full_name(module, name):
+    """Names are written without the name of the library that contains the file."""
+    return name if name.split(".")[0] in LIBRARIES else module.split(".")[0] + "." + name
+
+
 def check_companion():
     entries = checked_index(ROOT, (ROOT / "Companion.md").read_text(encoding="utf-8"),
                             (ROOT / "Reference.md").read_text(encoding="utf-8"))
-    code = "import W1Infinity\n" + "".join(
-        f"#check W1Infinity.{name}\n" for _, _, name, _ in entries)
+    code = "".join(f"import {library}\n" for library in LIBRARIES)
+    code += "".join(f"#check {full_name(module, name)}\n" for module, _, name, _ in entries)
     lean = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
                           cwd=ROOT, input=code, text=True, encoding="utf-8", stdout=subprocess.PIPE)
     if lean.returncode:
@@ -83,6 +102,9 @@ def check_companion():
 
 
 def main():
+    count = sum(len(list(named_links(ROOT, path.read_text(encoding="utf-8")))) for path in ROOT.rglob("*.md")
+                if ".lake" not in path.parts)
+    print(f"Checked the files in {count} links with names.", flush=True)
     check_companion()
     guides = sorted((ROOT / "Guides").rglob("*.md"))
     if not guides:

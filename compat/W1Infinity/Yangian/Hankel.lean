@@ -1,0 +1,31 @@
+module
+
+public import VertexAlgebraTools.Series.HankelForms
+
+/-!
+# Old names
+
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Series.HankelForms`. This file declares the
+old names of the definitions and theorems.
+-/
+
+public section
+
+namespace W1Infinity.Yangian
+export VertexAlgebraTools.GeneratingFunctions (IsRational atInfinity atInfinity_injective atInfinity_mul_eq_iff
+  atInfinity_mul_momentSeries atInfinity_mul_momentSeries_of_mem coeff_hankelNumerator degree_hankelNumerator_lt
+  eq_of_hankelIdeal exists_lowest_terms exists_monic_hankelIdeal_eq_span finiteDimensional_iff_rational
+  finiteDimensional_iff_rational_of_smul finiteDimensional_iff_rational_one_add finiteDimensional_quotient_iff
+  finrank_eq_natDegree finrank_eq_natDegree_of_smul finrank_eq_natDegree_one_add finrank_quotient
+  finrank_quotient_eq_card_roots hankelIdeal hankelIdeal_eq_span_of_isCoprime
+  hankelIdeal_eq_span_of_isCoprime_one_add hankelIdeal_ne_bot_iff_rational hankelIdeal_ne_bot_iff_rational_one_add
+  hankelNumerator isCoprime_hankelNumerator mem_hankelIdeal mem_hankelIdeal_iff mem_hankelIdeal_iff_exists
+  mem_hankelIdeal_iff_moment mem_hankelIdeal_iff_of_lt mem_spanNull moment momentSeries moment_X_pow moment_monomial
+  moment_mul_X_pow one_add_momentSeries quotientEquiv quotientEquiv_mk quotient_equiv spanNull)
+end W1Infinity.Yangian
+
+namespace W1Infinity.Yangian.Hankel
+export VertexAlgebraTools.GeneratingFunctions.Hankel (apply_toSpan atInfinity_monomial coeff_atInfinity_mul
+  coeff_atInfinity_neg coeff_atInfinity_succ coeff_momentSeries_neg coeff_momentSeries_succ ext_series ker_toSpan
+  ofPowerSeries_reflect rational_iff spanVec toSpan toSpan_monomial toSpan_surjective)
+end W1Infinity.Yangian.Hankel

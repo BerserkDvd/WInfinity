@@ -4,16 +4,14 @@ public import W1Infinity.BRST.LineOperators.CornerFields
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.LineOperators.Spaces.HookLineCohomology
 public import W1Infinity.BRST.LineOperators.Spaces.LineCohomology
-public import W1Infinity.BRST.Representations.GlPairing
+public import VertexAlgebraTools.Representations.SchurLemma
 public import W1Infinity.Boxes.PlanePartitionModules
 
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
 import W1Infinity.BRST.LineOperators.LineSystem
 import W1Infinity.Boxes.PlanePartitionFaithful
 import W1Infinity.Boxes.PlanePartitionTriality
-import W1Infinity.Boxes.YoungDiagrams
 
 /-!
 # The structure theorem for the modules of line operators
@@ -86,8 +84,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open Hook (hookLine hookLineAct hookCoset hookField hookBox rowParity hookBRSTH0 hookCosetHom hookCosetEquiv)
 open VertexModule (IsIrreducible annihilator)
 

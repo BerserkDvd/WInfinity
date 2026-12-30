@@ -1,11 +1,10 @@
 module
 
 public import W1Infinity.BRST.Hook.StressRepresentative
-public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 public import W1Infinity.BRST.LineOperators.Weights.HookWeylWeight
 
 import W1Infinity.BRST.Hook.StressWeight
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -49,7 +48,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The mode `ω₍₁₎` of a conformal vector on a larger algebra -/
 
@@ -75,9 +74,7 @@ theorem one_prod_map {𝕜 V W : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] [AddC
 
 namespace Hook
 
-open Cohomology (GhostFields)
-open Cohomology.GlSuper (glCurrents L_primary)
-open W1Infinity.VOA.CosetInvariants (tensorInlHom)
+open GeneralLinear (glCurrents L_primary)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) {Ψ : K} (ρ : GlRep K (rowParity (n := n) p) J)
@@ -134,7 +131,7 @@ theorem hookStress_one_letterMap (h0 : Ψ ≠ 0) (v : J →₀ K) :
   have h3 : prod (𝕜 := K) 1 (complexIncl q Ψ ρ (T (𝕜 := K) (gradingCurrent p q Ψ))) (F v) =
       -F (∑ r, dynkin K r • ρ.op (r, r) v) := by
     rw [VertexAlgHom.map_T, prod_T_left, Int.cast_one, neg_one_smul, sub_self, gradingCurrent, map_sum,
-      Cohomology.prod_sum_left, map_sum]
+      VertexAlgebraTools.prod_sum_left, map_sum]
     refine congrArg _ (Finset.sum_congr rfl fun r _ => ?_)
     rw [map_smul, map_smul, map_smul, LinearMap.smul_apply, complexIncl_hat_letterMap]
   rw [hookStress, map_add, map_add, map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, h1, h2, h3, map_sub,
@@ -260,13 +257,14 @@ theorem two_hookStress_one_weyl (h0 : Ψ ≠ 0) {v : NegExt q Ψ ρ} (hv : v ∈
       have hX : ∀ a, proj (𝕜 := K) Parity.even ((hookExtCurrents q Ψ ρ).X (a, a)) =
           (hookExtCurrents q Ψ ρ).X (a, a) := fun a => by
         have h := (hookExtCurrents q Ψ ρ).par (a, a)
-        rwa [show (Cohomology.GlSuper.gl K p).par (a, a) = Parity.even from Parity.add_self _] at h
+        rwa [show (GeneralLinear.gl K p).par (a, a) = Parity.even from Parity.add_self _] at h
       have hJ : negIncl q Ψ ρ (prod (𝕜 := K) 0 (∑ a : I, innerCurr p q Ψ (a, a)) g) =
           ∑ a : I, prod (𝕜 := K) 0 ((hookExtCurrents q Ψ ρ).X (a, a)) (negIncl q Ψ ρ g) := by
-        rw [Cohomology.prod_sum_left, map_sum]
+        rw [VertexAlgebraTools.prod_sum_left, map_sum]
         exact Finset.sum_congr rfl fun a _ => VertexAlgHom.map_prod _ _ _ _
       rw [weylStress_apply, weylStress_apply, w.energy_prod, hE, hD₀, hs, map_add, map_smul, hJ,
-        Finset.sum_congr rfl fun a _ => Cohomology.even_deriv (hX a) m (negIncl q Ψ ρ g) v, Finset.sum_add_distrib]
+        Finset.sum_congr rfl fun a _ => VertexAlgebraTools.even_deriv (hX a) m (negIncl q Ψ ρ g) v,
+          Finset.sum_add_distrib]
       simp only [map_add, map_smul, map_sum, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply]
       push_cast
       module
@@ -301,7 +299,7 @@ theorem two_representative_one [Finite J] (h0 : Ψ ≠ 0) {v : NegExt q Ψ ρ} (
   have h1 : complexExtQ q Ψ ρ (prod (𝕜 := K) 1 (complexIncl q Ψ ρ y) (toComplexExt q Ψ ρ v)) =
       prod (𝕜 := K) 1 (complexIncl q Ψ ρ ((hookMatter p q Ψ).Q y)) (toComplexExt q Ψ ρ v) := by
     rw [← complexExtQ_complexIncl]
-    refine (Cohomology.odd_deriv (by rw [← VertexAlgHom.map_proj, (hookMatter p q Ψ).q_par]) 1 _ _).trans ?_
+    refine (VertexAlgebraTools.odd_deriv (by rw [← VertexAlgHom.map_proj, (hookMatter p q Ψ).q_par]) 1 _ _).trans ?_
     rw [show prod (𝕜 := K) 0 (complexIncl q Ψ ρ (hookMatter p q Ψ).q) (toComplexExt q Ψ ρ v) = 0 from hv.2, map_zero,
       add_zero]
     rfl
@@ -338,7 +336,7 @@ theorem columnStress_one {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperA
         ∑ r : Row n I, (dynkin K r - (2 * Ψ)⁻¹ * sideDim K p q (col q r)) •
           prod (𝕜 := K) 0 (f (neg p q Ψ r r)) v := by
   rw [columnStress, map_add, map_add, LinearMap.add_apply, VertexAlgHom.map_T, prod_T_left, Int.cast_one, neg_one_smul,
-    sub_self, map_sum, Cohomology.prod_sum_left, sub_eq_add_neg]
+    sub_self, map_sum, VertexAlgebraTools.prod_sum_left, sub_eq_add_neg]
   exact congrArg (fun x => _ + -x) (Finset.sum_congr rfl fun r _ => by rw [map_smul, map_smul, LinearMap.smul_apply])
 
 /-- **The currents of the columns on the closed vectors of the Weyl module.** Under the assumptions of
@@ -357,7 +355,7 @@ theorem two_columnStress_one [Finite J] (w : Weight ((negOPE p q Ψ).extend (neg
           (2 * Ψ⁻¹) • ∑ i ∈ Finset.range n, prod (𝕜 := K) 1 (negIncl q Ψ ρ (entC p q Ψ (i + 1) i)) v := by
   have h := two_representative_one q ρ w hs hw hc he hC h0 hv
   rw [representative_eq_columnStress, map_sub, map_smul, map_sum, map_sub, map_smul, LinearMap.sub_apply,
-    LinearMap.smul_apply, Cohomology.prod_sum_left, smul_sub, smul_smul, sub_eq_iff_eq_add] at h
+    LinearMap.smul_apply, VertexAlgebraTools.prod_sum_left, smul_sub, smul_smul, sub_eq_iff_eq_add] at h
   exact h
 
 end Column

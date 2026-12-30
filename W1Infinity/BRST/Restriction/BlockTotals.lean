@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc MatterFields
+open VertexAlgebraTools FreePairs VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc MatterFields
 open scoped TensorProduct
 
 /-! ### Normal ordered products of the pairs -/
@@ -46,7 +46,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {J T : Type*} [DecidableEq J] {q 
 
 omit [VertexSuperAlgebra K T] in
 /-- The projection annihilates a finite sum of vectors that it annihilates. -/
-private theorem killPairs_finiteSum {f : ℕ → Pairs K q ⊗[K] T} (hf : ∃ N : ℕ, ∀ i, N ≤ i → f i = 0)
+private theorem killPairs_finiteSum {f : ℕ → FreePairs K q ⊗[K] T} (hf : ∃ N : ℕ, ∀ i, N ≤ i → f i = 0)
     (h0 : ∀ i, killPairs q (f i) = 0) : killPairs q (finiteSum f) = 0 := by
   obtain ⟨N, hN⟩ := hf
   rw [finiteSum_eq_sum_range hN, map_sum]
@@ -54,14 +54,14 @@ private theorem killPairs_finiteSum {f : ℕ → Pairs K q ⊗[K] T} (hf : ∃ N
 
 /-- **All modes of the products `x_j y_k` and `y_k x_j`** of the free pairs map a vector `v` that commutes with the
 fields `x` to vectors that the projection annihilates. -/
-theorem killPairs_normal_of_commute (j k : J) {v : Pairs K q ⊗[K] T}
+theorem killPairs_normal_of_commute (j k : J) {v : FreePairs K q ⊗[K] T}
     (hv : ∀ (j : J) (n : ℕ), prod (𝕜 := K) (n : ℤ) (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ[K] vac (𝕜 := K)) v = 0) (n : ℤ) :
     killPairs q (prod (𝕜 := K) n (prod (𝕜 := K) (-1) (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ vac (𝕜 := K))
       (Voa.gen (pairOPE K q) (.inr k) ⊗ₜ vac (𝕜 := K))) v) = 0 ∧
     killPairs q (prod (𝕜 := K) n (prod (𝕜 := K) (-1) (Voa.gen (pairOPE K q) (.inr k) ⊗ₜ vac (𝕜 := K))
       (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ vac (𝕜 := K))) v) = 0 := by
   have h : HasOPE (pairOPE K q) fun a => Voa.gen (pairOPE K q) a ⊗ₜ[K] vac (𝕜 := K) (V := T) :=
-    (gen_hasOPE (pairOPE K q)).map (CosetInvariants.tensorInlHom (𝕜 := K) (V := Pairs K q) (W := T))
+    (gen_hasOPE (pairOPE K q)).map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := FreePairs K q) (W := T))
   constructor
   · rw [borcherds_normal_order (𝕜 := K) v n (h.homog (.inl j)) (h.homog (.inr k))]
     obtain ⟨N, hN⟩ := truncation_nat (𝕜 := K) (Voa.gen (pairOPE K q) (.inr k) ⊗ₜ[K] vac (𝕜 := K) (V := T)) v n
@@ -135,7 +135,7 @@ theorem blockHom_total₁ (b c : I₁) :
   have ht : vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) (-1) (τ (.inl (.inr (.inr b)))) (τ (.inl (.inr (.inl c)))) =
       prod (𝕜 := K) (-1) (freeFields K p₁ p₂ τ (.inr (.inl (.inr (.inr b)))))
         (freeFields K p₁ p₂ τ (.inr (.inl (.inr (.inl c))))) :=
-    (CosetInvariants.tensorInrHom (𝕜 := K) (V := Pairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _
+    (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _
   simp only [splitLab, Sum.elim_inl, Sum.elim_inr, Equiv.apply_symm_apply] at h1 h2 h3
   rw [totalCurrent_eq, map_add, VertexAlgHom.map_prod, h1, h2, h3, blockTotal₁, TensorProduct.tmul_add, ht]
   -- the formulas for the images; the terms with `s_bi y²_i x¹_c` cancel
@@ -171,7 +171,7 @@ theorem blockHom_total₂ (i j : I₂) :
   have ht : vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) (-1) (τ (.inr (.inr (.inr i)))) (τ (.inr (.inr (.inl j)))) =
       prod (𝕜 := K) (-1) (freeFields K p₁ p₂ τ (.inr (.inr (.inr (.inr i)))))
         (freeFields K p₁ p₂ τ (.inr (.inr (.inr (.inl j))))) :=
-    (CosetInvariants.tensorInrHom (𝕜 := K) (V := Pairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _
+    (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := FreePairs K (pairPar p₁ p₂)) (W := C)).map_prod (-1) _ _
   simp only [splitLab, Sum.elim_inl, Sum.elim_inr, Equiv.apply_symm_apply] at h1 h2 h3
   rw [totalCurrent_eq, map_add, VertexAlgHom.map_prod, h1, h2, h3, blockTotal₂, TensorProduct.tmul_add, ht]
   -- the formulas for the images; the terms with `y²_i x¹_b s_bj` cancel

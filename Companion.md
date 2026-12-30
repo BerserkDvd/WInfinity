@@ -10,7 +10,7 @@ The two routes to the corner meet in a conformal isomorphism.
 
 Read the sections in order for the argument, or search the explorer for a
 theorem. Each code link points to its Lean statement. Names below are relative
-to the namespace `W1Infinity`. The literature links say where a definition, a
+to the namespace `W1Infinity`, or to `VertexAlgebraTools` if the link leads to that library. The literature links say where a definition, a
 theorem or a conjecture comes from. The
 [last table](Reference.md#where-the-results-come-from) of the reference
 collects the sources.
@@ -27,7 +27,7 @@ $$
 [j_m,j_n]=m\kappa\thinspace\delta_{m+n,0}\thinspace\mathrm{id}.
 $$
 
-In [`IsCurrent.comm_int`](W1Infinity/VertexAlgebra/Current.lean#L42) the binomial coefficient for the double pole
+In [`IsCurrent.comm_int`](VertexAlgebraTools/FreeBosons/CurrentModes.lean#L56) the binomial coefficient for the double pole
 is $m$. In the vacuum representation negative modes multiply by
 indeterminates, positive modes differentiate with the indicated factor
 and the zero mode vanishes. This polynomial description keeps its meaning
@@ -54,8 +54,8 @@ enough generators to distinguish all ordered monomials. From then on the
 coordinates of their products are the values at $\lambda=N$ of polynomials in
 $\alpha=\varepsilon_3/\varepsilon_1$ and
 $\lambda=-\varepsilon_1\varepsilon_2\psi$
-([`Construction.structure_constants_polynomial`](W1Infinity/Construction/Interpolation/Coordinates.lean#L376)). Infinitely many ranks
-determine each polynomial ([`Fock.wInfStructConst_unique`](W1Infinity/Construction/Interpolation/Constants.lean#L52)). Procházka,
+([`Construction.structure_constants_polynomial`](W1Infinity/Construction/Interpolation/Coordinates.lean#L375)). Infinitely many ranks
+determine each polynomial ([`Fock.wInfStructConst_unique`](W1Infinity/Construction/Interpolation/Constants.lean#L83)). Procházka,
 [arXiv:1411.7697](https://arxiv.org/abs/1411.7697), §3, studied these operator
 products and their continuation in $N$. Linshaw,
 [arXiv:1710.02275](https://arxiv.org/abs/1710.02275), Theorems 5.1 and 7.4,
@@ -65,26 +65,27 @@ Gaiotto, Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929)
 proved for every matrix rank that the structure constants are polynomials if the
 coefficients of the Miura operators are taken as generators, and constructed the
 universal algebra in this way (Proposition 4.4.3 and Theorem 6). The library
-treats matrix rank one, with another proof of the polynomiality.
+`W1Infinity` treats matrix rank one, with another proof of the polynomiality.
+For larger matrices see the chapter [Matrices of fields](#matrices-of-fields).
 
 There is a second issue. Substitution in these polynomials introduces
 denominators. After rescaling $U_s$ to
 $u_s=\varepsilon_1^{s-1}\varepsilon_2^{-1}U_s$, a power of $\varepsilon_1$
 clears them for singular products of generators
-([`exists_pow_mul_normConst_mem`](W1Infinity/Integral/Normalized.lean#L249)). Symmetry gives the other denominator
+([`exists_pow_mul_normConst_mem`](W1Infinity/Integral/Normalized.lean#L247)). Symmetry gives the other denominator
 bound. The two variables are relatively prime in the universal polynomial
-ring. The resulting [`latticeVertexAlgebra`](W1Infinity/Integral/Lattice.lean#L364) can be specialized to **any**
+ring. The resulting [`latticeVertexAlgebra`](W1Infinity/Integral/Lattice.lean#L362) can be specialized to **any**
 $\varepsilon_1,\varepsilon_2,\psi$ in $R$. Gaiotto, Rapčák and Zhou have an
 integral form for every matrix rank, with coproduct and counit
 ([§4.6](https://arxiv.org/html/2309.16929v3#S4.SS6)). They rescale by
 $\varepsilon_1^{s-1}$ only and use the parameter $-\varepsilon_2\psi$.
 
-In [`W1Inf`](W1Infinity/Definition.lean#L36), `gen s` denotes $u_{s+1}$. Ordered derivative words give a PBW
-basis ([`W1Inf.basis_eq_derivWord`](W1Infinity/Definition.lean#L214)). In particular the vacuum character is
+In [`W1Inf`](W1Infinity/Definition.lean#L35), `gen s` denotes $u_{s+1}$. Ordered derivative words give a PBW
+basis ([`W1Inf.basis_eq_derivWord`](W1Infinity/Definition.lean#L213)). In particular the vacuum character is
 $\prod_{d\ge1}(1-q^d)^{-d}$, since in weight $d$ there is one letter from each
 spin $1,\ldots,d$. This is the first hint of plane partitions. The current
-$J=u_1$ has level $\psi$ ([`W1Inf.current_one`](W1Infinity/LowSpin.lean#L191)). The conformal vector in
-[`W1Inf.virasoro`](W1Infinity/LowSpin.lean#L318) is
+$J=u_1$ has level $\psi$ ([`W1Inf.current_one`](W1Infinity/LowSpin.lean#L187)). The conformal vector in
+[`W1Inf.virasoro`](W1Infinity/LowSpin.lean#L314) is
 
 $$
 T=u_2-\tfrac12\varepsilon_1\varepsilon_2:JJ:
@@ -94,14 +95,14 @@ $$
 
 Strong generation allows derivatives and normal products. Ordinary vertex
 generation also allows singular products. With those products, $J,T$ and the
-distinguished spin-three field $V$ suffice. In [`W1Inf.spin3_gen_coeff`](W1Infinity/Generation.lean#L209) the
+distinguished spin-three field $V$ suffice. In [`W1Inf.spin3_gen_coeff`](W1Infinity/Generation.lean#L208) the
 new term in $V_{(1)}u_s$ is $(s+1)u_{s+1}$ beyond words of lower spin, so
-induction applies ([`W1Inf.eq_top_of_mem`](W1Infinity/Generation.lean#L373)).
+induction applies ([`W1Inf.eq_top_of_mem`](W1Infinity/Generation.lean#L372)).
 
 The permutations of $\varepsilon_1,\varepsilon_2,\varepsilon_3$ give
 isomorphisms that fix $J,T,V$. This property determines them
-([`W1Inf.triality_unique`](W1Infinity/Triality.lean#L456)), and they compose like the permutations
-([`W1Inf.triality_comp`](W1Infinity/Triality.lean#L463)). No irrationality enters here. For $W_\infty$ this
+([`W1Inf.triality_unique`](W1Infinity/Triality.lean#L445)), and they compose like the permutations
+([`W1Inf.triality_comp`](W1Infinity/Triality.lean#L452)). No irrationality enters here. For $W_\infty$ this
 triality was found by Gaberdiel and Gopakumar,
 [arXiv:1205.2472](https://arxiv.org/abs/1205.2472), §2.2.
 
@@ -118,18 +119,18 @@ F_n(c)=\sum_{\mathrm{pairings}}\ \prod_{\mathrm{pairs}}\frac{c}{(x_i-x_j)^2}
 $$
 
 At the level $\psi$ the correlator is $F_n(c)^\lambda$ with
-$\lambda=-\varepsilon_1\varepsilon_2\psi$ ([`W1Inf.cor_tgen`](W1Infinity/Correlators/Miura.lean#L59),
+$\lambda=-\varepsilon_1\varepsilon_2\psi$ ([`W1Inf.cor_tgen`](W1Infinity/Correlators/Miura.lean#L42),
 [`W1Inf.sphereCor_eq_coeff`](W1Infinity/Correlators/Pseudo.lean#L443)). This is Corollary 9
 of Gaiotto, Rapčák and Zhou,
 [arXiv:2309.16929](https://arxiv.org/abs/2309.16929), at matrix rank one.
 
 The same operator solves an equation. It commutes with the Calogero Hamiltonian
 $\sum_i\partial_i^2-c\sum_{i\ne j}(x_i-x_j)^{-2}$, and no other normalized
-operator with the exponent $\lambda$ does ([`Calogero.eq_wickPowerFactor_iff`](W1Infinity/Calogero/Powers.lean#L315)).
+operator with the exponent $\lambda$ does ([`Calogero.eq_wickPowerFactor_iff`](W1Infinity/Calogero/Powers.lean#L314)).
 *Normalized* means that the leading coefficient is one and that a coefficient
 with $s$ derivatives less is a homogeneous polynomial of degree $s$ in the
 $1/(x_i-x_j)$. This is automatic for fields of the right weights
-([`exists_rational_cor`](W1Infinity/Correlators/Rational.lean#L171)).
+([`exists_rational_cor`](VertexAlgebraTools/Correlators/Rationality.lean#L164)).
 
 Triality gives a Miura operator $M^{(k)}$ for each $\varepsilon_k$, with the
 exponent $\lambda_k=-\sigma_3\psi/\varepsilon_k$. Mix them freely, with the
@@ -143,13 +144,13 @@ $$
 $$
 
 of Gaiotto and Rapčák, [arXiv:2012.04118](https://arxiv.org/abs/2012.04118),
-(2.15) ([`Calogero.eq_miuraCorrelator_iff`](W1Infinity/Calogero/SphereCorrelators.lean#L138)).
+(2.15) ([`Calogero.eq_miuraCorrelator_iff`](W1Infinity/Calogero/SphereCorrelators.lean#L137)).
 The level does not occur in it. So solutions at the levels $\psi$ and $\chi$
 compose to the solution at the level $\psi+\chi$
-([`Calogero.miuraCorrelator_add`](W1Infinity/Calogero/Coproduct.lean#L242)). In the
+([`Calogero.miuraCorrelator_add`](W1Infinity/Calogero/Coproduct.lean#L226)). In the
 algebra this is the coproduct, which composes two copies of $M^{(k)}$ for each $k$
-([`Calogero.coprod_miuraCoeff`](W1Infinity/Calogero/Coproduct.lean#L160)) and commutes
-with triality ([`Calogero.triality_coprod`](W1Infinity/Calogero/Coproduct.lean#L127)).
+([`Calogero.coprod_miuraCoeff`](W1Infinity/Calogero/Coproduct.lean#L147)) and commutes
+with triality ([`Calogero.triality_coprod`](W1Infinity/Calogero/Coproduct.lean#L114)).
 
 Conversely, start with fields $U_s$ in any vertex algebra with a linear
 functional, take any exponent $\lambda$, and form $M(x)$ as above. If for every $n$
@@ -157,7 +158,7 @@ the correlators are normalized and commute with the Hamiltonian for equal partic
 and $c=\beta(\beta-1)$, with $\beta$ and $\beta-1$ units, the fields generate
 $W_{1+\infty}$ with the parameters $(\beta,1-\beta,-1)$ and the level $\lambda/c$,
 up to null vectors
-([`Calogero.HasCalogeroCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/Reconstruction.lean#L143)).
+([`Calogero.HasCalogeroCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/Reconstruction.lean#L142)).
 For one kind of particles Gaiotto and Zeng,
 [arXiv:2603.08783](https://arxiv.org/abs/2603.08783), §3.3, had observed that the
 correlators commute with the Hamiltonian, and that a larger symmetry determines
@@ -181,7 +182,7 @@ $(1+\lambda_k)/2$, in the channel of the vacuum. Gaiotto and Zeng,
 three kinds. In Lean the fields are operators between modules at any level, with
 prescribed commutators with $J$ and with the mode $V_{(0)}$ of the field $V$ of spin
 three. If their product begins with the identity, it gives the Miura operator on every
-module ([`Degenerate.fusion_eq_miuraField`](W1Infinity/Degenerate/MiuraPairs.lean#L424)),
+module ([`Degenerate.fusion_eq_miuraField`](W1Infinity/Degenerate/MiuraPairs.lean#L353)),
 and its coefficients are the fields $W_d$, if $1+\lambda_k$ is not one of the numbers
 $0,1,2,\ldots$
 ([`Degenerate.fusion_eq_pairField`](W1Infinity/Degenerate/PairFields.lean#L49)).
@@ -189,11 +190,11 @@ $0,1,2,\ldots$
 Let $1+\lambda_k$ be different from $0,1,2,\ldots$ An operator commutes with the
 Hamiltonian if and only if its kernel $G(x,x')$ satisfies $H_xG=H_{x'}G$, with one copy
 of the Hamiltonian for each half of the points
-([`Calogero.commutesWith_ofFam_iff`](W1Infinity/Calogero/PairKernel.lean#L289)). Call $G$
+([`Calogero.commutesWith_ofFam_iff`](VertexAlgebraTools/DifferentialOperators/CalogeroKernels.lean#L295)). Call $G$
 normalized if the operator is. The correlator of $n$ pairs of degenerate fields, of any
 kinds, is the only normalized solution of this equation
-([`Calogero.eq_pairCorrelator_iff`](W1Infinity/Calogero/PairCorrelators.lean#L138),
-[`Degenerate.coeff_expand_pairCorrelator`](W1Infinity/Degenerate/PairFields.lean#L85)).
+([`Calogero.eq_pairCorrelator_iff`](W1Infinity/Calogero/PairCorrelators.lean#L108),
+[`Degenerate.coeff_expand_pairCorrelator`](W1Infinity/Degenerate/PairFields.lean#L75)).
 For two pairs it is an explicit function of the cross ratio
 $\eta=(x_1'-x_1)(x_2'-x_2)/((x_1-x_2)(x_1'-x_2'))$, up to the two-point functions:
 
@@ -204,8 +205,8 @@ $$
 $$
 
 where $j$ is the direction that does not occur
-([`Calogero.pairCorrelator_two_same`](W1Infinity/Calogero/FourPoint.lean#L95),
-[`Calogero.pairCorrelator_two_ne`](W1Infinity/Calogero/FourPoint.lean#L124)). For $W_N$
+([`Calogero.pairCorrelator_two_same`](W1Infinity/Calogero/FourPoint.lean#L96),
+[`Calogero.pairCorrelator_two_ne`](W1Infinity/Calogero/FourPoint.lean#L125)). For $W_N$
 such functions are known: Fateev and Litvinov,
 [arXiv:0709.3806](https://arxiv.org/abs/0709.3806), (2.35)–(2.41), treat four-point
 functions with a degenerate field at every central charge, and Papadodimas and Raju,
@@ -220,21 +221,21 @@ Suppose that for every $n$ the correlator of $n$ such products is normalized and
 satisfies $H_xG=H_{x'}G$ for equal particles and $c=\beta(\beta-1)$, with $\beta$ and
 $\beta-1$ units. Then the coefficients generate $W_{1+\infty}$ with the parameters $(\beta,1-\beta,-1)$ and the
 level $\lambda/c$, up to null vectors
-([`Calogero.HasPairCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/PairReconstruction.lean#L99)).
+([`Calogero.HasPairCorrelators.generatesSimpleQuotient`](W1Infinity/Calogero/PairReconstruction.lean#L98)).
 
 The correlators also determine the modules that degenerate fields generate, up to null
 vectors. For every vertex algebra, the matrix elements of products of generating fields
 between a vector and a functional determine the module generated by the vector, up to the
 vectors $x$ with $\chi(a_{(n)}x)=0$ for all $a$ and $n$, where $\chi$ is the functional
-([`VertexModule.exists_equiv_nullQuotient`](W1Infinity/VertexAlgebra/ModuleRadical.lean#L149)).
+([`VertexModule.exists_nullQuotient_equiv_of_sameMatrixElements`](VertexAlgebraTools/Modules/NullVectors.lean#L149)).
 For $W_{1+\infty}$ much less is enough. The modes $J_m$, $m>0$, annihilate the vector
 $\varphi_k^\mp(0)|0\rangle$, it has the charge $\mp1/\varepsilon_k$, and it satisfies one
 linear relation at level two. This implies that it is a highest weight vector for the
 fields of all spins
-([`Degenerate.IsEndVector.exists_isHighestWeight`](W1Infinity/Degenerate/HighestWeights.lean#L279)).
+([`Degenerate.IsEndVector.exists_isHighestWeight`](W1Infinity/Degenerate/HighestWeights.lean#L283)).
 On $\varphi_k^-(0)|0\rangle$ all weights for the currents of another kind are zero, except
 for the charge
-([`Degenerate.IsEndVector.act_miuraField_left`](W1Infinity/Degenerate/CurrentWeights.lean#L361)).
+([`Degenerate.IsEndVector.act_miuraField_left`](W1Infinity/Degenerate/CurrentWeights.lean#L362)).
 The weights are the coefficients of four-point functions. Let $\varphi_l^-(x)\varphi_l^+(x')$
 be a pair of another kind $l$ with $1+\lambda_l$ different from $0,1,2,\ldots$ In the
 function $1-\eta/\lambda_j$ let the first point of the pair of the kind $k$ be $0$ and the
@@ -246,7 +247,7 @@ $x'-x$. With $0$ and $\infty$ exchanged the same is true for $\varphi_k^+$
 For irrational $\varepsilon_2/\varepsilon_1$ the irreducible module of $\varphi_k^-$ has a
 basis labelled by plane partitions with one box at infinity in the direction $k$, at
 generic levels by all of them
-([`Degenerate.IsEndVector.exists_basis`](W1Infinity/Degenerate/PlanePartitions.lean#L127)).
+([`Degenerate.IsEndVector.exists_basis`](W1Infinity/Degenerate/PlanePartitions.lean#L135)).
 Hornfeck, [arXiv:hep-th/9307170](https://arxiv.org/abs/hep-th/9307170), §3, computed the
 charges of spin three, four and five of such modules. Gaberdiel and Gopakumar,
 [arXiv:1205.2472](https://arxiv.org/abs/1205.2472), §3.1 and Appendix B, found for
@@ -257,25 +258,25 @@ $\varphi^+$ and Miura operators the commutator with $V_{(0)}$ is given by two
 Hamiltonians, up to terms with the current that vanish between vacua. One acts on the
 positions of the $\varphi^-$ and, from the left, on the Miura operators. The other one
 acts on the positions of the $\varphi^+$ and, from the right, on the Miura operators
-([`Degenerate.IsInsertion.family`](W1Infinity/Degenerate/InsertionProducts.lean#L162)).
+([`Degenerate.IsInsertion.family`](W1Infinity/Degenerate/InsertionProducts.lean#L55)).
 For fields of two types in $W_N$ an equation with two Calogero Hamiltonians is due to
 Estienne, Bernevig and Santachiara, [arXiv:1005.3475](https://arxiv.org/abs/1005.3475),
 (45). The Hamiltonian belongs to a representation of the algebra of M2 branes. For
 products applied to the vacuum the action from the left, on the points and on the module,
 agrees with the action of the same element from the right, for the whole algebra
-([`Degenerate.leftHom_junction`](W1Infinity/Degenerate/Junctions.lean#L724)). Gaiotto and
+([`Degenerate.leftHom_junction`](W1Infinity/Degenerate/Junctions.lean#L722)). Gaiotto and
 Rapčák conjecture such a formula for degenerate fields of all three kinds, (4.28).
 
 The coproduct has a counterpart, too. Let a Miura operator of finite order in the first
 tensor factor act on the position of a field $\varphi^-$ in the second one. The result is
 a field $\varphi^-$ of the tensor product
-([`Degenerate.isInsertion_composeLeft`](W1Infinity/Degenerate/LineComposition.lean#L340)).
+([`Degenerate.isInsertion_composeLeft`](W1Infinity/Degenerate/LineComposition.lean#L339)).
 For $\varphi^+$ the two factors are exchanged. This is a case of the composition (3.23) of
 Gaiotto and Rapčák. [Guide 4](Guides/DegenerateFields.md) starts with one boson.
 
 ## The commutant and the recognition problem
 
-When $\psi$ is a unit, [`W1Inf.decoupleU1`](W1Infinity/WInfty.lean#L81) splits off the Heisenberg algebra.
+When $\psi$ is a unit, [`W1Inf.decoupleU1`](W1Infinity/WInfty.lean#L76) splits off the Heisenberg algebra.
 Its commutant $W_\infty$ has stress tensor
 $T'=T-:JJ:/(2\psi)$ of charge $c-1$. Two separate questions arise.
 
@@ -297,7 +298,7 @@ vertex algebra generated by a conformal vector and a primary field of weight
 three, with the prescribed low operator products, is a simple quotient of it
 ([Theorem 5.2](https://arxiv.org/html/1710.02275v5#S5.Thmthm2)).
 
-[`W1Inf.W1Inf_uniqueness`](W1Infinity/UniquenessU1.lean#L287) keeps the current. It assumes a basis and derives
+[`W1Inf.W1Inf_uniqueness`](W1Infinity/UniquenessU1.lean#L285) keeps the current. It assumes a basis and derives
 the products of the field of weight three. Take an algebraically closed field
 of characteristic zero. Assume a primary current $a$ of nonzero level
 $\kappa$, a conformal vector $\omega$ of charge $c$, a primary $w$ of weight
@@ -330,8 +331,8 @@ What does finite Miura rank imply? Use the symmetric parameters
 $\lambda_i=-\varepsilon_j\varepsilon_k\psi$, for distinct $i,j,k$, of
 Procházka, [arXiv:1411.7697](https://arxiv.org/abs/1411.7697), (50)–(52). Here
 $n=\lambda_3$ is the rank variable. Put $c'=c-1$. Then
-$c'=\prod_i(\lambda_i-1)$ ([`W1Inf.centralCharge_eq_prod`](W1Infinity/Uniqueness.lean#L255)) and
-$r=\prod_i(\lambda_i-2)$ ([`W1Inf.muOf_eq_prod`](W1Infinity/Uniqueness.lean#L261)). Eliminating $\lambda_1$ and
+$c'=\prod_i(\lambda_i-1)$ ([`W1Inf.centralCharge_eq_prod`](W1Infinity/Uniqueness.lean#L253)) and
+$r=\prod_i(\lambda_i-2)$ ([`W1Inf.muOf_eq_prod`](W1Infinity/Uniqueness.lean#L259)). Eliminating $\lambda_1$ and
 $\lambda_2$ gives
 
 $$
@@ -377,11 +378,11 @@ and map it to the affine Yangian in
 [§4](https://arxiv.org/html/2012.04118v1#S4) and
 [Appendix A.7](https://arxiv.org/html/2012.04118v1#A1.SS7).
 
-[`Yangian.Shifted.m2ToYangian`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L63) is this map, up to one sign, for **arbitrary**
+[`Yangian.Shifted.m2ToYangian`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L65) is this map, up to one sign, for **arbitrary**
 $\sigma_2,\sigma_3\in R$. It sends $t_{0,0}$ to $\psi_1$, $t_{0,m+1}$ to
 $-(\mathrm{ad}\thinspace f_1)^mf_0/m!$ and $t_{2,0}$ to $[e_2,e_1]$. Recursion
 constructs the other modes. Checking the cubic relations is the main step in
-[`Yangian.Shifted.m2Relations`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L59). Compare their (4.4), which is
+[`Yangian.Shifted.m2Relations`](W1Infinity/Yangian/Shifted/Homomorphism.lean#L61). Compare their (4.4), which is
 (167) in the HTML version. The relation
 $[[t_{2,0},t_{0,1}],t_{0,1}]=2t_{0,0}$ and the first two values determine the
 sign of the third one. Gaiotto, Rapčák and Zhou, (9.9), have the same map with
@@ -402,13 +403,13 @@ S\subsetneq D=S[\psi_0]\subsetneq Y\qquad (R\ne0).
 $$
 
 See [`Yangian.Shifted.shifted_eq_range_sup`](W1Infinity/Yangian/Shifted/Image.lean#L112),
-[`Yangian.Shifted.m2_range_lt_shifted`](W1Infinity/Yangian/M2Vacuum.lean#L146) and
-[`Yangian.Shifted.shifted_lt_top`](W1Infinity/Yangian/MissingMode.lean#L248). In every representation with scalar
+[`Yangian.Shifted.m2_range_lt_shifted`](W1Infinity/Yangian/M2Vacuum.lean#L144) and
+[`Yangian.Shifted.shifted_lt_top`](W1Infinity/Yangian/MissingMode.lean#L247). In every representation with scalar
 $\psi_0$, including zero, $D$ and $S$ have the same image
 ([`Yangian.Shifted.map_shifted_of_level`](W1Infinity/Yangian/Shifted/Image.lean#L123)). To test a vertex module map one
-must still check the extra creation mode ([`W1Inf.isHom_iff_m2`](W1Infinity/Yangian/M2Action.lean#L92)). The
+must still check the extra creation mode ([`W1Inf.isHom_iff_m2`](W1Infinity/Yangian/M2Action.lean#L111)). The
 [vacuum projection](WorkedExamples.md) witnesses the obstruction
-([`W1Inf.exists_m2_endomorphism_not_isHom`](W1Infinity/Yangian/VacuumLine.lean#L94)).
+([`W1Inf.exists_m2_endomorphism_not_isHom`](W1Infinity/Yangian/VacuumLine.lean#L95)).
 
 The library does not prove that `m2ToYangian` is injective. Over
 $\mathbb C[\varepsilon_1,\varepsilon_2]$ this follows from
@@ -422,9 +423,9 @@ Yangian.
 Let $K$ be a field of characteristic zero. No independence of the
 parameters is required yet. On a nonzero highest weight vector let
 $p_n$ be the eigenvalue of $\psi_n$. Every sequence with $p_0=\psi$
-occurs ([`W1Inf.exists_irreducible_of_psi`](W1Infinity/Yangian/Existence.lean#L219)). Two irreducible highest weight
+occurs ([`W1Inf.exists_irreducible_of_psi`](W1Infinity/Yangian/Existence.lean#L220)). Two irreducible highest weight
 modules at this level are isomorphic exactly when the sequences agree
-([`W1Inf.IsHighestWeight.exists_linearEquiv_iff_highestPsi`](W1Infinity/Yangian/Classification.lean#L76)).
+([`W1Inf.IsHighestWeight.exists_linearEquiv_iff_highestPsi`](W1Infinity/Yangian/Classification.lean#L75)).
 
 A module is quasi-finite if it is a sum of finite-dimensional
 $L_0$-eigenspaces. Kac and Radul,
@@ -435,7 +436,7 @@ function. For the affine Yangian the criterion is in Procházka,
 Tsymbaliuk, [arXiv:1404.5240](https://arxiv.org/abs/1404.5240),
 Proposition 4.11. For an **irreducible** module with a nonzero highest weight
 vector, quasi-finiteness is equivalent to rationality of
-$P(u)=\sum_{n\ge0}p_n u^{-n-1}$ ([`W1Inf.isQuasiFinite_iff_rational`](W1Infinity/Yangian/QuasiFinite.lean#L266)). The
+$P(u)=\sum_{n\ge0}p_n u^{-n-1}$ ([`W1Inf.isQuasiFinite_iff_rational`](W1Infinity/Yangian/QuasiFinite.lean#L276)). The
 Lean theorem uses $\sum_{n\ge0}p_n y^n$. Substituting $y=u^{-1}$ and
 multiplying by $u^{-1}$ gives $P(u)$ and preserves rationality. To see why
 this test works, consider the first excited space. A dependence between the
@@ -463,9 +464,9 @@ v_b=(i+1)(j+1)(k+1).
 $$
 
 A plane partition is a finite lower set of boxes. The vacuum has a basis
-indexed by **all** such partitions, at every level ([`W1Inf.boxBasis`](W1Infinity/Boxes/VacuumBasis.lean#L404)). The
+indexed by **all** such partitions, at every level ([`W1Inf.boxBasis`](W1Infinity/Boxes/VacuumBasis.lean#L424)). The
 Yangian raises by adding a box and lowers by deleting a removable one. In
-[`W1Inf.exists_yangianF_boxState`](W1Infinity/Boxes/VacuumBasis.lean#L366) the coefficient for $f_r$ has the form
+[`W1Inf.exists_yangianF_boxState`](W1Infinity/Boxes/VacuumBasis.lean#L399) the coefficient for $f_r$ has the form
 $h_b^r C(\pi,b)$, where $C(\pi,b)=0$ exactly when $\sigma_3\psi+h_b=0$. Use
 $r=0$ to test deletion even at height zero. Modules with such bases were
 constructed by Feigin, Jimbo, Miwa and Mukhin,
@@ -475,19 +476,19 @@ toroidal algebra of $\mathfrak{gl}_1$. For the affine Yangian see Procházka,
 
 When deletion of $b$ is blocked, the span $I_b$ of partitions
 **containing** it is stable. Conversely one separates joint eigenvectors
-and uses addition and deletion to classify the ideals ([`W1Inf.isIdeal_iff`](W1Infinity/Boxes/Ideals.lean#L223)).
+and uses addition and deletion to classify the ideals ([`W1Inf.isIdeal_iff`](W1Infinity/Boxes/Ideals.lean#L190)).
 Equal heights imply that the coordinates differ by a common integer,
 since $h_b=(i-k)\varepsilon_1+(j-k)\varepsilon_2$. If no box solves
 $\sigma_3\psi+h_b=0$, the algebra is simple. Otherwise all solutions lie
 on one diagonal. Moving outward shrinks the ideal. The first box on this
 diagonal has a zero coordinate and gives the
-radical ([`W1Inf.rad_eq_boxIdeal`](W1Infinity/Boxes/Ideals.lean#L258)).
+radical ([`W1Inf.rad_eq_boxIdeal`](W1Infinity/Boxes/Ideals.lean#L225)).
 
 ## Corners and the first relation
 
 Gaiotto and Rapčák, [arXiv:1703.00982](https://arxiv.org/abs/1703.00982),
-defined the corner algebras $Y_{L,M,N}[\Psi]$ by the reduction in the
-[last section](#brst-cohomology-and-triality). They conjectured that the plane
+defined the corner algebras $Y_{L,M,N}[\Psi]$ by the reduction in the section on
+[BRST cohomology](#brst-cohomology-and-triality). They conjectured that the plane
 partitions which avoid one box count the states (§9.3), and suggested a
 relation to $W_{1+\infty}$ (§1.4). Procházka and Rapčák,
 [arXiv:1711.06888](https://arxiv.org/abs/1711.06888), §2.3, conjectured that
@@ -502,23 +503,23 @@ the quantum toroidal algebra on Fock modules, and by Litvinov and Spodyneiko,
 We begin with the free fields. Take $b=(L,M,N)$ and choose the level by
 $\sigma_3\psi=-h_b$, the truncation curve (2.14) of arXiv:1711.06888. This
 says precisely that $\psi$ is the sum of the levels of $L,M,N$ bosons of the
-three kinds ([`W1Inf.sigma₃_mul_cornerLevel_add`](W1Infinity/Boxes/CornerKernel.lean#L229)). Their ordered free-field
+three kinds ([`W1Inf.sigma₃_mul_cornerLevel_add`](W1Infinity/Boxes/CornerKernel.lean#L232)). Their ordered free-field
 construction has image $Y_{L,M,N}$. The kernel is exactly $I_b$
-([`W1Inf.ker_corner`](W1Infinity/Boxes/CornerKernel.lean#L238)). Hence the quotient counts partitions **avoiding** $b$
-in each weight ([`W1Inf.finrank_corner`](W1Infinity/Boxes/CornerKernel.lean#L252)). The smallest partition containing
+([`W1Inf.ker_corner`](W1Infinity/Boxes/CornerKernel.lean#L241)). Hence the quotient counts partitions **avoiding** $b$
+in each weight ([`W1Inf.finrank_corner`](W1Infinity/Boxes/CornerKernel.lean#L255)). The smallest partition containing
 it is its lower set, the full cuboid. This explains injectivity below weight
-$v_b$ ([`W1Inf.corner_injOn_wt`](W1Infinity/Boxes/CornerKernel.lean#L267)) and the single line of relations there
-([`W1Inf.ker_corner_inf_wt`](W1Infinity/Boxes/CornerKernel.lean#L279)). Gaiotto and Rapčák expect the first relation in
+$v_b$ ([`W1Inf.corner_injOn_wt`](W1Infinity/Boxes/CornerKernel.lean#L270)) and the single line of relations there
+([`W1Inf.ker_corner_inf_wt`](W1Infinity/Boxes/CornerKernel.lean#L282)). Gaiotto and Rapčák expect the first relation in
 this weight (§9.2.3).
 
 Every proper nonzero ideal arises from exactly one such triple
-([`W1Inf.IsIdeal.existsUnique_corner`](W1Infinity/Boxes/CornerQuotients.lean#L230)). There are surjections
-$Y_{L+r,M+r,N+r}\to Y_{L,M,N}$ for $r\ge0$ ([`W1Inf.exists_corner_tower`](W1Infinity/Boxes/CornerQuotients.lean#L207)).
+([`W1Inf.IsIdeal.existsUnique_corner`](W1Infinity/Boxes/CornerQuotients.lean#L168)). There are surjections
+$Y_{L+r,M+r,N+r}\to Y_{L,M,N}$ for $r\ge0$ ([`W1Inf.exists_corner_tower`](W1Infinity/Boxes/CornerQuotients.lean#L145)).
 The corner is simple exactly when $LMN=0$
-([`W1Inf.isSimpleVertexAlgebra_YAlgebra_iff`](W1Infinity/Boxes/CornerQuotients.lean#L250)). Finite strong generation has
-the same criterion ([`W1Inf.exists_strongGenerators_iff`](W1Infinity/Boxes/StrongGenerators.lean#L546)). In this case the
+([`W1Inf.isSimpleVertexAlgebra_YAlgebra_iff`](W1Infinity/Boxes/CornerQuotients.lean#L188)). Finite strong generation has
+the same criterion ([`W1Inf.exists_strongGenerators_iff`](W1Infinity/Boxes/StrongGenerators.lean#L542)). In this case the
 minimum number of strong generators is $v_b-1$
-([`W1Inf.isLeast_card_strongGenerators`](W1Infinity/Boxes/StrongGenerators.lean#L536)).
+([`W1Inf.isLeast_card_strongGenerators`](W1Infinity/Boxes/StrongGenerators.lean#L532)).
 
 For a zero label and generic $\Psi$, Creutzig and Linshaw,
 [arXiv:2005.10234](https://arxiv.org/abs/2005.10234), proved that the algebra
@@ -530,7 +531,7 @@ Theorem 6.2 of Creutzig, Kovalchuk, Linshaw, Song and Suh,
 [arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS3), §4.3, had
 proposed $v_b-1$ generators for all labels, assuming that the generator of spin
 $v_b$ has a nonzero coefficient in the first relation. For three positive labels
-this coefficient is zero ([`W1Inf.coeff_gen_eq_zero_of_corner_eq_zero`](W1Infinity/Boxes/StrongGenerators.lean#L437)), and
+this coefficient is zero ([`W1Inf.coeff_gen_eq_zero_of_corner_eq_zero`](W1Infinity/Boxes/StrongGenerators.lean#L433)), and
 no finite set of fields generates strongly. With all products allowed, the
 images of $J,T,V$ generate every corner.
 
@@ -556,7 +557,7 @@ multiplicities.
 
 After specialization to a characteristic-zero field with $\sigma_3\ne0$, the
 radical in weight $d$ is nonzero precisely when one of those boxes satisfies
-$\sigma_3\psi+h_b=0$ ([`W1Inf.rad_inf_wt_eq_bot_iff`](W1Infinity/KacDeterminant/NullVectors.lean#L79)). This works at rational
+$\sigma_3\psi+h_b=0$ ([`W1Inf.rad_inf_wt_eq_bot_iff`](W1Infinity/KacDeterminant/NullVectors.lean#L80)). This works at rational
 $\Psi$ too. For example, take $(1,1,-2)$ and $\psi=1/2$. Both $(1,0,0)$ and
 $(0,1,0)$ meet the equation in weight two. The criterion detects a zero.
 Counting these boxes does not determine the dimension of the kernel.
@@ -597,19 +598,19 @@ The coefficient of $u^{-1}$ is $-h_b=\sigma_3\psi$, as required. Procházka and
 Rapčák, [arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS4), §4.4,
 conjectured that these functions parametrize the highest weights of the corner
 modules. Every such function occurs in an irreducible highest weight corner
-module ([`W1Inf.exists_corner_module_of_bosons`](W1Infinity/Boxes/CornerWeights.lean#L336)). Over an **algebraically
-closed** field the converse holds ([`W1Inf.exists_bosons_of_corner_module`](W1Infinity/Boxes/CornerWeights.lean#L359)).
+module ([`W1Inf.exists_corner_module_of_bosons`](W1Infinity/Boxes/CornerWeights.lean#L335)). Over an **algebraically
+closed** field the converse holds ([`W1Inf.exists_bosons_of_corner_module`](W1Infinity/Boxes/CornerWeights.lean#L358)).
 The invariant is the function. For instance, three consecutive shifts by the
 three roots telescope to $1$ because their sum is zero. Cancelling factors can
 change how many bosons are needed. Over an algebraically closed field the least
 triple determines the annihilator
-([`W1Inf.annihilator_eq_boxIdeal_iff`](W1Infinity/Boxes/CornerWeights.lean#L281)).
+([`W1Inf.annihilator_eq_boxIdeal_iff`](W1Infinity/Boxes/CornerWeights.lean#L280)).
 
 A triple of Young diagrams fixes three infinite legs. For the associated
 highest weight, a corner module exists exactly when $b$ is outside the legs
-([`exists_corner_module_iff`](W1Infinity/Boxes/CornerModules.lean#L184)). Count only boxes added to the legs. For the
+([`exists_corner_module_iff`](W1Infinity/Boxes/CornerModules.lean#L185)). Count only boxes added to the legs. For the
 irreducible module exclude the **first** nonnegative box on the diagonal of
-$b$ outside the legs ([`exists_basis_corner_module`](W1Infinity/Boxes/CornerModules.lean#L128)). When a coordinate of
+$b$ outside the legs ([`exists_basis_corner_module`](W1Infinity/Boxes/CornerModules.lean#L129)). When a coordinate of
 $b$ is zero this is $b$ itself. This qualification is essential already for
 three empty diagrams at $b=(1,1,1)$. For the quantum toroidal algebra these
 bases are due to Feigin, Jimbo, Miwa and Mukhin,
@@ -625,18 +626,18 @@ computed the characters for a forbidden box with a zero coordinate.
 There is also a test in the original generator eigenvalues $\omega_s$. For a
 state $x$ of weight $d$, the eigenvalue of $x_{(d-1)}$ on the highest vector
 is the value of a polynomial $P_x$ of weighted degree at most $d$
-([`W1Inf.zeroModePoly`](W1Infinity/Yangian/ZeroModes.lean#L186)). For example, inserting a current by normal ordering
-multiplies the value by $\omega_0$ ([`W1Inf.zeroMode_modeJ`](W1Infinity/Yangian/ZeroModes.lean#L240)). Compare the
+([`W1Inf.zeroModePoly`](W1Infinity/Yangian/ZeroModes.lean#L183)). For example, inserting a current by normal ordering
+multiplies the value by $\omega_0$ ([`W1Inf.zeroMode_modeJ`](W1Infinity/Yangian/ZeroModes.lean#L237)). Compare the
 zero modes of null states in Procházka and Rapčák,
 [arXiv:1808.08837](https://arxiv.org/html/1808.08837v1#S4.SS3), §4.3.
 
 Over the original field $K$, with the independence and level conditions
 above, an irreducible highest weight module
 descends precisely when all $P_x$ for $x\in I_b$ vanish at its weights
-([`W1Inf.boxIdeal_le_annihilator_iff_zeroMode`](W1Infinity/Boxes/ZeroModeIdeal.lean#L94)).
+([`W1Inf.boxIdeal_le_annihilator_iff_zeroMode`](W1Infinity/Boxes/ZeroModeIdeal.lean#L96)).
 If a coordinate of $b$ vanishes, the polynomials obtained this way
 give the full vanishing ideal of the weights from bosons over $K$
-([`W1Inf.exists_zeroModePoly_eq_iff`](W1Infinity/Boxes/ZeroModeIdeal.lean#L140)).
+([`W1Inf.exists_zeroModePoly_eq_iff`](W1Infinity/Boxes/ZeroModeIdeal.lean#L142)).
 See [zero modes](Guides/ZeroModes.md) for the proof and a calculation.
 
 ## BRST cohomology and triality
@@ -657,11 +658,11 @@ $$
 Take $k\notin\mathbb Q$, a vertex superalgebra $A$ with these currents, and a
 nonzero auxiliary algebra generated from its vacuum by negative current modes
 at parameter $-k$. Assume the
-[grading](W1Infinity/BRST/Cohomology/Graded.lean) on $A$ by nonnegative
+[grading](VertexAlgebraTools/GeneralLinear/Gradings.lean) on $A$ by nonnegative
 half-integers with finite-dimensional pieces, weight-one currents and integral
 diagonal zero-mode weights.
 
-In [`BRST.Cohomology.GlSuper.brst_main`](W1Infinity/BRST/Cohomology/Main.lean#L67) the map
+In [`GeneralLinear.brst_main`](VertexAlgebraTools/GeneralLinear/Reduction.lean#L69) the map
 $v\mapsto[v\otimes\mathbf1\otimes\mathbf1]$ identifies the commutant in $A$
 with ghost-number-zero cohomology for every choice of relative matrix units.
 The comparison uses local finiteness and a spectral bound for the Sugawara
@@ -691,7 +692,7 @@ Wakimoto, [arXiv:math-ph/0304011](https://arxiv.org/abs/math-ph/0304011),
 Theorem 4.1(c), proved that the cohomology vanishes outside degree zero, for
 simple Lie superalgebras and good gradings.
 
-The Lean definition [`BRST.brstCorner`](W1Infinity/BRST/Hook/BRSTCorner.lean#L124) is the ghost-number-zero cohomology
+The Lean definition [`BRST.brstCorner`](W1Infinity/BRST/Hook/BRSTCorner.lean#L123) is the ghost-number-zero cohomology
 of the fully relative complex. For three positive labels Gaiotto and Rapčák
 leave the zero modes of the ghosts open
 ([§9.2](https://arxiv.org/html/1703.00982v2#S9.SS2)). For irrational $\Psi$ the
@@ -701,7 +702,7 @@ theorem above shows that every choice gives the same algebra. The
 For every nonnegative triple and irrational
 $\Psi=-\varepsilon_2/\varepsilon_1$ there is an isomorphism with the
 free-field corner that preserves the conformal vector
-([`BRST.exists_YAlgebra_equiv_brstCorner`](W1Infinity/BRST/Hook/Triality.lean#L106)). So the algebra defined by
+([`BRST.exists_YAlgebra_equiv_brstCorner`](W1Infinity/BRST/Hook/Triality.lean#L105)). So the algebra defined by
 reduction is a truncation of $W_{1+\infty}$, and the plane partitions that
 avoid $(L,M,N)$ count its states. Up to isomorphism the free-field side does
 not change when the pairs $(L,\varepsilon_1)$, $(M,\varepsilon_2)$,
@@ -711,8 +712,8 @@ conformal vectors.
 
 | Labels | Parameter | Statement |
 | --- | --- | --- |
-| $(M,L,N)$ | $1/\Psi$ | [`BRST.exists_brstCorner_equiv_inv`](W1Infinity/BRST/Hook/Triality.lean#L167) |
-| $(L,N,M)$ | $1-\Psi$ | [`BRST.exists_brstCorner_equiv_one_sub`](W1Infinity/BRST/Hook/Triality.lean#L182) |
+| $(M,L,N)$ | $1/\Psi$ | [`BRST.exists_brstCorner_equiv_inv`](W1Infinity/BRST/Hook/Triality.lean#L166) |
+| $(L,N,M)$ | $1-\Psi$ | [`BRST.exists_brstCorner_equiv_one_sub`](W1Infinity/BRST/Hook/Triality.lean#L181) |
 
 These two exchanges generate all permutations. The first one is the main
 conjecture of Gaiotto and Rapčák
@@ -726,7 +727,7 @@ $W_N$, a theorem of Arakawa, Creutzig and Linshaw,
 the duality that Feigin and Semikhatov conjectured and Creutzig, Genra and
 Nakatsuka, [arXiv:2005.10713](https://arxiv.org/abs/2005.10713), proved.
 
-The charge formula ([`BRST.brstVirasoro_centralCharge`](W1Infinity/BRST/Hook/BRSTCorner.lean#L167)) is that of Gaiotto
+The charge formula ([`BRST.brstVirasoro_centralCharge`](W1Infinity/BRST/Hook/BRSTCorner.lean#L166)) is that of Gaiotto
 and Rapčák, [§9.1](https://arxiv.org/html/1703.00982v2#S9.SS1) and
 Appendix B.1. It needs only $\Psi\ne0,1$. Equality of charges would be
 insufficient for the isomorphisms.
@@ -755,13 +756,172 @@ library obtains modules with such bases by reduction.
   [arXiv:2002.05586](https://arxiv.org/abs/2002.05586), §4.3, do for affine
   Lie algebras. It gives the expected module if $(L,M,N)$ is the first box on
   its diagonal outside the legs
-  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_tight`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L195)), or under one
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_tight`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L193)), or under one
   inequality between the other two diagrams
-  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_rowLen`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L205)). Otherwise
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_rowLen`](W1Infinity/BRST/SpectralFlow/Twist/TwistHypotheses.lean#L203)). Otherwise
   the theorem assumes a condition at every step of an induction on the columns
-  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_cuts`](W1Infinity/BRST/SpectralFlow/Twist/TwistMissing.lean#L424)). The library
+  ([`BRST.isCornerPlanePartitionModule_twistFlowLine_of_cuts`](W1Infinity/BRST/SpectralFlow/Twist/TwistMissing.lean#L419)). The library
   checks this condition for twenty labels.
 
 For three positive labels this does not realize all triples of diagrams.
 Gaiotto and Rapčák describe a module with three labels as a fusion product. The
 library does not construct fusion products.
+
+## Matrices of fields
+
+The names in this chapter and in the next one are relative to the namespace `RectangularW`, or to `VertexAlgebraTools` if the link leads to that library.
+
+What happens if the current $j$ in the factor $\alpha\partial-j$ becomes a $K\times K$ matrix $J$ of currents? The coefficients of a product of
+$L$ such factors with commuting copies of $J$ close under operator products if the currents have the form
+$\alpha\thinspace\mathrm{tr}(xy)+\mathrm{tr}(x)\thinspace\mathrm{tr}(y)$. Up to the form on the centre these coefficients are the generators of the W-algebra of $\mathfrak{gl}_{KL}$ for a
+nilpotent matrix with $K$ Jordan blocks of size $L$, in the form that Arakawa and Molev,
+[arXiv:1403.1017](https://arxiv.org/abs/1403.1017), gave them. For $K=1$ one is back at the quantum Miura transformation of Fateev and Lukyanov.
+
+**The reduction.** Take the affine vertex algebra of $`\mathfrak{gl}_{KL}`$ with the form $k\thinspace\mathrm{tr}(xy)+\mathrm{tr}(x)\thinspace\mathrm{tr}(y)$, $k=\alpha+K-KL$. Arrange the basis vectors in a rectangle with $L$ columns and $K$ rows, and let $(i,a)$ be the vector in the column $i$ and the row $a$. Give the matrix unit $`E_{(i,a),(j,b)}`$ the degree $j-i$. The BRST complex for the part of positive degree has
+cohomology in the ghost number zero only, at every level, the critical level included
+([`Reduction.rectCohomology_subsingleton`](RectangularW/Reduction/Structure.lean#L134)). This is a theorem of de Boer and Tjin, [arXiv:hep-th/9302006](https://arxiv.org/abs/hep-th/9302006), (2.14), and, more generally, of Kac and Wakimoto, [arXiv:math-ph/0304011](https://arxiv.org/abs/math-ph/0304011), Theorem 4.1. A recursion, which up to signs and the numbering of the
+columns is the expansion of the column-determinant in Theorem 3.1 of Arakawa and Molev, gives closed vectors
+([`Reduction.Q_closedLift`](RectangularW/Reduction/ClosedLifts.lean#L440)): if $\hat J^{ni}$ are the blocks of the currents of nonpositive degree, corrected by the ghosts, define matrices of differential operators by $R_0=1$ and
+$R_{n+1}=(-\alpha\partial)R_n+\sum_{i\le n}\hat J^{ni}R_i$, where $(-\alpha\partial)R_n$ is the product of operators. Write $R_L=\sum_s\hat U_s(-\alpha\partial)^{L-s}$. The coefficients $\hat U_s$ are closed, because there is no column $L$ to which the BRST operator could move them. Forgetting the blocks off the
+diagonal turns the recursion into the one of the Miura operator. The leading terms of the $\hat U_s$ span the centralizer of the nilpotent matrix, and this implies that every closed vector is a combination of
+ordered words in these coefficients. The same words in the coefficients of the Miura operator are linearly independent. So the quantum Miura map is an isomorphism from the reduction to the algebra that is generated by the coefficients of the Miura operator
+([`Reduction.rectReduction_main`](RectangularW/Reduction/Main.lean#L144)). De Boer and Tjin state with (2.20) that the Miura map is an embedding. For proofs at every level see Arakawa, [arXiv:1605.00138](https://arxiv.org/abs/1605.00138), Theorem 5.17, for the principal nilpotent matrix, and Nakatsuka, [arXiv:2005.10472](https://arxiv.org/abs/2005.10472), Theorem 2.1, for every nilpotent matrix, after De Sole, Kac and Valeri, [arXiv:1404.0715](https://arxiv.org/abs/1404.0715), Corollary 8.2. The isomorphism holds over every field that contains $\mathbb Q$, for every $\alpha$, and also for $K=1$, where it is the principal reduction of $\mathfrak{gl}_L$.
+
+**Why matrices are easier.** For $K=1$ the algebra for an arbitrary $\lambda$ in the place of the number $L$ of factors was obtained by interpolation in $L$, and the control of the coefficients needed
+some work. For $K\ge2$ there is a shortcut. For $a\ne b$ the operator $`(u_1^{ab})_{(0)}`$, where $u_1$ has the weight two, is a derivation of all products, and it maps the entries of $u_s$ to those of
+$u_{s+1}$, up to words in lower fields. If $\varepsilon_3$ is invertible, the products of $u_0$ with all fields and these operators determine everything, by induction on the weight
+([`SpinTwoData.wtBound_of_isUnit`](RectangularW/Closure.lean#L583)). Over $\mathbb Q[\varepsilon_1,\varepsilon_3,\mathsf c]$ one can divide by $\varepsilon_3$, because the ordered words are linearly independent also at
+$\varepsilon_3=0$ ([`PointSeq.gen_wtBound`](RectangularW/Construction/Sequences.lean#L222)). This gives the vertex algebra
+[`MatW1Inf`](RectangularW/Definition.lean#L153) over $\mathbb Q[\varepsilon_1,\varepsilon_3,\mathsf c]$ with the ordered words as a basis, and its universal property
+([`MatW1Inf.homEquiv`](RectangularW/Presentation.lean#L237)) for targets on which multiplication by $\varepsilon_3$ is injective. Gaiotto, Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929), Theorem 6, constructed this algebra for all $K\ge1$ in another way.
+
+**The size of the matrices.** With the parameters $\varepsilon_1,\varepsilon_3,\mathsf c$ the operator products do not contain $K$. An additional matrix index shows that a product of two generators
+contains only words with at most two letters, with the four indices permuted or contracted
+([`MatW1Inf.exists_contraction`](RectangularW/Quadratic.lean#L310)). Eberhardt and Procházka, [arXiv:1910.00041](https://arxiv.org/abs/1910.00041), §3.1, observed this for low
+weights. So the entries with indices in a subset generate the algebra for this subset (§3.8 there, as the first factor of a block decomposition). For one index, and if $\varepsilon_1+\varepsilon_3$ is invertible, this is `W1Inf`, with the parameters $\varepsilon_1$ and $-\varepsilon_1-\varepsilon_3$
+([`MatW1Inf.rankOneEquiv`](RectangularW/RankOne.lean#L440)).
+
+**What is left of triality.** Now $K\varepsilon_1+\varepsilon_2+\varepsilon_3=0$, and the level of $\mathfrak{sl}_K$ is $\varepsilon_3\mathsf c$. An isomorphism that preserves the conformal weights has to preserve it, and only the exchange of
+$\varepsilon_2$ and $\varepsilon_3$ remains. (This is an argument, not a theorem of the library.) This exchange is an isomorphism, if both are invertible ([`MatW1Inf.dualEquiv`](RectangularW/Duality.lean#L481)). Creutzig and Hikida, [arXiv:1812.07149](https://arxiv.org/abs/1812.07149), §4.1, and Eberhardt and Procházka, §3, stated it from the level and the central charge, and
+Gaiotto, Rapčák and Zhou proved it for the algebras $\mathsf A^{(K)}$ and $\mathsf Y^{(K)}$ of modes (Proposition 2.4.1, §7). It is not linear in the generators: in weight two it contains the matrix product $u_0u_0$. The proof
+uses a second kind of Miura factor, of the order $\varepsilon_2/\varepsilon_3$, in one copy of the currents ([`dualFactor_rows`](RectangularW/Miura/DualFactor.lean#L501)). Its first two fields are in
+Rapčák, [arXiv:1910.00031](https://arxiv.org/abs/1910.00031), §5.3, with the conjecture that it exists. Together with the conjugation $J\mapsto-J^{\mathsf T}$ the duality is compatible with the coproduct
+([`MatW1Inf.coprod_dualConjHom`](RectangularW/Symmetries.lean#L297)).
+
+If $L,M\ge1$, $\alpha+\beta+K=0$ and $\alpha L=\beta M$, the algebra of $L$ factors $\alpha\partial-J$ and the algebra of $M$ factors $\beta\partial-J$ are quotients of the same algebra, on the two sides of the duality.
+So they agree up to null vectors ([`miuraW.exists_simpleQuotient_equiv`](RectangularW/Coincidences.lean#L124)). For $M=1$ the second one is an affine vertex algebra, and the simple quotient of the first one is generated by its
+currents ([`miuraW.vertexClosure_currents`](RectangularW/Coincidences.lean#L196)). This is the first of the three families of collapsing levels in Adamović, Möseneder Frajria and Papi, [arXiv:2203.08497](https://arxiv.org/abs/2203.08497), Theorem 10.2: the level $-KL^2/(L+1)$ of
+$\mathfrak{sl}_{KL}$, $L\ge2$, up to the trace current. For $K=1$ the statement on $L$ and $M$ factors is the level-rank duality of minimal models (Altschuler, Bauer and Saleur, J. Phys. A 23 (1990), L789).
+
+**Correlators.** One factor $\varepsilon_1J-\varepsilon_3\partial=-\varepsilon_1(\alpha\partial-J)$ at each of $n$ points has the vacuum expectation value
+
+$$
+\mathcal D_n=\sum_{\sigma\in S_n}\ \prod_{\text{cycles }z\text{ of }\sigma}w(z),
+$$
+
+a matrix of differential operators in which a fixed point $i$ stands for the derivative $-\varepsilon_3\partial_i$, and longer cycles for Wick contractions that permute the matrix indices; the weights $w(z)$ are in the [guide](Guides/Matrices.md). Different factors contain commuting copies of the currents, so
+$L$ factors give $\mathcal D_n^L$, and by polynomiality the correlators of the fields $t_0=1$, $t_{s+1}=\varepsilon_1u_s$ of the universal algebra are the coefficients of $\mathcal D_n^\lambda$, $\lambda=\varepsilon_1\mathsf c$
+([`MatW1Inf.cor_tgen`](RectangularW/Correlators/Universal.lean#L130)). For one factor this is the formula of Frenkel and Zhu for the correlators of currents (Duke Math. J. 66 (1992), 123), and the power is in Gaiotto, Rapčák and Zhou, Propositions 4.1.2 and 4.1.3. For $K=1$ the cycles of length at least three cancel, and the sum over sets of disjoint pairs of the chapter on [correlators](#correlators-and-calogero-hamiltonians) is left
+([`sphereCor_of_subsingleton`](RectangularW/Correlators/RankOneFormula.lean#L97)).
+
+**The spin Calogero Hamiltonian.** If $\varepsilon_3$ is a unit, the operator $\mathcal D_n^\lambda$ can also be characterized by an equation, without the sum over permutations. This is the subject of the next section.
+
+## Matrices on the sphere
+
+Let $K\ge2$, and let $\varepsilon_2$ and $\varepsilon_3$ be units. The duality, composed with the conjugation, maps the Miura operator of the algebra with $\varepsilon_2$ and $\varepsilon_3$ exchanged to an operator with coefficients in the given algebra. So there are two Miura operators,
+$M^{(3)}(x)=\sum_st_s(x)(-\varepsilon_3\partial)^{\lambda_3-s}$ and $M^{(2)}(x)=\sum_st^{(2)}_s(x)(-\varepsilon_2\partial)^{\lambda_2-s}$, with $\lambda_3=\varepsilon_1\mathsf c$ and $\lambda_2=\varepsilon_1\varepsilon_3\mathsf c/\varepsilon_2$
+([`MatW1Inf.miuraField`](RectangularW/Sphere/MiuraOperators.lean#L154)). Gaiotto and Zeng, [arXiv:2603.08783](https://arxiv.org/abs/2603.08783), §3.4, expect such operators as products of degenerate fields of two kinds.
+
+**One definition for both.** Let $X^{ab}$ be constant $K\times K$ matrices, and let $e$ and $\lambda$ be numbers. Let $M(x)=\sum_st_s(x)(-e\partial)^{\lambda-s}$, $t_0=1$, be an operator whose coefficients are matrices of fields of a vertex algebra with vectors $u^{ab}$, $v^{ab}$. We call it a Miura family if
+
+$$
+u^{ab}(z)M(x)\sim\frac1{z-x}X^{ab}M(x)-M(x)X^{ab}\frac1{z-x},\qquad
+v^{ab}_{(0)}M=-e\bigl(X^{ab}\partial M-MX^{ab}\partial\bigr)+\varepsilon_1\sum_f\bigl({:}u^{fb}X^{af}M{:}-{:}MX^{fb}u^{af}{:}\bigr),
+$$
+
+the second equation for $a\ne b$ ([`IsMatrixMiura`](RectangularW/Calogero/MiuraFamilies.lean#L74)). For $u=u_0$, $v=u_1$ the operator $M^{(3)}$ satisfies this with $X^{ab}=E_{ba}+(\varepsilon_1/\varepsilon_3)\delta_{ab}$ and $e=\varepsilon_3$: these are the two operator products of the definition of the algebra. The same fields
+are a Miura family for other vectors, with the matrices $-X^{ba}$ up to multiples of $\delta_{ab}$ ([`IsMatrixMiura.transpose`](RectangularW/Calogero/TransposedFamilies.lean#L108)), and these vectors are the images of $u_0$ and $u_1$ under the duality and the conjugation. So $M^{(2)}$ is a Miura family for the same $u_0$ and $u_1$, with $X^{ab}=-E_{ab}$ and $e=\varepsilon_2$
+([`MatW1Inf.isMatrixMiura_miuraField`](RectangularW/Sphere/MiuraOperators.lean#L174)).
+
+**Equations of first order.** Take a Miura family at each of $n$ points, for the same $u$ and $v$. For $a\ne b$ the operator $v^{ab}_{(0)}$ is a derivation, it annihilates the vacuum, and the vacuum expectation value vanishes on its image. In the normally ordered products one moves the current to the other points. For every pair of points this gives four terms. The two terms in which one matrix
+stands to the left and one to the right of the correlator cancel, because $1/(x_i-x_j)$ is antisymmetric. What remains says that the correlator commutes with
+
+$$
+Q^{ab}=\sum_ie_i\thinspace e_{ab}^{(i)}\partial_i+\varepsilon_1\sum_{i\ne j}\frac1{x_i-x_j}\sum_ce_{ac}^{(i)}e_{cb}^{(j)},
+$$
+
+where $e_{ab}^{(i)}$ acts on the index at $x_i$ by $E_{ab}$ for the kind 3 and by $-E_{ba}$ for the kind 2 ([`commutesWith_twoKindCharge`](RectangularW/Calogero/KindFamilies.lean#L254)). For one kind these are, up to a factor, the conserved charges of Bernard, Gaudin, Haldane and Pasquier, [arXiv:hep-th/9301084](https://arxiv.org/abs/hep-th/9301084), (2.6), in the rational limit; see also Bernard, Hikami and Wadati, [arXiv:hep-th/9412194](https://arxiv.org/abs/hep-th/9412194), (5).
+
+**Uniqueness.** Call a matrix of operators $\sum_sJ_s(x)\prod_i\partial_i^{\lambda_i-s_i}$, $s\in\mathbb N^n$, normalized if $J_0$ is the identity matrix and the entries of $J_s$ are homogeneous polynomials of degree $s_1+\cdots+s_n$ in the $1/(x_i-x_j)$. For given exponents at most one normalized matrix commutes with all $Q^{ab}$, $a\ne b$
+([`eq_of_twoKindCharge`](VertexAlgebraTools/DifferentialOperators/TwoKinds.lean#L346)). For the proof take the difference $C$ of two solutions, and the coefficients $C_s$ with the smallest $d=s_1+\cdots+s_n$. The highest terms of the commutators give $\sum_ie_i[e_{ab}^{(i)},C_{s+1_i}]=0$ for $s_1+\cdots+s_n=d-1$, where $1_i$ is the $i$-th unit vector. By induction on $s_i$ the commutator $[e_{ab}^{(i)},C_s]$ commutes with all matrices at the point $x_i$. It has no trace over the
+index at this point, so it vanishes. Hence $C_s=f_s\cdot1$ with a function $f_s$. In the next order multiply by $e_{ba}^{(i)}$, take the trace, and add the equation with $a$ and $b$ exchanged: $2e_iK^{n-1}\partial_if_s=0$. A homogeneous polynomial of positive degree in the $1/(x_i-x_j)$ with vanishing derivatives is zero.
+
+**The Hamiltonian.** Let the masses of the two kinds satisfy $\varepsilon_2+\varepsilon_3+K\varepsilon_1=0$. Then the $Q^{ab}$, $a\ne b$, commute with
+
+$$
+H=\sum_ie_i\partial_i^2-\sum_{i\ne j}\frac{W_{ij}}{(x_i-x_j)^2},\qquad W_{ij}=\frac{\varepsilon_1^2}{e_i}+\varepsilon_1P_{ij}\ \text{(same kind)},\qquad W_{ij}=-\varepsilon_1P_{ij}^{\mathsf t}\ \text{(different kinds)}
+$$
+
+([`commute_twoKindCalogero_twoKindCharge`](VertexAlgebraTools/DifferentialOperators/TwoKinds.lean#L208)). Here $P_{ij}$ exchanges the matrix indices at $x_i$ and $x_j$, and $P_{ij}^{\mathsf t}$ is its transpose in the index at one of the two points. The statement follows from identities for matrices at two and at three points; for different kinds $(P^{\mathsf t})^2=KP^{\mathsf t}$ is used. If a normalized matrix commutes with the $Q^{ab}$, its commutator with $H$ commutes with them as well, and its coefficients have positive degree. By the argument above it vanishes
+([`MatrixCommutesWith.twoKindCalogero`](VertexAlgebraTools/DifferentialOperators/TwoKinds.lean#L324)). So the correlators of the two Miura operators, in any mixture, commute with $H$. They are the only normalized operators with their exponents that do, and also the only ones that commute with the $Q^{ab}$
+([`MatW1Inf.eq_miuraCorrelator_iff`](RectangularW/Sphere/Correlators.lean#L136), [`MatW1Inf.eq_miuraCorrelator_iff_charge`](RectangularW/Sphere/Correlators.lean#L191)). The uniqueness for $H$ is proved as for one field, see [Guide 3](Guides/Calogero.md), and holds for any matrix in place of $\sum W_{ij}/(x_i-x_j)^2$. For the kind 3 alone one gets $\mathcal D_n^\lambda$
+([`eq_spherePow_iff`](RectangularW/Sphere/FirstKind.lean#L91)); here $\varepsilon_2$ need not be invertible. For one kind the Hamiltonian goes back to Ha and Haldane, [arXiv:cond-mat/9204017](https://arxiv.org/abs/cond-mat/9204017), and to Minahan and Polychronakos, [arXiv:hep-th/9206046](https://arxiv.org/abs/hep-th/9206046), and Gaiotto, Rapčák and Zhou, §8.3, derive the commutation from the intertwining property of
+the Miura operators.
+
+The Hamiltonian does not contain $\mathsf c$, and normalized operators can be composed. So the correlators for $\mathsf c_1$ and $\mathsf c_2$ compose to those for $\mathsf c_1+\mathsf c_2$ ([`MatW1Inf.miuraCorrelator_add`](RectangularW/Sphere/Correlators.lean#L234)), in agreement with the coproduct ([`MatW1Inf.coprod_miuraField`](RectangularW/Sphere/Coproduct.lean#L126)). Since correlators determine a vertex
+algebra up to null vectors, matrices of fields in any vertex algebra whose correlators are normalized and commute with $H$ generate the universal algebra, up to null vectors, if $\varepsilon_1$ is invertible ([`HasSpinCalogeroCorrelators.exists_equiv_generated`](RectangularW/Sphere/Reconstruction.lean#L130)).
+
+**Pairs.** Let $1+\lambda_k$ be different from $0,1,2,\ldots$ The kernel of $M^{(k)}$ is a matrix of functions of two points, whose rows belong to a field $\varphi^-(x)$ and whose columns to a field $\varphi^+(x')$. In general, for a matrix of operators with the kernel $G(x,x')$ the commutator with $H$ vanishes if and only if $H_xG=GH_{x'}$, where $H_{x'}$ acts on the columns
+([`matrixCommutesWith_ofFam_iff`](VertexAlgebraTools/DifferentialOperators/MatrixKernels.lean#L300)). So the correlator of $n$ pairs is the only normalized solution of this equation ([`MatW1Inf.eq_pairCorrelator_iff`](RectangularW/Sphere/PairCorrelators.lean#L139)). For two pairs let $\eta$ be the cross ratio of the section on [degenerate fields](#degenerate-fields-and-pairs), $\lambda_1=\varepsilon_3\mathsf c$ and $g=\varepsilon_1/\varepsilon_k$. Up to the two-point functions the solutions are
+
+$$
+{}_2F_1(g,-g;-\lambda_k;\eta)+\frac\eta{\lambda_1}\thinspace{}_2F_1(1+g,1-g;1-\lambda_k;\eta)\thinspace P\quad\text{(kind $k$)},\qquad 1-\frac\eta{\lambda_1}P^{\mathsf t}\quad\text{(different kinds)}
+$$
+
+([`MatW1Inf.pairCorrelator_two_same`](RectangularW/Sphere/FourPoint.lean#L66), [`MatW1Inf.pairCorrelator_two_ne`](RectangularW/Sphere/FourPoint.lean#L89)). In the first case $P=\pm1$ on the two eigenspaces, and there the equation is the one for a single field with the coupling $g(g\pm1)$. In the second case $P^{\mathsf t}/K$ is a projection, and on its image the solution is linear. For one copy of the
+currents the first function is the four-point function of Knizhnik and Zamolodchikov, Nucl. Phys. B 247 (1984) 83, see Kiritsis and Niarchos, [arXiv:1011.5900](https://arxiv.org/abs/1011.5900), (4.22) and (4.23). The pairs determine the algebra up to null vectors
+([`HasSpinPairCorrelators.exists_equiv_generated`](RectangularW/Sphere/PairReconstruction.lean#L57)).
+
+**Fields between modules.** On a module put $`J^{ab}_n=(u_0^{ab})_{(n)}`$ and $`\mathcal E^{ab}=(u_1^{ab})_{(0)}-\varepsilon_1\sum_{m\ge0}\sum_cJ^{ac}_{-1-m}J^{cb}_m`$, $a\ne b$. By the coproduct, on a tensor product of two modules $J^{ab}_n$ acts as $J^{ab}_n\otimes1+1\otimes J^{ab}_n$, and
+
+$$
+\mathcal E^{ab}\ \text{as}\ \mathcal E^{ab}\otimes1+1\otimes\mathcal E^{ab}+\varepsilon_1\sum_{m\ge0}\sum_c\bigl(J^{ac}_m\otimes J^{cb}_{-1-m}-J^{cb}_m\otimes J^{ac}_{-1-m}\bigr)
+$$
+
+([`MatW1Inf.actsByCoproduct`](RectangularW/Degenerate/Modes.lean#L435)). These are (3.44) and (3.46) of Gaiotto, Rapčák and Zhou, up to the sign and a conjugation. A degenerate field $\varphi^-(x)$ of the kind $k$, a column of series of linear maps between two modules, behaves like the first factor of a tensor product, on which $J^{ab}_n$ acts by $x^nX_k^{ab}$ and $\mathcal E^{ab}$ by $-\varepsilon_kX_k^{ab}\partial$. This is the
+definition ([`isInsertion_leftEnd_iff`](RectangularW/Degenerate/Lines.lean#L183)). The fields $\varphi^+$ are rows, with the matrices on the right, and for the Miura operator $M^{(k)}$ there are actions from both sides ([`MatW1Inf.isInsertion_miuraField`](RectangularW/Degenerate/MiuraInsertions.lean#L332)). Now the formula for the coproduct gives the commutators of $\mathcal E^{ab}$ with a product of such operators at the points $x_1,\ldots,x_n$: from the
+last sum come the terms $\varepsilon_1/(x_i-x_j)$ of $Q^{ab}$. So $Q^{ab}_LG=GQ^{ab}_R$ for the vacuum correlators, with one operator for the actions from the left and one for those from the right (a derivative acts from the right as $-\partial$) ([`MatW1Inf.correlator_charge`](RectangularW/Degenerate/LineCorrelators.lean#L156)).
+
+*The product of two fields.* Let $O(x)=\sum_{r\ge0}O_r(x)(-\varepsilon_k\partial)^{\mu-r}$ satisfy the equations of $M^{(k)}$ as an operator between two modules, and let $O_0$ commute with the matrices $X_k^{ab}$, $a\ne b$. These matrices generate all matrices, so $O_0=A\cdot1$. Denote $O_1$ by $B$. In the equation for $\mathcal E^{ab}$ the powers $(-\varepsilon_k\partial)^\mu$ say
+
+$$
+[\mathcal E^{ab},A]=[X_k^{ab},B]-\varepsilon_kX_k^{ab}\partial A+\varepsilon_1\sum_c\bigl(X_k^{ac}{:}J^{cb}A{:}-X_k^{cb}{:}J^{ac}A{:}\bigr).
+$$
+
+The trace says that $A$ commutes with $\mathcal E^{ab}$. The products with $X_k^{ba}$ and $X_k^{bb}$ have the traces of $(X_k^{aa}-X_k^{bb})B$ and of $X_k^{ab}B$, and the sum of the first one and the one with $a$ and $b$ exchanged gives $\partial A=0$. The commutator with $J^{ab}_1$ in the next order gives $(\mu-\lambda_k)A=0$. The same argument for the first coefficient $O_r\ne0$ with $r\ge1$ gives a contradiction if $\mu=\lambda_k$. So for $\mu=\lambda_k$ the
+operator is $A\thinspace M^{(k)}(x)$, with a homomorphism $A$ of modules ([`MatW1Inf.exists_leading_of_kind`](RectangularW/Degenerate/MiuraUniqueness.lean#L605), [`MatW1Inf.eq_miuraOp_iff`](RectangularW/Degenerate/MiuraUniqueness.lean#L656)). If $\varphi^-(x)\varphi^+(x')=(x-x')^{-1-\lambda_k}\sum_dW_d(x)(x'-x)^d$ with $W_0=1$, then the operator with this kernel,
+$\sum_d\lambda_k(\lambda_k-1)\cdots(\lambda_k-d+1)W_d(x)(-\varepsilon_k)^d(-\varepsilon_k\partial)^{\lambda_k-d}$, satisfies the equations, because on the kernel a derivative or a power of $x'$ from the right is one of the operator. So it is $M^{(k)}(x)$ ([`fusion_eq_miuraField`](RectangularW/Degenerate/Fusion.lean#L398)).
+
+*Both fields exist at every level.* Let $\lambda_k,\lambda_k-1,\ldots$ be invertible. Define $W_d$ by the last formula with $M^{(k)}$ in place of the operator, and let $\Phi(x,x')=(x-x')^{-1-\lambda_k}\sum_dW_d(x)(x'-x)^d$. For every $v$ in the algebra $\Phi(x,x')v$ is a series in $x$ and $x'$; this is clear for the vacuum, and the vectors with this property are stable under $`J^{ab}_n`$ and $\mathcal E^{ab}$, because the commutators of these operators
+with $\Phi$ are those of a product of two fields. Let $M$ be the space of functions of $x$ that is spanned by the coefficients of $\Phi(x,x')v$ in the powers of $x'$, and let $\varphi^-(x)$ be the evaluation at $x$, a map from $M$ to the algebra. The operators $`J^{ab}_n-x^nX_k^{ab}`$ map $M$ to itself. So for $a=u_0^{ab}$ there is a field $A(z)$ on $M$ such that $a(z)\varphi^-(x)-\varphi^-(x)A(z)$ vanishes after multiplication by a power of $z-x$. By Dong's lemma the elements $a$ of the algebra with
+such a partner $A(z)$ are closed under all products, and by the Jacobi identity also under $(u_1^{ab})_{(0)}$, $a\ne b$. So these are all elements, and $M$ is a module on which $a(z)$ acts as $A(z)$ ([`moduleOfPartners`](VertexAlgebraTools/Modules/ModulesFromOperators.lean#L783)). The coefficients of $\Phi(x,x')v$ define $\varphi^+(x')v$, and $\varphi^-(x)\varphi^+(x')=\Phi(x,x')$
+([`exists_isDegeneratePair`](RectangularW/Degenerate/PairExistence.lean#L223)).
+
+**Vectors and zero modes.** For a field $\varphi^-$ from the vacuum module to $M$ let $w=\varphi^-(0)|0\rangle$, and let $D$ be the translation operator of $M$. The equations at $x=0$ are
+
+$$
+J^{ab}_nw=0\ (n>0),\qquad J^{ab}_0w=X_k^{ab}w,\qquad(u_1^{ab})_{(0)}w=-\varepsilon_kDX_k^{ab}w+\varepsilon_1\sum_cJ^{cb}_{-1}X_k^{ac}w\quad(a\ne b).
+$$
+
+Conversely, in any vertex algebra a vector $w$ of a module defines the field $\varphi(x)a=e^{xD}Y(a,-x)w$ from the vacuum module, and its commutators with the modes of the algebra are given by the vectors $a_{(j)}w$ and their fields ([`act_fieldOfVector`](VertexAlgebraTools/Modules/FieldsFromVectors.lean#L418)). In this way degenerate fields from the vacuum module and vectors with these equations are in bijection ([`bijOn_leftEnd`](RectangularW/Degenerate/VacuumFields.lean#L483)).
+
+For the zero modes $`U_s^{ab}=(u_s^{ab})_{(s)}`$ on the vectors $w$ let $`\rho_{ab}=J^{ab}_0`$. Apply the mode $s+1$ of $u_1^{ab}{}_{(0)}u_s^{a'b'}$ to $w$ in two ways: by the commutator formula and the relation at level one, and by the operator product. The result is
+
+$$
+\delta_{a'b}U_{s+1}^{ab'}-\delta_{ab'}U_{s+1}^{a'b}=(s+1)\bigl(\varepsilon_kU_s^{a'b'}\rho_{ab}-\varepsilon_3\delta_{a'b}U_s^{ab'}\bigr)+\varepsilon_1\Bigl(\delta_{a'b}\sum_cU_s^{cb'}\rho_{ac}-U_s^{ab'}\rho_{a'b}\Bigr)\qquad(a\ne b)
+$$
+
+([`IsLeftSpace.recursion`](RectangularW/Degenerate/ZeroModes.lean#L397)). It determines all $U_s$ from the matrices $\rho$, and $\mathsf c$ does not occur. The solutions are in [Guide 9](Guides/MatrixSphere.md#the-vectors-that-they-create) ([`IsLeftMultiplet.act_gen`](RectangularW/Degenerate/Weights.lean#L276)).
+
+*The irreducible modules.* Let the base be a field, and let $F$ be the span of the vectors $w_f$. The operators $J^{ab}_0$ generate all matrices on $F$. So $F$ has no smaller subspaces that are stable under the zero modes, and the sum of all submodules that do not meet $F$ gives an irreducible quotient of the module generated by $F$. Let $M$ and $M'$ be irreducible modules with such spaces $F$ and $F'$. In $M\oplus M'$ take the submodule generated by the vectors $(w_f,w'_f)$. Its vectors of the lowest energy are
+the combinations of these, because the zero modes agree on $F$ and $F'$. If it contained a vector $(0,y)$ with $y\ne0$, it would contain $0\oplus M'$, and with it the vectors $(0,w'_f)$. So it is the graph of an isomorphism ([`existsUnique_linearEquiv_left`](RectangularW/Degenerate/IrreducibleModules.lean#L477); for any vertex algebra [`existsUnique_isHom_of_families`](VertexAlgebraTools/Modules/LowestSpaces.lean#L559)).

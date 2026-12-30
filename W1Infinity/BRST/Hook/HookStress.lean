@@ -5,10 +5,8 @@ public import W1Infinity.BRST.Hook.PositiveTrace
 public import W1Infinity.BRST.MatterStress
 
 import W1Infinity.BRST.Hook.GhostEnergy
-import W1Infinity.BRST.Hook.HattedCharge
-import W1Infinity.BRST.Cohomology.ShiftedStress
-import W1Infinity.BRST.Hook.TraceForm
-import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.BRST.DrinfeldSokolovCharge
+import VertexAlgebraTools.AffineAlgebras.ShiftedConformalVectors
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -56,10 +54,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom)
-open Cohomology (GhostFields matrixCurrent_Ω)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -84,7 +80,8 @@ def hookStress : HookComplex p q Ψ :=
 
 /-- The conformal vector of the ghosts in the complex is the image of the conformal vector of the algebra of the
 ghosts. -/
-theorem hookGhosts_Ω : (hookGhosts p q Ψ).Ω = tensorInrHom (𝕜 := K) (Cohomology.ghostFields (posLie K p q)).Ω := by
+theorem hookGhosts_Ω : (hookGhosts p q Ψ).Ω = tensorInrHom (𝕜 := K) (VertexAlgebraTools.ghostFields (posLie K p q)).Ω :=
+    by
   simp only [GhostFields.Ω, map_neg, map_sum, VertexAlgHom.map_prod, VertexAlgHom.map_T]
   rfl
 
@@ -100,7 +97,7 @@ theorem hat_gradingCurrent (x : Row n I × Row n I) (m : ℕ) :
   · have h1 : ∀ r : Row n I, prod (𝕜 := K) 0 (hat p q Ψ x) (hat p q Ψ (r, r)) =
         (if x.2 = r then hat p q Ψ x else 0) - if r = x.1 then hat p q Ψ x else 0 := fun r => by
       -- the operator `ad E_rr` maps `𝔪` to itself
-      have h2 : Hatted.lowerMatrix (gl K (rowParity (n := n) p)) (deg q) x (r, r) = fun _ _ => 0 :=
+      have h2 : DrinfeldSokolov.lowerMatrix (gl K (rowParity (n := n) p)) (deg q) x (r, r) = fun _ _ => 0 :=
         funext fun k => funext fun l => Finset.sum_eq_zero fun i _ => by
           split_ifs with h
           · have h3 : (gl K (rowParity (n := n) p)).f (r, r) k.1 i = 0 := by
@@ -117,7 +114,7 @@ theorem hat_gradingCurrent (x : Row n I × Row n I) (m : ℕ) :
       rw [h2] at h4
       refine h4.trans ?_
       rw [show (hookData p q Ψ).F.matrixCurrent _ _ = 0 from h3, sub_zero,
-        Cohomology.GlSuper.sum_bracket K (rowParity (n := n) p) x (r, r) (hookData p q Ψ).hat,
+        GeneralLinear.sum_bracket K (rowParity (n := n) p) x (r, r) (hookData p q Ψ).hat,
         glSign_comm, glSign_of_eq _ rfl, one_smul]
       refine congrArg₂ _ ?_ ?_
       · by_cases h : x.2 = r
@@ -148,7 +145,7 @@ theorem hat_unshifted (x : Row n I × Row n I) (m : ℕ) : prod (𝕜 := K) (m :
   have h1 : prod (𝕜 := K) (m : ℤ) (hookCurr p q Ψ x) (tensorInlHom (𝕜 := K) (glStress (rowParity (n := n) p) Ψ)) =
       if m = 1 then hookCurr p q Ψ x else 0 := by
     have h := (vglCurrents (rowParity (n := n) p) Ψ).X_Ω (levelInverse _ h0)
-        (Cohomology.GlSuper.isShift_glForm _ _ Ψ) x m
+        (GeneralLinear.isSugawaraForm_glForm _ _ Ψ) x m
     rw [← glStress_eq _ h0] at h
     rw [hookCurr, ← VertexAlgHom.map_prod]
     refine (congrArg _ h).trans ?_
@@ -157,16 +154,16 @@ theorem hat_unshifted (x : Row n I × Row n I) (m : ℕ) : prod (𝕜 := K) (m :
     · exact map_zero _
   have h2 : prod (𝕜 := K) (m : ℤ) (hookCurr p q Ψ x) (hookGhosts p q Ψ).Ω = 0 := by
     rw [hookGhosts_Ω]
-    exact W1Infinity.VOA.CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg m) _ _
+    exact VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg m) _ _
   have h3 : prod (𝕜 := K) (m : ℤ) ((hookGhosts p q Ψ).matrixCurrent ((gl K (rowParity (n := n) p)).par x)
-      (Hatted.posMatrix (gl K (rowParity p)) (deg q) x))
+      (DrinfeldSokolov.posMatrix (gl K (rowParity p)) (deg q) x))
         (tensorInlHom (𝕜 := K) (glStress (rowParity (n := n) p) Ψ)) = 0 :=
     (hookGhosts p q Ψ).matrixCurrent_eq_zero _ _
-      (fun a k => Cohomology.prod_inr_inl ((Cohomology.ghostFields (posLie K p q)).b_par a) _ k)
-      (fun a k => Cohomology.prod_inr_inl ((Cohomology.ghostFields (posLie K p q)).c_par a) _ k) m
+      (fun a k => VertexAlgebraTools.prod_inr_inl ((VertexAlgebraTools.ghostFields (posLie K p q)).b_par a) _ k)
+      (fun a k => VertexAlgebraTools.prod_inr_inl ((VertexAlgebraTools.ghostFields (posLie K p q)).c_par a) _ k) m
   rw [show hat p q Ψ x = hookCurr p q Ψ x + (hookGhosts p q Ψ).matrixCurrent ((gl K (rowParity (n := n) p)).par x)
-    (Hatted.posMatrix (gl K (rowParity p)) (deg q) x) from rfl, map_add, map_add, LinearMap.add_apply,
-    LinearMap.add_apply, h1, h2, h3, matrixCurrent_Ω, add_zero, zero_add]
+    (DrinfeldSokolov.posMatrix (gl K (rowParity p)) (deg q) x) from rfl, map_add, map_add, LinearMap.add_apply,
+    LinearMap.add_apply, h1, h2, h3, GhostFields.matrixCurrent_Ω, add_zero, zero_add]
   by_cases h5 : m = 1
   · simp only [h5, ite_true]
   · simp only [h5, ite_false, zero_add]
@@ -179,7 +176,7 @@ theorem hat_hookStress (x : Row n I × Row n I) (m : ℕ) : prod (𝕜 := K) (m 
     if m = 0 then (dynkin K x.2 - dynkin K x.1) • T (𝕜 := K) (hat p q Ψ x) else if m = 1 then
       (1 + dynkin K x.2 - dynkin K x.1) • hat p q Ψ x else if m = 2 then
         (2 * ∑ r, dynkin K r * hatForm p q Ψ x (r, r) - posStr K p q x) • vac (𝕜 := K) else 0 := by
-  rw [hookStress, map_add, hat_unshifted p q h0, Cohomology.prod_T_right, hat_gradingCurrent]
+  rw [hookStress, map_add, hat_unshifted p q h0, prod_T_right, hat_gradingCurrent]
   rcases m with _ | m
   · simp
   rw [show ((m + 1 : ℕ) : ℤ) - 1 = (m : ℤ) by push_cast; ring, hat_gradingCurrent, ite_eq_right (Nat.succ_ne_zero m)]
@@ -206,7 +203,7 @@ theorem b_hookStress (a : Pos I q) (m : ℕ) :
       have h3 : ∀ l : Row n I × Row n I, (gl K (rowParity (n := n) p)).f a.1 (r, r) l =
           (if a.1.2 = r ∧ a.1.1 = l.1 ∧ r = l.2 then 1 else 0) - (if r = a.1.1 ∧ r = l.1 ∧ a.1.2 = l.2 then 1 else 0) :=
         fun l => by
-          change Cohomology.GlSuper.m K _ _ _ - glSign K _ _ _ * Cohomology.GlSuper.m K _ _ _ = _
+          change GeneralLinear.matrixUnitMul K _ _ _ - glSign K _ _ _ * GeneralLinear.matrixUnitMul K _ _ _ = _
           rw [glSign_comm, glSign_of_eq _ rfl, one_mul]
           rfl
       refine ((hookData p q Ψ).b_hat (r, r) a m).trans (if_congr Iff.rfl ?_ rfl)
@@ -224,8 +221,8 @@ theorem b_hookStress (a : Pos I q) (m : ℕ) :
     · simp [hm]
   have h2 : prod (𝕜 := K) (m : ℤ) ((hookGhosts p q Ψ).b a)
       (tensorInlHom (𝕜 := K) (glStress (rowParity (n := n) p) Ψ)) = 0 :=
-    Cohomology.prod_inr_inl ((Cohomology.ghostFields (posLie K p q)).b_par a) _ m
-  rw [hookStress, map_add, map_add, h2, (hookGhosts p q Ψ).b_Ω, Cohomology.prod_T_right, h1]
+    VertexAlgebraTools.prod_inr_inl ((VertexAlgebraTools.ghostFields (posLie K p q)).b_par a) _ m
+  rw [hookStress, map_add, map_add, h2, (hookGhosts p q Ψ).b_Ω, prod_T_right, h1]
   rcases m with _ | m
   · simp
   rw [show ((m + 1 : ℕ) : ℤ) - 1 = (m : ℤ) by push_cast; ring, h1]
@@ -251,8 +248,8 @@ theorem num_hookStress : (hookGhosts p q Ψ).num (hookStress p q Ψ) = 0 := by
       rw [map_smul]; exact (congrArg _ ((hookData p q Ψ).num_hat (r, r))).trans (smul_zero _)
   rw [hookStress, map_add, map_add, h1, hT _ h2, add_zero, add_zero]
   exact (hookGhosts p q Ψ).num_eq_zero
-    (fun a m => Cohomology.prod_inr_inl ((Cohomology.ghostFields (posLie K p q)).b_par a) _ m)
-    fun a m => Cohomology.prod_inr_inl ((Cohomology.ghostFields (posLie K p q)).c_par a) _ m
+    (fun a m => VertexAlgebraTools.prod_inr_inl ((VertexAlgebraTools.ghostFields (posLie K p q)).b_par a) _ m)
+    fun a m => VertexAlgebraTools.prod_inr_inl ((VertexAlgebraTools.ghostFields (posLie K p q)).c_par a) _ m
 
 /-! ### The conformal vector is closed -/
 
@@ -292,7 +289,7 @@ theorem Q_hookStress : (hookMatter p q Ψ).Q (hookStress p q Ψ) = 0 := by
   have ht : (hookMatter p q Ψ).tot a = hat p q Ψ a.1 + character K a.1 • vac (𝕜 := K) :=
     (hookData p q Ψ).tot_eq (hookMatter p q Ψ) (fun _ => rfl) a
   have hQT : ∀ x, (hookMatter p q Ψ).Q (T (𝕜 := K) x) = T (𝕜 := K) ((hookMatter p q Ψ).Q x) := fun x => by
-    rw [Cohomology.MatterCurrents.Q, Cohomology.prod_T_right, Int.cast_zero, zero_smul, add_zero]
+    rw [MatterCurrents.Q, prod_T_right, Int.cast_zero, zero_smul, add_zero]
   rw [(hookMatter p q Ψ).cartan, b_hookStress, ht, map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply,
     vac_prod_ne _ _ (by omega), smul_zero, add_zero, hat_hookStress p q h0, triple_pos, neg_add_eq_zero]
   congr 1

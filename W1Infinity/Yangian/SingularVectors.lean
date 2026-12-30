@@ -31,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 open VertexModule (IsSubmodule IsIrreducible)
 
 section
@@ -66,6 +66,8 @@ end
 
 namespace W1Inf
 
+open GeneratingFunctions
+
 /-- **No singular vectors in irreducible modules.** Let `v ≠ 0` be a highest weight vector of an irreducible module, and
 let `w` be a combination of vectors `e_{j₁} ⋯ e_{jₙ} v` with a fixed number `n ≥ 1`. If all `f_j` annihilate `w`, then
 `w = 0`. -/
@@ -90,7 +92,8 @@ theorem IsHighestWeight.eq_zero_of_yangianF {K : Type*} [Field K] [Algebra ℚ K
     obtain ⟨c, hc⟩ := hv.exists_modeL_zero
     have h2 := raisedFrom_le_eigenspace (S := S) fun x hx =>
       Module.End.mem_eigenspace_iff.mpr (modeL_zero_of_mem_raised hc (n + 1) x (hS.mp hx).1)
-    refine absurd (IrreducibleModule.eq_zero_of_mem_iSup (fun k e => ?_) hc (iSup_mono h2 (h1 ▸ Submodule.mem_top))) hv0
+    refine absurd (VertexAlgebraTools.eq_zero_of_mem_iSup (fun k e => ?_) hc (iSup_mono h2 (h1 ▸ Submodule.mem_top)))
+      hv0
     exact IrreducibleModule.add_succ_ne_self c (n + k) (by push_cast at e ⊢; linear_combination e)
 
 /-! ### The vacuum module and the simple quotient -/

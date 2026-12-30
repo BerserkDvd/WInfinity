@@ -2,11 +2,9 @@ module
 
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplitOPE
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
-public import W1Infinity.BRST.Weyl.LetterPairs
+public import VertexAlgebraTools.MultiplicitySpaces.LetterPairs
 
 import W1Infinity.BRST.LineOperators.Spaces.InducedMaps
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.RingTheory.Flat.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -39,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 namespace Hook
@@ -82,11 +79,11 @@ omit [Algebra ℚ K] [Fintype I] [Fintype I₁] [Fintype I₂] in
 private theorem mapPair_signOp_apply (r : Parity) (u : J₁ × J₂ →₀ K) (j : J₁ × J₂) :
     mapPair (ρ₁.signOp r) (ρ₂.signOp r) u j =
       Parity.koszulSign K r (ρ₁.par j.1) * Parity.koszulSign K r (ρ₂.par j.2) * u j := by
-  refine LinearMap.congr_fun (linearMap_ext_pair (f := Finsupp.lapply j ∘ₗ mapPair (ρ₁.signOp r) (ρ₂.signOp r))
+  refine LinearMap.congr_fun (linearMap_ext_coordTensor (f := Finsupp.lapply j ∘ₗ mapPair (ρ₁.signOp r) (ρ₂.signOp r))
     (g := (Parity.koszulSign K r (ρ₁.par j.1) * Parity.koszulSign K r (ρ₂.par j.2)) • Finsupp.lapply j)
     fun u v => ?_) u
-  rw [LinearMap.comp_apply, mapPair_pair, LinearMap.smul_apply, Finsupp.lapply_apply, Finsupp.lapply_apply, pair_apply,
-    pair_apply, GlRep.signOp_apply, GlRep.signOp_apply, smul_eq_mul]
+  rw [LinearMap.comp_apply, mapPair_coordTensor, LinearMap.smul_apply, Finsupp.lapply_apply, Finsupp.lapply_apply,
+    coordTensor_apply, coordTensor_apply, GlRep.signOp_apply, GlRep.signOp_apply, smul_eq_mul]
   ring
 
 omit [Fintype I] [Fintype I₁] [Fintype I₂] in
@@ -222,9 +219,9 @@ private theorem splitNeg_aux (x : Neg I q ⊕ J) :
     rw [← letterMap_single, splitExt_letterMap]
     have h1 : (superTensorHom (negToExtExt q₁ Ψ ρ₁) (negToExtExt q₂ Ψ ρ₂)).toLinearMap ∘ₗ
         letterPair (negRep q₁ Ψ ρ₁) (negRep q₂ Ψ ρ₂) = letterPair (extRep q₁ Ψ ρ₁) (extRep q₂ Ψ ρ₂) :=
-      linearMap_ext_pair fun u v => by
-        change superTensorHom _ _ (letterPair _ _ (pair u v)) = _
-        rw [tmulMap_pair, tmulMap_pair, superTensorHom_tmul, negToExtExt_letterMap, negToExtExt_letterMap]
+      linearMap_ext_coordTensor fun u v => by
+        change superTensorHom _ _ (letterPair _ _ (coordTensor u v)) = _
+        rw [tmulMap_coordTensor, tmulMap_coordTensor, superTensorHom_tmul, negToExtExt_letterMap, negToExtExt_letterMap]
     exact LinearMap.congr_fun h1 _
 
 omit h in

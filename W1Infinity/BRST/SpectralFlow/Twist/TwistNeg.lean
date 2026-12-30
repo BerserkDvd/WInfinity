@@ -40,8 +40,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Twisting (TwistDatum BundledSignedModule twistTower towerOp)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open ModeLocalization (TwistDatum BundledSignedModule twistTower towerOp)
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
 

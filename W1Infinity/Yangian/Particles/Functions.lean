@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.Yangian.Particles.CurrentActions
-public import W1Infinity.FormalCalculus.LaurentOperators
+public import VertexAlgebraTools.Series.LaurentOperators
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -35,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open FormalCalculus Shifted
+open VertexAlgebraTools FormalCalculus Shifted
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -115,28 +114,15 @@ omit [Algebra ℚ R] in
 /-- `6 ∑_{m ≤ n} (m+1)(m+2)(n+1-m) = (n+1)(n+2)(n+3)(n+4)/2`. -/
 theorem twelve_mul_sum (n : ℕ) : 12 * ∑ m ∈ range (n + 1), ((m : R) + 1) * (m + 2) * ((n : R) + 1 - m) =
     ((n : R) + 1) * (n + 2) * (n + 3) * (n + 4) := by
-  have h1 : ∀ n : ℕ, 3 * ∑ m ∈ range n, ((m : R) + 1) * (m + 2) = (n : R) * (n + 1) * (n + 2) := fun n => by
-    induction n with
+  -- the partial sums, with an arbitrary number in the place of `n + 1`
+  have h (q : R) (k : ℕ) : 12 * ∑ m ∈ range k, ((m : R) + 1) * (m + 2) * (q - m) =
+      k * (k + 1) * (k + 2) * (4 * q + 3 - 3 * k) := by
+    induction k with
     | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, mul_add, ih]
-      push_cast
-      ring
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    have e : ∑ m ∈ range (n + 1 + 1), ((m : R) + 1) * (m + 2) * (((n + 1 : ℕ) : R) + 1 - m) =
-        ∑ m ∈ range (n + 1), ((m : R) + 1) * (m + 2) * ((n : R) + 1 - m) +
-          ∑ m ∈ range (n + 1 + 1), ((m : R) + 1) * (m + 2) := by
-      rw [Finset.sum_range_succ, Finset.sum_range_succ _ (n + 1), ← add_assoc, ← Finset.sum_add_distrib]
-      push_cast
-      congr 1
-      · exact Finset.sum_congr rfl fun m _ => by ring
-      · ring
-    have h2 := h1 (n + 1 + 1)
-    rw [e, mul_add, ih]
-    push_cast at h2 ⊢
-    linear_combination 4 * h2
+    | succ k ih => rw [Finset.sum_range_succ, mul_add, ih]; push_cast; ring
+  rw [h]
+  push_cast
+  ring
 
 variable {σ₂ σ₃ ψ : R} {E : Module.End R M} {J : ℤ → Module.End R M} (h : IsCurrentAction σ₂ σ₃ ψ E J)
 include h

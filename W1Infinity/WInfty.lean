@@ -1,9 +1,10 @@
 module
 
 public import W1Infinity.Duality
-public import W1Infinity.VertexAlgebra.Decoupling
+public import VertexAlgebraTools.FreeBosons.Decoupling
 
-import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.FreeBosons.Nilpotency
+import VertexAlgebraTools.Conformal.Modes
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -28,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -56,15 +56,10 @@ theorem annWord_mem_wt {ψ : R} (l : List ℕ) {d : ℤ} {x : W1Inf R ε₁ ε�
     rwa [e] at h
 
 /-- The positive modes of `J` are locally nilpotent. -/
-theorem exists_isNil {ψ : R} (x : W1Inf R ε₁ ε₂ ψ) : ∃ N, IsNil R (J ε₁ ε₂ ψ) N x := by
+theorem exists_isNil {ψ : R} (x : W1Inf R ε₁ ε₂ ψ) : ∃ N, IsKilledByModes R (J ε₁ ε₂ ψ) N x := by
   induction x using homogeneous_induction with
-  | h0 => exact ⟨0, fun l _ => by
-      have := annWord_smul (a := J ε₁ ε₂ ψ) l (0 : R) (0 : W1Inf R ε₁ ε₂ ψ)
-      rwa [smul_zero, zero_smul] at this⟩
-  | hadd x y hx hy =>
-    obtain ⟨N, hN⟩ := hx
-    obtain ⟨M, hM⟩ := hy
-    exact ⟨max N M, (hN.mono (le_max_left _ _)).add (hM.mono (le_max_right _ _))⟩
+  | h0 => exact (VertexAlgebraTools.nilpotentSpace (J ε₁ ε₂ ψ)).zero_mem
+  | hadd x y hx hy => exact (VertexAlgebraTools.nilpotentSpace (J ε₁ ε₂ ψ)).add_mem hx hy
   | hhom d x hx =>
     refine ⟨d + 1, fun l hl => eq_zero_of_wt_neg ?_ (annWord_mem_wt ε₁ ε₂ l hx)⟩
     have h : l.length ≤ (l.map fun n => n + 1).sum := by
@@ -79,7 +74,7 @@ def wInfty : VertexSubalgebra R (W1Inf R ε₁ ε₂ (ψ : R)) := commutantOf R 
 
 /-- **Decoupling of the `U(1)` current**: `W_{1+∞} ≅ H(ψ) ⊗ W_∞` for invertible `ψ`. -/
 def decoupleU1 : VertexAlgEquiv R
-    (MultiHeisenbergVOA R 1 (ψ : R) ⊗[R] (wInfty ε₁ ε₂ ψ).carrier) (W1Inf R ε₁ ε₂ (ψ : R)) :=
+    (FreeBosons R 1 (ψ : R) ⊗[R] (wInfty ε₁ ε₂ ψ).carrier) (W1Inf R ε₁ ε₂ (ψ : R)) :=
   decoupling (κ := ψ) (isCurrent_J ε₁ ε₂ (ψ : R)) (current_zero ε₁ ε₂ (ψ : R)) (exists_isNil ε₁ ε₂)
 
 end Decouple
@@ -180,14 +175,14 @@ theorem inv_mul_unit : ((ψ⁻¹ : Rˣ) : R) * ψ = 1 := Units.inv_mul ψ
 
 /-- `T' = T - JJ/(2ψ)`. -/
 def stressW : W1Inf R ε₁ ε₂ (ψ : R) :=
-  stress ε₁ ε₂ (ψ : R) - (half R * ((ψ⁻¹ : Rˣ) : R)) •
+  stress ε₁ ε₂ (ψ : R) - (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) •
     prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R))
 
 /-- `W = V - (2/ψ) J T' - JJJ/(3ψ²)`. -/
 def primaryW : W1Inf R ε₁ ε₂ (ψ : R) :=
   spin3 ε₁ ε₂ (ψ : R) - (2 * ((ψ⁻¹ : Rˣ) : R)) •
     prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (stressW ε₁ ε₂ ψ) -
-    (third R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R))
+    (ratThird R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R))
       (prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R)))
 
 /-- The stress tensor after subtracting the Heisenberg term has weight two. -/
@@ -214,8 +209,8 @@ theorem current_stressW (k : ℕ) :
   · change prod (𝕜 := R) 1 _ _ = 0
     unfold stressW
     rw [map_sub, map_smul, h.one_sq, current_one_stress, smul_smul]
-    have e : half R * ((ψ⁻¹ : Rˣ) : R) * (2 * (ψ : R)) = 1 := by
-      linear_combination (2 * half R) * inv_mul_unit ψ + two_mul_half (R := R)
+    have e : ratHalf R * ((ψ⁻¹ : Rˣ) : R) * (2 * (ψ : R)) = 1 := by
+      linear_combination (2 * ratHalf R) * inv_mul_unit ψ + two_mul_ratHalf (R := R)
     rw [e, one_smul, sub_self]
   · change prod (𝕜 := R) 2 _ _ = 0
     unfold stressW
@@ -239,11 +234,11 @@ theorem current_primaryW (k : ℕ) :
       map_zero, zero_add]
     unfold stressW
     have e1 := inv_mul_unit ψ
-    have e2 := two_mul_half (R := R)
-    have e3 := three_mul_third (R := R)
+    have e2 := two_mul_ratHalf (R := R)
+    have e3 := three_mul_ratThird (R := R)
     match_scalars
     · linear_combination (-2 : R) * e1
-    · linear_combination (2 * (half R * ((ψ⁻¹ : Rˣ) : R)) - 3 * third R * ((ψ⁻¹ : Rˣ) : R)) * e1 +
+    · linear_combination (2 * (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) - 3 * ratThird R * ((ψ⁻¹ : Rˣ) : R)) * e1 +
         ((ψ⁻¹ : Rˣ) : R) * e2 - ((ψ⁻¹ : Rˣ) : R) * e3
   · change prod (𝕜 := R) 2 _ _ = 0
     unfold primaryW
@@ -336,11 +331,11 @@ def virasoroW : VirasoroElement R (wInfty ε₁ ε₂ ψ).carrier where
     have h := stressW_prod ε₁ ε₂ ψ 3 (stressW_mem ε₁ ε₂ ψ)
     refine h.trans ?_
     change prod (𝕜 := R) 3 (stress ε₁ ε₂ (ψ : R)) (stressW ε₁ ε₂ ψ) =
-      (half R * (centralCharge ε₁ ε₂ (ψ : R) - 1)) • vac (𝕜 := R)
+      (ratHalf R * (centralCharge ε₁ ε₂ (ψ : R) - 1)) • vac (𝕜 := R)
     unfold stressW
     rw [map_sub, map_smul, stress_three, stress_three_JJ, smul_smul, ← sub_smul]
     congr 1
-    linear_combination (-half R) * inv_mul_unit ψ)
+    linear_combination (-ratHalf R) * inv_mul_unit ψ)
   omega_ge_four n hn := Subtype.ext (prod_eq_zero_of_wt (by omega) (stressW_mem_wt ε₁ ε₂ ψ)
     (stressW_mem_wt ε₁ ε₂ ψ))
 
@@ -384,8 +379,8 @@ theorem exists_smul_stressW {x : W1Inf R ε₁ ε₂ (ψ : R)} (hx : x ∈ wt R 
       γ • T (𝕜 := R) (J ε₁ ε₂ (ψ : R)) = α • stressW ε₁ ε₂ ψ +
       (β' • prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R)) +
       γ' • T (𝕜 := R) (J ε₁ ε₂ (ψ : R))) := by
-    refine ⟨β + α * (half R * (ε₁ * ε₂)) + α * (half R * ((ψ⁻¹ : Rˣ) : R)),
-      γ + α * (half R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)), ?_⟩
+    refine ⟨β + α * (ratHalf R * (ε₁ * ε₂)) + α * (ratHalf R * ((ψ⁻¹ : Rˣ) : R)),
+      γ + α * (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)), ?_⟩
     unfold stressW stress
     module
   rw [h1] at hc ⊢
@@ -398,16 +393,16 @@ theorem exists_smul_stressW {x : W1Inf R ε₁ ε₂ (ψ : R)} (hx : x ∈ wt R 
     rw [Nat.cast_one, map_add, map_smul, map_smul, h.one_sq, h.one_T, smul_zero, add_zero,
       smul_smul] at h3
     have h4 := smul_J_eq_zero h3
-    have h5 := two_mul_half (R := R)
-    linear_combination (half R * ((ψ⁻¹ : Rˣ) : R)) * h4 - (2 * half R * β') * inv_mul_unit ψ -
+    have h5 := two_mul_ratHalf (R := R)
+    linear_combination (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) * h4 - (2 * ratHalf R * β') * inv_mul_unit ψ -
       β' * h5
   have hγ : γ' = 0 := by
     have h3 := h2 2
     rw [Nat.cast_ofNat, map_add, map_smul, map_smul, h.two_sq, h.two_T, smul_zero, zero_add,
       smul_smul] at h3
     have h4 := smul_vac_eq_zero h3
-    have h5 := two_mul_half (R := R)
-    linear_combination (half R * ((ψ⁻¹ : Rˣ) : R)) * h4 - (2 * half R * γ') * inv_mul_unit ψ -
+    have h5 := two_mul_ratHalf (R := R)
+    linear_combination (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) * h4 - (2 * ratHalf R * γ') * inv_mul_unit ψ -
       γ' * h5
   exact ⟨α, by rw [hβ, hγ, zero_smul, zero_smul, add_zero, add_zero]⟩
 
@@ -469,7 +464,7 @@ theorem wInfty_generated {A : Submodule R (wInfty ε₁ ε₂ ψ).carrier} (hvac
       prod (𝕜 := R) n x y ∈ A)
     (hT : (⟨stressW ε₁ ε₂ ψ, stressW_mem ε₁ ε₂ ψ⟩ : (wInfty ε₁ ε₂ ψ).carrier) ∈ A)
     (hW : (⟨primaryW ε₁ ε₂ ψ, primaryW_mem ε₁ ε₂ ψ⟩ : (wInfty ε₁ ε₂ ψ).carrier) ∈ A) : A = ⊤ := by
-  let H := MultiHeisenbergVOA R 1 (ψ : R)
+  let H := FreeBosons R 1 (ψ : R)
   -- the subalgebra `H ⊗ A`
   let P : Submodule R (H ⊗[R] (wInfty ε₁ ε₂ ψ).carrier) :=
     LinearMap.range (TensorProduct.map (LinearMap.id : H →ₗ[R] H) A.subtype)
@@ -485,7 +480,7 @@ theorem wInfty_generated {A : Submodule R (wInfty ε₁ ε₂ ψ).carrier} (hvac
       | add x y hx hy => rw [map_add, map_add]; exact add_mem hx hy
       | tmul y b =>
         rw [TensorProduct.map_tmul, TensorProduct.map_tmul]
-        obtain ⟨B, C, hB, hC⟩ := exists_bounds (R := R) n x y (a : (wInfty ε₁ ε₂ ψ).carrier)
+        obtain ⟨B, C, hB, hC⟩ := exists_prod_tmul_bounds (R := R) n x y (a : (wInfty ε₁ ε₂ ψ).carrier)
           (b : (wInfty ε₁ ε₂ ψ).carrier)
         change prod (𝕜 := R) n (x ⊗ₜ[R] (a : (wInfty ε₁ ε₂ ψ).carrier))
           (y ⊗ₜ[R] (b : (wInfty ε₁ ε₂ ψ).carrier)) ∈ P
@@ -499,24 +494,24 @@ theorem wInfty_generated {A : Submodule R (wInfty ε₁ ε₂ ψ).carrier} (hvac
   -- its image contains `J`, `T`, `V`
   have htop : P.map E.hom.toLinearMap = ⊤ := by
     have hJJ : heisenbergHom (isCurrent_J ε₁ ε₂ (ψ : R)) (prod (𝕜 := R) (-1)
-        (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) =
+        (FreeBosons.J 0) (FreeBosons.J 0)) =
         prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R)) := by
       rw [VertexAlgHom.map_prod, heisenbergHom_J]
     refine eq_top_of_mem ?_ ?_ ?_ ?_ ?_
     · exact ⟨vac (𝕜 := R) ⊗ₜ vac (𝕜 := R), hP _ _ hvac, (hEvac _)⟩
     · rintro n _ _ ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩
       exact ⟨_, hPprod n s t hs ht, E.hom.map_prod n s t⟩
-    · refine ⟨MultiHeisenbergVOA.J 0 ⊗ₜ vac (𝕜 := R), hP _ _ hvac, ?_⟩
+    · refine ⟨FreeBosons.J 0 ⊗ₜ vac (𝕜 := R), hP _ _ hvac, ?_⟩
       refine (hEl _ _).trans ?_
       rw [heisenbergHom_J]; exact prod_neg_one_vac _
     · refine ⟨vac (𝕜 := R) ⊗ₜ ⟨stressW ε₁ ε₂ ψ, stressW_mem ε₁ ε₂ ψ⟩ +
-        (half R * ((ψ⁻¹ : Rˣ) : R)) • (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (MultiHeisenbergVOA.J 0) ⊗ₜ vac (𝕜 := R)),
+        (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) • (prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (FreeBosons.J 0) ⊗ₜ vac (𝕜 := R)),
         add_mem (hP _ _ hT) (Submodule.smul_mem _ _ (hP _ _ hvac)), ?_⟩
       refine (map_add E.hom.toLinearMap _ _).trans ?_
       rw [map_smul]
-      have h1 : E.hom.toLinearMap (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (MultiHeisenbergVOA.J 0) ⊗ₜ vac (𝕜 := R)) =
+      have h1 : E.hom.toLinearMap (prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (FreeBosons.J 0) ⊗ₜ vac (𝕜 := R)) =
           prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R)) := by
         refine (hEl _ _).trans ?_
         rw [hJJ]; exact prod_neg_one_vac _
@@ -526,22 +521,22 @@ theorem wInfty_generated {A : Submodule R (wInfty ε₁ ε₂ ψ).carrier} (hvac
       unfold stressW
       abel
     · refine ⟨vac (𝕜 := R) ⊗ₜ ⟨primaryW ε₁ ε₂ ψ, primaryW_mem ε₁ ε₂ ψ⟩ +
-        ((2 * ((ψ⁻¹ : Rˣ) : R)) • (MultiHeisenbergVOA.J 0 ⊗ₜ
+        ((2 * ((ψ⁻¹ : Rˣ) : R)) • (FreeBosons.J 0 ⊗ₜ
           ⟨stressW ε₁ ε₂ ψ, stressW_mem ε₁ ε₂ ψ⟩) +
-        (third R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) ⊗ₜ
+        (ratThird R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • (prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) ⊗ₜ
             vac (𝕜 := R))),
         add_mem (hP _ _ hW) (add_mem (Submodule.smul_mem _ _ (hP _ _ hT))
           (Submodule.smul_mem _ _ (hP _ _ hvac))), ?_⟩
       refine (map_add E.hom.toLinearMap _ _).trans ?_
       rw [map_add, map_smul, map_smul]
-      have h1 : E.hom.toLinearMap (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) ⊗ₜ
+      have h1 : E.hom.toLinearMap (prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) ⊗ₜ
             vac (𝕜 := R)) = prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R))
               (prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R))) := by
         refine (hEl _ _).trans ?_
         rw [VertexAlgHom.map_prod, hJJ, heisenbergHom_J]; exact prod_neg_one_vac _
-      have h2 : E.hom.toLinearMap (MultiHeisenbergVOA.J 0 ⊗ₜ
+      have h2 : E.hom.toLinearMap (FreeBosons.J 0 ⊗ₜ
           ⟨stressW ε₁ ε₂ ψ, stressW_mem ε₁ ε₂ ψ⟩) =
           prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (stressW ε₁ ε₂ ψ) := by
         refine (hEl _ _).trans ?_
@@ -557,17 +552,17 @@ theorem wInfty_generated {A : Submodule R (wInfty ε₁ ε₂ ψ).carrier} (hvac
   have h1 : t = vac (𝕜 := R) ⊗ₜ c := E.toLinearEquiv.injective (htc.trans (hEvac c).symm)
   obtain ⟨s, rfl⟩ := ht
   let F : H ⊗[R] (wInfty ε₁ ε₂ ψ).carrier →ₗ[R] (wInfty ε₁ ε₂ ψ).carrier :=
-    (TensorProduct.lid R _).toLinearMap ∘ₗ TensorProduct.map MultiHeisenbergVOA.counit LinearMap.id
+    (TensorProduct.lid R _).toLinearMap ∘ₗ TensorProduct.map FreeBosons.counit LinearMap.id
   have h2 : ∀ s : H ⊗[R] A, F (TensorProduct.map LinearMap.id A.subtype s) ∈ A := by
     intro s
     induction s using TensorProduct.inductionOn with
     | add x y hx hy => rw [map_add, map_add]; exact add_mem hx hy
-    | tmul x a => exact Submodule.smul_mem _ (MultiHeisenbergVOA.counit x) a.2
+    | tmul x a => exact Submodule.smul_mem _ (FreeBosons.counit x) a.2
   have h3 := h2 s
   rw [h1] at h3
   have h4 : F (vac (𝕜 := R) ⊗ₜ c) = c := by
-    change MultiHeisenbergVOA.counit (vac (𝕜 := R) : H) • c = c
-    rw [MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac, one_smul]
+    change FreeBosons.counit (vac (𝕜 := R) : H) • c = c
+    rw [FreeBosons.vac_eq, FreeBosons.counit_vac, one_smul]
   rwa [h4] at h3
 
 end Generated

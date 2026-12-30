@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Boxes.Asymptotics
-public import W1Infinity.Boxes.YoungDiagrams
+public import VertexAlgebraTools.Algebra.YoungDiagrams
 
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.FinCases
@@ -55,6 +55,8 @@ are contained in one square. So for large `b₁` only the boxes of the leg `ν` 
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 /-! ### The boundary of a Young diagram -/
 

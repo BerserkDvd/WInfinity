@@ -30,9 +30,8 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
-open W1Inf PsiDS Foundation Ser
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
+open W1Inf PsiDS Ser
 
 universe u v
 

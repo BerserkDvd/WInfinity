@@ -1,10 +1,8 @@
 module
 
-public import W1Infinity.BRST.TensorHom
-public import W1Infinity.BRST.Fields
+public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
 public import W1Infinity.BRST.Lines
 public import W1Infinity.Boxes.CornerCoproduct
-public import W1Infinity.OneBoson
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -29,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
@@ -57,8 +55,8 @@ theorem superTensorHom_coprod_stress : superTensorHom f g (coprod ε₁ ε₂ ψ
 theorem superTensorHom_coprod_spin3 : superTensorHom f g (coprod ε₁ ε₂ ψ χ (spin3 ε₁ ε₂ (ψ + χ))) =
     copV (sigma₃ ε₁ ε₂) ψ χ (f (J ε₁ ε₂ ψ)) (f (stress ε₁ ε₂ ψ)) (f (spin3 ε₁ ε₂ ψ))
       (g (J ε₁ ε₂ χ)) (g (stress ε₁ ε₂ χ)) (g (spin3 ε₁ ε₂ χ)) := by
-  have e : half K * half K * third K = algebraMap ℚ K (1 / 12) := by
-    unfold half third
+  have e : ratHalf K * ratHalf K * ratThird K = algebraMap ℚ K (1 / 12) := by
+    unfold ratHalf ratThird
     rw [← map_mul, ← map_mul]
     norm_num
   rw [coprod_spin3, e]
@@ -95,14 +93,14 @@ section Boson
 
 /-- The free boson of level `κ`. -/
 theorem boson_hasOPE {κ : K} :
-    HasOPE (heisOPE fun _ : Unit => κ) fun _ => MultiHeisenbergVOA.J (κ := κ) (0 : Fin 1) where
+    HasOPE (heisOPE fun _ : Unit => κ) fun _ => FreeBosons.J (κ := κ) (0 : Fin 1) where
   homog _ := VertexAlgebra.proj_even_eq _
   zero _ _ := by
-    rw [MultiHeisenbergVOA.J_prod_zero]
-    change (0 : MultiHeisenbergVOA K 1 κ) = Finsupp.linearCombination K _ 0 + (0 : K) • _
+    rw [FreeBosons.J_prod_zero]
+    change (0 : FreeBosons K 1 κ) = Finsupp.linearCombination K _ 0 + (0 : K) • _
     rw [map_zero, zero_smul, add_zero]
-  one _ _ := MultiHeisenbergVOA.J_prod_one (𝕜 := K) (κ := κ) 0 0
-  ge_two _ _ n hn := MultiHeisenbergVOA.J_prod_ge_two 0 0 hn
+  one _ _ := FreeBosons.J_prod_one (𝕜 := K) (κ := κ) 0 0
+  ge_two _ _ n hn := FreeBosons.J_prod_ge_two 0 0 hn
 
 /-- The vector `T - JJ/(2ψ)` is not zero. -/
 theorem coStress_ne_zero (ε₁ ε₂ ψ : K) : coStress ε₁ ε₂ ψ ≠ 0 := fun h => by
@@ -133,11 +131,11 @@ theorem coStress_ne_zero (ε₁ ε₂ ψ : K) : coStress ε₁ ε₂ ψ ≠ 0 :=
 `W_{1+∞}` to a free boson `j` of the level `1/Ψ` that maps `J`, `T`, `V` to `j`, `Ψjj/2`, `Ψ²jjj/3`. Its kernel is the
 ideal of the box `(0, 0, 1)`. -/
 theorem exists_boson_hom {Ψ : K} (hε : LinearIndependent ℚ ![(1 : K), -Ψ]) :
-    ∃ f : VertexAlgHom K (W1Inf K 1 (-Ψ) Ψ⁻¹) (MultiHeisenbergVOA K 1 Ψ⁻¹),
-      f (J 1 (-Ψ) _) = MultiHeisenbergVOA.J 0 ∧
-      f (stress 1 (-Ψ) _) = (Ψ / 2) • prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) ∧
-      f (spin3 1 (-Ψ) _) = (Ψ ^ 2 / 3) • prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
-        (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) ∧
+    ∃ f : VertexAlgHom K (W1Inf K 1 (-Ψ) Ψ⁻¹) (FreeBosons K 1 Ψ⁻¹),
+      f (J 1 (-Ψ) _) = FreeBosons.J 0 ∧
+      f (stress 1 (-Ψ) _) = (Ψ / 2) • prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0) ∧
+      f (spin3 1 (-Ψ) _) = (Ψ ^ 2 / 3) • prod (𝕜 := K) (-1) (FreeBosons.J 0)
+        (prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) ∧
       LinearMap.ker f.toLinearMap = boxIdeal hε _ ![0, 0, 1] := by
   have h0 : Ψ ≠ 0 := neg_ne_zero.mp (hε.ne_zero 1)
   have hψ : Ψ⁻¹ ≠ 0 := inv_ne_zero h0
@@ -145,8 +143,8 @@ theorem exists_boson_hom {Ψ : K} (hε : LinearIndependent ℚ ![(1 : K), -Ψ]) 
     unfold centralCharge sigma₂ sigma₃ eps₃
     field_simp
     ring
-  have h2 : half K = 1 / 2 := by unfold half; rw [map_div₀, map_one, map_ofNat]
-  have h3 : third K = 1 / 3 := by unfold third; rw [map_div₀, map_one, map_ofNat]
+  have h2 : ratHalf K = 1 / 2 := by unfold ratHalf; rw [map_div₀, map_one, map_ofNat]
+  have h3 : ratThird K = 1 / 3 := by unfold ratThird; rw [map_div₀, map_one, map_ofNat]
   refine ⟨oneBoson hψ hc, oneBoson_J hψ hc, ?_, ?_, ?_⟩
   · rw [oneBoson_stress, h2, inv_inv]
     congr 1; ring

@@ -24,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
@@ -34,16 +33,16 @@ section Fock
 variable {φ : R}
 
 /-- The first boson commutes with the fields of the others. -/
-theorem boson_embedSucc {N : ℕ} (k : ℕ) (v : MultiHeisenbergVOA R N φ) :
-    prod (𝕜 := R) (k : ℤ) (MultiHeisenbergVOA.J (κ := φ) (0 : Fin (N + 1)))
-      (MultiHeisenbergVOA.embedSucc v) = 0 := by
-  rw [MultiHeisenbergVOA.prod_J]
+theorem boson_embedSucc {N : ℕ} (k : ℕ) (v : FreeBosons R N φ) :
+    prod (𝕜 := R) (k : ℤ) (FreeBosons.J (κ := φ) (0 : Fin (N + 1)))
+      (FreeBosons.embedSucc v) = 0 := by
+  rw [FreeBosons.prod_J]
   rcases k with _ | r
-  · rw [Nat.cast_zero, MultiHeisenbergVOA.aMode_zero, LinearMap.zero_apply]
-  · apply MultiHeisenbergVOA.ext
+  · rw [Nat.cast_zero, FreeBosons.aMode_zero, LinearMap.zero_apply]
+  · apply FreeBosons.ext
     have e : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by push_cast; rfl
-    rw [e, MultiHeisenbergVOA.aMode_pos_val, MultiHeisenbergVOA.embedSucc_apply,
-      MultiHeisenbergVOA.renameBosons_val, MvPolynomial.pderiv_eq_zero_of_notMem_vars, smul_zero]
+    rw [e, FreeBosons.aMode_pos_val, FreeBosons.embedSucc_apply,
+      FreeBosons.renameBosons_val, MvPolynomial.pderiv_eq_zero_of_notMem_vars, smul_zero]
     · rfl
     · intro h
       classical
@@ -51,7 +50,7 @@ theorem boson_embedSucc {N : ℕ} (k : ℕ) (v : MultiHeisenbergVOA R N φ) :
       exact Fin.succ_ne_zero _ (congrArg Prod.fst hx)
 
 /-- The coefficients of the Miura operator of `N` bosons, normalized to start with `1`. -/
-def fockU (p q φ : R) (N s : ℕ) : MultiHeisenbergVOA R N φ := p • miura p q φ N s
+def fockU (p q φ : R) (N s : ℕ) : FreeBosons R N φ := p • miura p q φ N s
 
 variable {p q : R}
 
@@ -62,9 +61,9 @@ theorem fockU_rank_zero (s : ℕ) : fockU p q φ 0 (s + 1) = 0 := by
 
 /-- The recursion of the Miura transformation. -/
 theorem fockU_succ_succ (N s : ℕ) : fockU p q φ (N + 1) (s + 1) =
-    MultiHeisenbergVOA.embedSucc (fockU p q φ N (s + 1)) +
-      (-q) • T (𝕜 := R) (MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) +
-      p • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) := by
+    FreeBosons.embedSucc (fockU p q φ N (s + 1)) +
+      (-q) • T (𝕜 := R) (FreeBosons.embedSucc (fockU p q φ N s)) +
+      p • prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.embedSucc (fockU p q φ N s)) := by
   unfold fockU
   rw [miura_succ_succ]
   simp only [map_smul]

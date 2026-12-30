@@ -28,6 +28,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-! ### The span of the vectors `e_{j₁} ⋯ e_{jₙ} w` -/
@@ -158,6 +160,13 @@ theorem polyOp_monomial (E : ℕ → Module.End K M) (j : ℕ) (c : K) : polyOp 
 /-- `E(Xʲ) = e_j`. -/
 theorem polyOp_X_pow (E : ℕ → Module.End K M) (j : ℕ) : polyOp E (X ^ j) = E j := by
   rw [X_pow_eq_monomial, polyOp_monomial, one_smul]
+
+/-- The operators `E(q) = ∑ⱼ qⱼe_j` map level `n` to level `n + 1`. -/
+theorem polyOp_mem_raised {E : ℕ → Module.End K M} {v : M} (q : K[X]) {n : ℕ} {w : M} (hw : w ∈ raised E v n) :
+    polyOp E q w ∈ raised E v (n + 1) := by
+  induction q using Polynomial.induction_on' with
+  | add q r hq hr => rw [map_add, LinearMap.add_apply]; exact Submodule.add_mem _ hq hr
+  | monomial j c => rw [polyOp_monomial]; exact Submodule.smul_mem _ _ (apply_mem_raised j n hw)
 
 /-- The vector `w` is annihilated by the multiples of a polynomial `D ≠ 0`: `∑ⱼ (Dq)ⱼ e_j w = 0` for all `q`. -/
 def IsBounded (E : ℕ → Module.End K M) (w : M) : Prop := ∃ D : K[X], D ≠ 0 ∧ ∀ q, polyOp E (D * q) w = 0

@@ -9,6 +9,31 @@ import Mathlib.Tactic.Ring
 
 /-!
 # The two-parameter vertex algebra and its PBW basis
+
+Let `α` and `λ` be elements of a commutative `ℚ`-algebra `R`. This file constructs the vertex algebra `W_{1+∞}` with
+these parameters, `UniversalW1InfAt R α λ`. As an `R`-module it is free with a basis `basisVec m`, where `m` runs over
+all monomials in the letters `(s, r)`, `s, r ≥ 0` (`W1Infinity.Construction.Monomials`). The products are given by the
+structure constants `wInfStructConst` of `W1Infinity.Construction.Interpolation.Constants`, evaluated at `(α, λ)`. In a
+realization by `L` free bosons `λ` is equal to `L`, but here `λ` is arbitrary.
+
+* `instVertexAlgebraUniversalW1InfAt`: this is a vertex algebra, for all `R`, `α` and `λ`.
+* `basisVec_eq_foldr`: `basisVec m` is the ordered product `a₁₍₋₁₎(a₂₍₋₁₎(⋯ |0⟩))` of the derivatives `Tʳ U_{s+1}` for
+  the letters of `m`, where `U_{s+1} = W_gen s` is the generator of weight `s + 1`.
+* `hom_ext_of_W_gen`: two homomorphisms to a vertex superalgebra are equal if they agree on all `W_gen s`.
+* `ofUnivQ α λ` is the specialization from the algebra over `ℚ[α, λ]`, in which `α` and `λ` are variables, to the
+  algebra over `R`. It preserves all products (`ofUnivQ_prod`).
+
+It is enough to prove the axioms over `ℚ[α, λ]`. For every natural number `L` the map `evalAtL L` to `L` free bosons,
+which sets `λ = L` and sends `basisVec m` to the Miura monomial of `m`, preserves all products (`evalAtL_prod`). An
+element is zero if its images vanish for all large `L` (`univQ_eq_zero_of_evalAtL_eventually`): the Miura monomials of
+weight at most `L` are linearly independent, so the coefficients of the element, polynomials in `α` and `λ`, vanish at
+`λ = L` for all large `L`, and hence they are zero. So every axiom, the Borcherds identity included, follows from the
+same axiom for free bosons.
+
+The algebra is the one of Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §4, for matrix rank one, but their generators
+differ from the `W_gen s` by derivatives of generators of lower weight (see `miuraU`, `W1Infinity.Construction.Miura`).
+The homomorphisms to free bosons over `R` are in `W1Infinity.Construction.Interpolation.Truncation`. The coproduct is
+not constructed here.
 -/
 
 @[expose] public section
@@ -17,13 +42,16 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section UniversalW1InfConstruction
 
-/-- **Parameterized Universal $\mathcal{W}_{1+\infty}$ Vertex Algebra** over any commutative
-`ℚ`-algebra `R` at arbitrary parameters `α, lam : R`: the free `R`-module on `WMonomial`. -/
+/-- The underlying module of the vertex algebra `W_{1+∞}` with the parameters `α` and `λ` (`lam` in Lean), two elements
+of a commutative `ℚ`-algebra `R`. It is the free `R`-module with the monomials (`WMonomial`) as labels of a basis,
+and an element is given by its coefficients (`toFinsupp`). The module does not depend on `α` and `λ`, but the
+products do (`instVertexAlgebraUniversalW1InfAt`). -/
 structure UniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ R] (α lam : R) where
   toFinsupp : WMonomial →₀ R
 
@@ -69,7 +97,8 @@ instance : Module R (UniversalW1InfAt R α lam) where
   add_smul r s _ := ext (add_smul r s _)
   zero_smul _ := ext (zero_smul R _)
 
-/-- Linear equivalence with `WMonomial →₀ R`. -/
+/-- The isomorphism of `R`-modules that takes an element of `W_{1+∞}` to its coefficients in the basis of the vectors
+`basisVec m`. -/
 def toFinsuppEquiv : UniversalW1InfAt R α lam ≃ₗ[R] (WMonomial →₀ R) where
   toFun := toFinsupp
   invFun f := ⟨f⟩
@@ -78,20 +107,23 @@ def toFinsuppEquiv : UniversalW1InfAt R α lam ≃ₗ[R] (WMonomial →₀ R) wh
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Canonical PBW basis vector indexed by `m : WMonomial`. -/
+/-- The basis vector of `W_{1+∞}` for a monomial `m`. It is the ordered product of the derivatives `Tʳ U_{s+1}` of the
+generators for the letters `(s, r)` of `m` (`basisVec_eq_foldr`). -/
 def basisVec (m : WMonomial) : UniversalW1InfAt R α lam :=
   ⟨Finsupp.single m 1⟩
 
 @[simp] theorem basisVec_toFinsupp (m : WMonomial) :
     (basisVec (R := R) (α := α) (lam := lam) m).toFinsupp = Finsupp.single m 1 := rfl
 
-/-- Free `R`-module basis of `UniversalW1InfAt R α lam` indexed by `WMonomial`. -/
+/-- The basis of the `R`-module `W_{1+∞}` that consists of the vectors `basisVec m` for all monomials `m`. It is of
+Poincaré–Birkhoff–Witt (PBW) type. -/
 def pbwBasis : Module.Basis WMonomial R (UniversalW1InfAt R α lam) :=
   Module.Basis.ofRepr toFinsuppEquiv
 
 @[simp] theorem pbwBasis_apply (m : WMonomial) :
     pbwBasis (R := R) (α := α) (lam := lam) m = basisVec m := rfl
 
+/-- Every element of `W_{1+∞}` is the sum of the vectors `basisVec m`, multiplied by its coefficients. -/
 theorem eq_sum_basisVec (x : UniversalW1InfAt R α lam) :
     x = ∑ m ∈ x.toFinsupp.support, x.toFinsupp m • basisVec m := by
   apply ext
@@ -103,7 +135,7 @@ theorem eq_sum_basisVec (x : UniversalW1InfAt R α lam) :
   simp_rw [smul_toFinsupp, basisVec_toFinsupp, Finsupp.smul_single, smul_eq_mul, mul_one]
   exact (Finsupp.sum_single x.toFinsupp).symm
 
-/-- Extend any map `WMonomial → M` uniquely to an `R`-linear map out of `UniversalW1InfAt R α lam`. -/
+/-- The linear map from `W_{1+∞}` to an `R`-module `M` with given values `f(m)` on the basis vectors `basisVec m`. -/
 def liftLinear {M : Type*} [AddCommGroup M] [Module R M] (f : WMonomial → M) :
     UniversalW1InfAt R α lam →ₗ[R] M :=
   (Finsupp.linearCombination R f).comp toFinsuppEquiv.toLinearMap
@@ -113,6 +145,7 @@ def liftLinear {M : Type*} [AddCommGroup M] [Module R M] (f : WMonomial → M) :
     liftLinear (R := R) (α := α) (lam := lam) f (basisVec m) = f m := by
   simp [liftLinear, basisVec, toFinsuppEquiv]
 
+/-- A linear map from `W_{1+∞}` to an `R`-module is determined by its values on the basis vectors `basisVec m`. -/
 theorem linearMap_ext {M : Type*} [AddCommGroup M] [Module R M]
     {φ ψ : UniversalW1InfAt R α lam →ₗ[R] M}
     (h : ∀ m : WMonomial, φ (basisVec m) = ψ (basisVec m)) : φ = ψ := by
@@ -120,40 +153,48 @@ theorem linearMap_ext {M : Type*} [AddCommGroup M] [Module R M]
   rw [eq_sum_basisVec x, map_sum, map_sum]
   refine Finset.sum_congr rfl fun m _ => by rw [map_smul, map_smul, h m]
 
-/-- Vacuum vector `|0⟩ = basisVec 0`. -/
+/-- The vacuum `|0⟩` of `W_{1+∞}`, the basis vector for the monomial without letters. -/
 def vac : UniversalW1InfAt R α lam := basisVec 0
 
-/-- Strong generator $U^{(s+1)}$ of conformal weight `s + 1` (`s : ℕ`). -/
+/-- The generator `U_{s+1}` of `W_{1+∞}` of conformal weight `s + 1`, for `s ≥ 0`: the basis vector for the monomial
+with the single letter `(s, 0)`. -/
 def W_gen (s : ℕ) : UniversalW1InfAt R α lam := basisVec (Finsupp.single (s, 0) 1)
 
-/-- Explicit $n$-th vertex product on PBW basis vectors `(m₁, m₂)` using `wInfStructConst`. -/
+/-- The product `(m₁)₍ₙ₎m₂` of two basis vectors of `W_{1+∞}` for an integer `n`: the sum of `c(α, λ) m₃` over the
+monomials `m₃` of weight `|m₁| + |m₂| - n - 1`, where `c = wInfStructConst n m₁ m₂ m₃` is the structure constant,
+and `|m|` is the weight of `m`. The product is zero if `|m₁| + |m₂| < n + 1`. -/
 def prodOnBasis (n : ℤ) (m₁ m₂ : WMonomial) : UniversalW1InfAt R α lam :=
   if n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ) then
     ∑ m₃ : WMonomialOfWeight (prodWeight n m₁ m₂),
       eval2Param α lam (wInfStructConst n m₁ m₂ m₃.1) • basisVec m₃.1
   else 0
 
-/-- Bilinear $n$-th vertex product `a_{(n)} b` on `UniversalW1InfAt R α lam`. -/
+/-- The product `a₍ₙ₎b` of two elements of `W_{1+∞}` for an integer `n`. It is bilinear in `a` and `b`, and on basis
+vectors it is given by the structure constants (`prodOnBasis`). -/
 def prod (n : ℤ) :
     UniversalW1InfAt R α lam →ₗ[R] UniversalW1InfAt R α lam →ₗ[R] UniversalW1InfAt R α lam :=
   liftLinear fun m₁ => liftLinear fun m₂ => prodOnBasis n m₁ m₂
 
+/-- The product of two basis vectors is given by the structure constants (`prodOnBasis`). -/
 @[simp] theorem prod_basisVec (n : ℤ) (m₁ m₂ : WMonomial) :
     prod (R := R) (α := α) (lam := lam) n (basisVec m₁) (basisVec m₂) = prodOnBasis n m₁ m₂ := by
   simp [prod]
 
-/-- Translation operator `T a := a_{(-2)} vac`. -/
+/-- The translation operator of `W_{1+∞}`, defined by `T a = a₍₋₂₎|0⟩`. -/
 def T : UniversalW1InfAt R α lam →ₗ[R] UniversalW1InfAt R α lam :=
   (prod (-2)).flip vac
 
 @[simp] theorem T_apply (a : UniversalW1InfAt R α lam) :
     T a = prod (-2) a vac := rfl
 
-/-- Universal `ℚ[α, λ]` instance (the initial object for base change). -/
+/-- The algebra `W_{1+∞}` over the polynomial ring `ℚ[α, λ]`, in which the parameters `α` and `λ` are the two variables.
+The algebras for all other rings and parameters are specializations of it (`ofUnivQ`). -/
 abbrev UnivQ :=
   UniversalW1InfAt (MvPolynomial (Fin 2) ℚ) (MvPolynomial.X 0) (MvPolynomial.X 1)
 
-/-- Base change from `UnivQ` to `UniversalW1InfAt R α lam` along `eval2Param α lam`. -/
+/-- The specialization from the algebra `W_{1+∞}` over `ℚ[α, λ]` to the one over a commutative `ℚ`-algebra `R` with the
+parameters `α` and `lam` in `R`: the coefficients, polynomials in two variables, are replaced by their values at
+`(α, lam)`. -/
 def ofUnivQ (α lam : R) (x : UnivQ) : UniversalW1InfAt R α lam :=
   ⟨Finsupp.mapRange (eval2Param α lam) (map_zero _) x.toFinsupp⟩
 
@@ -174,6 +215,8 @@ def ofUnivQ (α lam : R) (x : UnivQ) : UniversalW1InfAt R α lam :=
     ofUnivQ α lam (c • x) = eval2Param α lam c • ofUnivQ α lam x := by
   apply ext; ext m; simp [ofUnivQ, map_mul]
 
+/-- The specialization from the algebra over `ℚ[α, λ]` to the algebra over `R` takes the basis vector for `m` to the
+basis vector for `m`. -/
 @[simp] theorem ofUnivQ_basisVec (α lam : R) (m : WMonomial) :
     ofUnivQ α lam (basisVec m) = basisVec (R := R) (α := α) (lam := lam) m := by
   apply ext; ext m'
@@ -196,6 +239,8 @@ theorem eval2Param_id (P : MvPolynomial (Fin 2) ℚ) :
   | add p q hp hq => simp [map_add, hp, hq]
   | mul_X p i hp => rw [map_mul, hp]; fin_cases i <;> simp [eval2Param]
 
+/-- The specialization from the algebra over `ℚ[α, λ]` to the algebra over `R` preserves all products: the image of
+`x₍ₙ₎y` is the product with the index `n` of the images of `x` and `y`, for every integer `n`. -/
 theorem ofUnivQ_prod (α lam : R) (n : ℤ) (x y : UnivQ) :
     ofUnivQ α lam (prod n x y) = prod n (ofUnivQ α lam x) (ofUnivQ α lam y) := by
   rw [eq_sum_basisVec x, eq_sum_basisVec y, map_sum (prod n), LinearMap.sum_apply, ofUnivQ_sum,
@@ -215,12 +260,16 @@ theorem ofUnivQ_prod (α lam : R) (n : ℤ) (x y : UnivQ) :
     rw [ofUnivQ_smul, ofUnivQ_basisVec, eval2Param_id]
   · rw [ite_eq_right hn, ite_eq_right hn, ofUnivQ_zero]
 
+/-- The specialization from the algebra over `ℚ[α, λ]` to the algebra over `R` commutes with the translation
+operators. -/
 theorem ofUnivQ_T (α lam : R) (x : UnivQ) :
     ofUnivQ α lam (T x) = T (ofUnivQ α lam x) := by
   rw [T_apply, T_apply, ofUnivQ_prod, ofUnivQ_vac]
 
-/-- Evaluation of `UnivQ` at integer rank `L : ℕ` into `MultiHeisenbergVOA (Polynomial ℚ) L (X + 1)`. -/
-def evalAtL (L : ℕ) (x : UnivQ) : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1) :=
+/-- The map from the algebra `W_{1+∞}` over `ℚ[α, λ]` to the states of `L` free bosons of level `α + 1` over `ℚ[α]` that
+sets `λ = L` in the coefficients and takes the basis vector `basisVec m` to the Miura monomial of `m`. In Lean the
+variable `α` of the bosons is `Polynomial.X`. -/
+def evalAtL (L : ℕ) (x : UnivQ) : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1) :=
   x.toFinsupp.sum fun m c => evalL L c • evalMiuraPBW (Polynomial.X : Polynomial ℚ) L m
 
 @[simp] theorem evalAtL_zero (L : ℕ) : evalAtL L 0 = 0 := by
@@ -246,12 +295,14 @@ def evalAtL (L : ℕ) (x : UnivQ) : MultiHeisenbergVOA (Polynomial ℚ) L (Polyn
   dsimp only
   rw [smul_eq_mul, map_mul, mul_smul]
 
+/-- The map from the algebra over `ℚ[α, λ]` to `L` free bosons takes the basis vector for `m` to the Miura monomial of
+`m`. -/
 @[simp] theorem evalAtL_basisVec (L : ℕ) (m : WMonomial) :
     evalAtL L (basisVec m) = evalMiuraPBW (Polynomial.X : Polynomial ℚ) L m := by
   unfold evalAtL basisVec
   rw [Finsupp.sum_single_index (by simp), map_one, one_smul]
 
-@[simp] theorem evalAtL_vac (L : ℕ) : evalAtL L vac = MultiHeisenbergVOA.vac := by
+@[simp] theorem evalAtL_vac (L : ℕ) : evalAtL L vac = FreeBosons.vac := by
   rw [vac, evalAtL_basisVec, evalMiuraPBW_zero]
 
 theorem evalAtL_sum {ι : Type*} (L : ℕ) (s : Finset ι) (f : ι → UnivQ) :
@@ -261,7 +312,8 @@ theorem evalAtL_sum {ι : Type*} (L : ℕ) (s : Finset ι) (f : ι → UnivQ) :
   | empty => simp
   | insert a t hat ih => rw [Finset.sum_insert hat, Finset.sum_insert hat, evalAtL_add, ih]
 
-/-- **Exact `prod` Compatibility of `evalAtL` for every `L : ℕ`**. -/
+/-- The map from the algebra over `ℚ[α, λ]` to `L` free bosons preserves all products, for every natural number `L`: the
+image of `x₍ₙ₎y` is the product with the index `n` of the images of `x` and `y`, for every integer `n`. -/
 theorem evalAtL_prod (L : ℕ) (n : ℤ) (x y : UnivQ) :
     evalAtL L (prod n x y) = VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n (evalAtL L x) (evalAtL L y) := by
   rw [eq_sum_basisVec x, eq_sum_basisVec y, map_sum (prod n), LinearMap.sum_apply, evalAtL_sum,
@@ -282,13 +334,14 @@ theorem evalAtL_prod (L : ℕ) (n : ℤ) (x y : UnivQ) :
     rw [evalAtL_smul, evalAtL_basisVec, eval2Param_id]
   · rw [ite_eq_right hn, ite_eq_right hn, evalAtL_zero]
 
+/-- The map from the algebra over `ℚ[α, λ]` to `L` free bosons commutes with the translation operators. -/
 theorem evalAtL_T (L : ℕ) (x : UnivQ) :
-    evalAtL L (T x) = MultiHeisenbergVOA.T (evalAtL L x) := by
-  rw [T_apply, evalAtL_prod, evalAtL_vac, ← MultiHeisenbergVOA.vac_eq,
-    VertexSuperAlgebra.prod_neg_two_vac, MultiHeisenbergVOA.T_eq]
+    evalAtL L (T x) = FreeBosons.T (evalAtL L x) := by
+  rw [T_apply, evalAtL_prod, evalAtL_vac, ← FreeBosons.vac_eq,
+    VertexSuperAlgebra.prod_neg_two_vac, FreeBosons.T_eq]
 
-/-- **Asymptotic Injectivity of `evalAtL`**: if `evalAtL L x = 0` for all sufficiently large `L`,
-then `x = 0` identically in `UnivQ`. -/
+/-- An element of the algebra `W_{1+∞}` over `ℚ[α, λ]` is zero if its images in `L` free bosons (`evalAtL L`) vanish for
+all natural numbers `L ≥ N₀`, for some `N₀`. -/
 theorem univQ_eq_zero_of_evalAtL_eventually {x : UnivQ} {N₀ : ℕ}
     (h : ∀ L : ℕ, N₀ ≤ L → evalAtL L x = 0) : x = 0 := by
   classical
@@ -327,7 +380,8 @@ theorem univQ_eq_zero_of_evalAtL_eventually {x : UnivQ} {N₀ : ℕ}
       ⟨m₀, hL_wt m₀ hm₀⟩ (Finset.mem_image.mpr ⟨⟨m₀, hm₀⟩, Finset.mem_attach _ _, rfl⟩)
   · exact Finsupp.notMem_support_iff.mp hm₀
 
-/-- Support weight bound for `prodOnBasis`. -/
+/-- If the monomial `m₃` occurs in the product `(m₁)₍ₙ₎m₂` of two basis vectors, then `n + 1 ≤ |m₁| + |m₂|`, and `m₃`
+has the weight `|m₁| + |m₂| - n - 1`, where `|m|` is the weight of `m`. -/
 theorem prodOnBasis_support_weight {n : ℤ} {m₁ m₂ m₃ : WMonomial}
     (hm₃ : m₃ ∈ (prodOnBasis (R := R) (α := α) (lam := lam) n m₁ m₂).toFinsupp.support) :
     n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ) ∧
@@ -367,10 +421,13 @@ theorem prodOnBasis_support_weight {n : ℤ} {m₁ m₂ m₃ : WMonomial}
   · rw [ite_eq_right hn] at hm₃
     simp at hm₃
 
-/-- Maximum conformal weight in the support of `x : UniversalW1InfAt R α lam`. -/
+/-- The largest conformal weight of a monomial that occurs in an element `x` of `W_{1+∞}`. For `x = 0` it is `0`. -/
 def maxWeight (x : UniversalW1InfAt R α lam) : ℕ :=
   x.toFinsupp.support.sup wMonWeight
 
+/-- If only monomials of weight at most `w₁` occur in `a`, and only monomials of weight at most `w₂` in `b`, then
+`a₍ₙ₎b = 0` for all integers `n` with `w₁ + w₂ < n + 1`. Here `w₁` and `w₂` are the numbers `maxWeight a` and
+`maxWeight b`. -/
 theorem prod_eq_zero_of_gt_maxWeight {n : ℤ} {a b : UniversalW1InfAt R α lam}
     (hgt : (maxWeight a : ℤ) + (maxWeight b : ℤ) < n + 1) :
     prod n a b = 0 := by
@@ -384,6 +441,8 @@ theorem prod_eq_zero_of_gt_maxWeight {n : ℤ} {a b : UniversalW1InfAt R α lam}
   unfold prodOnBasis
   rw [ite_eq_right (by omega), smul_zero, smul_zero]
 
+/-- In the product `a₍ₙ₎b` only monomials of weight at most `w₁ + w₂ - n - 1` occur, where `w₁` and `w₂` are the numbers
+`maxWeight a` and `maxWeight b`. If the bound is negative, it is replaced by `0`. -/
 theorem maxWeight_prod_le (n : ℤ) (a b : UniversalW1InfAt R α lam) :
     maxWeight (prod n a b) ≤ Int.toNat ((maxWeight a : ℤ) + (maxWeight b : ℤ) - n - 1) := by
   classical
@@ -416,9 +475,10 @@ theorem maxWeight_prod_le (n : ℤ) (a b : UniversalW1InfAt R α lam) :
   dsimp only [prodWeight]
   omega
 
-/-- **The vertex algebra $\mathcal{W}_{1+\infty}$ with two parameters.** For every commutative `ℚ`-algebra `R` and all
-`α, lam : R`, `UniversalW1InfAt R α lam` is a purely even vertex algebra over `R`. Gaiotto, Rapčák and Zhou,
-arXiv:2309.16929, Theorem 6, construct it over `ℂ[α, λ]` for every matrix rank, with a coproduct and truncations. -/
+/-- **The vertex algebra `W_{1+∞}` with two parameters.** For every commutative `ℚ`-algebra `R` and all elements `α` and
+`λ` of `R` (`lam` in Lean), the module `UniversalW1InfAt R α lam` is a vertex algebra without odd part. Its products
+are `prod n`, its vacuum is `vac`, and its translation operator is `T`. Gaiotto, Rapčák and Zhou, arXiv:2309.16929,
+Theorem 6, construct it over `ℂ[α, λ]` for every matrix rank, with a coproduct and truncations. -/
 instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ R] (α lam : R) :
     VertexAlgebra R (UniversalW1InfAt R α lam) where
   proj p := match p with
@@ -433,7 +493,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
   T_vac := by
     have hQ : T (vac : UnivQ) = 0 :=
       univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => by
-        rw [evalAtL_T, evalAtL_vac, MultiHeisenbergVOA.T_vac]
+        rw [evalAtL_T, evalAtL_vac, FreeBosons.T_vac]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_T, ofUnivQ_vac, ofUnivQ_zero] at h
     exact h
@@ -449,7 +509,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
     have hQ : prod (-1) (vac : UnivQ) (basisVec m) = basisVec m := by
       apply sub_eq_zero.mp
       refine univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => ?_
-      rw [evalAtL_sub, evalAtL_prod, evalAtL_vac, ← MultiHeisenbergVOA.vac_eq,
+      rw [evalAtL_sub, evalAtL_prod, evalAtL_vac, ← FreeBosons.vac_eq,
         VertexSuperAlgebra.vac_neg_one, sub_self]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_prod, ofUnivQ_vac, ofUnivQ_basisVec] at h
@@ -460,7 +520,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
     rw [map_smul]
     have hQ : prod n (vac : UnivQ) (basisVec m) = 0 :=
       univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => by
-        rw [evalAtL_prod, evalAtL_vac, ← MultiHeisenbergVOA.vac_eq,
+        rw [evalAtL_prod, evalAtL_vac, ← FreeBosons.vac_eq,
           VertexSuperAlgebra.vac_prod_ne n _ hn]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_prod, ofUnivQ_vac, ofUnivQ_basisVec, ofUnivQ_zero] at h
@@ -473,7 +533,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
     have hQ : prod (-1) (basisVec m : UnivQ) vac = basisVec m := by
       apply sub_eq_zero.mp
       refine univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => ?_
-      rw [evalAtL_sub, evalAtL_prod, evalAtL_vac, ← MultiHeisenbergVOA.vac_eq,
+      rw [evalAtL_sub, evalAtL_prod, evalAtL_vac, ← FreeBosons.vac_eq,
         VertexSuperAlgebra.prod_vac_neg_one, sub_self]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_prod, ofUnivQ_vac, ofUnivQ_basisVec] at h
@@ -484,7 +544,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
     rw [map_smul, LinearMap.smul_apply]
     have hQ : prod n (basisVec m : UnivQ) vac = 0 :=
       univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => by
-        rw [evalAtL_prod, evalAtL_vac, ← MultiHeisenbergVOA.vac_eq,
+        rw [evalAtL_prod, evalAtL_vac, ← FreeBosons.vac_eq,
           VertexSuperAlgebra.prod_vac_nonneg n _ hn]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_prod, ofUnivQ_vac, ofUnivQ_basisVec, ofUnivQ_zero] at h
@@ -503,7 +563,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
       apply sub_eq_zero.mp
       refine univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => ?_
       rw [evalAtL_sub, evalAtL_prod, evalAtL_T, evalAtL_smul, evalAtL_prod,
-        ← MultiHeisenbergVOA.T_eq, VertexSuperAlgebra.prod_T_left]
+        ← FreeBosons.T_eq, VertexSuperAlgebra.prod_T_left]
       simp [evalL]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_prod, ofUnivQ_T, ofUnivQ_basisVec, ofUnivQ_basisVec, ofUnivQ_smul, ofUnivQ_prod,
@@ -529,7 +589,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
       apply sub_eq_zero.mp
       refine univQ_eq_zero_of_evalAtL_eventually (N₀ := 0) fun L _ => ?_
       rw [evalAtL_sub, evalAtL_T, evalAtL_prod, evalAtL_add, evalAtL_prod, evalAtL_prod,
-        evalAtL_T, evalAtL_T, ← MultiHeisenbergVOA.T_eq, VertexSuperAlgebra.T_prod, sub_self]
+        evalAtL_T, evalAtL_T, ← FreeBosons.T_eq, VertexSuperAlgebra.T_prod, sub_self]
     have h := congrArg (ofUnivQ α lam) hQ
     rw [ofUnivQ_T, ofUnivQ_prod, ofUnivQ_add, ofUnivQ_prod, ofUnivQ_prod, ofUnivQ_T, ofUnivQ_T,
       ofUnivQ_basisVec, ofUnivQ_basisVec] at h
@@ -548,7 +608,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
         subst hb0
         simp only [map_zero, LinearMap.zero_apply, smul_zero, sub_self, finiteSum_zero]
       | even =>
-        -- Reduce by trilinearity to basis vectors `(m₁, m₂, m₃)` using a uniform finiteSum cutoff `N`.
+        -- For `j ≥ N` the terms with the index `j` on both sides vanish. So both sides are finite sums over `j < N`.
         let N : ℕ := maxWeight a + maxWeight b + maxWeight c + Int.natAbs m + Int.natAbs n + Int.natAbs k + 4
         have hLHS_cut : ∀ (x y z : UniversalW1InfAt R α lam),
             maxWeight x ≤ maxWeight a → maxWeight y ≤ maxWeight b → maxWeight z ≤ maxWeight c →
@@ -570,7 +630,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
             map_zero, map_zero, smul_zero, sub_self, smul_zero]
         rw [finiteSum_eq_sum_range (hLHS_cut a b c (le_refl _) (le_refl _) (le_refl _)),
           finiteSum_eq_sum_range (hRHS_cut a b c (le_refl _) (le_refl _) (le_refl _))]
-        -- Expand `a, b, c` in the PBW basis and verify term-by-term.
+        -- The identity for three basis vectors.
         have hbasis : ∀ m₁ m₂ m₃ : WMonomial,
             wMonWeight m₁ ≤ maxWeight a → wMonWeight m₂ ≤ maxWeight b → wMonWeight m₃ ≤ maxWeight c →
             ∑ j ∈ Finset.range N,
@@ -583,7 +643,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
                   (intSign R k * Parity.koszulSign R Parity.even Parity.even) •
                     prod (n + k - j) (basisVec m₂) (prod (m + j) (basisVec m₁) (basisVec m₃))) := by
           intro m₁ m₂ m₃ hm₁ hm₂ hm₃
-          -- Prove the corresponding sum equality in `UnivQ` via `evalAtL L` and base-change.
+          -- The same identity over `ℚ[α, λ]`. It holds in `L` free bosons for every `L`, and this is sufficient.
           have hQ :
               ∑ j ∈ Finset.range N,
                 genChoose (m : MvPolynomial (Fin 2) ℚ) j •
@@ -639,7 +699,8 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
               rw [genChoose_eq_genChooseR, genChoose_eq_genChooseR, genChooseR, genChooseR,
                 smul_eq_mul, smul_eq_mul, map_mul]
               congr 1
-              · change evalL L (algebraMap ℚ _ (Algebra.invFact ℚ j)) = algebraMap ℚ _ (Algebra.invFact ℚ j)
+              · change evalL L (algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)) =
+                  algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)
                 exact AlgHom.commutes _ _
               · change (evalL L).toRingHom (descPoch _ j) = _
                 rw [descPoch_map]; simp [evalL]
@@ -689,8 +750,8 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
             rw [genChoose_eq_genChooseR, genChoose_eq_genChooseR, genChooseR, genChooseR,
               smul_eq_mul, smul_eq_mul, map_mul]
             congr 1
-            · change eval2Param α lam (algebraMap ℚ _ (Algebra.invFact ℚ j)) =
-                algebraMap ℚ _ (Algebra.invFact ℚ j)
+            · change eval2Param α lam (algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)) =
+                algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)
               exact AlgHom.commutes _ _
             · change (eval2Param α lam).toRingHom (descPoch _ j) = _
               rw [descPoch_map]; simp
@@ -723,7 +784,7 @@ instance instVertexAlgebraUniversalW1InfAt (R : Type*) [CommRing R] [Algebra ℚ
                 ofUnivQ_basisVec, ofUnivQ_basisVec, ofUnivQ_basisVec]
           rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2] at hR
           exact hR
-        -- Expand `a, b, c` in `eq_sum_basisVec` and pull all three sums outside `∑ j ∈ range N`:
+        -- Both sides are linear in each of the vectors `a`, `b` and `c`. Expand these vectors in the basis.
         let bV : WMonomial → UniversalW1InfAt R α lam := basisVec
         rw [eq_sum_basisVec a, eq_sum_basisVec b, eq_sum_basisVec c]
         have hLHS_exp :
@@ -869,8 +930,9 @@ theorem T_eq : VertexSuperAlgebra.T (𝕜 := R) = (T : UniversalW1InfAt R α lam
 theorem prod_eq (n : ℤ) :
     VertexSuperAlgebra.prod (𝕜 := R) n = (prod n : UniversalW1InfAt R α lam →ₗ[R] _) := rfl
 
-/-- **PBW Fold Formula in `UniversalW1InfAt`**: every PBW basis vector `basisVec m` is generated
-from `vac` by iterated `T` and normal-ordered product `prod (-1)` of the strong generators `W_gen s`. -/
+/-- The basis vectors of `W_{1+∞}` are the ordered products of the generators: `basisVec m = a₁₍₋₁₎(a₂₍₋₁₎(⋯ |0⟩))`,
+where the factors `a₁, a₂, …` are the derivatives `Tʳ U_{s+1}` of the generators `U_{s+1} = W_gen s`, one for every
+entry `(s, r)` of the list `wMonList m` and in its order. -/
 theorem basisVec_eq_foldr (m : WMonomial) :
     (basisVec m : UniversalW1InfAt R α lam) =
       (wMonList m).foldr
@@ -891,7 +953,7 @@ theorem basisVec_eq_foldr (m : WMonomial) :
     unfold evalMiuraPBW
     have hT_iter : ∀ (r : ℕ) (x : UnivQ),
         evalAtL L (((VertexSuperAlgebra.T (𝕜 := MvPolynomial (Fin 2) ℚ))^[r]) x) =
-          ((MultiHeisenbergVOA.T (L := L) (κ := Polynomial.X + 1))^[r]) (evalAtL L x) := by
+          ((FreeBosons.T (L := L) (κ := Polynomial.X + 1))^[r]) (evalAtL L x) := by
       intro r x
       induction r with
       | zero => rfl
@@ -924,9 +986,8 @@ theorem basisVec_eq_foldr (m : WMonomial) :
     rw [ofUnivQ_prod, hT_iter_of, W_gen, ofUnivQ_basisVec, ih]
     rfl
 
-/-- **Strong-Generator Uniqueness for Vertex Algebra Homomorphisms out of `UniversalW1InfAt`**:
-any two `VertexAlgHom R`s out of `UniversalW1InfAt R α lam` agreeing on all strong generators
-`W_gen s` (`s : ℕ`) are equal. -/
+/-- A homomorphism from `W_{1+∞}` to a vertex superalgebra is determined by the images of the generators: if
+`φ(U_{s+1}) = ψ(U_{s+1})` for all `s ≥ 0`, where `U_{s+1} = W_gen s`, then `φ = ψ`. -/
 theorem hom_ext_of_W_gen {W : Type*} [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
     {φ ψ : VertexAlgHom R (UniversalW1InfAt R α lam) W}
     (h : ∀ s : ℕ, φ (W_gen s) = ψ (W_gen s)) : φ = ψ := by
@@ -950,7 +1011,9 @@ theorem hom_ext_of_W_gen {W : Type*} [AddCommGroup W] [Module R W] [VertexSuperA
   rw [eq_sum_basisVec x, map_sum, map_sum]
   refine Finset.sum_congr rfl fun m _ => by rw [map_smul, map_smul, hbasis m]
 
-/-- Transport `VertexAlgHom` along an equality of parameters `lam₁ = lam₂`. -/
+/-- The identity as a homomorphism from the algebra `W_{1+∞}` with the parameters `α` and `λ₁` to the one with the
+parameters `α` and `λ₂`, if `λ₁ = λ₂`. It is needed because in Lean equal parameters that are written in different
+ways give different types. -/
 def castParamHom {lam₁ lam₂ : R} (h : lam₁ = lam₂) :
     VertexAlgHom R (UniversalW1InfAt R α lam₁) (UniversalW1InfAt R α lam₂) :=
   h ▸ VertexAlgHom.id (𝕜 := R) (UniversalW1InfAt R α lam₁)
@@ -965,8 +1028,9 @@ def castParamHom {lam₁ lam₂ : R} (h : lam₁ = lam₂) :
 
 end UniversalW1InfAt
 
-/-- **Universal $\mathcal{W}_{1+\infty}$ Vertex Algebra over $\mathbb{K}[\alpha, \lambda]$** (`X 0 = α`, `X 1 = λ`). The
-two-parameter $\mathcal{W}_\infty$ without the $U(1)$ current was constructed by Linshaw, arXiv:1710.02275, §5. -/
+/-- The vertex algebra `W_{1+∞}` over the polynomial ring `𝕜[α, λ]`, in which the parameters `α = X 0` and `λ = X 1` are
+the variables, for a commutative `ℚ`-algebra `𝕜`. The two-parameter algebra `W_∞` without the `U(1)` current was
+constructed by Linshaw, arXiv:1710.02275, §5. -/
 abbrev UniversalW1Inf (𝕜 : Type*) [CommRing 𝕜] [Algebra ℚ 𝕜] :=
   UniversalW1InfAt (MvPolynomial (Fin 2) 𝕜) (MvPolynomial.X 0) (MvPolynomial.X 1)
 

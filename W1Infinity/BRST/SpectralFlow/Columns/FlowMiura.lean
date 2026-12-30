@@ -3,9 +3,7 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.MiuraInjective
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
-import W1Infinity.BRST.Representations.GlHighest
 import W1Infinity.BRST.SpectralFlow.Weights.FlowClosedStress
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 
@@ -46,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) {Ψ : K} (ρ : GlRep K (rowParity (n := n) p) J)

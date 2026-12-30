@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.Reduction
 public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.Boxes.LegCuts
-public import W1Infinity.Boxes.SkewStates
 public import W1Infinity.Boxes.TightBoxes
 
 import Mathlib.Tactic.FinCases
@@ -44,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA BoxSet
+open VertexAlgebraTools BoxSet
 
 variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity} (hn : 0 < n) {g : Fin n → ℕ}
   (hg : Monotone g) {l m : YoungDiagram}

@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HomTensorOne
+public import VertexAlgebraTools.MultiplicitySpaces.HomTensorOne
 public import W1Infinity.BRST.LineOperators.Columns.MiuraFields
 public import W1Infinity.BRST.LineOperators.Columns.MiuraWeyl
-public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.Hook.Miura
@@ -43,9 +42,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
-open W1Infinity.VOA.CosetInvariants
-open Cohomology (tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 namespace Hook

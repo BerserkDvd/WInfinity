@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.BRST.LimitFields
-public import W1Infinity.BRST.LimitVectors
+public import VertexAlgebraTools.OperatorProducts.Limits
 
-import W1Infinity.Spin3Miura
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -41,14 +40,13 @@ noncomputable section
 
 namespace W1Infinity.BRST.LevelLimit
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE InvariantBilinears
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE FreePairs
 
 /-! ### The recursion for the generators -/
 
 section Recursion
 
-open W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 
 variable {F W : Type*} [Field F] [Algebra ℚ F] [AddCommGroup W] [Module F W] [VertexSuperAlgebra F W] {ε₁ ε₂ ψ : F}
 
@@ -79,7 +77,7 @@ end Recursion
 
 section Limit
 
-open W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 
 variable {R K F G V : Type*} [CommRing R] [Algebra ℚ R] [Field K] [Algebra ℚ K] [Field F] [Algebra ℚ F]
   [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V] {f : R →+* K} {g : R →+* F} {r e : R} {ε₁ ε₂ ε₃ : Fˣ}

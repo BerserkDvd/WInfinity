@@ -41,6 +41,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
+open VertexAlgebraTools
+
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (σ₂ σ₃ : R)
 
 /-- **The cubic relations of the algebra of M2 branes for the family**: for all `d`,

@@ -1,10 +1,9 @@
 module
 
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import W1Infinity.Boxes.PlanePartition
 public import W1Infinity.Yangian.Divisors
 
+import Mathlib.Algebra.CharP.Algebra
 import W1Infinity.Boxes.BosonStep
 import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Boxes.Layers
@@ -60,7 +59,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra RationalModules
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible)
 open scoped TensorProduct
 
@@ -230,10 +229,10 @@ theorem IsHighestWeight.exists_shift_eigenspace_eq {K : Type*} [Field K] [Algebr
         ∀ n : ℕ, (letI := shiftModule ε₁ ε₂ ψ M p; modeL ε₁ ε₂ ψ M 0).eigenspace (h' + n) =
           (modeL ε₁ ε₂ ψ M 0).eigenspace (h + n) := by
   have h1 : ∀ x, (letI := shiftModule ε₁ ε₂ ψ M p; modeL ε₁ ε₂ ψ M 0) x =
-      modeL ε₁ ε₂ ψ M 0 x + (p * ω 0 + half K * p ^ 2 * ψ) • x := fun x => by
+      modeL ε₁ ε₂ ψ M 0 x + (p * ω 0 + ratHalf K * p ^ 2 * ψ) • x := fun x => by
     rw [shift_modeL, hv.modeJ_zero_eq hM, ite_eq_left rfl, smul_smul, add_smul, ← add_assoc]
     rfl
-  refine ⟨h + (p * ω 0 + half K * p ^ 2 * ψ), by rw [h1, hh, ← add_smul], fun n => Submodule.ext fun x => ?_⟩
+  refine ⟨h + (p * ω 0 + ratHalf K * p ^ 2 * ψ), by rw [h1, hh, ← add_smul], fun n => Submodule.ext fun x => ?_⟩
   rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff, h1, add_right_comm, add_smul _ (_ + _),
     add_left_inj]
 
@@ -252,7 +251,7 @@ theorem finrank_eigenspace_boson {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε
   suffices key : Module.finrank K ((modeL ε₁ ε₂ χ F 0).eigenspace (h + n)) = Fintype.card (Nat.Partition n) from
     ⟨Module.finite_of_finrank_pos (key ▸ Fintype.card_pos), key⟩
   -- shift the module by `-x`; its function `(u - εᵢ)/u` belongs to the empty set of boxes
-  have hx' : Yangian.shiftSeq (-x) (highestPsi ε₁ ε₂ χ ω) = divisorSeq ε₁ ε₂ χ 0 {0} := by
+  have hx' : GeneratingFunctions.shiftSeq (-x) (highestPsi ε₁ ε₂ χ ω) = divisorSeq ε₁ ε₂ χ 0 {0} := by
     refine ((hx.shiftSeq (-x)).unique hσ ?_).trans (divisorSeq_empty hσ χ).symm
     rw [Multiset.map_singleton, Multiset.map_singleton, add_neg_cancel, add_neg_cancel_comm,
       eq_neg_of_add_eq_zero_right hχ]

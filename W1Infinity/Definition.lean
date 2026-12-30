@@ -28,8 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-- The vertex algebra `W_{1+∞}` with parameters `ε₁, ε₂` and level `ψ`, as a free module. -/
 @[ext]
@@ -179,13 +178,13 @@ theorem product_spec (n : ℤ) (x y : WMonomial →₀ Par) :
 /-- **The vertex algebra `W_{1+∞}`** over an arbitrary commutative `ℚ`-algebra. -/
 instance instVertexAlgebra : VertexAlgebra R (W1Inf R ε₁ ε₂ ψ) :=
   letI := latticeVertexAlgebra
-  ofSpanning (spec ε₁ ε₂ ψ) span_spec product product_spec
+  VertexAlgebra.ofSpanning (spec ε₁ ε₂ ψ) span_spec product product_spec
 
 theorem spec_isVertexHom :
     letI := latticeVertexAlgebra
     IsVertexHom (spec ε₁ ε₂ ψ) :=
   let _ := latticeVertexAlgebra
-  ofSpanning_isVertexHom (spec ε₁ ε₂ ψ) span_spec product product_spec
+  VertexAlgebra.ofSpanning_isVertexHom (spec ε₁ ε₂ ψ) span_spec product product_spec
 
 theorem prod_eq_product (n : ℤ) (x y : W1Inf R ε₁ ε₂ ψ) : prod (𝕜 := R) n x y = product n x y := rfl
 

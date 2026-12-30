@@ -1,15 +1,9 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
-public import W1Infinity.BRST.LineOperators.Weights.HookWeylStress
-public import W1Infinity.BRST.LineOperators.Columns.ColumnEnergy
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistCrossWords
 
-import W1Infinity.BRST.Representations.CasimirType
-import W1Infinity.BRST.Representations.GlPairing
-import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.Representations.CasimirValues
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -77,7 +71,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)

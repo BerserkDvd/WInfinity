@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.IndexLists
-public import W1Infinity.BRST.Twisting.Towers
+public import VertexAlgebraTools.ModeLocalization.Towers
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
 /-!
@@ -46,9 +46,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule)
-open Twisting (TwistDatum IsAdNilpotent)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open ModeLocalization (TwistDatum IsAdNilpotent)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -105,7 +104,7 @@ theorem proj_reductionRoot (hq : (q : ℕ) = 0) {u : I} (hu : p u = Parity.even)
 
 section AdNilpotent
 
-open Twisting (iterProd)
+open ModeLocalization (iterProd)
 
 variable {V W : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V] [AddCommGroup W] [Module K W]
   [VertexSuperAlgebra K W]
@@ -320,9 +319,9 @@ theorem commute_act_reductionRoot (hq : (q : ℕ) = 0) {M : Type*} [AddCommGroup
     Commute (S.act k (reductionRoot p q Ψ hq u)) (S.act l (reductionRoot p q Ψ hq v)) := by
   -- the commutator is a sum of the modes of the nonnegative products, which vanish
   refine LinearMap.ext fun w => ?_
-  have h := Twisting.adOp_act_apply S (proj_reductionRoot p Ψ hq hu) k (reductionRoot p q Ψ hq v) l w
+  have h := ModeLocalization.adOp_act_apply S (proj_reductionRoot p Ψ hq hu) k (reductionRoot p q Ψ hq v) l w
   rw [finiteSum_eq_zero fun j => by rw [prod_reductionRoot, map_zero, LinearMap.zero_apply, smul_zero],
-    Twisting.adOp_apply, LinearMap.sub_apply, sub_eq_zero] at h
+    ModeLocalization.adOp_apply, LinearMap.sub_apply, sub_eq_zero] at h
   exact h
 
 /-! ### The charge -/
@@ -342,9 +341,9 @@ theorem act_reductionCharge {M : Type*} [AddCommGroup M] [Module K M]
     rw [reductionCharge, map_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     have h := (reductionCurrents p q Ψ).par (b, b)
-    rwa [show (Cohomology.GlSuper.gl K p).par (b, b) = Parity.even from Parity.add_self _] at h
-  have h := Twisting.adOp_act_apply S hJ 0 a k v
-  rw [Twisting.adOp_apply, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
+    rwa [show (GeneralLinear.gl K p).par (b, b) = Parity.even from Parity.add_self _] at h
+  have h := ModeLocalization.adOp_act_apply S hJ 0 a k v
+  rw [ModeLocalization.adOp_apply, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     finiteSum_eq_single 0 fun j hj => by
       obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
       rw [Int.cast_zero, genChoose_zero_succ, zero_smul]] at h
@@ -357,22 +356,22 @@ theorem prod_reductionCharge_curr (x : I × I) :
     prod (𝕜 := K) 0 (reductionCharge p q Ψ) (reductionCurr p q Ψ x) = (0 : K) • reductionCurr p q Ψ x := by
   -- the zero mode of `E_bb` multiplies `E_x` by `δ_{b x₁} - δ_{x₂ b}`, and the sum over `b` is zero
   have h : ∀ b, prod (𝕜 := K) 0 (reductionCurr p q Ψ (b, b)) (reductionCurr p q Ψ x) =
-      (Cohomology.GlSuper.diagWt b x : K) • reductionCurr p q Ψ x := fun b => by
+      (GeneralLinear.diagWt b x : K) • reductionCurr p q Ψ x := fun b => by
     have h1 := (reductionCurrents p q Ψ).zero (b, b) x
     change prod (𝕜 := K) 0 (reductionCurr p q Ψ (b, b)) (reductionCurr p q Ψ x) =
       ∑ l, _ • reductionCurr p q Ψ l at h1
     rw [h1]
-    simp only [Cohomology.GlSuper.f_diag, ite_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    simp only [GeneralLinear.f_diag, ite_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [reductionCharge, map_sum, LinearMap.sum_apply, Finset.sum_congr rfl fun b _ => h b, ← Finset.sum_smul]
   congr 1
-  simp [Cohomology.GlSuper.diagWt]
+  simp [GeneralLinear.diagWt]
 
 /-- The classes `Ê_{u,r₀}` have the charge `1`. -/
 theorem prod_reductionCharge_root (hq : (q : ℕ) = 0) (u : I) :
     prod (𝕜 := K) 0 (reductionCharge p q Ψ) (reductionRoot p q Ψ hq u) = (1 : K) • reductionRoot p q Ψ hq u := by
   -- the zero mode of `E_bb` multiplies `Ê_{u,r₀}` by `δ_{bu}`
   have h : ∀ b, prod (𝕜 := K) 0 (reductionCurr p q Ψ (b, b)) (reductionRoot p q Ψ hq u) =
-      (Cohomology.GlSuper.diagWt (.inr b : Row n I) ((.inr u : Row n I), (.inl q : Row n I)) : K) •
+      (GeneralLinear.diagWt (.inr b : Row n I) ((.inr u : Row n I), (.inl q : Row n I)) : K) •
         reductionRoot p q Ψ hq u := fun b => by
     rw [reductionCurr, reductionRoot, ← VertexAlgHom.map_prod, ← map_smul]
     congr 1
@@ -381,7 +380,7 @@ theorem prod_reductionCharge_root (hq : (q : ℕ) = 0) (u : I) :
     rw [rootCurr, neg_eq_gen p q Ψ (z := (.inr u, .inl q)) (sub_self _).le, innerCurr_diag]
   rw [reductionCharge, map_sum, LinearMap.sum_apply, Finset.sum_congr rfl fun b _ => h b, ← Finset.sum_smul]
   congr 1
-  simp [Cohomology.GlSuper.diagWt]
+  simp [GeneralLinear.diagWt]
 
 /-! ### The list of the twist data -/
 

@@ -4,7 +4,7 @@ public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 public import W1Infinity.BRST.LineOperators.Columns.ColumnCurrents
 
 import W1Infinity.BRST.Hook.ComplexCurrents
-import W1Infinity.BRST.Hook.HattedCharge
+import VertexAlgebraTools.BRST.DrinfeldSokolovCharge
 import Mathlib.Tactic.Module
 
 /-!
@@ -27,11 +27,11 @@ This file separates the terms with the character.
   `letterMap_mem_closedWeyl_iff` this is also the condition for `Qm = 0` with the complete BRST operator `Q`.
 
 *Proof of the second statement.* The formula for the BRST operator on the hatted currents holds for every character
-(`Hatted.HatData.Q_hat`). Consider it for the character zero and for a matrix unit `x` of degree zero. The first term is
-a sum of products of ghosts `c^a` with hatted currents `Ê_y`, where `a ∈ 𝔪` and `deg y = deg a + deg x`. In this sum
-only the `y` with `deg y ≤ 0` occur, and there are none, because `deg a > 0`. The second term is a multiple of `∂c^a`
-for the transposed matrix unit `a` of `x`. It has the degree zero, so it does not belong to `𝔪`, and the term is
-absent.
+(`DrinfeldSokolov.HatData.Q_hat`). Consider it for the character zero and for a matrix unit `x` of degree zero. The
+first term is a sum of products of ghosts `c^a` with hatted currents `Ê_y`, where `a ∈ 𝔪` and `deg y = deg a + deg x`.
+In this sum only the `y` with `deg y ≤ 0` occur, and there are none, because `deg a > 0`. The second term is a multiple
+of `∂c^a` for the transposed matrix unit `a` of `x`. It has the degree zero, so it does not belong to `𝔪`, and the term
+is absent.
 -/
 
 @[expose] public section
@@ -40,9 +40,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (GhostFields MatterCurrents)
-open Cohomology.GlSuper (gl glCurrents diagWt f_diag)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glCurrents diagWt f_diag)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -95,7 +94,7 @@ theorem hookMatter_q : (hookMatter p q Ψ).q = (plainMatter p q Ψ).q + characte
   congr 1
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [smul_smul, ← mul_assoc, mul_comm (oneHalf K), Cohomology.two_mul_oneHalf, one_mul]
+  rw [smul_smul, ← mul_assoc, mul_comm (ratHalf K), two_mul_ratHalf, one_mul]
 
 /-- **The BRST operator without the character annihilates the hatted currents of degree zero**, that is the currents
 `Ê_rs` for two rows `r`, `s` in the same column. -/
@@ -118,7 +117,7 @@ theorem plainQ_hat {r s : Row n I} (h : col q r = col q s) : (plainMatter p q Ψ
     unfold deg at h3 hd
     dsimp only at h3 hd
     omega
-  unfold Hatted.HatData.chargeHat
+  unfold DrinfeldSokolov.HatData.chargeHat
   refine (congrArg₂ (· - ·) (congrArg₂ (· + ·) (Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun l _ => h1 a l)
     (Finset.sum_eq_zero fun a _ => (congrArg (· • _) (h2 a)).trans (zero_smul K _)))
       (Finset.sum_eq_zero fun a _ => ?_)).trans (by rw [add_zero, sub_zero])
@@ -140,7 +139,7 @@ private theorem diag_c (y : Row n I → K) (a : Pos I q) :
       neg_smul, neg_smul, one_smul]
     · rfl
     · rw [f_diag, ite_eq_right fun e => hi (Subtype.ext e), zero_smul]
-  rw [map_sum, Cohomology.prod_sum_left]
+  rw [map_sum, VertexAlgebraTools.prod_sum_left]
   simp only [map_smul, LinearMap.smul_apply, h, smul_smul, ← Finset.sum_smul]
   congr 1
   simp [diagWt, mul_sub]
@@ -206,7 +205,7 @@ theorem gradingMode_plainQ (v : ComplexExt q Ψ ρ) :
     gradingMode q Ψ ρ (plainQ q Ψ ρ v) = plainQ q Ψ ρ (gradingMode q Ψ ρ v) := by
   have h : ∀ v, gradingMode q Ψ ρ v = ∑ r, ((col q r : ℕ) : K) •
       prod (𝕜 := K) 0 (complexIncl q Ψ ρ (toComplex p q Ψ (neg p q Ψ r r))) v := fun v => by
-    rw [gradingMode, map_sum, map_sum, Cohomology.prod_sum_left]
+    rw [gradingMode, map_sum, map_sum, VertexAlgebraTools.prod_sum_left]
     simp only [map_smul, LinearMap.smul_apply]
   rw [h, h, map_sum]
   refine Finset.sum_congr rfl fun r _ => ?_
@@ -226,7 +225,7 @@ theorem gradingMode_ghost (a : Pos I q) (m : ℤ) (v : ComplexExt q Ψ ρ) :
     have h1 := neg_homog p q Ψ r r
     rw [Parity.add_self] at h1
     rw [map_smul, h1]
-  rw [gradingMode, Cohomology.even_deriv h, ← VertexAlgHom.map_prod, diag_c, map_smul, map_smul,
+  rw [gradingMode, VertexAlgebraTools.even_deriv h, ← VertexAlgHom.map_prod, diag_c, map_smul, map_smul,
     LinearMap.smul_apply, add_comm]
 
 /-- **The operators `∑_a character(a) c^a₍ₖ₎` with arbitrary modes `k = k(a)` raise the eigenvalues of the grading
@@ -251,7 +250,7 @@ theorem gradingMode_character (v : ComplexExt q Ψ ρ) : gradingMode q Ψ ρ (ch
     characterQ q Ψ ρ (gradingMode q Ψ ρ v) + characterQ q Ψ ρ v := by
   have h : ∀ v, characterQ q Ψ ρ v = ∑ a : Pos I q, character K a.1 •
       prod (𝕜 := K) 0 (complexIncl q Ψ ρ ((hookGhosts p q Ψ).c a)) v := fun v => by
-    rw [characterQ, characterVector, map_sum, Cohomology.prod_sum_left]
+    rw [characterQ, characterVector, map_sum, VertexAlgebraTools.prod_sum_left]
     simp only [map_smul, LinearMap.smul_apply]
   rw [h, h]
   exact gradingMode_character_modes q Ψ ρ (fun _ => 0) v

@@ -1,14 +1,14 @@
 module
 
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import W1Infinity.Boxes.Ideals
 public import W1Infinity.Corner
 
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
+import W1Infinity.StressWeights
 import W1Infinity.Truncation
-import W1Infinity.Yangian.FullyFaithful
+import VertexAlgebraTools.Conformal.Modes
 
 /-!
 # Free bosons as modules of `W_{1+∞}`
@@ -38,7 +38,7 @@ vectors. Consider the realization in `N` bosons of the third kind. Here `σ₃ψ
 of the box `(0, 0, N)` (`rad_eq_boxIdeal`). The smallest weight in this ideal is `N + 1`, and it belongs to only one
 vector, up to a factor, which generates the ideal. The kernel contains the generator `u_{N+1} ≠ 0` of weight `N + 1`, so
 it is the whole ideal (`ker_eq_boxIdeal`). The other two kinds follow with the triality isomorphisms. They fix the
-stress tensor, so they preserve the conformal weight (`hom_mem_wt_of_stress`).
+stress tensor, so they preserve the conformal weight (`map_mem_wt_of_stress`).
 -/
 
 @[expose] public section
@@ -47,11 +47,12 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 /-- A module structure is determined by the operators `a₍ₙ₎`. -/
-theorem VertexModule.eq_of_act {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+theorem _root_.VertexAlgebraTools.VertexModule.eq_of_act {R V M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V]
+    [Module R V]
     [VertexAlgebra R V] [AddCommGroup M] [Module R M] {m m' : VertexModule R V M}
     (h : ∀ n a, m.act n a = m'.act n a) : m = m' := by
   cases m
@@ -65,22 +66,22 @@ section Fock
 
 /-- The space of `N` free bosons is not zero. -/
 instance instNontrivialFock {R : Type*} [CommRing R] [Nontrivial R] {N : ℕ} {κ : R} :
-    Nontrivial (MultiHeisenbergVOA R N κ) := (MultiHeisenbergVOA.toPolyEquiv (𝕜 := R)).toEquiv.nontrivial
+    Nontrivial (FreeBosons R N κ) := (FreeBosons.toPolyEquiv (𝕜 := R)).toEquiv.nontrivial
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {p q φ : R} (hp : p * φ = -1) (N : ℕ)
 include hp
 
 /-- The bosons have the conformal weight one: `ω₍₁₎ j_i = j_i` for the stress tensor `ω` of `N` bosons. -/
 theorem bosonStress_one_J (i : Fin N) :
-    prod (𝕜 := R) 1 (bosonStress p q φ N) (MultiHeisenbergVOA.J i) = MultiHeisenbergVOA.J i := by
+    prod (𝕜 := R) 1 (bosonStress p q φ N) (FreeBosons.J i) = FreeBosons.J i := by
   induction N with
   | zero => exact i.elim0
   | succ N ih =>
     refine Fin.cases ?_ (fun i => ?_) i
     · rw [bosonStress_J₀ hp N (by omega), ite_eq_right (by omega), zero_smul, sub_zero]
       exact prod_vac_neg_one _
-    · have e : MultiHeisenbergVOA.J (𝕜 := R) (κ := φ) i.succ = MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.J i) :=
-        (MultiHeisenbergVOA.renameBosons_J _ _).symm
+    · have e : FreeBosons.J (𝕜 := R) (κ := φ) i.succ = FreeBosons.embedSucc (FreeBosons.J i) :=
+        (FreeBosons.renameBosons_J _ _).symm
       rw [e, bosonStress_embed hp N (by omega), sub_self, miura_one_zero hp, map_zero, smul_zero, add_zero, ih]
 
 /-- **The energy of free bosons.** The space of `N` free bosons is the sum of the eigenspaces of `ω₍₁₎` with the
@@ -104,6 +105,8 @@ theorem iSup_eigenspace_bosonStress :
 end Fock
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-! ### Vertex algebras with a homomorphism from `W_{1+∞}` -/
 
@@ -238,19 +241,6 @@ theorem isEnergyGraded_corner (N₁ N₂ N₃ : ℕ) : IsEnergyGraded (corner ε
 
 end HomModule
 
-/-! ### The conformal weight and the stress tensor -/
-
-section Weight
-
-variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ ε₁' ε₂' ψ' : K} {d : ℕ} {x : W1Inf K ε₁ ε₂ ψ}
-
-/-- A homomorphism that maps the stress tensor to the stress tensor preserves the conformal weight. -/
-theorem hom_mem_wt_of_stress {φ : VertexAlgHom K (W1Inf K ε₁ ε₂ ψ) (W1Inf K ε₁' ε₂' ψ')}
-    (h : φ (stress ε₁ ε₂ ψ) = stress ε₁' ε₂' ψ') (hx : x ∈ wt K ε₁ ε₂ ψ d) : φ x ∈ wt K ε₁' ε₂' ψ' d := by
-  rw [mem_wt_iff_stress_one, ← h, ← VertexAlgHom.map_prod, mem_wt_iff_stress_one.mp hx, map_smul]
-
-end Weight
-
 /-! ### Kernels -/
 
 section Ideal
@@ -334,7 +324,7 @@ theorem ker_toFock_comp (η₁ η₂ : Kˣ) {e : VertexAlgEquiv K (W1Inf K η₁
     rw [gen_eq_basis]; exact basis.ne_zero _
   refine ker_eq_boxIdeal _ hε hb h0 (x := e.hom (gen (η₁ : K) η₂ _ N)) ?_ ?_ ?_
   · rw [hN]
-    exact hom_mem_wt_of_stress he (by exact_mod_cast gen_mem_wt N)
+    exact map_mem_wt_of_stress he (by exact_mod_cast gen_mem_wt N)
   · exact fun h2 => h1 (e.toLinearEquiv.injective (h2.trans (map_zero _).symm))
   · exact (congrArg (toFock η₁ η₂ N) (e.symm_apply_apply _)).trans (toFock_gen_eq_zero η₁ η₂ N le_rfl)
 

@@ -2,40 +2,38 @@ module
 
 public import W1Infinity.BRST.LineOperators.Blocks.RowLetters
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
-public import W1Infinity.BRST.SpectralFlow.Modules.FlowTensor
-public import W1Infinity.BRST.SpectralFlow.Modules.PairFlow
+public import VertexAlgebraTools.Modules.SpectralFlowTensorProducts
+public import VertexAlgebraTools.FreePairs.SpectralFlow
 public import W1Infinity.BRST.SpectralFlow.Columns.FreeFlow
 
-import W1Infinity.BRST.Cohomology.CoefficientsMap
+import VertexAlgebraTools.BRST.Functoriality
 import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
-import W1Infinity.BRST.TensorEvaluations
 
 /-!
-# The spectral flow for one column with odd rows, in free fields
+# The spectral flow for one column, in free fields
 
-Let `M = 0`, that is, let all rows of `𝔤𝔩(M|L)` be odd, and consider one column (`n = 1`). Then there is no reduction,
-and the algebra is the affine algebra `V^Ψ(𝔤𝔩(1|L))`. Let `o` be the even index. The flow with the number `h` is the
-spectral flow by the current `h E_oo`. It shifts the modes of `E_oa` by `h` and the modes of `E_ao` by `-h`. This file
-describes it in the free field realization
+Consider one column (`n = 1`). Then there is no reduction, and the algebra is the affine algebra `V^Ψ(𝔤𝔩(1+M|L))`. Let
+`o` be the additional even index. The flow with the number `h` is the spectral flow by the current `h E_oo`. It shifts
+the modes of `E_oa` by `h` and the modes of `E_ao` by `-h`. This file describes it in the free field realization
 
     E_oo = j - ∑_b y_b x_b,      E_ao = y_a,      E_ab = A_ab + y_a x_b,      E_oa = j x_a + ⋯      (`rowExtHom`)
 
-with the current `j` of `𝔤𝔩(1)`, the currents `A_ab` of `𝔤𝔩(0|L)` and fermions `x_a`, `y_a`. These free fields act on
-`RowExt Ψ ρ₁ ρ₂`, where the letters of a representation `ρ₁` of `𝔤𝔩(1)` and of a representation `ρ₂` of `𝔤𝔩(0|L)` have
+with the current `j` of `𝔤𝔩(1)`, the currents `A_ab` of `𝔤𝔩(M|L)` and free pairs `x_a`, `y_a`. These free fields act on
+`RowExt Ψ ρ₁ ρ₂`, where the letters of a representation `ρ₁` of `𝔤𝔩(1)` and of a representation `ρ₂` of `𝔤𝔩(M|L)` have
 been added.
 
 * `rowFlowAct Ψ ρ₁ ρ₂ h k`: **the action of the free fields with two flows**, the flow `h` of the current `j`, and the
   flow with the charge `k` for the fields `x_a` and `-k` for the fields `y_a`.
-* `module_rowExtHom`: **the flow `h` of the currents of `𝔤𝔩(1|L)` corresponds to the flow of the free fields with
-  `k = h`.**
-* `exists_rowFlowEquiv`: **the flow of the fermions can be removed.** There is a bijective linear map `Θ` that
-  intertwines the action for `k = 0` and the action for `k`.
+* `module_rowExtHom_mixed`: **the flow `h` of the currents of `𝔤𝔩(1+M|L)` corresponds to the flow of the free fields
+  with `k = h`**, for indices of all parities.
+* `exists_rowFlowEquiv`: **the flow of the fermions can be removed.** Let `M = 0`, that is, let all rows of `𝔤𝔩(M|L)` be
+  odd. Then there is a bijective linear map `Θ` that intertwines the action for `k = 0` and the action for `k`.
 * `rowFlowAct_inl`, `rowFlowAct_inr`, `rowFlowAct_superTensorHom`: for `k = 0` the action is the tensor product of the
   module with the flow `h` over the affine algebra of `𝔤𝔩(1)` and of the matter algebra without a flow.
 
-So after the composition with `Θ⁻¹` the currents of `𝔤𝔩(0|L)` with their flow, `E_ab₍ₙ₎ - h δ_ab δ_{n,0}`, act by the
-modes of the total currents `A_ab + y_a x_b` in the second factor. This is the reason for the multiple `-h` of the
-supertrace in the line spaces for `M = 0`.
+So for `M = 0`, after the composition with `Θ⁻¹`, the currents of `𝔤𝔩(0|L)` with their flow, `E_ab₍ₙ₎ - h δ_ab δ_{n,0}`,
+act by the modes of the total currents `A_ab + y_a x_b` in the second factor. This is the reason for the multiple `-h`
+of the supertrace in the line spaces for `M = 0`.
 
 *Proof.* The second statement is the calculation in `FreeFlow`. The constants of the flow of the currents were
 calculated in `OneColumnFlow`. The map `Θ` acts only on the fermions: it is `1 ⊗ (1 ⊗ θ)` with the map `θ` of
@@ -50,8 +48,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule inverseHom inverseHom_apply tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### The module for the free fields -/
@@ -65,8 +62,8 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₀ J₁ J₂ : Type*} [Finty
 variable (p) in
 /-- **The flow of the matter algebra** `V^Ψ(𝔤𝔩(M|L)) ⊗ Sb` with the charge `k` for the fields `x_a` and the charge `-k`
 for the fields `y_a`. The currents `A_ab` have the charge zero, and all constants are zero. -/
-def matterFlow (k : ℤ) : ((glOPE p (Ψ - sdim K p) 1).sum (pairOPE K p)).Flow :=
-  (Flow.zero _).sum (pairFlow p fun _ => k)
+def matterFlow (k : ℤ) : ((glOPE p (Ψ - sdim K p) 1).sum (pairOPE K p)).SpectralFlow :=
+  (LinearOPE.SpectralFlow.zero _).sum (pairFlow p fun _ => k)
 
 /-- **The flows of the free fields.** The tensor product of the affine algebra of `𝔤𝔩(1)` and of the matter algebra of
 `𝔤𝔩(M|L)` acts on the same algebra with letters with the flow `h` in the first factor and with the flow `k` of the
@@ -93,7 +90,7 @@ theorem rowFlowAct_gen_inl (h : ℕ) (k : ℤ) (x : Neg I₀ (0 : Fin 1)) (n : �
         (negIncl (0 : Fin 1) Ψ ρ₁ (Voa.gen (negOPE p₀ (0 : Fin 1) Ψ) x) ⊗ₜ vac (𝕜 := K)) t +
           if n = 0 then (negFlow p₀ (0 : Fin 1) ![h] Ψ).const x • t else 0 := by
   rw [rowFlowAct, VertexSuperModule.comap_act, superTensorHom_tmul, VertexAlgHom.map_vac]
-  exact Flow.tensorModule_gen_inl _ _ _ _ n x t
+  exact LinearOPE.SpectralFlow.tensorModule_gen_inl _ _ _ _ n x t
 
 /-- The modes of the currents `A_ab` and of the pairs. -/
 theorem rowFlowAct_gen_inr (h : ℕ) (k : ℤ) (y : (I × I) ⊕ (I ⊕ I)) (n : ℤ) (t : RowExt Ψ ρ₁ ρ₂) :
@@ -102,7 +99,7 @@ theorem rowFlowAct_gen_inr (h : ℕ) (k : ℤ) (y : (I × I) ⊕ (I ⊕ I)) (n :
         (vac (𝕜 := K) ⊗ₜ matterIncl Ψ ρ₂ (Sum.elim (matterCurr p Ψ) (matterPair p Ψ) y)) t := by
   rw [rowFlowAct, VertexSuperModule.comap_act, superTensorHom_tmul, VertexAlgHom.map_vac, toTensor_gen_matter,
     inverseHom_apply]
-  refine (Flow.tensorModule_gen_inr _ _ _ _ n y t).trans ?_
+  refine (LinearOPE.SpectralFlow.tensorModule_gen_inr _ _ _ _ n y t).trans ?_
   rw [show (matterFlow p Ψ k).const y = 0 by rcases y with y | y <;> rfl, zero_smul, ite_self, add_zero]
   rfl
 
@@ -112,7 +109,7 @@ theorem rowFlowAct_inl (h : ℕ) (k n : ℤ) (a : NegAlgebra p₀ (0 : Fin 1) Ψ
     (w : MatterExt Ψ ρ₂) : (rowFlowAct Ψ ρ₁ ρ₂ h k).act n (a ⊗ₜ vac (𝕜 := K)) (v ⊗ₜ w) =
       (flowAct (0 : Fin 1) ![h] Ψ ρ₁).act n a v ⊗ₜ w := by
   rw [rowFlowAct, VertexSuperModule.comap_act, superTensorHom_tmul, VertexAlgHom.map_vac]
-  exact Flow.tensorModule_inl _ _ _ _ n a v w
+  exact LinearOPE.SpectralFlow.tensorModule_inl _ _ _ _ n a v w
 
 /-- **The second factor**: without a flow of the pairs the elements `1 ⊗ b` act by their modes. -/
 theorem rowFlowAct_inr (h : ℕ) (n : ℤ) (b : Matter p Ψ) (t : RowExt Ψ ρ₁ ρ₂) :
@@ -120,12 +117,12 @@ theorem rowFlowAct_inr (h : ℕ) (n : ℤ) (b : Matter p Ψ) (t : RowExt Ψ ρ�
       prod (𝕜 := K) n (vac (𝕜 := K) ⊗ₜ matterIncl Ψ ρ₂ b) t := by
   let j : VertexAlgHom K ((glOPE p (Ψ - sdim K p) 1).sum (pairOPE K p)).Voa
       (NegAlgebra p₀ (0 : Fin 1) Ψ ⊗[K] Matter p Ψ) :=
-    (CosetInvariants.tensorInrHom (𝕜 := K) (V := NegAlgebra p₀ (0 : Fin 1) Ψ)).comp (toTensor _ _)
-  have h1 : (rowFlowAct Ψ ρ₁ ρ₂ h 0).comap j = VertexSuperModule.ofHom ((CosetInvariants.tensorInrHom (𝕜 := K)
+    (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := NegAlgebra p₀ (0 : Fin 1) Ψ)).comp (toTensor _ _)
+  have h1 : (rowFlowAct Ψ ρ₁ ρ₂ h 0).comap j = VertexSuperModule.ofHom ((VertexAlgebraTools.tensorInrHom (𝕜 := K)
       (V := NegExt (0 : Fin 1) Ψ ρ₁)).comp ((matterIncl Ψ ρ₂).comp (toTensor _ _))) := by
     refine VertexSuperModule.ext_of_gen fun y n v => ?_
     have h3 : (matterFlow p Ψ 0).charge y = 0 := by
-      rcases y with y | y | y <;> simp [matterFlow, Flow.sum, Flow.zero, pairFlow]
+      rcases y with y | y | y <;> simp [matterFlow, LinearOPE.SpectralFlow.sum, LinearOPE.SpectralFlow.zero, pairFlow]
     change (rowFlowAct Ψ ρ₁ ρ₂ h 0).act n (vac (𝕜 := K) ⊗ₜ toTensor _ _ (Voa.gen _ y)) v =
       prod (𝕜 := K) n (vac (𝕜 := K) ⊗ₜ matterIncl Ψ ρ₂ (toTensor _ _ (Voa.gen _ y))) v
     rw [← toTensor_gen_matter, rowFlowAct_gen_inr, h3, add_zero]
@@ -162,7 +159,7 @@ theorem rowFlowAct_superTensorHom {C₁ C₂ : Type*} [AddCommGroup C₁] [Modul
       refine Eq.trans ?_ (VertexModule.tensor_act_right n b v w).symm
       change (rowFlowAct Ψ ρ₁ ρ₂ h 0).act n (φ₁ (vac (𝕜 := K)) ⊗ₜ[K] φ₂ b) (v ⊗ₜ[K] w) = _
       rw [φ₁.map_vac, rowFlowAct_inr]
-      exact CosetInvariants.tensor_prod_vac_left_even_tmul n (proj_even_hom ((matterIncl Ψ ρ₂).comp φ₂) b) v w
+      exact VertexAlgebraTools.tensor_prod_vac_left_even_tmul n (proj_even_hom ((matterIncl Ψ ρ₂).comp φ₂) b) v w
 
 /-! ### The flow of the fermions -/
 
@@ -173,8 +170,8 @@ private theorem lTensor_prod_inl {A B : Type*} [AddCommGroup A] [Module K A] [Ve
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul u w =>
-    rw [CosetInvariants.tensor_prod_vac_right_tmul, LinearMap.lTensor_tmul, LinearMap.lTensor_tmul,
-      CosetInvariants.tensor_prod_vac_right_tmul]
+    rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, LinearMap.lTensor_tmul, LinearMap.lTensor_tmul,
+      VertexAlgebraTools.tensor_prod_vac_right_tmul]
 
 /-- Let `θ` be a linear map of the second factor with `θ(b₍ₙ₎w) = b₍ₘ₎θ(w)` for a homogeneous element `b`. Then `1 ⊗ θ`
 has the same property for `1 ⊗ b`. -/
@@ -185,16 +182,16 @@ private theorem lTensor_prod_inr {A B : Type*} [AddCommGroup A] [Module K A] [Ve
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul u w =>
-    refine (congrArg (θ.lTensor A) (Cohomology.prod_inr_tmul hb n u w)).trans ?_
+    refine (congrArg (θ.lTensor A) (VertexAlgebraTools.prod_inr_tmul hb n u w)).trans ?_
     rw [LinearMap.lTensor_tmul, LinearMap.lTensor_tmul, h]
-    exact (Cohomology.prod_inr_tmul hb m u (θ w)).symm
+    exact (VertexAlgebraTools.prod_inr_tmul hb m u (θ w)).symm
 
 omit [Algebra ℚ K] in
 /-- If a linear map `f` of the second factor preserves the subspace `M`, then `1 ⊗ f` preserves `N ⊗ M`. -/
 private theorem lTensor_mem_tmulSpan {A B : Type*} [AddCommGroup A] [Module K A] [AddCommGroup B] [Module K B]
     {N : Submodule K A} {M : Submodule K B} (f : B →ₗ[K] B) (hf : ∀ w ∈ M, f w ∈ M) {t : A ⊗[K] B}
     (ht : t ∈ tmulSpan N M) : f.lTensor A t ∈ tmulSpan N M :=
-  Cohomology.tmulSpan_map_mem (f := LinearMap.id) (fun _ hv => hv) hf ht
+  VertexAlgebraTools.tmulSpan_map_mem (f := LinearMap.id) (fun _ hv => hv) hf ht
 
 /-- **The flow of the fermions can be removed.** Let all rows of `I` be odd. There is a bijective linear map `Θ` of the
 algebra with letters that intertwines the action without a flow of the pairs and the action with the flow `k` of the
@@ -245,7 +242,7 @@ theorem exists_rowFlowEquiv (hp : ∀ a, p a = Parity.odd) (h : ℕ) (k : ℤ) :
         refine lTensor_prod_inr (Voa.gen_homog (pairOPE K p) a) (fun w => ?_) w
         rw [Voa.prod_gen, Voa.prod_gen]
         refine (hθ a _ w).trans (congrArg (fun m => Voa.op (pairOPE K p) a m (θ w)) ?_)
-        rcases a with a | a <;> simp [matterFlow, Flow.sum, Flow.zero, pairFlow]
+        rcases a with a | a <;> simp [matterFlow, LinearOPE.SpectralFlow.sum, LinearOPE.SpectralFlow.zero, pairFlow]
   · exact lTensor_mem_tmulSpan (M := matterModule Ψ ρ₂) (θ.symm.toLinearMap.lTensor _)
       (fun w hw => lTensor_mem_tmulSpan θ.symm.toLinearMap (fun _ _ => Submodule.mem_top) hw) ht
 
@@ -277,11 +274,11 @@ theorem isFreeFlow_rowFlowAct (h : ℕ) :
   · rw [h₂]
     exact rowFlowAct_gen_inr Ψ ρ₁ ρ₂ h h (.inr (.inr a)) n v
 
-/-- **The flow of the currents of `𝔤𝔩(1|L)` corresponds to the flow of the free fields.** Let all rows of `I` be odd.
-The affine algebra of `𝔤𝔩(1|L)` acts on the algebra with letters through the free field realization. The flow `h` of
-this module is the same as the module in which the free fields act with the flow `h` of the first factor and with the
-flow `h` of the pairs. -/
-theorem module_rowExtHom (hp : ∀ a, p a = Parity.odd) (h : ℕ) :
+/-- **The flow of the currents of `𝔤𝔩(1+M|L)` corresponds to the flow of the free fields**, for indices of all parities.
+The affine algebra of `𝔤𝔩(1+M|L)` acts on the algebra with letters through the free field realization. The flow `h` of
+this module is the module in which the free fields act with the flow `h` of the first factor and with the flow `h` of
+the pairs. -/
+theorem module_rowExtHom_mixed (h : ℕ) :
     (negFlow p (0 : Fin 1) ![h] Ψ).module (VertexSuperModule.ofHom (rowExtHom Ψ ρ₁ ρ₂)) =
       (rowFlowAct Ψ ρ₁ ρ₂ h h).comap (rowHom p p₀ Ψ) := by
   have hF := isFreeFlow_rowFlowAct (p := p) Ψ ρ₁ ρ₂ h
@@ -296,15 +293,15 @@ theorem module_rowExtHom (hp : ∀ a, p a = Parity.odd) (h : ℕ) :
   have h0 : ∀ r s hx, r ≠ s → (negFlow p (0 : Fin 1) ![h] Ψ).const ⟨(r, s), hx⟩ = 0 := fun r s hx hrs =>
     (negFlow_const_one h _).trans (ite_eq_right hrs)
   have hc : (negFlow p (0 : Fin 1) ![h] Ψ).charge ⟨(r, s), hx⟩ = rowFlow I ![h] r - rowFlow I ![h] s := rfl
-  rw [Flow.module_gen, VertexSuperModule.comap_act, hg, rowHom_neg, hS, hc]
+  rw [LinearOPE.SpectralFlow.module_gen, VertexSuperModule.comap_act, hg, rowHom_neg, hS, hc]
   rcases r with r | a <;> rcases s with s | b
   · obtain rfl := Subsingleton.elim r 0
     obtain rfl := Subsingleton.elim s 0
-    refine Eq.trans ?_ (hF.current_diag H hp n v).symm
+    refine Eq.trans ?_ (hF.current_diag_mixed H n v).symm
     rw [negFlow_const_one_inl, sub_self, add_zero, Int.cast_natCast]
     rfl
   · obtain rfl := Subsingleton.elim r 0
-    refine Eq.trans ?_ (hF.current_upper H hp b n v).symm
+    refine Eq.trans ?_ (hF.current_upper_mixed H b n v).symm
     rw [h0 _ _ hx Sum.inl_ne_inr, zero_smul, ite_self, add_zero,
       show rowFlow I ![h] (.inl 0) - rowFlow I ![h] (.inr b) = h by change (h : ℤ) - 0 = h; exact sub_zero _]
     rfl
@@ -314,8 +311,8 @@ theorem module_rowExtHom (hp : ∀ a, p a = Parity.odd) (h : ℕ) :
       show rowFlow I ![h] (.inr a) - rowFlow I ![h] (.inl 0) = -h by change 0 - (h : ℤ) = -h; exact zero_sub _,
       ← sub_eq_add_neg]
     rfl
-  · refine Eq.trans ?_ ((hF.current_inner H hp a b n v).trans (sub_eq_add_neg _ _)).symm
-    rw [negFlow_const_one_inr, hp, sgn_odd, Int.cast_natCast, mul_neg_one,
+  · refine Eq.trans ?_ (hF.current_inner_mixed H a b n v).symm
+    rw [negFlow_const_one_inr, Int.cast_natCast,
       show rowFlow I ![h] (.inr a) - rowFlow I ![h] (.inr b) = 0 from sub_self _, add_zero]
     refine congrArg₂ (· + ·) rfl ?_
     by_cases hn : n = 0 <;> by_cases hab : a = b <;> simp [hn, hab]

@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistEnergy
-public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
 
 /-!
 # The basis of the module with the twist, and its finite pieces
@@ -51,8 +50,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (jointEigen)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} (hq : (q : ℕ) = 0) (Ψ : K) {g : Fin n → ℕ} (ρ : GlRep K (rowParity (n := n) p) J) [Finite J]
@@ -62,7 +60,7 @@ variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [Decida
 `e_j^{K_j}` for the class `[x]`. -/
 def twistVector (k : Fin (twistData p q Ψ hq g).length → ℕ) (x : closedFlow q g Ψ ρ) :
     (twistFlowModule q hq Ψ g ρ).carrier :=
-  Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k (closedFlowClass q g Ψ ρ x)
+  ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k (closedFlowClass q g Ψ ρ x)
 
 /-! ### The letters of the twist -/
 
@@ -174,9 +172,9 @@ theorem par_twistLetter (j : Fin (twistData p q Ψ hq g).length) :
 omit [Finite J] in
 /-- **The operator of a twist datum on the reduction**: `e = Ê_{u,r₀}₍g q - m₎` for the pair `(u, m)`. -/
 theorem towerE_twistData (j : Fin (twistData p q Ψ hq g).length) :
-    Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j = (flowModule q g Ψ ρ 0).act
+    ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j = (flowModule q g Ψ ρ 0).act
       ((g q : ℤ) - (twistPair hq Ψ j).2) (reductionRoot p q Ψ hq (twistPair hq Ψ j).1.1) := by
-  rw [Twisting.towerE, twistData_get]
+  rw [ModeLocalization.towerE, twistData_get]
   rfl
 
 omit [Finite J] in
@@ -190,7 +188,7 @@ theorem op_mem_closedFlow {y : Neg I q × ℤ} (hy : y ∈ borelLetters q) {v : 
 omit [Finite J] in
 /-- **The operator of a twist datum on the classes of the closed vectors**: `e [x] = [Ê_{u,r₀}(-m) x]`. -/
 theorem towerE_closedFlowClass (j : Fin (twistData p q Ψ hq g).length) (x : closedFlow q g Ψ ρ) :
-    Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j (closedFlowClass q g Ψ ρ x) =
+    ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j (closedFlowClass q g Ψ ρ x) =
       closedFlowClass q g Ψ ρ ⟨Voa.op _ (.inl (twistLetter hq Ψ j).1) (twistLetter hq Ψ j).2 x.1,
         op_mem_closedFlow hq Ψ ρ (twistLetter_mem hq Ψ j) x.2⟩ := by
   rw [towerE_twistData]
@@ -246,11 +244,11 @@ theorem rootWord_append_inj {k k' : Fin (twistData p q Ψ hq g).length → ℕ} 
   exact ⟨rfl, List.append_cancel_left h⟩
 
 /-- The monomial `e^k` is the product of the operators of a list of positions. -/
-theorem towerPow_eq_prod {Ds : List (Twisting.TwistDatum K (HookReduction p q Ψ))}
-    {X : Twisting.BundledSignedModule K (HookReduction p q Ψ)} (k : Fin Ds.length → ℕ) :
-    Twisting.towerPow Ds X k = (((List.ofFn fun j => List.replicate (k j) j).flatten).map
-      (Twisting.towerE Ds X)).prod := by
-  rw [Twisting.towerPow, List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
+theorem towerPow_eq_prod {Ds : List (ModeLocalization.TwistDatum K (HookReduction p q Ψ))}
+    {X : ModeLocalization.BundledSignedModule K (HookReduction p q Ψ)} (k : Fin Ds.length → ℕ) :
+    ModeLocalization.towerPow Ds X k = (((List.ofFn fun j => List.replicate (k j) j).flatten).map
+      (ModeLocalization.towerE Ds X)).prod := by
+  rw [ModeLocalization.towerPow, List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
   congr 1
   refine List.ofFn_inj.mpr (funext fun j => ?_)
   simp [List.map_replicate, List.prod_replicate]
@@ -258,7 +256,7 @@ theorem towerPow_eq_prod {Ds : List (Twisting.TwistDatum K (HookReduction p q Ψ
 omit [Finite J] in
 /-- **The monomial `e^k` on the classes of the closed vectors**: `e^k [x] = [e^k x]`. -/
 theorem towerPow_closedFlowClass (k : Fin (twistData p q Ψ hq g).length → ℕ) (x : closedFlow q g Ψ ρ) :
-    Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k (closedFlowClass q g Ψ ρ x) =
+    ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k (closedFlowClass q g Ψ ρ x) =
       closedFlowClass q g Ψ ρ ⟨negWordOp q Ψ ρ (rootWord hq Ψ k) x.1,
         negWordOp_mem_closedFlow q Ψ ρ hq (fun y hy => by
           obtain ⟨j, rfl⟩ := mem_rootWord hq Ψ hy
@@ -266,7 +264,7 @@ theorem towerPow_closedFlowClass (k : Fin (twistData p q Ψ hq g).length → ℕ
   rw [towerPow_eq_prod]
   -- a general list of positions
   suffices h : ∀ (L : List (Fin (twistData p q Ψ hq g).length)) (x : closedFlow q g Ψ ρ),
-      (L.map (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ))).prod (closedFlowClass q g Ψ ρ x) =
+      (L.map (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ))).prod (closedFlowClass q g Ψ ρ x) =
         closedFlowClass q g Ψ ρ ⟨negWordOp q Ψ ρ (L.map (twistLetter hq Ψ)) x.1,
           negWordOp_mem_closedFlow q Ψ ρ hq (fun y hy => by
             obtain ⟨j, -, rfl⟩ := List.mem_map.mp hy
@@ -276,8 +274,9 @@ theorem towerPow_closedFlowClass (k : Fin (twistData p q Ψ hq g).length → ℕ
   | nil => intro x; rfl
   | cons j L ih =>
     intro x
-    change Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j
-      ((L.map (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ))).prod (closedFlowClass q g Ψ ρ x)) = _
+    change ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j
+      ((L.map (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ))).prod (closedFlowClass q g Ψ ρ x))
+        = _
     rw [ih, towerE_closedFlowClass]
     rfl
 
@@ -458,14 +457,14 @@ theorem letter_bounds (y : Neg I q × ℤ) (hy : y.2 < 0) :
     have h2 : (j : ℕ) ≤ i := hji
     have hE : flowLineDeg q g ρ (.inl ⟨(.inl i, .inl j), hx⟩) m = ((g i : ℤ) + i) - ((g j : ℤ) + j) - m := rfl
     have hC : letterCharge K q ρ (.inl ⟨(.inl i, .inl j), hx⟩) = 0 := by
-      simp [letterCharge, genRowWt, Cohomology.GlSuper.diagWt]
+      simp [letterCharge, genRowWt, GeneralLinear.diagWt]
     rw [hE, hC]
     exact ⟨⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
   · -- `Ê_{i b}`: `E ≥ α - m`, `C = -1`
     have h1 := hg.le i
     have hE : flowLineDeg q g ρ (.inl ⟨(.inl i, .inr b), hx⟩) m = ((g i : ℤ) + i) - 0 - m := rfl
     have hC : letterCharge K q ρ (.inl ⟨(.inl i, .inr b), hx⟩) = -1 := by
-      simp [letterCharge, genRowWt, Cohomology.GlSuper.diagWt]
+      simp [letterCharge, genRowWt, GeneralLinear.diagWt]
     rw [hE, hC]
     exact ⟨⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
   · -- `Ê_{a r₀}`: `E = -α - m`, `C = 1`
@@ -473,7 +472,7 @@ theorem letter_bounds (y : Neg I q × ℤ) (hy : y.2 < 0) :
     subst hj
     have hE : flowLineDeg q g ρ (.inl ⟨(.inr a, .inl q), hx⟩) m = 0 - ((g q : ℤ) + q) - m := rfl
     have hC : letterCharge K q ρ (.inl ⟨(.inr a, .inl q), hx⟩) = 1 := by
-      simp [letterCharge, genRowWt, Cohomology.GlSuper.diagWt]
+      simp [letterCharge, genRowWt, GeneralLinear.diagWt]
     rw [hE, hC, hq]
     refine ⟨⟨by omega, by omega⟩, fun h => ?_⟩
     have := h ⟨a, rfl⟩
@@ -481,7 +480,7 @@ theorem letter_bounds (y : Neg I q × ℤ) (hy : y.2 < 0) :
   · -- the currents of `𝔤𝔩(M|L)`: `E = -m`, `C = 0`
     have hE : flowLineDeg q g ρ (.inl ⟨(.inr a, .inr b), hx⟩) m = 0 - 0 - m := rfl
     have hC : letterCharge K q ρ (.inl ⟨(.inr a, .inr b), hx⟩) = 0 := by
-      simp [letterCharge, genRowWt, Cohomology.GlSuper.diagWt]
+      simp [letterCharge, genRowWt, GeneralLinear.diagWt]
     rw [hE, hC]
     exact ⟨⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
 
@@ -622,9 +621,9 @@ and finitely many of them have a bounded value of `2E - C`. -/
 theorem exists_flowBasis_towerPow (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) :
     ∃ (ι : Type) (b : ι → (flowBundled q g Ψ ρ).carrier) (dd cc : ι → ℤ),
       LinearIndependent K (fun kb : (Fin (twistData p q Ψ hq g).length → ℕ) × ι =>
-        Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (b kb.2)) ∧
+        ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (b kb.2)) ∧
       Submodule.span K (Set.range fun kb : (Fin (twistData p q Ψ hq g).length → ℕ) × ι =>
-        Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (b kb.2)) = ⊤ ∧
+        ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (b kb.2)) = ⊤ ∧
       (∀ i, flowEnergy Ψ ρ hg (b i) = (dd i : K) • b i) ∧
       (∀ i, (flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ) (b i) = (cc i : K) • b i) ∧
       (∃ E₁ : ℤ, ∀ i, E₁ ≤ dd i - cc i) ∧ (∃ E₂ : ℤ, ∀ i, E₂ ≤ 2 * dd i - cc i) ∧
@@ -658,7 +657,8 @@ theorem exists_flowBasis_towerPow (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ)
   let x : P' × Ω → closedFlow q g Ψ ρ := fun i => ⟨negWordOp q Ψ ρ i.1.1 (v i.2),
     negWordOp_mem_closedFlow q Ψ ρ hq (fun y hy => (i.1.2.1 y hy).1) (hv1 i.2)⟩
   have hB2 : ∀ kb : (Fin (twistData p q Ψ hq g).length → ℕ) × (P' × Ω), B2 kb =
-      Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (closedFlowClass q g Ψ ρ (x kb.2)) := by
+      ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (closedFlowClass q g Ψ ρ (x kb.2)) :=
+        by
     rintro ⟨k, i⟩
     rw [towerPow_closedFlowClass]
     simp only [B2, B1, B0, Module.Basis.reindex_apply, Equiv.symm_symm, Equiv.ofBijective_apply,
@@ -668,7 +668,7 @@ theorem exists_flowBasis_towerPow (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ)
     rw [LinearEquiv.coe_ofEq_apply, Module.Basis.span_apply]
     exact negWordOp_append Ψ ρ _ _ _
   have hfam : (fun kb : (Fin (twistData p q Ψ hq g).length → ℕ) × (P' × Ω) =>
-      Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (closedFlowClass q g Ψ ρ (x kb.2))) =
+      ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) kb.1 (closedFlowClass q g Ψ ρ (x kb.2))) =
         ⇑B2 := funext fun kb => (hB2 kb).symm
   -- the eigenvalues
   let κ : ℤ := (g q : ℤ) * ∑ a, parSign (p a)
@@ -810,13 +810,14 @@ section Tower
 omit [Fintype I] [DecidableEq I] [Finite J] in
 /-- **The extended operator on an eigenvector**: if `D x = μ x`, then `D(e^{-k} x) = (μ - ∑_j k_j c_j) e^{-k} x`. -/
 theorem towerOp_towerDiv_of_eigenvector {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-    (Ds : List (Twisting.TwistDatum K V)) (X : Twisting.BundledSignedModule K V) (D : Module.End K X.carrier)
-    (c : Twisting.TwistDatum K V → K)
+    (Ds : List (ModeLocalization.TwistDatum K V)) (X : ModeLocalization.BundledSignedModule K V)
+      (D : Module.End K X.carrier)
+    (c : ModeLocalization.TwistDatum K V → K)
     (hD : ∀ d ∈ Ds, D * X.mod.act d.P d.u = X.mod.act d.P d.u * D + c d • X.mod.act d.P d.u)
     (k : Fin Ds.length → ℕ) {x : X.carrier} {μ : K} (hx : D x = μ • x) :
-    Twisting.towerOp Ds X D c hD (Twisting.towerDiv Ds X k x) =
-      (μ - ∑ j, (k j : K) * c (Ds.get j)) • Twisting.towerDiv Ds X k x := by
-  rw [Twisting.towerOp_towerDiv, hx, Twisting.towerDiv_smul, sub_smul]
+    ModeLocalization.towerOp Ds X D c hD (ModeLocalization.towerDiv Ds X k x) =
+      (μ - ∑ j, (k j : K) * c (Ds.get j)) • ModeLocalization.towerDiv Ds X k x := by
+  rw [ModeLocalization.towerOp_towerDiv, hx, ModeLocalization.towerDiv_smul, sub_smul]
 
 end Tower
 
@@ -865,8 +866,8 @@ theorem exists_twistBasis_eigen (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) :
       (∀ i, twistEnergy hq Ψ ρ hg (B i) = (dd i : K) • B i ∧ twistCharge hq Ψ ρ (B i) = (cc i : K) • B i) ∧
       (∃ E₀ : ℤ, ∀ i, cc i + E₀ ≤ dd i) ∧ ∀ d c : ℤ, {i | dd i = d ∧ cc i = c}.Finite := by
   obtain ⟨ι, b, dd, cc, hb, hs, hbE, hbC, ⟨E₁, hE₁⟩, ⟨E₂, hE₂⟩, hfin⟩ := exists_flowBasis_towerPow hq Ψ ρ hg hΨ
-  have hcomm : ∀ i j, Commute (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
-      (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := fun i j => by
+  have hcomm : ∀ i j, Commute (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
+      (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := fun i j => by
     rw [towerE_twistData, towerE_twistData]
     exact commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ 0) (twistPair hq Ψ i).1.2 _ _
   let Pz : Fin (twistData p q Ψ hq g).length → ℤ := fun j => (g q : ℤ) - (twistPair hq Ψ j).2
@@ -877,36 +878,36 @@ theorem exists_twistBasis_eigen (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) :
     have := (twistPair_bounds hq Ψ j).2
     simp only [Pz]
     omega
-  refine ⟨(Fin (twistData p q Ψ hq g).length → ℕ) × ι, Twisting.twistTowerBasis hcomm hb hs,
+  refine ⟨(Fin (twistData p q Ψ hq g).length → ℕ) × ι, ModeLocalization.twistTowerBasis hcomm hb hs,
     fun ki => dd ki.2 + ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) * Pz j, fun ki => cc ki.2 - ∑ j, ((ki.1 j + 1 : ℕ) : ℤ),
     fun ki => ⟨?_, ?_⟩, ⟨E₁, fun ki => ?_⟩, fun d c => ?_⟩
   · -- the energy: `E(e^{-K} x) = E(x) + ∑_j K_j P_j`
     have h1 := towerOp_towerDiv_of_eigenvector (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (flowEnergy Ψ ρ hg)
       (fun D => -(D.P : K)) (fun _ hD => flowEnergy_mul_twistDatum Ψ ρ hg hq hD) (ki.1 + 1) (hbE ki.2)
-    have h2 := Twisting.twistTowerBasis_apply hcomm hb hs ki
+    have h2 := ModeLocalization.twistTowerBasis_apply hcomm hb hs ki
     have h3 : ((dd ki.2 : ℤ) : K) - ∑ j, (((ki.1 + 1) j : ℕ) : K) * -(((twistData p q Ψ hq g).get j).P : K) =
         ((dd ki.2 + ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) * Pz j : ℤ) : K) := by
       simp only [hP, Pi.add_apply, Pi.one_apply, mul_neg, Finset.sum_neg_distrib, sub_neg_eq_add]
       push_cast
       ring
     exact (congrArg (twistEnergy hq Ψ ρ hg) h2).trans (h1.trans ((congrArg (fun a : K => a •
-      Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (ki.1 + 1) (b ki.2)) h3).trans
+      ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (ki.1 + 1) (b ki.2)) h3).trans
         (congrArg (fun y => ((dd ki.2 + ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) * Pz j : ℤ) : K) • y) h2.symm)))
   · -- the charge: `C(e^{-K} x) = C(x) - |K|`
     have h1 := towerOp_towerDiv_of_eigenvector (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
       ((flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ)) (fun _ => 1)
       (fun _ hD => charge_mul_twistDatum hq Ψ ρ hD) (ki.1 + 1) (hbC ki.2)
-    have h2 := Twisting.twistTowerBasis_apply hcomm hb hs ki
+    have h2 := ModeLocalization.twistTowerBasis_apply hcomm hb hs ki
     have h3 : ((cc ki.2 : ℤ) : K) - ∑ j, (((ki.1 + 1) j : ℕ) : K) * 1 =
         ((cc ki.2 - ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) : ℤ) : K) := by
       simp only [Pi.add_apply, Pi.one_apply, mul_one]
       push_cast
       ring
     rw [twistCharge_eq_towerOp]
-    exact (congrArg (Twisting.towerOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
+    exact (congrArg (ModeLocalization.towerOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
       ((flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ)) (fun _ => 1)
         (fun _ hD => charge_mul_twistDatum hq Ψ ρ hD)) h2).trans (h1.trans ((congrArg (fun a : K => a •
-          Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (ki.1 + 1) (b ki.2)) h3).trans
+          ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (ki.1 + 1) (b ki.2)) h3).trans
             (congrArg (fun y => ((cc ki.2 - ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) : ℤ) : K) • y) h2.symm)))
   · -- the bound: `E - C ≥ E₁`
     have h1 := hE₁ ki.2

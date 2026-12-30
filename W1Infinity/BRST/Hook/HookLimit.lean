@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.Hook.Reduction
-public import W1Infinity.Boxes.PlanePartition
 
 import W1Infinity.BRST.LevelLimit
 
@@ -24,7 +23,7 @@ For irrational `Ψ = -ε₂/ε₁` this number is the dimension of the space of 
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Fock
+open VertexAlgebraTools W1Infinity.Fock
 
 /-- **The bound for the invariants.** Let `M` and `L` be the numbers of even and odd indices. The vectors of the
 conformal weight `w` in `hookInv K p n` form a finite dimensional space. Its dimension is at most the number of plane

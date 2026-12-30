@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.Boxes.BosonModules
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.TensorSpectrum
 
@@ -48,7 +49,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 /-! ### Two auxiliary statements -/
@@ -102,6 +103,8 @@ theorem exists_eq_of_mem_span_eigenvectors {K M ι : Type*} [Field K] [AddCommGr
   exact (sub_eq_zero.mp ((mul_eq_zero.mp h').resolve_right hi)).symm
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-! ### The kernel of a tensor product -/
 

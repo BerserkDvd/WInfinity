@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.BosonFields
 public import W1Infinity.BRST.LineGenerators
 
 import Mathlib.Tactic.FieldSimp
@@ -41,8 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.LevelLimit
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE InvariantBilinears W1Inf W1Infinity.Fock
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE FreePairs GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 
 /-! ### The homomorphism -/
 
@@ -82,7 +80,7 @@ private theorem exists_lines_bosons_hom {F W : Type*} [Field F] [Algebra ℚ F] 
     change prod (𝕜 := F) (j : ℤ) (f' _).1 (f _).1 = 0
     rw [hf, hf', ← lift_lines hφ.inr, ← h1]
     exact lift_comm hφ.inl hφ.inr hφ.inl_inr _ _ j)
-  replace hc := fun x y => W1Infinity.prod_nonneg_symm (hc y x)
+  replace hc := fun x y => VertexAlgebraTools.prod_nonneg_symm (hc y x)
   refine ⟨(evenPart F W).valHom.comp f, _, (mulHom f f' hc).comp (coprod (ε₁ : F) ε₂ _ _), hf,
     boxIdeal_le_ker_mulHom_coprod _ hb (sigma₃_mul_add_bosonBox ε₁ ε₂ n) f f' kf kf' hc, fun m => ?_⟩
   rw [hom_comp_apply, coprod_gen, deltaGen]

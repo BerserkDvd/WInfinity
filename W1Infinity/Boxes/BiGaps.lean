@@ -1,6 +1,8 @@
 module
 
-public import W1Infinity.Boxes.FlowLegs
+public import W1Infinity.Boxes.FlowChains
+public import W1Infinity.Boxes.FlowSlices
+public import W1Infinity.Boxes.LegWeights
 
 /-!
 # The gaps of a Young diagram on the two sides of a diagonal
@@ -51,6 +53,8 @@ numbers `ν'_j - p` are the true differences.
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 /-! ### Steps upwards -/
 
@@ -282,9 +286,5 @@ theorem rightFlow_innerPart :
 of every two-sided chain for the gaps of `ν` is at least this number (`W1Infinity.BiChain.biLegsWeight_le`). -/
 def biLegsWeight (ν : YoungDiagram) (n : ℕ) (l m : YoungDiagram) : ℤ :=
   ∑ x ∈ l.cells, ((x.1 : ℤ) + 1 - n) + ∑ x ∈ m.cells, ((x.1 : ℤ) + n) - legsOverlap ![ν, l, m.transpose]
-
-/-- For the diagram of a flow the weight of the legs is the one of `W1Infinity.Boxes.FlowLegs`. -/
-theorem biLegsWeight_flowDiagram (g : Fin n → ℕ) (l m : YoungDiagram) :
-    biLegsWeight (flowDiagram g) n l m = flowLegsWeight g l m := rfl
 
 end W1Infinity

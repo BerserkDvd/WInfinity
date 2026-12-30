@@ -1,10 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Count.EquivariantMaps
 public import W1Infinity.BRST.LineOperators.Count.LineSteps
 
-import W1Infinity.BRST.Representations.CasimirType
-import W1Infinity.BRST.Representations.GlRelabel
+import VertexAlgebraTools.Representations.CasimirValues
+import VertexAlgebraTools.Representations.Reindexing
 import Mathlib.Tactic.Module
 
 /-!
@@ -35,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA LinearOPE GlRep
+open VertexAlgebraTools LinearOPE GlRep
 
 universe u
 
@@ -170,7 +169,7 @@ theorem finrank_branchMaps_zero {z : Fin 0 → R} {ι : I → R} (h : Function.B
     · exact ⟨a, rfl⟩
   have h1 : Module.finrank K (branchMaps z ι ρ σ w) ≤ if m = l then 1 else 0 := by
     -- the map `ι` is a bijection, so the restriction of `ρ` has the contravariant type `l`
-    rw [← hσ.finrank_homSpace (hρ.relabel (Equiv.ofBijective ι hι) fun _ => rfl)]
+    rw [← hσ.finrank_homSubmodule (hρ.relabel (Equiv.ofBijective ι hι) fun _ => rfl)]
     exact Submodule.finrank_mono fun f hf => hf.1
   refine ⟨h1.trans (by split_ifs <;> simp), fun h2 => ⟨?_, ?_⟩⟩
   · by_contra hw

@@ -3,6 +3,7 @@ module
 public import W1Infinity.Degenerate.FockFields
 public import W1Infinity.Degenerate.Junctions
 
+import VertexAlgebraTools.DifferentialOperators.FiniteOrder
 import W1Infinity.Yangian.M2Vacuum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -30,8 +31,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero Exponential
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf
+open VertexAlgebraTools Calogero ExponentialFields
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open Yangian.Shifted
 open scoped TensorProduct
 
@@ -144,13 +145,7 @@ omit [Algebra ℚ R] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [VertexModule R
 /-- A family of maps on a tensor product that is bounded below on pure tensors is bounded below on every vector. -/
 theorem isBoundedField_of_tmul {A B C : Type*} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     [AddCommGroup C] [Module R C] {φ : ℤ → A ⊗[R] B →ₗ[R] C}
-    (h : ∀ x y, ∃ K : ℤ, ∀ i < K, φ i (x ⊗ₜ y) = 0) : IsBoundedField φ := fun v => by
-  induction v using TensorProduct.inductionOn with
-  | tmul x y => exact h x y
-  | add v w hv hw =>
-    obtain ⟨K, hK⟩ := hv
-    obtain ⟨L, hL⟩ := hw
-    exact ⟨min K L, fun i hi => by rw [map_add, hK i (by omega), hL i (by omega), add_zero]⟩
+    (h : ∀ x y, ∃ K : ℤ, ∀ i < K, φ i (x ⊗ₜ y) = 0) : IsBoundedField φ := exists_eq_zero_of_tmul h
 
 attribute [local instance] tensorModule
 

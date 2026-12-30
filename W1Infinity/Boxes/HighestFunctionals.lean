@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.Boxes.TensorSubmodules
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.TensorAnnihilator
 import W1Infinity.Yangian.LevelTwo
@@ -34,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open Polynomial
+open VertexAlgebraTools GeneratingFunctions Polynomial
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -105,7 +106,7 @@ theorem IsHighestWeight.functional_yangianF_modeJ (k m : ℕ) (z : N) :
 `q(u) ∑ₙ pₙ u^{-n-1}` is a polynomial. If a functional `φ` vanishes on all vectors `e_j z`, then `φ(∑ₙ qₙ f_n z) = 0`
 for all `z`. -/
 theorem IsHighestWeight.functional_polyOp_yangianF {q : K[X]}
-    (hq : q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ χ ω')) (z : N) :
+    (hq : q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ χ ω')) (z : N) :
     φ (Yangian.polyOp (yangianF ε₁ ε₂ χ N) q z) = 0 := by
   refine hw.functional_ext hN (φ := φ ∘ₗ Yangian.polyOp (yangianF ε₁ ε₂ χ N) q) (φ' := 0) ?_ (fun j z => ?_) z
   · have h : ∀ r : K[X], Yangian.polyOp (yangianF ε₁ ε₂ χ N) r w = 0 := fun r => by
@@ -114,14 +115,15 @@ theorem IsHighestWeight.functional_polyOp_yangianF {q : K[X]}
       | monomial k c => rw [Yangian.polyOp_monomial, LinearMap.smul_apply, hw.yangianF_apply, smul_zero]
     rw [LinearMap.comp_apply, h, map_zero, LinearMap.zero_apply]
   · have h : ∀ r : K[X], φ (Yangian.polyOp (yangianF ε₁ ε₂ χ N) r (yangianE ε₁ ε₂ χ N j z)) =
-        -(Yangian.moment (highestPsi ε₁ ε₂ χ ω') (r * X ^ j) * φ z) := fun r => by
+        -(GeneratingFunctions.moment (highestPsi ε₁ ε₂ χ ω') (r * X ^ j) * φ z) := fun r => by
       induction r using Polynomial.induction_on' with
       | add r s hr hs => rw [map_add, LinearMap.add_apply, map_add, hr, hs, add_mul, map_add]; ring
       | monomial k c =>
         rw [Yangian.polyOp_monomial, LinearMap.smul_apply, map_smul, hw.functional_yangianF_yangianE hN hφ,
-          monomial_mul_X_pow, Yangian.moment_monomial, add_comm k j, smul_eq_mul]
+          monomial_mul_X_pow, GeneratingFunctions.moment_monomial, add_comm k j, smul_eq_mul]
         ring
-    rw [LinearMap.comp_apply, h, Yangian.mem_hankelIdeal_iff_moment.mp hq, zero_mul, neg_zero, LinearMap.zero_apply]
+    rw [LinearMap.comp_apply, h, GeneratingFunctions.mem_hankelIdeal_iff_moment.mp hq, zero_mul, neg_zero,
+      LinearMap.zero_apply]
 
 end Functional
 

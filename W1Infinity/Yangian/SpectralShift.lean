@@ -1,12 +1,9 @@
 module
 
-public import W1Infinity.Yangian.EigenvalueSeries
 public import W1Infinity.Yangian.Action
-public import W1Infinity.VertexAlgebra.ModuleShift
-public import W1Infinity.WInfty
-public import Mathlib.RingTheory.PowerSeries.Substitution
+public import VertexAlgebraTools.Modules.ShiftByCurrent
 
-import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -29,8 +26,8 @@ arXiv:1512.07178, §2.3. A prime denotes the operators of the shifted module, an
 * `shift_highest`: a highest weight vector of `M` is also a highest weight vector of the shifted module.
 * `shift_yangianPsi_apply`: if `ψ_n v = P_n v` for all `n`, then `ψ'_n v = P'_n v` with
   `P'_n = ∑_k C(n,k) p^{n-k} P_k`. The generating function of the `P'_n` is the one of the `P_n` at `u - p`
-  (`one_add_shift_series`). In particular the shift moves the zeros and the poles of a rational function `ψ(u)` by `p`
-  (`one_add_shift_series_of_prod`).
+  (`GeneratingFunctions.psiSeries_shiftSeq`). In particular the shift moves the zeros and the poles of a rational
+  function `ψ(u)` by `p` (`GeneratingFunctions.HasDivisor.shiftSeq`).
 
 The proof. The mode `J₍₁₎` maps `V` to `2T`, `T` to `J` and `J` to `ψ|0⟩`, and the modes `J₍ᵢ₎` with `i ≥ 2` annihilate
 these vectors. So the recursion for the coefficients of `Δ(z)` gives
@@ -49,8 +46,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -111,12 +107,12 @@ theorem shiftCoeff_one_stress : Δ 1 (stress ε₁ ε₂ ψ) = p • J ε₁ ε�
   rw [ModuleShift.shiftCoeff_zero, zero_add, Nat.cast_one, one_smul, one_apply_eq_self]
 
 /-- `Δ₂T = (p²ψ/2)|0⟩`. -/
-theorem shiftCoeff_two_stress : Δ 2 (stress ε₁ ε₂ ψ) = (half R * p ^ 2 * ψ) • vac (𝕜 := R) := by
+theorem shiftCoeff_two_stress : Δ 2 (stress ε₁ ε₂ ψ) = (ratHalf R * p ^ 2 * ψ) • vac (𝕜 := R) := by
   refine shiftCoeff_succ p (k := 1) (current_one_stress ε₁ ε₂ ψ) (current_stress_of_ge ε₁ ε₂ ψ) ?_
   rw [shiftCoeff_one_J, smul_smul, smul_smul]
   congr 1
   push_cast
-  linear_combination (-(p ^ 2 * ψ)) * two_mul_half (R := R)
+  linear_combination (-(p ^ 2 * ψ)) * two_mul_ratHalf (R := R)
 
 /-- `Δ_kT = 0` for `k ≥ 3`. -/
 theorem shiftCoeff_stress_of_ge {k : ℕ} (hk : 3 ≤ k) : Δ k (stress ε₁ ε₂ ψ) = 0 := by
@@ -146,12 +142,12 @@ theorem shiftCoeff_two_spin3 : Δ 2 (spin3 ε₁ ε₂ ψ) = p ^ 2 • J ε₁ �
   ring
 
 /-- `Δ₃V = (p³ψ/3)|0⟩`. -/
-theorem shiftCoeff_three_spin3 : Δ 3 (spin3 ε₁ ε₂ ψ) = (third R * p ^ 3 * ψ) • vac (𝕜 := R) := by
+theorem shiftCoeff_three_spin3 : Δ 3 (spin3 ε₁ ε₂ ψ) = (ratThird R * p ^ 3 * ψ) • vac (𝕜 := R) := by
   refine shiftCoeff_succ p (k := 2) (current_one_spin3 ε₁ ε₂ ψ) (current_spin3_of_ge_two ε₁ ε₂ ψ) ?_
   rw [map_smul, shiftCoeff_two_stress, smul_smul, smul_smul, smul_smul]
   congr 1
   push_cast
-  linear_combination (p ^ 3 * ψ) * two_mul_half (R := R) - (p ^ 3 * ψ) * three_mul_third (R := R)
+  linear_combination (p ^ 3 * ψ) * two_mul_ratHalf (R := R) - (p ^ 3 * ψ) * three_mul_ratThird (R := R)
 
 /-- `Δ_kV = 0` for `k ≥ 4`. -/
 theorem shiftCoeff_spin3_of_ge {k : ℕ} (hk : 4 ≤ k) : Δ k (spin3 ε₁ ε₂ ψ) = 0 := by
@@ -229,26 +225,26 @@ variable {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M
   {J L V J' L' V' : ℤ → Module.End R M}
 
 /-- The operator `t` for the shifted modes. -/
-theorem hamiltonian_shift (h : Yangian.Smooth J) (h' : Yangian.Smooth J')
+theorem hamiltonian_shift (h : VertexAlgebraTools.Smooth J) (h' : VertexAlgebraTools.Smooth J')
     (hJ : ∀ n, J' n = J n + (if n = 0 then p * ψ else 0) • (1 : Module.End R M))
-    (hL : L' 0 = L 0 + p • J 0 + (half R * p ^ 2 * ψ) • (1 : Module.End R M))
-    (hV : V' 0 = V 0 + (2 * p) • L 0 + p ^ 2 • J 0 + (third R * p ^ 3 * ψ) • (1 : Module.End R M)) :
+    (hL : L' 0 = L 0 + p • J 0 + (ratHalf R * p ^ 2 * ψ) • (1 : Module.End R M))
+    (hV : V' 0 = V 0 + (2 * p) • L 0 + p ^ 2 • J 0 + (ratThird R * p ^ 3 * ψ) • (1 : Module.End R M)) :
     Yangian.hamiltonian σ₃ ψ J' L' V' h' = Yangian.hamiltonian σ₃ ψ J L V h + p • L 0 +
-      (half R * p ^ 2 - third R * (p * (σ₃ * ψ))) • J 0 +
+      (ratHalf R * p ^ 2 - ratThird R * (p * (σ₃ * ψ))) • J 0 +
       (ratInv R 6 * (p ^ 2 * ψ * (p - σ₃ * ψ))) • (1 : Module.End R M) := by
   have hn : ∀ n : ℤ, n ≠ 0 → J' n = J n := fun n hn => by rw [hJ, ite_eq_right hn, zero_smul, add_zero]
   have hb : Yangian.bilocal J' h' = Yangian.bilocal J h :=
-    Yangian.locSum_congr _ _ fun m => by rw [hn _ (by omega), hn _ (by omega)]
+    VertexAlgebraTools.locSum_congr _ _ fun m => by rw [hn _ (by omega), hn _ (by omega)]
   have hq : J' 0 * J' 0 = J 0 * J 0 + (2 * (p * ψ)) • J 0 + (p * ψ) ^ 2 • (1 : Module.End R M) := by
     rw [hJ 0, ite_eq_left rfl]
     simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
     module
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   have h6 := mul_ratInv R (n := 6) (by norm_num)
   push_cast at h6
-  have e2 : half R = 3 * ratInv R 6 := by linear_combination (-half R) * h6 + 3 * ratInv R 6 * h2
-  have e3 : third R = 2 * ratInv R 6 := by linear_combination (-third R) * h6 + 2 * ratInv R 6 * h3
+  have e2 : ratHalf R = 3 * ratInv R 6 := by linear_combination (-ratHalf R) * h6 + 3 * ratInv R 6 * h2
+  have e3 : ratThird R = 2 * ratInv R 6 := by linear_combination (-ratThird R) * h6 + 2 * ratInv R 6 * h3
   rw [Yangian.hamiltonian, Yangian.hamiltonian, hb, hL, hV, hq, e2, e3]
   linear_combination (norm := module) (p * h6) • L 0 + (ratInv R 6 * σ₃ * p * ψ * h6) • J 0 +
     (ratInv R 6 * p ^ 2 * ψ * (p - σ₃ * ψ) * h6) • (1 : Module.End R M)
@@ -316,7 +312,8 @@ term. Everything outside of the parentheses refers to the given module. A genera
 the operators of the shifted module in terms of the given ones. -/
 @[reducible] def shiftModule (p : R) : VertexModule R (W1Inf R ε₁ ε₂ ψ) M :=
   VertexModule.shift (ModuleShift.isCurrent_smul p (isCurrent_J ε₁ ε₂ ψ))
-    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ)) (ModuleShift.exists_isNil_smul p (exists_isNil ε₁ ε₂))
+    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ))
+      (ModuleShift.exists_isKilledByModes_smul p (exists_isNil ε₁ ε₂))
 
 /-- The modes of the multiples of the vacuum. -/
 theorem SpectralShift.act_smul_vac (c : R) (n : ℤ) :
@@ -339,7 +336,7 @@ theorem shift_modeJ (p : R) (n : ℤ) : (letI := shiftModule ε₁ ε₂ ψ M p;
 /-- **The stress tensor on the shifted module**: `L'_n = L_n + p J_n + (p²ψ/2) δ_{n,0}`. -/
 theorem shift_modeL (p : R) (n : ℤ) : (letI := shiftModule ε₁ ε₂ ψ M p; modeL ε₁ ε₂ ψ M n) =
     modeL ε₁ ε₂ ψ M n + p • modeJ ε₁ ε₂ ψ M n +
-      (if n = 0 then half R * p ^ 2 * ψ else 0) • (1 : Module.End R M) := by
+      (if n = 0 then ratHalf R * p ^ 2 * ψ else 0) • (1 : Module.End R M) := by
   refine LinearMap.ext fun v => (VertexModule.shift_act_eq_sum _ _ _ (A := 3)
     (fun k hk => shiftCoeff_stress_of_ge p hk) (n + 1) v).trans ?_
   have e1 : n + 1 - ((1 : ℕ) : ℤ) = n := by push_cast; ring
@@ -351,7 +348,7 @@ theorem shift_modeL (p : R) (n : ℤ) : (letI := shiftModule ε₁ ε₂ ψ M p;
 /-- **The field of spin three on the shifted module**: `V'_n = V_n + 2p L_n + p² J_n + (p³ψ/3) δ_{n,0}`. -/
 theorem shift_modeV (p : R) (n : ℤ) : (letI := shiftModule ε₁ ε₂ ψ M p; modeV ε₁ ε₂ ψ M n) =
     modeV ε₁ ε₂ ψ M n + (2 * p) • modeL ε₁ ε₂ ψ M n + p ^ 2 • modeJ ε₁ ε₂ ψ M n +
-      (if n = 0 then third R * p ^ 3 * ψ else 0) • (1 : Module.End R M) := by
+      (if n = 0 then ratThird R * p ^ 3 * ψ else 0) • (1 : Module.End R M) := by
   refine LinearMap.ext fun v => (VertexModule.shift_act_eq_sum _ _ _ (A := 4)
     (fun k hk => shiftCoeff_spin3_of_ge p hk) (n + 2) v).trans ?_
   have e1 : n + 2 - ((1 : ℕ) : ℤ) = n + 1 := by push_cast; ring
@@ -367,7 +364,7 @@ theorem shift_modeV (p : R) (n : ℤ) : (letI := shiftModule ε₁ ε₂ ψ M p;
 /-- **The operator `t` on the shifted module**: `t' = t + p L₀ + (p²/2 - pσ₃ψ/3) J₀ + p²ψ(p - σ₃ψ)/6`. -/
 theorem shift_yangianT (p : R) : (letI := shiftModule ε₁ ε₂ ψ M p; yangianT ε₁ ε₂ ψ M) =
     yangianT ε₁ ε₂ ψ M + p • modeL ε₁ ε₂ ψ M 0 +
-      (half R * p ^ 2 - third R * (p * (sigma₃ ε₁ ε₂ * ψ))) • modeJ ε₁ ε₂ ψ M 0 +
+      (ratHalf R * p ^ 2 - ratThird R * (p * (sigma₃ ε₁ ε₂ * ψ))) • modeJ ε₁ ε₂ ψ M 0 +
       (ratInv R 6 * (p ^ 2 * ψ * (p - sigma₃ ε₁ ε₂ * ψ))) • (1 : Module.End R M) :=
   hamiltonian_shift _ _ (shift_modeJ ε₁ ε₂ ψ M p) (shift_modeL ε₁ ε₂ ψ M p 0) (shift_modeV ε₁ ε₂ ψ M p 0)
 
@@ -416,7 +413,8 @@ theorem shift_zeroMode (p : R)
     rwa [show d - k - 1 = d - 1 - k by ring] at h2
   choose c hc using h1
   obtain ⟨N, hN⟩ := ModuleShift.exists_shiftCoeff (ModuleShift.isCurrent_smul p (isCurrent_J ε₁ ε₂ ψ))
-    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ)) (ModuleShift.exists_isNil_smul p (exists_isNil ε₁ ε₂)) x
+    (ModuleShift.prod_zero_smul p (current_zero ε₁ ε₂ ψ))
+      (ModuleShift.exists_isKilledByModes_smul p (exists_isNil ε₁ ε₂)) x
   refine ⟨∑ k ∈ range N, c k, (VertexModule.shift_act_eq_sum _ _ _ hN (d - 1) v).trans ?_⟩
   rw [Finset.sum_smul]
   exact Finset.sum_congr rfl fun k _ => hc k

@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.ColumnCurrents
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
 
-import W1Infinity.BRST.Representations.GlHighest
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -37,11 +35,12 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-- **The total weight of an irreducible representation is constant**: the sum of the weights is the same integer for
 all basis vectors, because the matrix units do not change it. -/
-theorem GlRep.IsIrreducible.exists_sum_wt {K : Type*} [Field K] [CharZero K] {I : Type*} [Fintype I] [DecidableEq I]
+theorem _root_.VertexAlgebraTools.GlRep.IsIrreducible.exists_sum_wt {K : Type*} [Field K] [CharZero K] {I : Type*}
+    [Fintype I] [DecidableEq I]
     {p : I → Parity} {J : Type*} {ρ : GlRep K p J} (h : ρ.IsIrreducible) : ∃ e : ℤ, ∀ j, ∑ r, ρ.wt j r = e := by
   classical
   obtain ⟨j₀⟩ := h.1
@@ -65,7 +64,7 @@ theorem GlRep.IsIrreducible.exists_sum_wt {K : Type*} [Field K] [CharZero K] {I 
 
 namespace Hook
 
-open Cohomology.GlSuper (diagWt)
+open GeneralLinear (diagWt)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -117,8 +116,8 @@ theorem iSup_rowWeight_negIncl : ⨆ l, rowWeight (negIncl q Ψ ρ) l = ⊤ := b
     | cons y l ih =>
       have h := map_neg_homog (negIncl q Ψ ρ) r r
       rw [Parity.add_self] at h
-      rw [Voa.word_cons, ← Voa.prod_gen, Cohomology.even_deriv h, prod_neg_gen, ih, map_smul, LinearMap.smul_apply,
-        map_smul, ← add_smul, List.map_cons, List.sum_cons, Int.cast_add]
+      rw [Voa.word_cons, ← Voa.prod_gen, VertexAlgebraTools.even_deriv h, prod_neg_gen, ih, map_smul,
+        LinearMap.smul_apply, map_smul, ← add_smul, List.map_cons, List.sum_cons, Int.cast_add]
   rw [eq_top_iff, ← Voa.span_word, Submodule.span_le]
   rintro _ ⟨l, -, rfl⟩
   exact Submodule.mem_iSup_of_mem _ (key l)
@@ -200,7 +199,7 @@ theorem exists_letterMap_of_loopWeight {v : NegExt q Ψ ρ} (hv : v ∈ weyl (ne
   -- the words with at least one current have a larger energy
   let W : Set (NegExt q Ψ ρ) := {v | ∃ k : ℕ, (loopWeight q Ψ ρ).energy v = ((k + 4 : ℕ) : K) • v}
   have h1 : weyl (negRep q Ψ ρ) ≤ LinearMap.range (letterMap (negRep q Ψ ρ)) ⊔ Submodule.span K W := by
-    conv_lhs => rw [weyl]
+    conv_lhs => rw [weyl, letterWords]
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨l, j, hl, rfl⟩
     -- the energy of a word
@@ -247,7 +246,7 @@ section Filtration
 variable [Finite J]
 
 /-- The grading of the algebra with letters by the energy, with respect to the currents of one column. -/
-private def loopGraded (i : Fin n) : Cohomology.GlSuper.Graded (columnCurrents (negIncl q Ψ ρ) i) :=
+private def loopGraded (i : Fin n) : GeneralLinear.Graded (columnCurrents (negIncl q Ψ ρ) i) :=
   gradedOfHom (loopWeight q Ψ ρ) rfl (fun _ => Nat.zero_lt_two) (VertexAlgHom.id _) Function.surjective_id
     (loopWeight q Ψ ρ).wtSpace (fun _ => (Submodule.map_id _).symm) _ (fun a => by
       rw [columnCurrents_X, negIncl_neg q Ψ ρ (by unfold deg; rw [a.1.2, a.2.2]; exact (sub_self _).le),
@@ -283,21 +282,21 @@ include h
 theorem prod_zero_mem_loopF {w : ℕ} {v : NegExt q Ψ ρ} (hv : v ∈ loopF q Ψ ρ w) :
     prod (𝕜 := K) 0 (negIncl q Ψ ρ (neg p q Ψ r s)) v ∈ loopF q Ψ ρ w := by
   have hY : (1 : K) * 1 = 1 := one_mul 1
-  exact ((loopGraded q Ψ ρ (col q r)).integrable (Cohomology.GlSuper.glInverse K _ hY)).zero
+  exact ((loopGraded q Ψ ρ (col q r)).integrable (GeneralLinear.glInverse K _ hY)).zero
     (⟨r, rfl⟩, ⟨s, h.symm⟩) w v hv
 
 /-- The positive modes of the currents of the columns annihilate the subspace `loopF 0`. -/
 theorem prod_pos_loopF_zero (m : ℕ) {v : NegExt q Ψ ρ} (hv : v ∈ loopF q Ψ ρ 0) :
     prod (𝕜 := K) ((m : ℤ) + 1) (negIncl q Ψ ρ (neg p q Ψ r s)) v = 0 := by
   have hY : (1 : K) * 1 = 1 := one_mul 1
-  exact ((loopGraded q Ψ ρ (col q r)).integrable (Cohomology.GlSuper.glInverse K _ hY)).pos_zero
+  exact ((loopGraded q Ψ ρ (col q r)).integrable (GeneralLinear.glInverse K _ hY)).pos_zero
     (⟨r, rfl⟩, ⟨s, h.symm⟩) m v hv
 
 /-- The positive modes of the currents of the columns map `loopF (w + 1)` to `loopF w`. -/
 theorem prod_pos_mem_loopF (m : ℕ) {w : ℕ} {v : NegExt q Ψ ρ} (hv : v ∈ loopF q Ψ ρ (w + 1)) :
     prod (𝕜 := K) ((m : ℤ) + 1) (negIncl q Ψ ρ (neg p q Ψ r s)) v ∈ loopF q Ψ ρ w := by
   have hY : (1 : K) * 1 = 1 := one_mul 1
-  exact ((loopGraded q Ψ ρ (col q r)).integrable (Cohomology.GlSuper.glInverse K _ hY)).pos
+  exact ((loopGraded q Ψ ρ (col q r)).integrable (GeneralLinear.glInverse K _ hY)).pos
     (⟨r, rfl⟩, ⟨s, h.symm⟩) m w v hv
 
 end Filtration

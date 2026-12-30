@@ -1,13 +1,11 @@
 module
 
-public import W1Infinity.BaseChange
 public import W1Infinity.Boxes.VacuumBasis
-public import W1Infinity.Yangian.ModuleBaseChange
-public import Mathlib.LinearAlgebra.TensorProduct.Basis
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharZero.Infinite
-import Mathlib.Algebra.Polynomial.Roots
+import W1Infinity.BaseChange
+import W1Infinity.Yangian.ModuleBaseChange
 
 /-!
 # A homogeneous box basis over a family of levels
@@ -27,7 +25,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 open Polynomial
 
 attribute [local instance] VertexModule.adjoint

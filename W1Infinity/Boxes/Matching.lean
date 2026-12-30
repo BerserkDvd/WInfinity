@@ -55,6 +55,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 open W1Inf (kinds kinds_eq_sum)
 
 variable {K : Type*} [Field K] {ε₁ ε₂ : K}

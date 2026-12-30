@@ -3,7 +3,6 @@ module
 public import W1Infinity.Uniqueness
 public import W1Infinity.VertexAlgebra.CurrentReduction
 
-import Mathlib.LinearAlgebra.Basis.SMul
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -27,8 +26,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -47,7 +45,7 @@ theorem u1Primary_W1Inf : U1Primary R (ψ : R) (centralCharge ε₁ ε₂ (ψ : 
   T_zero := stress_zero ε₁ ε₂ (ψ : R)
   ω_one := (virasoro ε₁ ε₂ (ψ : R)).omega_one
   ω_two := stress_two ε₁ ε₂ (ψ : R)
-  ω_three := by rw [stress_three, half_eq_ratInv]
+  ω_three := by rw [stress_three, ratHalf_eq_ratInv]
   ω_ge n hn := (virasoro ε₁ ε₂ (ψ : R)).omega_ge_four n (by exact_mod_cast hn)
   a_one := by
     have h := stress_one_gen ε₁ ε₂ (ψ : R) 0
@@ -63,7 +61,7 @@ theorem u1Primary_W1Inf : U1Primary R (ψ : R) (centralCharge ε₁ ε₂ (ψ : 
 
 theorem reduced_W1Inf :
     U1Primary.reduced ψ (J ε₁ ε₂ (ψ : R)) (stress ε₁ ε₂ (ψ : R)) = stressW ε₁ ε₂ ψ := by
-  unfold U1Primary.reduced stressW; rw [half_eq_ratInv]
+  unfold U1Primary.reduced stressW; rw [ratHalf_eq_ratInv]
 
 theorem u1Gen_W1Inf : U1Primary.u1Gen ψ (J ε₁ ε₂ (ψ : R)) (stress ε₁ ε₂ (ψ : R)) (primaryW ε₁ ε₂ ψ) =
     fullGen ε₁ ε₂ ψ := funext fun s => by
@@ -111,7 +109,7 @@ theorem tensorHom_id_comp {H C C' : Type*} [AddCommGroup H] [Module R H] [Vertex
 def homOfCommutant (ha : IsCurrent (R := R) a (ψ : R))
     (g : VertexAlgHom R (WInf ε₁ ε₂ ψ) (commutantOf R a).carrier) :
     VertexAlgHom R (W1Inf R ε₁ ε₂ (ψ : R)) V :=
-  (decouplingHom ha).comp ((tensorHom (VertexAlgHom.id (𝕜 := R) (MultiHeisenbergVOA R 1 (ψ : R))) g).comp
+  (decouplingHom ha).comp ((tensorHom (VertexAlgHom.id (𝕜 := R) (FreeBosons R 1 (ψ : R))) g).comp
     (decoupleU1 ε₁ ε₂ ψ).symm.hom)
 
 section HomOfCommutant
@@ -119,7 +117,7 @@ section HomOfCommutant
 variable (ha : IsCurrent (R := R) a (ψ : R))
   (g : VertexAlgHom R (WInf ε₁ ε₂ ψ) (commutantOf R a).carrier)
 
-theorem homOfCommutant_decouple (t : MultiHeisenbergVOA R 1 (ψ : R) ⊗[R] WInf ε₁ ε₂ ψ) :
+theorem homOfCommutant_decouple (t : FreeBosons R 1 (ψ : R) ⊗[R] WInf ε₁ ε₂ ψ) :
     homOfCommutant ha g (decoupleU1 ε₁ ε₂ ψ t) =
       decouplingHom ha (tensorHom (VertexAlgHom.id (𝕜 := R) _) g t) := by
   change decouplingHom ha (tensorHom (VertexAlgHom.id (𝕜 := R) _) g
@@ -127,13 +125,13 @@ theorem homOfCommutant_decouple (t : MultiHeisenbergVOA R 1 (ψ : R) ⊗[R] WInf
   rw [VertexAlgEquiv.symm_apply_apply]
 
 theorem homOfCommutant_J : homOfCommutant ha g (J ε₁ ε₂ (ψ : R)) = a := by
-  have h1 : decoupleU1 ε₁ ε₂ ψ (MultiHeisenbergVOA.J (0 : Fin 1) ⊗ₜ[R] vac (𝕜 := R)) =
+  have h1 : decoupleU1 ε₁ ε₂ ψ (FreeBosons.J (0 : Fin 1) ⊗ₜ[R] vac (𝕜 := R)) =
       J ε₁ ε₂ (ψ : R) := by
     refine (decoupling_tmul _ _ _ _ _).trans ?_
     rw [heisenbergHom_J]; exact prod_neg_one_vac _
   rw [← h1, homOfCommutant_decouple, tensorHom_tmul, VertexAlgHom.map_vac]
   refine (decouplingHom_tmul ha _ _).trans ?_
-  change prod (𝕜 := R) (-1) (heisenbergHom ha (MultiHeisenbergVOA.J 0)) (vac (𝕜 := R)) = a
+  change prod (𝕜 := R) (-1) (heisenbergHom ha (FreeBosons.J 0)) (vac (𝕜 := R)) = a
   rw [heisenbergHom_J, prod_neg_one_vac]
 
 theorem homOfCommutant_coe (x : WInf ε₁ ε₂ ψ) : homOfCommutant ha g x.1 = (g x).1 := by
@@ -154,9 +152,9 @@ theorem homOfCommutant_values (h : U1Primary R (ψ : R) c a ω w)
   have hT : homOfCommutant h.current g (stressW ε₁ ε₂ ψ) = U1Primary.reduced ψ a ω :=
     (homOfCommutant_coe h.current g (wT ε₁ ε₂ ψ)).trans (congrArg Subtype.val e1)
   refine ⟨hJ, ?_, (homOfCommutant_coe h.current g (wW ε₁ ε₂ ψ)).trans (congrArg Subtype.val e2)⟩
-  have h2 : stress ε₁ ε₂ (ψ : R) = stressW ε₁ ε₂ ψ + (half R * ((ψ⁻¹ : Rˣ) : R)) •
+  have h2 : stress ε₁ ε₂ (ψ : R) = stressW ε₁ ε₂ ψ + (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) •
       prod (𝕜 := R) (-1) (J ε₁ ε₂ (ψ : R)) (J ε₁ ε₂ (ψ : R)) := by unfold stressW; module
-  rw [h2, map_add, map_smul, VertexAlgHom.map_prod, hJ, hT, half_eq_ratInv]
+  rw [h2, map_add, map_smul, VertexAlgHom.map_prod, hJ, hT, ratHalf_eq_ratInv]
   unfold U1Primary.reduced
   module
 
@@ -184,7 +182,7 @@ theorem exists_W1Inf_equiv (h : U1Primary R (ψ : R) c a ω w)
     (commutantBasis_apply h.current h.a_zero hnil _ (h.basis_withCurrent hB)) (exists_freeWord_perm hL)
   let D := decoupleU1 ε₁ ε₂ ψ
   let E := decoupling h.current h.a_zero hnil
-  let i := VertexAlgHom.id (𝕜 := R) (MultiHeisenbergVOA R 1 (ψ : R))
+  let i := VertexAlgHom.id (𝕜 := R) (FreeBosons R 1 (ψ : R))
   let g := D.hom.comp ((tensorHom i eC.symm.hom).comp E.symm.hom)
   have hgf : ∀ x, g (homOfCommutant h.current eC.hom x) = x := fun x => by
     change D (tensorHom i eC.symm.hom (E.symm (E (tensorHom i eC.hom (D.symm x))))) = x

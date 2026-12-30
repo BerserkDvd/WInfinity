@@ -1,10 +1,9 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
 
 import W1Infinity.BRST.LineOperators.Columns.WeylWeights
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -46,8 +45,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl diagWt f_diag)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl diagWt f_diag)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
 
@@ -230,7 +229,7 @@ variable [Finite J]
 private theorem extToComplexExt_plain (v : ExtExt q Ψ ρ) : extToComplexExt q Ψ ρ (extExtDiff q Ψ ρ v -
     ∑ a : Pos I q, character K a.1 • Voa.op _ (.inl (.inr a)) 0 v) = plainQ q Ψ ρ (extToComplexExt q Ψ ρ v) := by
   rw [map_sub, extToComplexExt_extExtDiff, complexExtQ_eq, map_sum, add_sub_assoc, add_eq_left, sub_eq_zero,
-    characterQ, characterVector, map_sum, Cohomology.prod_sum_left]
+    characterQ, characterVector, map_sum, VertexAlgebraTools.prod_sum_left]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [map_smul, map_smul, map_smul, LinearMap.smul_apply, extToComplexExt_op_c, ← Voa.prod_gen]
   exact congrArg (fun x => _ • prod (𝕜 := K) 0 x _) (complexIncl_ghost q Ψ ρ (.inl a))

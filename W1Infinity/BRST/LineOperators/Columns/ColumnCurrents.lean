@@ -1,10 +1,6 @@
 module
 
-public import W1Infinity.BRST.Representations.GlRep
 public import W1Infinity.BRST.Hook.StressRepresentative
-
-import W1Infinity.BRST.LineOperators.Columns.ColumnSplit
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # The currents of the columns and their Sugawara operator
@@ -44,9 +40,9 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents prod_sum_left)
-open Cohomology.GlSuper (glForm glCurrents glInverse isShift_glForm exists_highest casimir_int L_primary mem_wtSpace z)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm glCurrents glInverse isSugawaraForm_glForm exists_highest casimir_int L_primary mem_wtSpace
+  matrixUnitZeroMode)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -97,7 +93,7 @@ variable {p q Ψ} {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra 
 /-- **The currents of the column `i`**: the images of the hatted currents `Ê_rs` for two rows `r`, `s` in this column.
 They have the level `Ψ`. -/
 def columnCurrents (i : Fin n) :
-    Currents (glForm K (columnParity p q i) (Ψ - sdim K (columnParity p q i)) 1) W :=
+    AffineCurrents (glForm K (columnParity p q i) (Ψ - sdim K (columnParity p q i)) 1) W :=
   glCurrents (φ := fun x : Column I q i × Column I q i => f (neg p q Ψ x.1.1 x.2.1)) <| by
     rw [sdim_columnParity]
     exact (column_hasOPE p q Ψ (t := fun r : Column I q i => r.1) Subtype.val_injective fun r => r.2).map f
@@ -162,7 +158,8 @@ theorem columnL_neg {r s : Row n I} (h : col q r = col q s) (m : ℤ) (v : W) :
       prod (𝕜 := K) m (f (neg p q Ψ r s)) (columnL f v) - (m : K) • prod (𝕜 := K) m (f (neg p q Ψ r s)) v := by
   rw [columnL_eq_sum f h2, LinearMap.sum_apply, LinearMap.sum_apply, map_sum,
     ← Finset.add_sum_erase _ _ (Finset.mem_univ (col q r)), ← Finset.add_sum_erase _ _ (Finset.mem_univ (col q r))]
-  have e1 := (columnCurrents f (col q r)).L_X (glInverse K (columnParity p q (col q r)) h2) (isShift_glForm K _ Ψ)
+  have e1 :=
+    (columnCurrents f (col q r)).L_X (glInverse K (columnParity p q (col q r)) h2) (isSugawaraForm_glForm K _ Ψ)
     (⟨r, rfl⟩, ⟨s, h.symm⟩) m v
   have e2 : ∀ i ∈ Finset.univ.erase (col q r), (columnCurrents f i).L (glInverse K (columnParity p q i) h2)
       (prod (𝕜 := K) m (f (neg p q Ψ r s)) v) = prod (𝕜 := K) m (f (neg p q Ψ r s))
@@ -214,7 +211,7 @@ current multiplies `u` by `c`. -/
 theorem diagOp_prod (y : Row n I → K) {u : NegAlgebra p q Ψ} {c : K}
     (hu : prod (𝕜 := K) 0 (∑ r, y r • neg p q Ψ r r) u = c • u) (m : ℤ) (v : W) :
     diagOp f y (prod (𝕜 := K) m (f u) v) = prod (𝕜 := K) m (f u) (diagOp f y v) + c • prod (𝕜 := K) m (f u) v := by
-  rw [diagOp, Cohomology.even_deriv (proj_even_diag f y), ← VertexAlgHom.map_prod, hu, map_smul, map_smul,
+  rw [diagOp, VertexAlgebraTools.even_deriv (proj_even_diag f y), ← VertexAlgHom.map_prod, hu, map_smul, map_smul,
     LinearMap.smul_apply, add_comm]
 
 /-- The zero mode of a diagonal current on the currents: `(∑_t y_t Ê_tt)₍₀₎Ê_rs = (y_r - y_s) Ê_rs`. -/
@@ -253,7 +250,7 @@ spaces of the vectors of a given weight, if this holds for the whole space. -/
 theorem le_iSup_inf_rowWeight (hwt : ⨆ l, rowWeight f l = ⊤) {P : Submodule K W}
     (hP : ∀ r, ∀ v ∈ P, prod (𝕜 := K) 0 (f (neg p q Ψ r r)) v ∈ P) : P ≤ ⨆ l, P ⊓ rowWeight f l := by
   have : CharZero K := algebraRat.charZero K
-  exact Cohomology.le_iSup_inf (D := fun r => prod (𝕜 := K) 0 (f (neg p q Ψ r r)))
+  exact VertexAlgebraTools.le_iSup_inf (D := fun r => prod (𝕜 := K) 0 (f (neg p q Ψ r r)))
     (μ := fun (l : Row n I → ℤ) r => ((l r : ℤ) : K))
     (fun l l' h => funext fun r => Int.cast_injective (congrFun h r)) (fun l x hx => (mem_rowWeight f).mp hx) hwt hP
 
@@ -281,7 +278,7 @@ theorem exists_column_highest (hwt : ⨆ l, rowWeight f l = ⊤) {P : Submodule 
       obtain ⟨ht, hinj⟩ : ∃ ht : Column I q i → ℤ, Function.Injective ht :=
         ⟨fun r => ((Fintype.equivFin _ r : ℕ) : ℤ),
           Nat.cast_injective.comp (Fin.val_injective.comp (Fintype.equivFin _).injective)⟩
-      have hwt' : ⨆ l, Cohomology.GlSuper.wtSpace (columnCurrents f i) l = ⊤ := eq_top_iff.mpr <| hwt.ge.trans <|
+      have hwt' : ⨆ l, GeneralLinear.wtSpace (columnCurrents f i) l = ⊤ := eq_top_iff.mpr <| hwt.ge.trans <|
         iSup_le fun l => le_iSup_of_le (fun r => l r.1) fun v hv =>
           (mem_wtSpace _).mpr fun r => (mem_rowWeight f).mp hv r.1
       obtain ⟨x, hx, hx0, ⟨l, hl⟩, hhw⟩ := exists_highest (columnCurrents f i) hwt' hne
@@ -289,8 +286,9 @@ theorem exists_column_highest (hwt : ⨆ l, rowWeight f l = ⊤) {P : Submodule 
       obtain ⟨d, hd⟩ := casimir_int (columnCurrents f i) hinj hl hhw
       have hL : L i x = ((2 * Ψ)⁻¹ * d) • x := by
         refine (L_primary (columnCurrents f i) _ fun a m => hp _ _ (a.1.2.trans a.2.2.symm) m x (hle hx)).trans ?_
-        refine (GlRep.sum_strForm (p := columnParity p q i) (2 * Ψ)⁻¹ fun a b => z (columnCurrents f i) a
-          (z (columnCurrents f i) b x)).trans ?_
+        refine (GlRep.sum_strForm (p := columnParity p q i) (2 * Ψ)⁻¹ fun a b => matrixUnitZeroMode (columnCurrents f i)
+          a
+          (matrixUnitZeroMode (columnCurrents f i) b x)).trans ?_
         rw [hd, smul_smul]
       -- the eigenspace is stable under the zero modes of all columns
       refine ⟨P' ⊓ LinearMap.ker (L i - ((2 * Ψ)⁻¹ * (d : K)) • LinearMap.id), inf_le_left.trans hle,
@@ -299,7 +297,7 @@ theorem exists_column_highest (hwt : ⨆ l, rowWeight f l = ⊤) {P : Submodule 
       · have hv' : L i v = ((2 * Ψ)⁻¹ * d) • v := by simpa [sub_eq_zero] using hv.2
         have h3 : L i (prod (𝕜 := K) 0 (f (neg p q Ψ r s)) v) = prod (𝕜 := K) 0 (f (neg p q Ψ r s)) (L i v) := by
           by_cases hr : col q r = i
-          · have e1 := (columnCurrents f i).L_X (glInverse K (columnParity p q i) h2) (isShift_glForm K _ Ψ)
+          · have e1 := (columnCurrents f i).L_X (glInverse K (columnParity p q i) h2) (isSugawaraForm_glForm K _ Ψ)
               (⟨r, hr⟩, ⟨s, hrs.symm.trans hr⟩) 0 v
             rw [Int.cast_zero, zero_smul, sub_zero] at e1
             exact e1

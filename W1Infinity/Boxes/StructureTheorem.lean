@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.Boxes.Ideals
 public import W1Infinity.Boxes.LegType
 
-import W1Infinity.Boxes.JointEigenbasis
+import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.QuotientAnnihilator
 import W1Infinity.Boxes.Recognition
 import W1Infinity.Yangian.QuasiFinite
@@ -49,7 +49,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open Yangian (boxPsi)
 open VertexModule (IsHom IsIrreducible)
 

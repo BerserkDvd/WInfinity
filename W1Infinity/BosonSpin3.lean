@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.MiuraFields
-public import W1Infinity.VertexAlgebra.Heisenberg
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -36,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.MiuraOPE
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Bilocal sums -/
 
@@ -111,7 +110,7 @@ theorem bilocalSum_T (c : ℕ → R) (r : ℕ) (x : V) {y v : V} (h0 : y₍0₎ 
   have hT : ∀ k : ℕ, y₍(k : ℤ) + 1₎ (∂ v) = ∂ (y₍(k : ℤ) + 1₎ v) + ((k : R) + 1) • y₍(k : ℤ)₎ v :=
     fun k => by
       have e : (k : ℤ) + 1 - 1 = k := by ring
-      rw [prod_T_right, e]; push_cast; rfl
+      rw [VertexAlgebraTools.prod_T_right, e]; push_cast; rfl
   have hy' : ∀ k : ℕ, N + 1 ≤ k → y₍(k : ℤ) + 1₎ (∂ v) = 0 := fun k hk => by
     rw [hT, hN _ (by omega), hN _ (by omega), map_zero, smul_zero, add_zero]
   rw [bilocalSum_eq_sum c r x hy', bilocalSum_eq_sum c r x (N := N + 1) fun k hk => hy k (by omega),
@@ -121,7 +120,7 @@ theorem bilocalSum_T (c : ℕ → R) (r : ℕ) (x : V) {y v : V} (h0 : y₍0₎ 
         (c k * ((k : R) + 1 + r)) • x₍-1 - (k : ℤ) - ((r + 1 : ℕ) : ℤ)₎ (y₍(k : ℤ) + 1₎ v) +
         (c k * ((k : R) + 1)) • x₍-1 - (k : ℤ) - r₎ (y₍(k : ℤ)₎ v) := fun k => by
     have e : -1 - (k : ℤ) - r - 1 = -1 - (k : ℤ) - ((r + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [hT, map_add, prod_T_right, e, map_smul, map_smul]
+    rw [hT, map_add, VertexAlgebraTools.prod_T_right, e, map_smul, map_smul]
     push_cast
     module
   have h2 : ∑ k ∈ Finset.range (N + 1), (c k * ((k : R) + 1)) • x₍-1 - (k : ℤ) - r₎ (y₍(k : ℤ)₎ v) =
@@ -278,20 +277,20 @@ theorem sq_neg_two_old {φ : R} (hj : IsCurrent (R := R) j φ) {w : V}
 /-- The field `Y = (ab/2) jJ + (a/2) S + (abλ/4) jj + (a²/12)(λ(λ-1) ∂j - (λ-1) ∂J)`. Its derivative enters
 `addSpin3`. -/
 def addSpin3Aux (a b lam : R) (j J S : V) : V :=
-  (half R * (a * b)) • j₍-1₎ J + (half R * a) • S + (half R * half R * (a * b * lam)) • j₍-1₎ j +
-    (half R * half R * third R * a ^ 2) • ((lam * (lam - 1)) • ∂ j - (lam - 1) • ∂ J)
+  (ratHalf R * (a * b)) • j₍-1₎ J + (ratHalf R * a) • S + (ratHalf R * ratHalf R * (a * b * lam)) • j₍-1₎ j +
+    (ratHalf R * ratHalf R * ratThird R * a ^ 2) • ((lam * (lam - 1)) • ∂ j - (lam - 1) • ∂ J)
 
 /-- The field of spin three `W + (b²/3) jjj - ab j∂J + ∂Y` after adding a boson `j` to a system with current `J`, stress
 tensor `S` and field of spin three `W`. -/
 def addSpin3 (a b lam : R) (j J S W : V) : V :=
-  W + (third R * b ^ 2) • j₍-1₎ (j₍-1₎ j) - (a * b) • j₍-1₎ (∂ J) + ∂ (addSpin3Aux a b lam j J S)
+  W + (ratThird R * b ^ 2) • j₍-1₎ (j₍-1₎ j) - (a * b) • j₍-1₎ (∂ J) + ∂ (addSpin3Aux a b lam j J S)
 
 section Modes
 
 variable {a b lam φ : R} {J S W w : V}
 
 theorem addSpin3_mode (n : ℤ) (v : V) : (addSpin3 a b lam j J S W)₍n₎ v = W₍n₎ v +
-    (third R * b ^ 2) • (j₍-1₎ (j₍-1₎ j))₍n₎ v - (a * b) • (j₍-1₎ (∂ J))₍n₎ v -
+    (ratThird R * b ^ 2) • (j₍-1₎ (j₍-1₎ j))₍n₎ v - (a * b) • (j₍-1₎ (∂ J))₍n₎ v -
       (n : R) • (addSpin3Aux a b lam j J S)₍n - 1₎ v := by
   unfold addSpin3
   rw [map_add, map_sub, map_add, map_smul, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
@@ -312,7 +311,7 @@ theorem addSpin3_two_old (hw : w ∈ (commutantOf R j).carrier) (h0 : J₍0₎ w
   unfold addSpin3Aux
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply]
   rw [normal_mode_one_old J hw, sq_old hw (by norm_num), d, d, h0, old_mode hw (le_refl 0)]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   · ring
   · ring
@@ -332,7 +331,7 @@ theorem addSpin3_one_old (hw : w ∈ (commutantOf R j).carrier) (h0 : J₍0₎ w
   unfold addSpin3Aux
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply]
   rw [normal_mode_zero_old J hw h0, sq_old hw (by norm_num), d, d]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   · ring
   · ring
@@ -361,18 +360,18 @@ section Aux
 include hj hJ hS
 
 theorem current_one_aux : j₍1₎ (addSpin3Aux a b lam j J S) =
-    (half R * (a * b) * φ) • (J + lam • j) := by
-  have h2 := two_mul_half (R := R)
+    (ratHalf R * (a * b) * φ) • (J + lam • j) := by
+  have h2 := two_mul_ratHalf (R := R)
   unfold addSpin3Aux
   simp only [map_add, map_sub, map_smul]
   rw [hj.one_neg_one, old_mode hJ (by norm_num), old_mode hS (by norm_num),
     old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), hj.one_sq, hj.one_T, map_zero]
   match_scalars
   · ring
-  · linear_combination (half R * (a * b * lam) * φ) * h2
+  · linear_combination (ratHalf R * (a * b * lam) * φ) * h2
 
 theorem current_two_aux : ∃ c : R, j₍2₎ (addSpin3Aux a b lam j J S) = c • vac (𝕜 := R) := by
-  refine ⟨(half R * half R * third R * a ^ 2) * ((lam * (lam - 1)) * (2 * φ)), ?_⟩
+  refine ⟨(ratHalf R * ratHalf R * ratThird R * a ^ 2) * ((lam * (lam - 1)) * (2 * φ)), ?_⟩
   unfold addSpin3Aux
   simp only [map_add, map_sub, map_smul]
   rw [hj.two_neg_one, old_mode hJ (by norm_num), old_mode hS (by norm_num),
@@ -382,7 +381,7 @@ theorem current_two_aux : ∃ c : R, j₍2₎ (addSpin3Aux a b lam j J S) = c �
 theorem current_ge_aux {k : ℕ} (hk : 3 ≤ k) : j₍(k : ℤ)₎ (addSpin3Aux a b lam j J S) = 0 := by
   have e4 : j₍(k : ℤ)₎ (∂ j) = 0 := by
     have e5 : (k : ℤ) - 1 = ((k - 1 : ℕ) : ℤ) := by omega
-    rw [prod_T_right, hj.ge_two k (by omega), e5, hj.ge_two _ (by omega), map_zero, smul_zero,
+    rw [VertexAlgebraTools.prod_T_right, hj.ge_two k (by omega), e5, hj.ge_two _ (by omega), map_zero, smul_zero,
       add_zero]
   unfold addSpin3Aux
   simp only [map_add, map_sub, map_smul]
@@ -396,16 +395,16 @@ include hj hb hJ hS hW
 
 /-- The product `j₍₁₎W'` with the new field of spin three. -/
 theorem current_one_addSpin3 (h0 : ∀ v : V, j₍0₎ v = 0) : j₍1₎ (addSpin3 a b lam j J S W) =
-    (-b) • j₍-1₎ j + (half R * a) • (∂ J - lam • ∂ j) := by
-  have h3 := three_mul_third (R := R)
+    (-b) • j₍-1₎ j + (ratHalf R * a) • (∂ J - lam • ∂ j) := by
+  have h3 := three_mul_ratThird (R := R)
   unfold addSpin3
   rw [map_add, map_sub, map_add, map_smul, map_smul, old_mode hW (by norm_num), hj.one_cube,
-    hj.one_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), prod_T_right,
+    hj.one_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), VertexAlgebraTools.prod_T_right,
     current_one_aux hj hJ hS, sub_self, h0, map_zero, map_smul, map_add, map_smul]
   match_scalars
   · linear_combination (b ^ 2 * φ) * h3 + b * hb
-  · linear_combination (half R * a - a) * hb - a * two_mul_half (R := R)
-  · linear_combination (half R * a * lam) * hb
+  · linear_combination (ratHalf R * a - a) * hb - a * two_mul_ratHalf (R := R)
+  · linear_combination (ratHalf R * a * lam) * hb
 
 /-- The product `j₍₂₎W'` with the new field of spin three. -/
 theorem current_two_addSpin3 : j₍2₎ (addSpin3 a b lam j J S W) = (-a) • (J + lam • j) := by
@@ -413,9 +412,9 @@ theorem current_two_addSpin3 : j₍2₎ (addSpin3 a b lam j J S W) = (-a) • (J
   have e : (2 : ℤ) - 1 = 1 := by norm_num
   unfold addSpin3
   rw [map_add, map_sub, map_add, map_smul, map_smul, old_mode hW (by norm_num), hj.two_cube,
-    hj.two_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), prod_T_right, hc, e,
+    hj.two_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), VertexAlgebraTools.prod_T_right, hc, e,
     current_one_aux hj hJ hS, map_zero, map_smul, T_vac]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   match_scalars
   · linear_combination a * hb + (a * b * φ) * h2
   · linear_combination (a * lam) * hb + (a * b * φ * lam) * h2
@@ -428,7 +427,7 @@ theorem current_three_addSpin3 : ∃ c : R, j₍3₎ (addSpin3 a b lam j J S W) 
   have e3 : j₍3₎ (addSpin3Aux a b lam j J S) = 0 := current_ge_aux hj hJ hS (le_refl 3)
   unfold addSpin3
   rw [map_add, map_sub, map_add, map_smul, map_smul, old_mode hW (by norm_num), hj.three_cube,
-    hj.three_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), prod_T_right, e3, e, hc,
+    hj.three_neg_one, old_mode ((commutantOf R j).T_mem' hJ) (by norm_num), VertexAlgebraTools.prod_T_right, e3, e, hc,
     map_zero, map_zero]
   push_cast
   module
@@ -438,14 +437,14 @@ theorem current_ge_addSpin3 {k : ℕ} (hk : 4 ≤ k) : j₍(k : ℤ)₎ (addSpin
   have e : (k : ℤ) - 1 = ((k - 1 : ℕ) : ℤ) := by omega
   unfold addSpin3
   rw [map_add, map_sub, map_add, map_smul, map_smul, hW k, hj.ge_two_cube (by omega),
-    hj.comm_ne (by omega), (commutantOf R j).T_mem' hJ k, prod_T_right,
+    hj.comm_ne (by omega), (commutantOf R j).T_mem' hJ k, VertexAlgebraTools.prod_T_right,
     current_ge_aux hj hJ hS (by omega), e, current_ge_aux hj hJ hS (by omega), map_zero, map_zero]
   module
 
 /-- The commutator of `j₍₋₁₎` with a mode `n ≠ 3` of the new field of spin three. -/
 theorem addSpin3_create (h0 : ∀ v : V, j₍0₎ v = 0) {n : ℤ} (hn : n ≠ 3) (v : V) :
     (addSpin3 a b lam j J S W)₍n₎ (j₍-1₎ v) = j₍-1₎ ((addSpin3 a b lam j J S W)₍n₎ v) +
-      ((-b) • j₍-1₎ j + (half R * a) • (∂ J - lam • ∂ j))₍n - 2₎ v +
+      ((-b) • j₍-1₎ j + (ratHalf R * a) • (∂ J - lam • ∂ j))₍n - 2₎ v +
         a • (J + lam • j)₍n - 3₎ v := by
   obtain ⟨c, hc⟩ := current_three_addSpin3 (a := a) (b := b) (lam := lam) hj hJ hS hW
   have h := comm_formula (R := R) j (addSpin3 a b lam j J S W) v (-1) n
@@ -489,7 +488,7 @@ theorem addSpin3_one_create (h0 : ∀ v : V, j₍0₎ v = 0) {w : V} (hw : w ∈
   have d : ∀ x : V, (∂ x)₍-1₎ w = x₍-2₎ w := fun x => by
     have e : (-1 : ℤ) - 1 = -2 := by norm_num
     rw [prod_T_left, e]; simp
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   rw [addSpin3_create hj hb hJ hS hW h0 (by norm_num), i1, i2]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply]
   rw [sq_neg_one_old hw, d, d]
@@ -508,7 +507,7 @@ theorem addSpin3_zero_create (h0 : ∀ v : V, j₍0₎ v = 0) {w : V} (hw : w �
   have d : ∀ x : V, (∂ x)₍-2₎ w = (2 : R) • x₍-3₎ w := fun x => by
     have e : (-2 : ℤ) - 1 = -3 := by norm_num
     rw [prod_T_left, e]; push_cast; rw [neg_neg]
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   rw [addSpin3_create hj hb hJ hS hW h0 (by norm_num), i1, i2]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply]
   rw [sq_neg_two_old hj hw, d, d]
@@ -631,13 +630,14 @@ theorem step_two (s : ℕ) :
       (a * b) • bilocalSum (fun k => (k : R) + 1) 0 (J + j) (J + j)
         (t (s + 1) + a • ∂ (t s) + b • j₍-1₎ (t s)) := by
   have hT : ∂ (t s) ∈ (commutantOf R j).carrier := (commutantOf R j).T_mem' (ht s)
-  have hJT : J₍0₎ (∂ (t s)) = 0 := by rw [prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
+  have hJT : J₍0₎ (∂ (t s)) = 0 := by
+    rw [VertexAlgebraTools.prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
   have e : (2 : ℤ) - 1 = 1 := by norm_num
   -- the values on the old vectors
   have w1 : W₍2₎ (∂ (t s)) = ∂ (W₍2₎ (t s)) + (2 : R) • W₍1₎ (t s) := by
-    rw [prod_T_right, e]; push_cast; rfl
+    rw [VertexAlgebraTools.prod_T_right, e]; push_cast; rfl
   have s1 : S₍1₎ (∂ (t s)) = ((s : R) + 1) • ∂ (t s) := by
-    rw [prod_T_right, sub_self, hw.stress_one, hw.stress_zero, map_smul]; push_cast; module
+    rw [VertexAlgebraTools.prod_T_right, sub_self, hw.stress_one, hw.stress_zero, map_smul]; push_cast; module
   have b1 := bilocalSum_create hj hb hJ (fun k => (k : R) + 1) 0 (t s)
   have i0 : (-1 : ℤ) - ((0 : ℕ) : ℤ) = -1 := by norm_num
   rw [i0] at b1
@@ -660,13 +660,13 @@ theorem step_one (s : ℕ) :
         (t (s + 1) + a • ∂ (t s) + b • j₍-1₎ (t s)) := by
   have hT : ∂ (t s) ∈ (commutantOf R j).carrier := (commutantOf R j).T_mem' (ht s)
   have hJT : J₍0₎ (∂ (t s)) = 0 := by
-    rw [prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
   have e : (1 : ℤ) - 1 = 0 := by norm_num
   -- the values on the old vectors
   have w1 : (2 : R) • W₍1₎ (∂ (t s)) = ∂ ((2 : R) • W₍1₎ (t s)) + (2 : R) • W₍0₎ (t s) := by
-    rw [prod_T_right, e, map_smul]; push_cast; module
+    rw [VertexAlgebraTools.prod_T_right, e, map_smul]; push_cast; module
   have s1 : S₍0₎ (∂ (t s)) = ∂ (∂ (t s)) := by
-    rw [prod_T_right, hw.stress_zero, Int.cast_zero, zero_smul, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, hw.stress_zero, Int.cast_zero, zero_smul, add_zero]
   have b1 := bilocalSum_create hj hb hJ (fun k => 2 * (k : R) + 3) 1 (t s)
   have i0 : (-1 : ℤ) - ((1 : ℕ) : ℤ) = -2 := by norm_num
   rw [i0] at b1
@@ -695,10 +695,10 @@ theorem step_zero (s : ℕ) :
         (t (s + 1) + a • ∂ (t s) + b • j₍-1₎ (t s)) := by
   have hT : ∂ (t s) ∈ (commutantOf R j).carrier := (commutantOf R j).T_mem' (ht s)
   have hJT : J₍0₎ (∂ (t s)) = 0 := by
-    rw [prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, hw.current, map_zero, Int.cast_zero, zero_smul, add_zero]
   -- the values on the old vectors
   have w1 : W₍0₎ (∂ (t s)) = ∂ (W₍0₎ (t s)) := by
-    rw [prod_T_right, Int.cast_zero, zero_smul, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, Int.cast_zero, zero_smul, add_zero]
   have b1 := bilocalSum_create hj hb hJ (fun k => (k : R) + 2) 2 (t s)
   have i0 : (-1 : ℤ) - ((2 : ℕ) : ℤ) = -3 := by norm_num
   rw [i0] at b1
@@ -751,13 +751,13 @@ local notation "∂" => T (𝕜 := R)
 
 /-- The stress tensor in terms of the first two Miura fields. -/
 def stressOf (a b lam : R) (J u₂ : V) : V :=
-  u₂ - (half R * b) • J₍-1₎ J - (half R * (a * (lam - 1))) • ∂ J
+  u₂ - (ratHalf R * b) • J₍-1₎ J - (ratHalf R * (a * (lam - 1))) • ∂ J
 
 /-- The field of spin three in terms of the first three Miura fields. -/
 def spin3Of (a b lam : R) (J u₂ u₃ : V) : V :=
-  u₃ - b • J₍-1₎ u₂ + (third R * b ^ 2) • J₍-1₎ (J₍-1₎ J) -
-    (half R * (a * (lam - 2))) • ∂ (stressOf a b lam J u₂) + (half R * (a * b)) • J₍-1₎ (∂ J) -
-    (half R * third R * (a ^ 2 * ((lam - 1) * (lam - 2)))) • ∂ (∂ J)
+  u₃ - b • J₍-1₎ u₂ + (ratThird R * b ^ 2) • J₍-1₎ (J₍-1₎ J) -
+    (ratHalf R * (a * (lam - 2))) • ∂ (stressOf a b lam J u₂) + (ratHalf R * (a * b)) • J₍-1₎ (∂ J) -
+    (ratHalf R * ratThird R * (a ^ 2 * ((lam - 1) * (lam - 2)))) • ∂ (∂ J)
 
 /-- The field of spin three after one step of the Miura recursion. -/
 theorem spin3Of_succ (a b lam : R) {φ κ : R} {j J u₂ : V} (u₃ : V) (hj : IsCurrent (R := R) j φ)
@@ -776,25 +776,25 @@ theorem spin3Of_succ (a b lam : R) {φ κ : R} {j J u₂ : V} (u₃ : V) (hj : I
   unfold addSpin3 addSpin3Aux spin3Of stressOf
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, smul_add, smul_sub, T_mode_neg_one, r1, r2,
     r3, r5, r6]
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   match_scalars
   · ring
   · linear_combination (-a) * h2
   · ring
   · ring
-  · linear_combination (b * a * (2 * half R + 1)) * h2
-  · linear_combination (b * a * half R * (lam - 1)) * h2
+  · linear_combination (b * a * (2 * ratHalf R + 1)) * h2
+  · linear_combination (b * a * ratHalf R * (lam - 1)) * h2
   · linear_combination (b ^ 2) * h3
   · linear_combination (b ^ 2) * h3
   · ring
   · ring
-  · linear_combination (a ^ 2 * (lam - 1) * half R * (1 + 2 * third R)) * h2 -
-      (a ^ 2 * (lam - 1) * half R ^ 2) * h3
-  · linear_combination (half R * a * b * (lam - 1)) * h2
-  · linear_combination (-(half R * a * b)) * h2
-  · linear_combination (a ^ 2 * lam * (lam - 1) * half R * third R) * h2 -
-      (a ^ 2 * lam * (lam - 1) * half R ^ 2) * h3
+  · linear_combination (a ^ 2 * (lam - 1) * ratHalf R * (1 + 2 * ratThird R)) * h2 -
+      (a ^ 2 * (lam - 1) * ratHalf R ^ 2) * h3
+  · linear_combination (ratHalf R * a * b * (lam - 1)) * h2
+  · linear_combination (-(ratHalf R * a * b)) * h2
+  · linear_combination (a ^ 2 * lam * (lam - 1) * ratHalf R * ratThird R) * h2 -
+      (a ^ 2 * lam * (lam - 1) * ratHalf R ^ 2) * h3
 
 end LowSpin
 
@@ -818,12 +818,12 @@ theorem map_bilocalSum (c : ℕ → R) (r : ℕ) (x y v : V) :
 theorem map_stressOf (a b lam : R) (J u₂ : V) :
     f (stressOf a b lam J u₂) = stressOf (σ a) (σ b) (σ lam) (f J) (f u₂) := by
   unfold stressOf
-  simp only [map_sub, map_smulₛₗ, hf.map_prod, hf.map_T, map_mul, map_half, map_one]
+  simp only [map_sub, map_smulₛₗ, hf.map_prod, hf.map_T, map_mul, map_ratHalf, map_one]
 
 theorem map_spin3Of (a b lam : R) (J u₂ u₃ : V) :
     f (spin3Of a b lam J u₂ u₃) = spin3Of (σ a) (σ b) (σ lam) (f J) (f u₂) (f u₃) := by
   unfold spin3Of
-  simp only [map_sub, map_add, map_smulₛₗ, hf.map_prod, hf.map_T, map_mul, map_half, map_third, map_one,
+  simp only [map_sub, map_add, map_smulₛₗ, hf.map_prod, hf.map_T, map_mul, map_ratHalf, map_ratThird, map_one,
     map_pow, map_ofNat, map_stressOf hf]
 
 /-- The image of the closed formulas under a homomorphism. -/
@@ -870,11 +870,11 @@ section Fock
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {p q φ : R}
 
 local notation "u" => miura p q φ
-local notation "e" => MultiHeisenbergVOA.embedSucc
+local notation "e" => FreeBosons.embedSucc
 
 variable (p q φ) in
 /-- The field of spin three of `N` free bosons. -/
-def bosonSpin3 (N : ℕ) : MultiHeisenbergVOA R N φ := spin3Of (-q) p (N : R) (u N 1) (u N 2) (u N 3)
+def bosonSpin3 (N : ℕ) : FreeBosons R N φ := spin3Of (-q) p (N : R) (u N 1) (u N 2) (u N 3)
 
 /-- The stress tensor of `N` free bosons. -/
 theorem bosonStress_eq (N : ℕ) :
@@ -887,9 +887,9 @@ include hp
 
 /-- The field of spin three of `N + 1` free bosons. -/
 theorem bosonSpin3_succ (N : ℕ) : bosonSpin3 p q φ (N + 1) =
-    addSpin3 (-q) p (N : R) (MultiHeisenbergVOA.J 0) (e (u N 1)) (e (bosonStress p q φ N))
+    addSpin3 (-q) p (N : R) (FreeBosons.J 0) (e (u N 1)) (e (bosonStress p q φ N))
       (e (bosonSpin3 p q φ N)) := by
-  have hC : e (u N 1) ∈ (commutantOf R (MultiHeisenbergVOA.J (κ := φ) (0 : Fin (N + 1)))).carrier :=
+  have hC : e (u N 1) ∈ (commutantOf R (FreeBosons.J (κ := φ) (0 : Fin (N + 1)))).carrier :=
     fun k => boson_embedSucc k _
   have hJ' : IsCurrent (R := R) (e (u N 1)) ((N : R) * φ) := by
     have h := isCurrent_miura (q := q) hp N
@@ -899,7 +899,7 @@ theorem bosonSpin3_succ (N : ℕ) : bosonSpin3 p q φ (N + 1) =
     · rw [embed_prod, h.ge_two k hk, map_zero]
   have key := spin3Of_succ (-q) p (N : R) (e (u N 3)) (u₂ := e (u N 2))
     (boson_current φ (0 : Fin (N + 1))) hC hJ'
-  have hf := isVertexHom_of_hom (MultiHeisenbergVOA.embedSucc (𝕜 := R) (L := N) (κ := φ))
+  have hf := isVertexHom_of_hom (FreeBosons.embedSucc (𝕜 := R) (L := N) (κ := φ))
   have e1 := map_stressOf hf (-q) p (N : R) (u N 1) (u N 2)
   have e2 := map_spin3Of hf (-q) p (N : R) (u N 1) (u N 2) (u N 3)
   rw [← bosonStress_eq] at e1
@@ -925,7 +925,7 @@ theorem miuraProducts_boson (N : ℕ) :
   induction N with
   | zero =>
     have h0 := fockU_zero (q := q) hp 0
-    have hz : ∀ (c : ℕ → R) (r : ℕ) (x y : MultiHeisenbergVOA R 0 φ), bilocalSum c r x y 0 = 0 :=
+    have hz : ∀ (c : ℕ → R) (r : ℕ) (x y : FreeBosons R 0 φ), bilocalSum c r x y 0 = 0 :=
       fun c r x y => finiteSum_eq_zero fun k => by rw [map_zero, map_zero, smul_zero]
     refine ⟨fun s => ?_, fun s => ?_, fun s => ?_⟩ <;> cases s with
     | zero =>
@@ -933,12 +933,12 @@ theorem miuraProducts_boson (N : ℕ) :
       simp [fockU_rank_zero, T_vac]
     | succ s => simp [fockU_rank_zero, hz]
   | succ N ih =>
-    have hC : ∀ w : MultiHeisenbergVOA R N φ,
-        e w ∈ (commutantOf R (MultiHeisenbergVOA.J (κ := φ) (0 : Fin (N + 1)))).carrier :=
+    have hC : ∀ w : FreeBosons R N φ,
+        e w ∈ (commutantOf R (FreeBosons.J (κ := φ) (0 : Fin (N + 1)))).carrier :=
       fun w k => boson_embedSucc k w
     have h1 : MiuraProducts (-q) p (N : R) (e (u N 1)) (e (bosonSpin3 p q φ N))
         (fun s => e (fockU p q φ N s)) :=
-      ih.map (isVertexHom_of_hom (MultiHeisenbergVOA.embedSucc (𝕜 := R) (L := N) (κ := φ)))
+      ih.map (isVertexHom_of_hom (FreeBosons.embedSucc (𝕜 := R) (L := N) (κ := φ)))
     have h2 := h1.step (boson_current φ (0 : Fin (N + 1))) hp J₀_zero (hC (u N 1))
       (hC (bosonStress p q φ N)) (hC (bosonSpin3 p q φ N)) (fun s => hC (fockU p q φ N s))
       (miuraWeights_embed hp N) (t' := fockU p q φ (N + 1))

@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterLeading
 public import W1Infinity.BRST.LineOperators.Weights.MatterWeights
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -39,7 +38,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [DecidableEq I]

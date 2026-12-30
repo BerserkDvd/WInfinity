@@ -3,6 +3,7 @@ module
 public import W1Infinity.Boxes.VacuumBasis
 
 import Mathlib.Tactic.Ring
+import W1Infinity.Boxes.BoxExtension
 
 /-!
 # The ideals of `W_{1+∞}`
@@ -33,12 +34,10 @@ spanned by the states that it contains. The `e_j` add a box, and all coefficient
 remove a box `b`, and the coefficient is zero exactly for `σ₃ψ + h_b = 0`. So the ideals correspond to the sets of plane
 partitions that are stable under adding boxes and under removing boxes `b` with `σ₃ψ + h_b ≠ 0` (`Ideals.IsStable`).
 
-Let `S` be such a set, not empty and without the empty plane partition. If one removes boxes of weights `≠ -σ₃ψ` from an
-element of `S` as long as possible, one arrives at a plane partition in `S` in which all boxes that can be removed have
-the weight `-σ₃ψ`. These boxes have different weights, so there is only one, and the plane partition is a cuboid. The
-corners of the cuboids that one finds in this way lie on one line in the direction `(1,1,1)`. The first one, `b`,
-belongs to all elements of `S`, and every plane partition that contains `b` arises from the cuboid of `b` by adding
-boxes. So `S` consists of the plane partitions that contain `b` (`Ideals.IsStable.exists_box`).
+Let `S` be such a set, not empty and without the empty plane partition. Then `S` consists of the plane partitions that
+contain a certain box `b` with `σ₃ψ + h_b = 0` (`Ideals.IsStable.exists_box`). This is a case of the theorem
+`SkewPartition.IsStable.exists_box` on finite extensions of a set of boxes, because the plane partitions are the finite
+extensions of the empty set.
 -/
 
 @[expose] public section
@@ -47,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 
 attribute [local instance] VertexModule.adjoint
 
@@ -74,61 +73,31 @@ structure IsStable (ε₁ ε₂ ψ : K) (S : Set PlanePartition) : Prop where
   eraseBox : ∀ π ∈ S, ∀ b, π.IsRemovable b → sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b ≠ 0 → π.eraseBox b ∈ S
 
 omit [Algebra ℚ K] in
-/-- A stable set contains with `π` all plane partitions that contain `π`: they arise from `π` by adding boxes. -/
-theorem IsStable.isUpperSet (hS : IsStable ε₁ ε₂ ψ S) : IsUpperSet S := fun π π' h hπ => by
-  induction hn : π'.size using Nat.strong_induction_on generalizing π' with
-  | _ n ih =>
-    by_cases h' : π'.boxes ⊆ π.boxes
-    · rwa [← le_antisymm h h']
-    · -- remove a box that does not belong to `π`
-      obtain ⟨b, hb, hb'⟩ := Finset.not_subset.mp h'
-      obtain ⟨c, hbc, hc⟩ := PlanePartition.exists_isRemovable_ge hb
-      have h1 : π ≤ π'.eraseBox c := by
-        rw [PlanePartition.le_iff, hc.boxes_eraseBox]
-        exact fun d hd => Finset.mem_erase.mpr ⟨fun hdc => hb' (π.isLowerSet hbc (hdc ▸ hd)), h hd⟩
-      have h2 := hS.insertBox _ (ih _ (by rw [← hn, ← hc.size_eraseBox]; omega) _ h1 rfl) c hc.isAddable
-      rwa [hc.insertBox_eraseBox] at h2
+/-- The plane partitions are the finite extensions of the empty set of boxes, and stable sets of plane partitions are
+stable sets of extensions. -/
+private theorem IsStable.toSkew (hS : IsStable ε₁ ε₂ ψ S) :
+    SkewPartition.IsStable ε₁ ε₂ ψ (PlanePartition.toSkew.symm ⁻¹' S) where
+  insertBox T hT b hb := by
+    have h : (PlanePartition.toSkew.symm T).IsAddable b := PlanePartition.isAddable_toSkew.mp hb
+    have e : _ = PlanePartition.toSkew.symm (T.insertBox b hb) := PlanePartition.ext h.boxes_insertBox
+    exact Set.mem_preimage.mpr (e ▸ hS.insertBox _ hT b h)
+  eraseBox T hT b hr hb h0 := by
+    have h : (PlanePartition.toSkew.symm T).IsRemovable b := PlanePartition.isRemovable_toSkew.mp hr
+    have e : _ = PlanePartition.toSkew.symm (T.eraseBox b hr hb) := PlanePartition.ext h.boxes_eraseBox
+    exact Set.mem_preimage.mpr (e ▸ hS.eraseBox _ hT b h h0)
 
-include hε in
-/-- Let `S` be a stable set that does not contain the empty plane partition. Then every element of `S` contains a box
-`b` with `σ₃ψ + h_b = 0` such that the cuboid with the corner `b` belongs to `S`. -/
-theorem IsStable.exists_cuboid (hS : IsStable ε₁ ε₂ ψ S) (h0 : ∅ ∉ S) (hπ : π ∈ S) :
-    ∃ b ∈ π.boxes, sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0 ∧ PlanePartition.cuboid b ∈ S := by
-  induction hn : π.size using Nat.strong_induction_on generalizing π with
-  | _ n ih =>
-    by_cases h : ∀ b, π.IsRemovable b → sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0
-    · -- only one box can be removed
-      obtain ⟨b, hb⟩ := PlanePartition.exists_isRemovable (π := π) fun h => h0 (h ▸ hπ)
-      have h1 : ∀ c, π.IsRemovable c → c = b := fun c hc =>
-        PlanePartition.boxWeight_injOn hε (π := π) (Or.inr (Finset.mem_coe.mpr (PlanePartition.mem_removable.mpr hc)))
-          (Or.inr (Finset.mem_coe.mpr (PlanePartition.mem_removable.mpr hb)))
-          (add_left_cancel ((h c hc).trans (h b hb).symm))
-      have h2 : π = .cuboid b := le_antisymm (fun c hc => by
-          obtain ⟨d, hcd, hd⟩ := PlanePartition.exists_isRemovable_ge hc
-          exact Finset.mem_Iic.mpr (h1 d hd ▸ hcd)) (PlanePartition.cuboid_le_iff.mpr hb.1)
-      exact ⟨b, hb.1, h b hb, h2 ▸ hπ⟩
-    · push Not at h
-      obtain ⟨b, hb, hb0⟩ := h
-      obtain ⟨c, hc, h1⟩ := ih _ (by rw [← hn, ← hb.size_eraseBox]; omega) (hS.eraseBox π hπ b hb hb0) rfl
-      rw [hb.boxes_eraseBox] at hc
-      exact ⟨c, Finset.mem_of_mem_erase hc, h1⟩
+omit [Algebra ℚ K] in
+/-- A stable set contains with `π` all plane partitions that contain `π`: they arise from `π` by adding boxes. -/
+theorem IsStable.isUpperSet (hS : IsStable ε₁ ε₂ ψ S) : IsUpperSet S := fun _ _ h hπ =>
+  hS.toSkew.isUpperSet (a := PlanePartition.toSkew _) (b := PlanePartition.toSkew _) h hπ
 
 include hε in
 /-- **The stable sets of plane partitions** that are not empty and do not contain the empty plane partition: such a set
 consists of all plane partitions that contain a given box `b` with `σ₃ψ + h_b = 0`. -/
 theorem IsStable.exists_box (hS : IsStable ε₁ ε₂ ψ S) (h0 : ∅ ∉ S) (h : S.Nonempty) :
     ∃ b : Box, sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0 ∧ S = {π | b ∈ π.boxes} := by
-  obtain ⟨π₀, hπ₀⟩ := h
-  obtain ⟨b₀, _, hb₀⟩ := hS.exists_cuboid hε h0 hπ₀
-  -- the first box of the weight `-σ₃ψ` whose cuboid belongs to `S`
-  obtain ⟨b, ⟨hb, hbS⟩, hmin⟩ := WellFounded.has_min (measure fun b : Box => b 0).wf
-    {b | sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0 ∧ PlanePartition.cuboid b ∈ S} ⟨b₀, hb₀⟩
-  refine ⟨b, hb, Set.ext fun π => ⟨fun hπ => ?_, fun hπ => hS.isUpperSet (PlanePartition.cuboid_le_iff.mpr hπ) hbS⟩⟩
-  obtain ⟨c, hc, hc'⟩ := hS.exists_cuboid hε h0 hπ
-  obtain ⟨k, hk⟩ := (boxWeight_eq_iff hε).mp (add_left_cancel (hc'.1.trans hb.symm))
-  have h1 : b 0 ≤ c 0 := not_lt.mp (hmin c hc')
-  have h2 : ∀ i, b i ≤ c i := fun i => by have := hk 0; have := hk i; omega
-  exact π.isLowerSet h2 hc
+  obtain ⟨b, -, hb, e⟩ := hS.toSkew.exists_box hε h0 ⟨PlanePartition.toSkew h.some, h.some_mem⟩
+  exact ⟨b, hb, Set.ext fun π => Set.ext_iff.mp e (PlanePartition.toSkew π)⟩
 
 /-! ### Spans of states -/
 
@@ -140,10 +109,8 @@ theorem boxState_mem_span : boxState hε ψ π ∈ Submodule.span K (boxState h�
 /-- To show that an operator preserves the span of a set of states, it is enough to consider the states. -/
 theorem apply_mem_span {A : Module.End K (W1Inf K ε₁ ε₂ ψ)}
     (h : ∀ π ∈ S, A (boxState hε ψ π) ∈ Submodule.span K (boxState hε ψ '' S)) :
-    ∀ x ∈ Submodule.span K (boxState hε ψ '' S), A x ∈ Submodule.span K (boxState hε ψ '' S) := fun x hx =>
-  (Submodule.span_le (p := (Submodule.span K (boxState hε ψ '' S)).comap A)).mpr (by
-    rintro _ ⟨π, hπ, rfl⟩
-    exact h π hπ) hx
+    ∀ x ∈ Submodule.span K (boxState hε ψ '' S), A x ∈ Submodule.span K (boxState hε ψ '' S) := fun _ hx =>
+  (Submodule.map_span_le A _ _).mpr (Set.forall_mem_image.mpr h) (Submodule.mem_map_of_mem hx)
 
 end Ideals
 

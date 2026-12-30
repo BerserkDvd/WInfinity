@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Boxes.LevelChange
-public import W1Infinity.Yangian.TensorAction
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
@@ -36,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 attribute [local instance 100] LieRing.ofAssociativeRing

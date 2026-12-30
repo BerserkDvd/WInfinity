@@ -38,7 +38,7 @@ Here `R` is a commutative `ℚ`-algebra, `ε₁, ε₂` are units and `N ≥ 1`.
   products, so the relations `J₍₀₎J = 0`, `J₍₁₎J = ψ|0⟩`, `J₍ₙ₎J = 0` for `n ≥ 2` (`W1Infinity.W1Inf.isCurrent_J`),
   the vanishing of the zero mode of `J` (`W1Infinity.W1Inf.current_zero`) and the local nilpotence of its positive
   modes (`W1Infinity.W1Inf.exists_isNil`) hold for `j` on `W_N × U(1)`.
-* `decoupleWN` is `W1Infinity.decoupling` for this current.
+* `decoupleWN` is `VertexAlgebraTools.decoupling` for this current.
 * `wSlVirasoro`: the image of `T'` commutes with `j`, since `T'` commutes with `J` (`W1Infinity.W1Inf.stressW_mem`).
   On `W_N` the nonnegative modes of `T'` and `T` agree, because those of `j₍₋₁₎j` are sums of products of modes of
   `j`; so `T'₍₀₎ = T₍₀₎ = ∂`. The products of `T'` with itself are the images of those in `W_∞`
@@ -46,8 +46,8 @@ Here `R` is a commutative `ℚ`-algebra, `ε₁, ε₂` are units and `N ≥ 1`.
 * `wSlGen_two`: `u₂ = T + (ε₁ε₂/2) J₍₋₁₎J + ((σ₃ψ + ε₃)/2) ∂J`, and the parts `J₀₍₋₁₎J₀ ⊗ 1`, `∂J₀ ⊗ 1` of its image
   under the inverse of the decoupling have no vacuum component in the boson.
 * `span_wSlWords`. Let `S` be the span of the words. It is closed under all products, by the associativity formula
-  (`W1Infinity.iterate_formula`, induction on the length of a word), so `H ⊗ S` is closed under all products. Let
-  `M` be the subspace of `W1Inf` of the vectors whose image under `toWN` lies in `decoupleWN (H ⊗ S)`. It contains
+  (`VertexAlgebraTools.iterate_formula`, induction on the length of a word), so `H ⊗ S` is closed under all products.
+  Let `M` be the subspace of `W1Inf` of the vectors whose image under `toWN` lies in `decoupleWN (H ⊗ S)`. It contains
   the vacuum, is closed under all products, and contains `J ↦ J₀ ⊗ 1`, `T ↦ (1/(2Nκ₃)) J₀₍₋₁₎J₀ ⊗ 1 + 1 ⊗ T'` with
   `T' = wSlGen 2`, and `V ↦ 1 ⊗ W + (2/(Nκ₃)) J₀ ⊗ T' + (1/(3N²κ₃²)) J₀₍₋₁₎J₀₍₋₁₎J₀ ⊗ 1`, where `W` is the image of
   the primary field of spin three (`W1Infinity.W1Inf.primaryW`). `W` lies in `S`: it is the vacuum component of the
@@ -63,7 +63,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ : Rˣ) (N : ℕ)
@@ -81,7 +81,7 @@ def toWN : VertexAlgHom R (W1Inf R ε₁ ε₂ ((N : R) * level₃ ε₁ ε₂))
 
 /-- `toWN` is `toFock`. -/
 theorem toWN_coe (x : W1Inf R ε₁ ε₂ ((N : R) * level₃ ε₁ ε₂)) :
-    (toWN ε₁ ε₂ N x : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) = toFock ε₁ ε₂ N x :=
+    (toWN ε₁ ε₂ N x : FreeBosons R N (level₃ ε₁ ε₂)) = toFock ε₁ ε₂ N x :=
   rfl
 
 /-- `toWN x` is `toFock x`, as an element of `W_N × U(1)`. -/
@@ -123,14 +123,8 @@ def wNLevel (hN : 1 ≤ N) : Rˣ where
       (((ε₂⁻¹ : Rˣ) : R) * ε₂) * Units.inv_mul ε₁ + Units.inv_mul ε₂
 
 /-- **The current of `W_N × U(1)` has level `Nκ₃`.** -/
-theorem isCurrent_wNCurrent : IsCurrent (R := R) (wNCurrent ε₁ ε₂ N) ((N : R) * level₃ ε₁ ε₂) := by
-  -- `toWN` carries the products `J₍ₖ₎J` of `W1Inf`
-  have h := isCurrent_J (ε₁ : R) ε₂ ((N : R) * level₃ ε₁ ε₂)
-  rw [← toWN_J]
-  refine ⟨?_, ?_, fun k hk => ?_⟩
-  · rw [← VertexAlgHom.map_prod, h.zero, map_zero]
-  · rw [← VertexAlgHom.map_prod, h.one, map_smul, VertexAlgHom.map_vac]
-  · rw [← VertexAlgHom.map_prod, h.ge_two k hk, map_zero]
+theorem isCurrent_wNCurrent : IsCurrent (R := R) (wNCurrent ε₁ ε₂ N) ((N : R) * level₃ ε₁ ε₂) :=
+  (isCurrent_J (ε₁ : R) ε₂ ((N : R) * level₃ ε₁ ε₂)).map (toWN ε₁ ε₂ N)
 
 /-- The zero mode of the current vanishes on `W_N × U(1)`. -/
 theorem prod_zero_wNCurrent (x : (wN ε₁ ε₂ N).carrier) : prod (𝕜 := R) 0 (wNCurrent ε₁ ε₂ N) x = 0 := by
@@ -139,19 +133,11 @@ theorem prod_zero_wNCurrent (x : (wN ε₁ ε₂ N).carrier) : prod (𝕜 := R) 
   rw [← toWN_J, ← VertexAlgHom.map_prod, current_zero, map_zero]
 
 /-- The positive modes of the current are locally nilpotent on `W_N × U(1)`. -/
-theorem exists_isNil_wNCurrent (x : (wN ε₁ ε₂ N).carrier) : ∃ M, IsNil R (wNCurrent ε₁ ε₂ N) M x := by
-  -- `toWN` carries the words in the positive modes of `J`, which are nilpotent on `W1Inf`
+theorem exists_isNil_wNCurrent (x : (wN ε₁ ε₂ N).carrier) : ∃ M, IsKilledByModes R (wNCurrent ε₁ ε₂ N) M x := by
+  -- every vector is an image under `toWN`, and the positive modes of `J` are nilpotent on `W1Inf`
   obtain ⟨y, rfl⟩ := toWN_surjective ε₁ ε₂ N x
-  have key : ∀ (l : List ℕ) (z : W1Inf R ε₁ ε₂ ((N : R) * level₃ ε₁ ε₂)),
-      annWord R (wNCurrent ε₁ ε₂ N) l (toWN ε₁ ε₂ N z) = toWN ε₁ ε₂ N (annWord R (J (ε₁ : R) ε₂ _) l z) := by
-    intro l
-    induction l with
-    | nil => intro z; rfl
-    | cons n l ih =>
-      intro z
-      rw [annWord_cons, annWord_cons, ← ih, VertexAlgHom.map_prod, toWN_J]
   obtain ⟨M, hM⟩ := exists_isNil (ε₁ : R) ε₂ y
-  exact ⟨M, fun l hl => by rw [key, hM l hl, map_zero]⟩
+  exact ⟨M, hM.map (toWN ε₁ ε₂ N)⟩
 
 /-- **`W_N` without its `U(1)` current**: the commutant of the current in `W_N × U(1)`. -/
 def wSl : VertexSubalgebra R (wN ε₁ ε₂ N).carrier := commutantOf R (wNCurrent ε₁ ε₂ N)
@@ -159,21 +145,21 @@ def wSl : VertexSubalgebra R (wN ε₁ ε₂ N).carrier := commutantOf R (wNCurr
 /-- **Decoupling of the current of `W_N × U(1)`**: `H(Nκ₃) ⊗ W_N ≅ W_N × U(1)`, `x ⊗ c ↦ x₍₋₁₎c`, where `H(Nκ₃)` is
 one free boson of level `Nκ₃`. -/
 def decoupleWN (hN : 1 ≤ N) : VertexAlgEquiv R
-    (MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) ⊗[R] (wSl ε₁ ε₂ N).carrier) (wN ε₁ ε₂ N).carrier :=
+    (FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) ⊗[R] (wSl ε₁ ε₂ N).carrier) (wN ε₁ ε₂ N).carrier :=
   decoupling (κ := wNLevel ε₁ ε₂ N hN) (isCurrent_wNCurrent ε₁ ε₂ N) (prod_zero_wNCurrent ε₁ ε₂ N)
     (exists_isNil_wNCurrent ε₁ ε₂ N)
 
 /-- The homomorphism from one boson of level `Nκ₃` to `W_N × U(1)` with `J₀ ↦ j`, `j` the current. -/
 def wNBoson (hN : 1 ≤ N) :
-    VertexAlgHom R (MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) (wN ε₁ ε₂ N).carrier :=
+    VertexAlgHom R (FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) (wN ε₁ ε₂ N).carrier :=
   heisenbergHom (isCurrent_wNCurrent ε₁ ε₂ N)
 
 /-- `wNBoson` sends the boson to the current. -/
-theorem wNBoson_J (hN : 1 ≤ N) (i : Fin 1) : wNBoson ε₁ ε₂ N hN (MultiHeisenbergVOA.J i) = wNCurrent ε₁ ε₂ N :=
+theorem wNBoson_J (hN : 1 ≤ N) (i : Fin 1) : wNBoson ε₁ ε₂ N hN (FreeBosons.J i) = wNCurrent ε₁ ε₂ N :=
   heisenbergHom_J _ i
 
 /-- `decoupleWN` on a pure tensor: `x ⊗ c ↦ x(j)₍₋₁₎c`, where `x(j)` is the image of `x` under `wNBoson`. -/
-theorem decoupleWN_tmul (hN : 1 ≤ N) (x : MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))
+theorem decoupleWN_tmul (hN : 1 ≤ N) (x : FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))
     (c : (wSl ε₁ ε₂ N).carrier) :
     decoupleWN ε₁ ε₂ N hN (x ⊗ₜ c) = prod (𝕜 := R) (-1) (wNBoson ε₁ ε₂ N hN x) c.1 :=
   rfl
@@ -184,18 +170,18 @@ theorem decoupleWN_vac_tmul (hN : 1 ≤ N) (c : (wSl ε₁ ε₂ N).carrier) :
   decouplingHom_vac_tmul (isCurrent_wNCurrent ε₁ ε₂ N) c
 
 /-- `decoupleWN` sends `x ⊗ |0⟩` to `x(j)`. -/
-theorem decoupleWN_tmul_vac (hN : 1 ≤ N) (x : MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) :
+theorem decoupleWN_tmul_vac (hN : 1 ≤ N) (x : FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) :
     decoupleWN ε₁ ε₂ N hN (x ⊗ₜ vac (𝕜 := R)) = wNBoson ε₁ ε₂ N hN x := by
   rw [decoupleWN_tmul]
   exact prod_neg_one_vac _
 
 /-- `decoupleWN` sends the boson `J₀ ⊗ 1` to the current. -/
 theorem decoupleWN_current (hN : 1 ≤ N) :
-    decoupleWN ε₁ ε₂ N hN (MultiHeisenbergVOA.J 0 ⊗ₜ vac (𝕜 := R)) = wNCurrent ε₁ ε₂ N := by
+    decoupleWN ε₁ ε₂ N hN (FreeBosons.J 0 ⊗ₜ vac (𝕜 := R)) = wNCurrent ε₁ ε₂ N := by
   rw [decoupleWN_tmul_vac, wNBoson_J]
 
 /-- The inverse of `decoupleWN` on the image of the boson: `x(j) ↦ x ⊗ |0⟩`. -/
-theorem decoupleWN_symm_wNBoson (hN : 1 ≤ N) (x : MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) :
+theorem decoupleWN_symm_wNBoson (hN : 1 ≤ N) (x : FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) :
     (decoupleWN ε₁ ε₂ N hN).symm (wNBoson ε₁ ε₂ N hN x) = x ⊗ₜ vac (𝕜 := R) := by
   rw [← decoupleWN_tmul_vac, VertexAlgEquiv.symm_apply_apply]
 
@@ -208,32 +194,26 @@ theorem decoupleWN_symm_val (hN : 1 ≤ N) (c : (wSl ε₁ ε₂ N).carrier) :
 
 /-- The projection `H(Nκ₃) ⊗ W_N → W_N` that keeps the vacuum component of the boson. -/
 def wSlProj (hN : 1 ≤ N) :
-    MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) ⊗[R] (wSl ε₁ ε₂ N).carrier →ₗ[R] (wSl ε₁ ε₂ N).carrier :=
-  (TensorProduct.lid R _).toLinearMap ∘ₗ MultiHeisenbergVOA.counit.rTensor _
+    FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) ⊗[R] (wSl ε₁ ε₂ N).carrier →ₗ[R] (wSl ε₁ ε₂ N).carrier :=
+  (TensorProduct.lid R _).toLinearMap ∘ₗ FreeBosons.counit.rTensor _
 
 /-- `wSlProj` on a pure tensor: `x ⊗ c ↦ ⟨0|x⟩ c`, with the vacuum coefficient `⟨0|x⟩` of the boson. -/
-theorem wSlProj_tmul (hN : 1 ≤ N) (x : MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))
-    (c : (wSl ε₁ ε₂ N).carrier) : wSlProj ε₁ ε₂ N hN (x ⊗ₜ c) = MultiHeisenbergVOA.counit x • c := by
+theorem wSlProj_tmul (hN : 1 ≤ N) (x : FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))
+    (c : (wSl ε₁ ε₂ N).carrier) : wSlProj ε₁ ε₂ N hN (x ⊗ₜ c) = FreeBosons.counit x • c := by
   simp only [wSlProj, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_coe, TensorProduct.lid_tmul]
 
-/-- The creation modes of the boson create vectors without vacuum component. -/
-private theorem counit_prod_J {κ : R} (r : ℕ) (y : MultiHeisenbergVOA R 1 κ) :
-    MultiHeisenbergVOA.counit (prod (𝕜 := R) (-1 - (r : ℤ)) (MultiHeisenbergVOA.J 0) y) = 0 := by
-  rw [MultiHeisenbergVOA.counit_apply, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_neg_val, map_mul,
-    MvPolynomial.aeval_X, Pi.zero_apply, zero_mul]
-
-private theorem counit_prod_neg_one_J {κ : R} (y : MultiHeisenbergVOA R 1 κ) :
-    MultiHeisenbergVOA.counit (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) y) = 0 := by
-  have h := counit_prod_J (κ := κ) 0 y
+private theorem counit_prod_neg_one_J {κ : R} (y : FreeBosons R 1 κ) :
+    FreeBosons.counit (prod (𝕜 := R) (-1) (FreeBosons.J 0) y) = 0 := by
+  have h := counit_create (L := 1) (κ := κ) 0 0 y
   rwa [Nat.cast_zero, sub_zero] at h
 
-private theorem counit_J {κ : R} : MultiHeisenbergVOA.counit (MultiHeisenbergVOA.J (L := 1) (κ := κ) 0) = 0 := by
+private theorem counit_J {κ : R} : FreeBosons.counit (FreeBosons.J (L := 1) (κ := κ) 0) = 0 := by
   have h := counit_prod_neg_one_J (κ := κ) (vac (𝕜 := R))
   rwa [prod_neg_one_vac] at h
 
 private theorem counit_T_J {κ : R} :
-    MultiHeisenbergVOA.counit (T (𝕜 := R) (MultiHeisenbergVOA.J (L := 1) (κ := κ) 0)) = 0 := by
-  have h := counit_prod_J (κ := κ) 1 (vac (𝕜 := R))
+    FreeBosons.counit (T (𝕜 := R) (FreeBosons.J (L := 1) (κ := κ) 0)) = 0 := by
+  have h := counit_create (L := 1) (κ := κ) 0 1 (vac (𝕜 := R))
   rwa [show (-1 : ℤ) - ((1 : ℕ) : ℤ) = -2 by norm_num, prod_neg_two_vac] at h
 
 /-- The image of `u_s` is in `W_N × U(1)`. -/
@@ -288,15 +268,15 @@ theorem toFock_stressW_mem (hN : 1 ≤ N) :
 
 /-- `T = T' + JJ/(2ψ)`. -/
 private theorem stress_eq_stressW (a b : R) (ψ : Rˣ) :
-    stress a b (ψ : R) = stressW a b ψ + (half R * ((ψ⁻¹ : Rˣ) : R)) • prod (𝕜 := R) (-1) (J a b (ψ : R))
+    stress a b (ψ : R) = stressW a b ψ + (ratHalf R * ((ψ⁻¹ : Rˣ) : R)) • prod (𝕜 := R) (-1) (J a b (ψ : R))
       (J a b (ψ : R)) := by
   unfold stressW
   abel
 
 /-- `u₂ = T + (ε₁ε₂/2) J₍₋₁₎J + ((σ₃ψ + ε₃)/2) ∂J`. -/
 private theorem gen_one_eq (a b ψ : R) :
-    gen a b ψ 1 = stress a b ψ + (half R * (a * b)) • prod (𝕜 := R) (-1) (J a b ψ) (J a b ψ) +
-      (half R * (sigma₃ a b * ψ + eps₃ a b)) • T (𝕜 := R) (J a b ψ) := by
+    gen a b ψ 1 = stress a b ψ + (ratHalf R * (a * b)) • prod (𝕜 := R) (-1) (J a b ψ) (J a b ψ) +
+      (ratHalf R * (sigma₃ a b * ψ + eps₃ a b)) • T (𝕜 := R) (J a b ψ) := by
   unfold stress
   abel
 
@@ -304,7 +284,7 @@ private theorem gen_one_eq (a b ψ : R) :
 private theorem spin3_eq_primaryW (a b : R) (ψ : Rˣ) :
     spin3 a b (ψ : R) = primaryW a b ψ +
       (2 * ((ψ⁻¹ : Rˣ) : R)) • prod (𝕜 := R) (-1) (J a b (ψ : R)) (stressW a b ψ) +
-      (third R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • prod (𝕜 := R) (-1) (J a b (ψ : R))
+      (ratThird R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • prod (𝕜 := R) (-1) (J a b (ψ : R))
         (prod (𝕜 := R) (-1) (J a b (ψ : R)) (J a b (ψ : R))) := by
   unfold primaryW
   abel
@@ -316,7 +296,7 @@ private theorem toWN_stressW_prod (hN : 1 ≤ N) (n : ℕ) {v : (wN ε₁ ε₂ 
       prod (𝕜 := R) (n : ℤ) (toWNLevel ε₁ ε₂ N hN (stress (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))) v := by
   have e : toWNLevel ε₁ ε₂ N hN (stressW (ε₁ : R) ε₂ (wNLevel ε₁ ε₂ N hN)) =
       toWNLevel ε₁ ε₂ N hN (stress (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) -
-        (half R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
+        (ratHalf R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
           prod (𝕜 := R) (-1) (wNCurrent ε₁ ε₂ N) (wNCurrent ε₁ ε₂ N) := by
     unfold stressW
     rw [map_sub, map_smul, VertexAlgHom.map_prod, toWNLevel_J]
@@ -379,8 +359,8 @@ private theorem symm_eq_of_apply_eq {V W : Type*} [AddCommGroup V] [Module R V] 
 /-- The decoupling of `T`, with `T` at the level `wNLevel`. -/
 private theorem decoupleWN_symm_toWN_stress (hN : 1 ≤ N) :
     (decoupleWN ε₁ ε₂ N hN).symm (toWNLevel ε₁ ε₂ N hN (stress (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))) =
-      (half R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) ⊗ₜ vac (𝕜 := R)) +
+      (ratHalf R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0) ⊗ₜ vac (𝕜 := R)) +
         vac (𝕜 := R) ⊗ₜ (wSlVirasoro ε₁ ε₂ N hN).omega := by
   refine symm_eq_of_apply_eq _ ?_
   rw [map_add, map_smul, decoupleWN_vac_tmul, decoupleWN_tmul_vac, VertexAlgHom.map_prod, wNBoson_J,
@@ -391,8 +371,8 @@ private theorem decoupleWN_symm_toWN_stress (hN : 1 ≤ N) :
 `(1/(2Nκ₃)) J₀₍₋₁₎J₀ ⊗ 1 + 1 ⊗ T'`. -/
 theorem decoupleWN_symm_stress (hN : 1 ≤ N) :
     (decoupleWN ε₁ ε₂ N hN).symm ⟨toFock ε₁ ε₂ N (stress (ε₁ : R) ε₂ _), ⟨stress (ε₁ : R) ε₂ _, trivial, rfl⟩⟩ =
-      (half R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) ⊗ₜ vac (𝕜 := R)) +
+      (ratHalf R * ((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ)) •
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0) ⊗ₜ vac (𝕜 := R)) +
         vac (𝕜 := R) ⊗ₜ (wSlVirasoro ε₁ ε₂ N hN).omega :=
   decoupleWN_symm_toWN_stress ε₁ ε₂ N hN
 
@@ -401,10 +381,10 @@ private theorem wSlGen_two_eq (hN : 1 ≤ N) : wSlGen ε₁ ε₂ N hN 2 = (wSlV
   -- `u₂ = T + (ε₁ε₂/2) J₍₋₁₎J + ((σ₃ψ + ε₃)/2) ∂J`, and the parts in the boson have no vacuum component
   have e : toWNLevel ε₁ ε₂ N hN (gen (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) 1) =
       toWNLevel ε₁ ε₂ N hN (stress (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)) +
-        (half R * ((ε₁ : R) * ε₂)) • wNBoson ε₁ ε₂ N hN
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) +
-        (half R * (sigma₃ (ε₁ : R) ε₂ * ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) + eps₃ (ε₁ : R) ε₂)) •
-          wNBoson ε₁ ε₂ N hN (T (𝕜 := R) (MultiHeisenbergVOA.J 0)) := by
+        (ratHalf R * ((ε₁ : R) * ε₂)) • wNBoson ε₁ ε₂ N hN
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) +
+        (ratHalf R * (sigma₃ (ε₁ : R) ε₂ * ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) + eps₃ (ε₁ : R) ε₂)) •
+          wNBoson ε₁ ε₂ N hN (T (𝕜 := R) (FreeBosons.J 0)) := by
     rw [gen_one_eq, map_add, map_add, map_smul, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T,
       VertexAlgHom.map_prod, VertexAlgHom.map_T, wNBoson_J, toWNLevel_J]
   have e2 : wSlGen ε₁ ε₂ N hN 2 = wSlProj ε₁ ε₂ N hN ((decoupleWN ε₁ ε₂ N hN).symm
@@ -413,14 +393,14 @@ private theorem wSlGen_two_eq (hN : 1 ≤ N) : wSlGen ε₁ ε₂ N hN 2 = (wSlV
   rw [e2, e]
   simp only [map_add, map_smul]
   rw [decoupleWN_symm_toWN_stress, decoupleWN_symm_wNBoson, decoupleWN_symm_wNBoson]
-  simp only [map_add, map_smul, wSlProj_tmul, counit_prod_neg_one_J, counit_T_J, MultiHeisenbergVOA.vac_eq,
-    MultiHeisenbergVOA.counit_vac, zero_smul, smul_zero, one_smul, zero_add, add_zero]
+  simp only [map_add, map_smul, wSlProj_tmul, counit_prod_neg_one_J, counit_T_J, FreeBosons.vac_eq,
+    FreeBosons.counit_vac, zero_smul, smul_zero, one_smul, zero_add, add_zero]
 
 /-- **The generator of spin two is `T' = T - JJ/(2Nκ₃)`**, the image of `W1Infinity.W1Inf.stressW`. -/
 theorem wSlGen_two (hN : 1 ≤ N) :
-    ((wSlGen ε₁ ε₂ N hN 2 : (wN ε₁ ε₂ N).carrier) : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) =
+    ((wSlGen ε₁ ε₂ N hN 2 : (wN ε₁ ε₂ N).carrier) : FreeBosons R N (level₃ ε₁ ε₂)) =
       toFock ε₁ ε₂ N (stressW (ε₁ : R) ε₂ (wNLevel ε₁ ε₂ N hN)) :=
-  congrArg (fun x : (wSl ε₁ ε₂ N).carrier => ((x : (wN ε₁ ε₂ N).carrier) : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)))
+  congrArg (fun x : (wSl ε₁ ε₂ N).carrier => ((x : (wN ε₁ ε₂ N).carrier) : FreeBosons R N (level₃ ε₁ ε₂)))
     (wSlGen_two_eq ε₁ ε₂ N hN)
 
 /-- The conformal vector of `W_N` is its generator of spin two. -/
@@ -495,9 +475,9 @@ private def wSlPrimary (hN : 1 ≤ N) : (wSl ε₁ ε₂ N).carrier :=
 private theorem decoupleWN_symm_toWN_spin3 (hN : 1 ≤ N) :
     (decoupleWN ε₁ ε₂ N hN).symm (toWNLevel ε₁ ε₂ N hN (spin3 (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R))) =
       vac (𝕜 := R) ⊗ₜ wSlPrimary ε₁ ε₂ N hN +
-        (2 * (((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ) : R)) • (MultiHeisenbergVOA.J 0 ⊗ₜ (wSlVirasoro ε₁ ε₂ N hN).omega) +
-        (third R * (((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ) : R) ^ 2) • (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) ⊗ₜ vac (𝕜 := R)) := by
+        (2 * (((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ) : R)) • (FreeBosons.J 0 ⊗ₜ (wSlVirasoro ε₁ ε₂ N hN).omega) +
+        (ratThird R * (((wNLevel ε₁ ε₂ N hN)⁻¹ : Rˣ) : R) ^ 2) • (prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) ⊗ₜ vac (𝕜 := R)) := by
   refine symm_eq_of_apply_eq _ ?_
   rw [map_add, map_add, map_smul, map_smul, decoupleWN_vac_tmul, decoupleWN_tmul_vac, decoupleWN_tmul, wNBoson_J,
     VertexAlgHom.map_prod, VertexAlgHom.map_prod, wNBoson_J, spin3_eq_primaryW, map_add, map_add, map_smul,
@@ -523,7 +503,7 @@ theorem span_wSlWords (hN : 1 ≤ N) :
   have hω : (wSlVirasoro ε₁ ε₂ N hN).omega ∈ S := by
     rw [wSlVirasoro_omega]; exact hgen 2 le_rfl
   -- the subspace `H ⊗ S` of `H ⊗ W_N` is closed under products
-  let H := MultiHeisenbergVOA R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)
+  let H := FreeBosons R 1 ((wNLevel ε₁ ε₂ N hN : Rˣ) : R)
   let P : Submodule R (H ⊗[R] (wSl ε₁ ε₂ N).carrier) :=
     LinearMap.range (TensorProduct.map (LinearMap.id : H →ₗ[R] H) S.subtype)
   have hP : ∀ (x : H) (a : (wSl ε₁ ε₂ N).carrier), a ∈ S → x ⊗ₜ[R] a ∈ P := fun x a ha =>
@@ -537,7 +517,7 @@ theorem span_wSlWords (hN : 1 ≤ N) :
       | add x y hx hy => rw [map_add, map_add]; exact add_mem hx hy
       | tmul y b =>
         rw [TensorProduct.map_tmul, TensorProduct.map_tmul]
-        obtain ⟨B, C, hB, hC⟩ := exists_bounds (R := R) n x y (a : (wSl ε₁ ε₂ N).carrier)
+        obtain ⟨B, C, hB, hC⟩ := exists_prod_tmul_bounds (R := R) n x y (a : (wSl ε₁ ε₂ N).carrier)
           (b : (wSl ε₁ ε₂ N).carrier)
         change prod (𝕜 := R) n (x ⊗ₜ[R] (a : (wSl ε₁ ε₂ N).carrier)) (y ⊗ₜ[R] (b : (wSl ε₁ ε₂ N).carrier)) ∈ P
         rw [prod_tmul n x y _ _ hB hC]
@@ -572,7 +552,7 @@ theorem span_wSlWords (hN : 1 ≤ N) :
   -- `W = V - (2/ψ) J₍₋₁₎T' - (1/(3ψ²)) JJJ` lies in `S`: its projection is that of `u₃` plus that of `V - u₃`
   have hW : wSlPrimary ε₁ ε₂ N hN ∈ S := by
     have h1 := congrArg (wSlProj ε₁ ε₂ N hN) (decoupleWN_symm_toWN_spin3 ε₁ ε₂ N hN)
-    simp only [map_add, map_smul, wSlProj_tmul, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac,
+    simp only [map_add, map_smul, wSlProj_tmul, FreeBosons.vac_eq, FreeBosons.counit_vac,
       counit_prod_neg_one_J, counit_J, zero_smul, smul_zero, add_zero, one_smul] at h1
     rw [← h1, show spin3 (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) =
       gen (ε₁ : R) ε₂ ((wNLevel ε₁ ε₂ N hN : Rˣ) : R) 2 +
@@ -594,6 +574,6 @@ theorem span_wSlWords (hN : 1 ≤ N) :
   have h1 : x ∈ M := htop ▸ Submodule.mem_top
   rw [hmem', hx, decoupleWN_symm_val] at h1
   have h2 := hPproj _ h1
-  rwa [wSlProj_tmul, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac, one_smul] at h2
+  rwa [wSlProj_tmul, FreeBosons.vac_eq, FreeBosons.counit_vac, one_smul] at h2
 
 end W1Infinity.W1Inf

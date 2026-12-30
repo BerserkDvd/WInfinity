@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.Hook.NeighbourSignature
 
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.Cohomology.SuperLie
+import VertexAlgebraTools.AffineAlgebras.LieSuperalgebras
 
 /-!
 # Two neighbouring columns: the realization of the signature
@@ -24,7 +24,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Neighbour
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly OneCalc
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly OneCalc
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {W : Type*} [AddCommGroup W]
   [Module K W] [VertexSuperAlgebra K W]
@@ -63,11 +63,12 @@ private theorem dlt_ixo {l l' : ℕ} {o o' : Option I} (hx : φ l = ixo o) (hy :
 omit [Fintype I] in
 /-- the value of the list `currGhost` -/
 private theorem currGhost_val (h2 : φ 2 = ixo x) (h3 : φ 3 = ixo y) (h4 : φ 4 = ixo o) (v : ℕ → K) :
-    ((currGhost b (cnt x) (cnt y) (cnt o)).map fun r => (ev v r.cf * Calc.sgn (pab p) K φ r.sg * dlt K φ r.dl) •
+    ((currGhost b (cnt x) (cnt y) (cnt o)).map fun r => (ev v r.cf * IndexCalculus.signValue (pab p) K φ r.sg *
+      dlt K φ r.dl) •
       (match r.op with | none => vac (𝕜 := K) | some (t, l, r) => field F h C t (φ l) (φ r))).sum =
       match b with
       | false => if x = o then -Parity.koszulSign K (oneParity p x + oneParity p y) (oneParity p o) • C y else 0
-      | true => if y = o then BRST.sgn K (oneParity p x + oneParity p y) • C x else 0 := by
+      | true => if y = o then VertexAlgebraTools.sgn K (oneParity p x + oneParity p y) • C x else 0 := by
   have hf : ∀ (m l : ℕ) (z : Ix I) (o : Option I), φ l = ixo o → field F h C (6 + m) (φ l) z = C o :=
     fun m l z o e => by rw [field, ite_eq_right (by omega), ite_eq_right (by omega), e, opt_ixo]
   cases b <;> simp only [currGhost]
@@ -75,7 +76,7 @@ private theorem currGhost_val (h2 : φ 2 = ixo x) (h3 : φ 3 = ixo y) (h4 : φ 4
     · rw [ite_eq_left e, ← e, List.map_singleton, List.sum_singleton]
       dsimp only
       rw [dlt_ixo h2 h4 e, hf _ _ _ _ h3]
-      simp only [Calc.sgn_cons, Calc.sgn_nil, sg1_ixo h2 h4, sg1_ixo h3 h4, ev_const]
+      simp only [IndexCalculus.sgn_cons, IndexCalculus.sgn_nil, sg1_ixo h2 h4, sg1_ixo h3 h4, ev_const]
       split_ifs
       · rw [mul_one, Parity.koszulSign_add_left]
         congr 1
@@ -86,21 +87,22 @@ private theorem currGhost_val (h2 : φ 2 = ixo x) (h3 : φ 3 = ixo y) (h4 : φ 4
     · rw [ite_eq_left e, ← e, List.map_singleton, List.sum_singleton]
       dsimp only
       rw [dlt_ixo h3 h4 e, hf _ _ _ _ h2]
-      simp only [Calc.sgn_cons, Calc.sgn_nil, sg1_ixo h2 h2, sg1_ixo h3 h3, ev_one]
+      simp only [IndexCalculus.sgn_cons, IndexCalculus.sgn_nil, sg1_ixo h2 h2, sg1_ixo h3 h3, ev_one]
       split_ifs
       · congr 1
-        cases oneParity p x <;> cases oneParity p y <;> simp [BRST.sgn]
+        cases oneParity p x <;> cases oneParity p y <;> simp [VertexAlgebraTools.sgn]
       · rw [mul_zero, zero_smul]
     · rw [ite_eq_right e, ite_eq_right fun e' => e (congrArg cnt e')]; rfl
 
 omit [Fintype I] in
 /-- the value of the list `ghostCurr` -/
 private theorem ghostCurr_val (h1 : φ 1 = .unit) (h2 : φ 2 = ixo o) (h4 : φ 4 = ixo x) (h5 : φ 5 = ixo y) (v : ℕ → K) :
-    ((ghostCurr b (cnt x) (cnt y) (cnt o)).map fun r => (ev v r.cf * Calc.sgn (pab p) K φ r.sg * dlt K φ r.dl) •
+    ((ghostCurr b (cnt x) (cnt y) (cnt o)).map fun r => (ev v r.cf * IndexCalculus.signValue (pab p) K φ r.sg *
+      dlt K φ r.dl) •
       (match r.op with | none => vac (𝕜 := K) | some (t, l, r) => field F h C t (φ l) (φ r))).sum =
       -(Parity.koszulSign K (oneParity p x + oneParity p y) (oneParity p o + .odd) • match b with
       | false => if x = o then -Parity.koszulSign K (oneParity p x + oneParity p y) (oneParity p o) • C y else 0
-      | true => if y = o then BRST.sgn K (oneParity p x + oneParity p y) • C x else 0) := by
+      | true => if y = o then VertexAlgebraTools.sgn K (oneParity p x + oneParity p y) • C x else 0) := by
   have hf : ∀ (m l : ℕ) (z : Ix I) (o : Option I), φ l = ixo o → field F h C (6 + m) (φ l) z = C o :=
     fun m l z o e => by rw [field, ite_eq_right (by omega), ite_eq_right (by omega), e, opt_ixo]
   cases b <;> simp only [ghostCurr]
@@ -108,7 +110,8 @@ private theorem ghostCurr_val (h1 : φ 1 = .unit) (h2 : φ 2 = ixo o) (h4 : φ 4
     · rw [ite_eq_left e, List.map_singleton, List.sum_singleton]
       dsimp only
       rw [dlt_ixo h2 h4 e.symm, hf _ _ _ _ h5]
-      simp only [Calc.sgn_cons, Calc.sgn_nil, sg1_unit h1 h4, sg1_unit h1 h5, ev_one, eq_comm (a := x)]
+      simp only [IndexCalculus.sgn_cons, IndexCalculus.sgn_nil, sg1_unit h1 h4, sg1_unit h1 h5, ev_one,
+        eq_comm (a := x)]
       split_ifs with h
       · subst h
         rw [smul_smul, ← neg_smul]
@@ -120,13 +123,13 @@ private theorem ghostCurr_val (h1 : φ 1 = .unit) (h2 : φ 2 = ixo o) (h4 : φ 4
     · rw [ite_eq_left e, List.map_singleton, List.sum_singleton]
       dsimp only
       rw [dlt_ixo h2 h5 e.symm, hf _ _ _ _ h4]
-      simp only [Calc.sgn_cons, Calc.sgn_nil, sg1_ixo h4 h4, sg1_ixo h4 h5, sg1_unit h1 h4, sg1_unit h1 h5, ev_const,
-        eq_comm (a := y)]
+      simp only [IndexCalculus.sgn_cons, IndexCalculus.sgn_nil, sg1_ixo h4 h4, sg1_ixo h4 h5, sg1_unit h1 h4,
+        sg1_unit h1 h5, ev_const, eq_comm (a := y)]
       split_ifs with h
       · subst h
         rw [smul_smul, ← neg_smul]
         congr 1
-        cases oneParity p o <;> cases oneParity p x <;> simp [BRST.sgn]
+        cases oneParity p o <;> cases oneParity p x <;> simp [VertexAlgebraTools.sgn]
       · rw [mul_zero, zero_smul, smul_zero, neg_zero]
     · rw [ite_eq_right e, ite_eq_right fun e' => e (congrArg cnt e')]; simp
 
@@ -141,7 +144,7 @@ variable (H : NeighbourFields b p Ψ F h C)
 include H
 
 private theorem boson_block (x : Option I × Option I) (n : ℕ) : prod (𝕜 := K) (n : ℤ) h (F x) = 0 :=
-  prod_nonneg_symm (H.block.homog x) (H.boson.homog ()) (H.block_boson x) n
+  super_prod_nonneg_symm (H.block.homog x) (H.boson.homog ()) (H.block_boson x) n
 
 private theorem boson_boson (n : ℕ) : prod (𝕜 := K) (n : ℤ) h h = if n = 1 then Ψ • vac (𝕜 := K) else 0 := by
   rcases n with _ | _ | n
@@ -153,11 +156,11 @@ private theorem boson_boson (n : ℕ) : prod (𝕜 := K) (n : ℤ) h h = if n = 
 private theorem ghost_block (x : Option I × Option I) (o : Option I) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) (C o) (F x) = if n = 0 then -(Parity.koszulSign K (oneParity p x.1 + oneParity p x.2)
       (oneParity p o + .odd) • prod (𝕜 := K) 0 (F x) (C o)) else 0 :=
-  Cohomology.simple_symm (H.block.homog x) (H.ghost_par o) (H.block_ghost_pos x o) n
+  VertexAlgebraTools.simple_symm (H.block.homog x) (H.ghost_par o) (H.block_ghost_pos x o) n
 
 private theorem ghost_boson (o : Option I) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) (C o) h = if n = 0 then ((-ghostCharge b : ℤ) : K) • C o else 0 := by
-  rw [Cohomology.simple_symm (H.boson.homog ()) (H.ghost_par o) (H.boson_ghost_pos o) n, H.boson_ghost]
+  rw [VertexAlgebraTools.simple_symm (H.boson.homog ()) (H.ghost_par o) (H.boson_ghost_pos o) n, H.boson_ghost]
   change (if n = 0 then -(Parity.koszulSign K Parity.even _ • _) else 0) = _
   rw [Parity.koszulSign_even_left, one_smul, Int.cast_neg, neg_smul]
 
@@ -235,7 +238,8 @@ def neighbourReal (H : NeighbourFields b p Ψ F h C) : Realization (neighbourSig
     · rw [field_ghost]
       refine (H.boson_ghost o').trans ?_
       rcases o' with _ | o' <;>
-        exact ((add_zero _).trans (by dsimp only; rw [Calc.sgn_nil, dlt_nil, mul_one, mul_one, ev_const]; rfl)).symm
+        exact ((add_zero _).trans
+          (by dsimp only; rw [IndexCalculus.sgn_nil, dlt_nil, mul_one, mul_one, ev_const]; rfl)).symm
     · rw [field_curr x' y' _ _ rfl rfl, field_ghost]
       refine (H.ghost_block _ o 0).trans ?_
       rw [show (neighbourSig b).ope0 (6 + cnt o) (tyIx (cnt x') (cnt y')) = ghostCurr b (cnt x') (cnt y') (cnt o) by
@@ -244,7 +248,8 @@ def neighbourReal (H : NeighbourFields b p Ψ F h C) : Realization (neighbourSig
     · rw [field_ghost]
       refine ((H.ghost_boson o 0).trans (ite_eq_left rfl)).trans ?_
       rcases o with _ | o <;>
-        exact ((add_zero _).trans (by dsimp only; rw [Calc.sgn_nil, dlt_nil, mul_one, mul_one, ev_const]; rfl)).symm
+        exact ((add_zero _).trans
+          (by dsimp only; rw [IndexCalculus.sgn_nil, dlt_nil, mul_one, mul_one, ev_const]; rfl)).symm
     · rw [field_ghost, field_ghost, show (neighbourSig b).ope0 (6 + cnt o) (6 + cnt o') = [] by
         rcases o with _ | o <;> rcases o' with _ | o' <;> rfl]
       exact H.ghost_ghost o o' 0

@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.Hook.HookCohomology
 public import W1Infinity.BRST.LineOperators.Weights.HookWeylWeight
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowReduction
-public import W1Infinity.BRST.SpectralFlow.Modules.GaugeModuleTheorem
+public import VertexAlgebraTools.MultiplicitySpaces.ModuleReductionTheorem
 
 /-!
 # The modules with three labels, defined by BRST reduction
@@ -44,10 +44,10 @@ in `FlowLineZero`, if the basis of `ρ` is finite.
 
        flowCohomology q g Ψ ρ 0 ⊗ V^{1-Ψ}_μ ⊗ ghosts(𝔤𝔩(M|L))
 
-   relative to `𝔤𝔩(M|L)`, see `GaugeModules`. This means that the vectors of the complex are annihilated by the zero
-   modes of the ghosts `b` and of the total currents of `𝔤𝔩(M|L)`. The currents act on the first factor by the modes for
-   the spectral flow. In every ghost number the cohomology is a module over the corner algebra `hookBRSTH0 p q Ψ`
-   (`flowLineCohomologyModule`, `flowLineCohomologyAct`).
+   relative to `𝔤𝔩(M|L)`, see `VertexAlgebraTools.MultiplicitySpaces.ModuleReduction`. This means that the vectors of
+   the complex are annihilated by the zero modes of the ghosts `b` and of the total currents of `𝔤𝔩(M|L)`. The currents
+   act on the first factor by the modes for the spectral flow. In every ghost number the cohomology is a module over the
+   corner algebra `hookBRSTH0 p q Ψ` (`flowLineCohomologyModule`, `flowLineCohomologyAct`).
 
 *Theorem.* Let `Ψ` be irrational, and let `g` be a flow with the conditions `IsFlow p q g`: the numbers `g(i)` are
 weakly increasing, they are equal for the columns `0, …, q`, and `g(q) = 0` or `M = 0`. Let `ρ` and `μ` be finite
@@ -81,8 +81,8 @@ with the letters of `ρ`. With these representatives the reduction is realized a
 with currents of `𝔤𝔩(M|L)`, where the zero modes are shifted by the constants `g(q) str(E_x)`
 (`isRealization_flowRepresentative`). The affine algebra of `𝔭` with letters is graded by conformal weights with finite
 dimensional weight spaces. So for irrational `Ψ` the theorem on the BRST reduction with coefficients in a module applies
-(`GaugeModuleTheorem`). In the ghost number zero it gives the homomorphisms from `μ*` to the reduction with the flow,
-and these are the elements of the line space (`flowLineReduction`).
+(`VertexAlgebraTools.MultiplicitySpaces.ModuleReductionTheorem`). In the ghost number zero it gives the homomorphisms
+from `μ*` to the reduction with the flow, and these are the elements of the line space (`flowLineReduction`).
 -/
 
 @[expose] public section
@@ -91,9 +91,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (ModuleSign VertexSuperModule inverseHom map_signTwist signTwist signTwist_prod)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -245,7 +243,7 @@ Drinfeld–Sokolov reduction with the flow, and `m_j` is the basis of `μ`. -/
 theorem flowLineCohomologyEquiv_apply (Φ : flowLine q g Ψ ρ (μ.dual.addStr (-(g q : ℤ)))) :
     ∃ h, flowLineCohomologyEquiv q ρ hg hΨ hc Φ =
       (gaugeComplex (reductionCurrents p q Ψ) (flowSign q g Ψ ρ 0) μ).cls Set.univ 0
-        ⟨moduleLineVec Ψ (flowSign q g Ψ ρ 0) μ fun j => closedFlowClass q g Ψ ρ ⟨Φ.1 j, Φ.2.1 j⟩, h⟩ :=
+        ⟨moduleInvariantCocycle Ψ (flowSign q g Ψ ρ 0) μ fun j => closedFlowClass q g Ψ ρ ⟨Φ.1 j, Φ.2.1 j⟩, h⟩ :=
   ⟨_, gaugeModuleEquiv_apply (isRealization_flowRepresentative q Ψ ρ hg) hΨ (nonempty_hookExtGraded q Ψ ρ).some hc
     (flowLineReduction q Ψ ρ μ.dual hg Φ)⟩
 

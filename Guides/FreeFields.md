@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 1 of 7
+[WInfinity](../README.md) / 1 of 9
 
 # From a field to a free boson
 
@@ -20,14 +20,14 @@ The coefficient is `prod (𝕜 := R) n a b`. For fixed $a,b$ the terms with
 large positive $n$ vanish. Thus $n=0,1$ give the simple and double poles,
 and $n=-1$ gives the normally ordered product. The vacuum is `vac`.
 The coefficients of $1$ and $z$ in $Y(a,z)\mathbf1$ recover $a$ and its
-translate $\partial a$. In the [foundation](../W1Infinity/Foundation/Basic.lean)
+translate $\partial a$. In the [foundation](../VertexAlgebraTools/Basic/Definition.lean)
 the operator `T` denotes translation. In formulas about conformal fields
 we will write $T$ for the stress tensor and $\partial$ for translation.
 
 ```lean
-import W1Infinity.Foundation.Basic
+import VertexAlgebraTools.Basic.Definition
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 example {R V : Type*} [CommRing R] [Algebra ℚ R]
     [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] (a : V) :
@@ -44,11 +44,11 @@ For a field of weight $h$, the conformal mode $a_m$ is $a_{(m+h-1)}$.
 In particular $J_m=J_{(m)}$ for a current, whereas $L_m=T_{(m+1)}$.
 The zero mode $L_0$ measures weight. The product $a_{(n)}b$ has weight
 $h+k-n-1$ if $b$ has weight $k$ and the algebra has the corresponding
-[grading](../W1Infinity/Foundation/Grading.lean).
+[grading](../VertexAlgebraTools/Conformal/Gradings.lean).
 
 ## A double pole determines the oscillator relations
 
-Work in an even vertex algebra. The hypothesis [`IsCurrent a κ`](../W1Infinity/VertexAlgebra/Current.lean)
+Work in an even vertex algebra. The hypothesis [`IsCurrent a κ`](../VertexAlgebraTools/FreeBosons/CurrentModes.lean)
 says $a_{(1)}a=\kappa\mathbf1$ and $a_{(n)}a=0$ for every other $n\geq0$.
 In the commutator formula for $[a_m,a_n]$, only the binomial term with
 index one remains. Its coefficient is $m$, and the vacuum acts only in
@@ -57,9 +57,9 @@ $[a_m,a_n]=m\kappa\thinspace\delta_{m+n,0}\thinspace\mathrm{id}$.
 Here is the case $m=1,n=-1$ on an arbitrary state.
 
 ```lean
-import W1Infinity.VertexAlgebra.Current
+import VertexAlgebraTools.FreeBosons.CurrentModes
 
-open W1Infinity W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 example {R V : Type*} [CommRing R] [Algebra ℚ R]
     [AddCommGroup V] [Module R V] [VertexAlgebra R V]
@@ -72,13 +72,13 @@ example {R V : Type*} [CommRing R] [Algebra ℚ R]
 ## Why the map is unique
 
 Take $L$ such currents at the same level with all mixed singular products
-zero. In the [polynomial model](../W1Infinity/Foundation/MultiHeisenberg.lean),
+zero. In the [polynomial model](../VertexAlgebraTools/FreeBosons/Definition.lean),
 a creation mode $J^i_{(-1-r)}$ multiplies by the variable labelled $(i,r)$.
 Thus creation words applied to the vacuum span. Their images under a
 homomorphism are forced, since it must preserve the vacuum and every product.
 
 Existence takes more work. The current commutators let us put a word into
-creation order and reduce the other modes. The [Heisenberg proof](../W1Infinity/VertexAlgebra/Heisenberg.lean)
+creation order and reduce the other modes. The [Heisenberg proof](../VertexAlgebraTools/FreeBosons/UniversalProperty.lean)
 uses `modeWord_boson_val` to identify the resulting words with monomials.
 `bosonHomEquiv` gives the two inverse operations, evaluating a homomorphism
 at the currents and extending a family of currents. For $L=1$ use

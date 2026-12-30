@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Yangian.Intertwine
 public import W1Infinity.Parameters
-public import Mathlib.Data.Nat.Factorial.Basic
 
 import Mathlib.Tactic.Ring
 
@@ -17,6 +16,8 @@ The sign flip exchanges the two choices of raising operators, with the normaliza
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

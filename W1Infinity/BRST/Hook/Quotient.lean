@@ -1,12 +1,11 @@
 module
 
-public import W1Infinity.BRST.CornerQuotient
-public import W1Infinity.BRST.Hook.FieldProperties
-public import W1Infinity.BRST.Hook.FieldWeights
 public import W1Infinity.BRST.Hook.ReductionCurrents
 public import W1Infinity.BRST.Hook.Closed
 
-import W1Infinity.BRST.Bounds
+import W1Infinity.BRST.CornerQuotient
+import W1Infinity.BRST.Hook.FieldProperties
+import W1Infinity.BRST.Hook.FieldWeights
 import W1Infinity.BRST.Hook.HookBound
 import W1Infinity.BRST.Hook.HookLimit
 import W1Infinity.BRST.Hook.Miura
@@ -38,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 universe u
 

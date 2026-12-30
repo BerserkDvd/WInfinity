@@ -28,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 
 namespace OneCalc
 
@@ -73,7 +73,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [Decidabl
 
 /-- The formulas `A a b`, `P a`, `Q a`, `u` have the values `F_ab`, `F_ao`, `F_oa`, `F_oo` in the realization `R`. Here
 `a`, `b` are labels `< 20` whose values are indices. -/
-structure Represents {S : Sig} (R : Calc.Realization S K W I) (A : ℕ → ℕ → Expr) (P Q : ℕ → Expr) (u : Expr)
+structure Represents {S : Sig} (R : IndexCalculus.Realization S K W I) (A : ℕ → ℕ → Expr) (P Q : ℕ → Expr) (u : Expr)
     (F : Option I × Option I → W) : Prop where
   A : ∀ (φ : ℕ → Ix I) (a b : ℕ), φ 0 = .none → a < 20 → b < 20 → isIdx (φ a) = true → isIdx (φ b) = true →
     (A a b).val R φ = F (opt (φ a), opt (φ b))
@@ -81,7 +81,7 @@ structure Represents {S : Sig} (R : Calc.Realization S K W I) (A : ℕ → ℕ �
   Q : ∀ (φ : ℕ → Ix I) (a : ℕ), φ 0 = .none → a < 20 → isIdx (φ a) = true → (Q a).val R φ = F (none, opt (φ a))
   u : ∀ φ : ℕ → Ix I, φ 0 = .none → u.val R φ = F (none, none)
 
-variable {S : Sig} {R : Calc.Realization S K W I} {A : ℕ → ℕ → Expr} {P Q : ℕ → Expr} {u : Expr}
+variable {S : Sig} {R : IndexCalculus.Realization S K W I} {A : ℕ → ℕ → Expr} {P Q : ℕ → Expr} {u : Expr}
   {F : Option I × Option I → W} {p : I → Parity} {Ψ : K}
 
 /-- The value of the formula for `oneJ'`. -/
@@ -97,7 +97,7 @@ theorem val_oneTFormula (h : Represents R A P Q u F) (hso : R.so = fun _ => 1) (
 /-- The value of the formula for `oneV'`. -/
 theorem val_oneVFormula (h : Represents R A P Q u F) (hso : R.so = fun _ => 1) (hv : R.val = vals Ψ (sdim K p))
     (hp : R.pa = pab p) {φ : ℕ → Ix I} (h0 : φ 0 = .none) : (oneVFormula A P Q u).val R φ = oneV' K p Ψ F := by
-  eval_formula [oneVFormula, oneV', hso, hv, hp, h0, h.u, h.A, h.P, h.Q, ← mul_assoc, oneHalf_mul_two, one_mul]
+  eval_formula [oneVFormula, oneV', hso, hv, hp, h0, h.u, h.A, h.P, h.Q, ← mul_assoc, ratHalf_mul_two, one_mul]
 
 end Values
 

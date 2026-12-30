@@ -55,7 +55,7 @@ coordinate of the right-hand side at `x_Λ` is `-D(s) r_Λ(s) ≠ 0`, a contradi
 
 namespace W1Infinity.Yangian
 
-open Polynomial
+open VertexAlgebraTools GeneratingFunctions Polynomial
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -249,7 +249,7 @@ theorem exists_state_of_finrank (B : BoxModel ε₁ ε₂ χ) (hY : Relations (s
         x Λ'' ∈ (Ψ 2).eigenspace (χ 2 + 2 * m) := fun m hm Λ'' => by
       rw [Module.End.mem_eigenspace_iff, hx _ Λ''.2.1 (Λ''.2.2.trans_le hm), (boxPsi_low hσ _ _).2.2, Λ''.2.2]
     have hli : ∀ m ≤ n, LinearIndependent K fun Λ'' : {Λ : Multiset K // Λ ∈ B.mem ∧ Multiset.card Λ = m} => x Λ'' :=
-      fun m hm => BoxModel.linearIndepOn_of_eigenvalues (s := {Λ | Λ ∈ B.mem ∧ Multiset.card Λ = m})
+      fun m hm => VertexAlgebraTools.linearIndepOn_of_eigenvalues (s := {Λ | Λ ∈ B.mem ∧ Multiset.card Λ = m})
         (fun Λ'' h => hx0 _ h.1 (h.2.trans_le hm)) (fun Λ'' h => hx _ h.1 (h.2.trans_le hm))
         (boxPsi_injective hσ χ).injOn
     have hspan : ∀ m ≤ n, (Ψ 2).eigenspace (χ 2 + 2 * m) ≤ Submodule.span K
@@ -275,7 +275,7 @@ theorem exists_state_of_finrank (B : BoxModel ε₁ ε₂ χ) (hY : Relations (s
       ring
     have := (hdim (n + 1)).1
     -- the coordinate of the vectors of the level `n` along `x_{Λ'}`
-    obtain ⟨ξ, hξ⟩ := TensorSpectrum.exists_dual (hli n le_rfl) ⟨Λ', hΛ', hc⟩
+    obtain ⟨ξ, hξ⟩ := VertexAlgebraTools.exists_dual (hli n le_rfl) ⟨Λ', hΛ', hc⟩
     have hξy : ξ (x Λ') = 1 := by simpa using hξ ⟨Λ', hΛ', hc⟩
     have hξL : ∀ z ∈ (Ψ 2).eigenspace (χ 2 + 2 * n), ∀ k, ξ (Ψ k z) = boxPsi ε₁ ε₂ χ Λ' k * ξ z := fun z hz k => by
       have h1 : Submodule.span K (Set.range fun Λ'' : {Λ : Multiset K // Λ ∈ B.mem ∧ Multiset.card Λ = n} => x Λ'') ≤

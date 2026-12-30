@@ -2,8 +2,8 @@ module
 
 public import W1Infinity.KacDeterminant.Gram
 public import W1Infinity.Correlators.MiuraSeries
-public import W1Infinity.Correlators.Hahn
 
+import VertexAlgebraTools.Correlators.Reconstruction
 import W1Infinity.KacDeterminant.TopCoeff
 import W1Infinity.Yangian.RationalModules
 
@@ -45,8 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Products of modes -/
 
@@ -62,7 +61,7 @@ theorem modes_smul_fields : ∀ {n : ℕ} (c : Fin n → R) (b : Fin n → V) (M
     have h := modes_smul_fields (Fin.tail c) (Fin.tail b) (Fin.tail M) (prod (𝕜 := R) (M 0) (b 0) v)
     change modes (R := R) (fun i => Fin.tail c i • Fin.tail b i) (Fin.tail M)
       (prod (𝕜 := R) (M 0) (c 0 • b 0) v) = _
-    rw [map_smul, LinearMap.smul_apply, W1Infinity.modes_smul, h, smul_smul, Fin.prod_univ_succ]
+    rw [map_smul, LinearMap.smul_apply, VertexAlgebraTools.modes_smul, h, smul_smul, Fin.prod_univ_succ]
     rfl
 
 /-- Derivatives of the fields: `(Tʳb)₍ₘ₎ = (-1)^r r! C(m, r) b₍ₘ₋ᵣ₎` at every point. -/
@@ -76,7 +75,7 @@ theorem modes_iterate_T : ∀ {n : ℕ} (r : Fin n → ℕ) (b : Fin n → V) (M
       (prod (𝕜 := R) (M 0 - r 0) (b 0) v)
     change modes (R := R) (fun i => (T (𝕜 := R))^[Fin.tail r i] (Fin.tail b i)) (Fin.tail M)
       (prod (𝕜 := R) (M 0) ((T (𝕜 := R))^[r 0] (b 0)) v) = _
-    rw [prod_iter_T_left, W1Infinity.modes_smul, h, smul_smul, Fin.prod_univ_succ]
+    rw [prod_iter_T_left, VertexAlgebraTools.modes_smul, h, smul_smul, Fin.prod_univ_succ]
     rfl
 
 /-- `modes` of a tuple with one more point at the beginning: the first point acts first. -/
@@ -142,7 +141,7 @@ end ModesLemmas
 
 namespace W1Inf
 
-open Polynomial
+open GeneratingFunctions Polynomial
 
 /-! ### The mode expansion -/
 
@@ -289,13 +288,13 @@ private theorem descPochhammer_eval_lam (k : ℕ) :
 
 /-- The binomial polynomial `C(λ, k)`, `λ = -abX`, has degree at most `k` in `X`. -/
 theorem natDegree_genChoose_lam (k : ℕ) : (genChoose (lamOf (C a) (C b) (X : K[X])) k).natDegree ≤ k := by
-  rw [genChoose, W1Infinity.Algebra.invFact, Polynomial.algebraMap_apply]
+  rw [genChoose, VertexAlgebraTools.invFact, Polynomial.algebraMap_apply]
   exact (natDegree_C_mul_le _ _).trans (descPochhammer_eval_lam a b k).1
 
 /-- The coefficient of `X^k` in `C(λ, k)`, `λ = -abX`, is `(-ab)^k/k!`. -/
 theorem coeff_genChoose_lam (k : ℕ) :
     (genChoose (lamOf (C a) (C b) (X : K[X])) k).coeff k = algebraMap ℚ K (k.factorial : ℚ)⁻¹ * (-(a * b)) ^ k := by
-  rw [genChoose, W1Infinity.Algebra.invFact, Polynomial.algebraMap_apply, coeff_C_mul,
+  rw [genChoose, VertexAlgebraTools.invFact, Polynomial.algebraMap_apply, coeff_C_mul,
     (descPochhammer_eval_lam a b k).2]
 
 end Bridge
@@ -348,7 +347,7 @@ theorem vacCoeff_prod_derivWord_mul (l l' : List (ℕ × ℕ)) (N : ℤ) (B : �
   have hc : (wordFactorial l' : K[X]) * ∏ i, ((-1 : K[X]) ^ (l.get i).2 * ((l.get i).2.factorial : K[X]) *
       genChoose ((((j i : ℕ) : ℤ) : ℤ) : K[X]) (l.get i).2) = C (algebraMap ℚ K (gramPref l l' fun i => j i)) := by
     simp only [gramPref, genChoose_nat, map_mul, map_prod, map_pow, map_neg, map_one, map_natCast]
-  rw [derivWord_eq_smul_modes K[X] (gen (C a) (C b) X) l', W1Infinity.modes_smul, modes_iterate_T,
+  rw [derivWord_eq_smul_modes K[X] (gen (C a) (C b) X) l', VertexAlgebraTools.modes_smul, modes_iterate_T,
     ← modes_append, hg, map_smul, map_smul, smul_eq_mul, smul_eq_mul, mul_assoc, mul_assoc,
     vacCoeff_modes_gen a b, he, ← mul_assoc, hc]
 

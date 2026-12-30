@@ -1,24 +1,15 @@
 module
 
-public import W1Infinity.Boxes.IrreducibleCuts
 public import W1Infinity.Boxes.LegTypeNontight
-public import W1Infinity.Boxes.PlanePartitionFaithful
 public import W1Infinity.Boxes.TensorEigenvectors
 
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import W1Infinity.Boxes.CornerVacuum
-import W1Infinity.Boxes.JointEigenbasis
-import W1Infinity.Boxes.LegTypeCuts
-import W1Infinity.Boxes.LegTypeTensor
-import W1Infinity.Boxes.LegSizes
-import W1Infinity.Boxes.LegZeros
-import W1Infinity.Boxes.LowestTensors
+import VertexAlgebraTools.Algebra.JointEigenbases
+import W1Infinity.Boxes.LegTensor
 import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.StructureTheorem
-import W1Infinity.Boxes.TensorAssoc
-import W1Infinity.Boxes.TensorProjection
 import W1Infinity.Boxes.TensorSingular
 
 /-!
@@ -99,7 +90,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open Yangian (boxPsi)
 open VertexModule (IsSubmodule IsHom)
 open scoped TensorProduct
@@ -139,20 +130,16 @@ Then the weights of the missing boxes are the weights of the boxes of `T` togeth
 `w ∈ W`. -/
 theorem weights_missingBoxes_eq (hψ : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ a = 0) (χ : K)
     (T : SkewPartition (legs (outerLegs Λ a))) (W : Multiset K)
-    (h : legsSeq ε₁ ε₂ (ψ + χ) Λ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    (h : legsSeq ε₁ ε₂ (ψ + χ) Λ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
       (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a)) (T.weights ε₁ ε₂))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) W))) :
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) W))) :
     (missingBoxes Λ a).weights ε₁ ε₂ = T.weights ε₁ ε₂ + W.map (· + boxWeight ε₁ ε₂ a) := by
   have _ : CharZero K := algebraRat.charZero K
   have hσ := sigma₃_ne_zero_of_independent hε
-  have e1 : ∀ (χ χ' : ℕ → K) (W : Multiset K), Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ χ W) χ' =
-      boxPsi ε₁ ε₂ (Yangian.mulSeq (sigma₃ ε₁ ε₂) χ χ') W := fun χ χ' W => by
-    have h1 := Yangian.mulSeq_boxPsi hσ χ χ' W 0
-    rwa [Yangian.boxPsi_zero hσ, add_zero] at h1
   have hc : -(sigma₃ ε₁ ε₂ * ψ) = boxWeight ε₁ ε₂ a := by linear_combination -hψ
   -- both sides are the function of the cut legs, multiplied by `∏ φ(u - w)`
   have h1 := mulSeq_legsSeq hε Λ hψ χ
-  rw [e1] at h1
+  rw [Yangian.mulSeq_boxPsi_left hσ] at h1
   rw [Yangian.shiftSeq_boxPsi hσ, Yangian.mulSeq_boxPsi hσ] at h
   have h2 := Yangian.boxPsi_injective hσ _ (h1.trans h)
   rwa [hc] at h2
@@ -162,9 +149,9 @@ include hε in
 then a missing box lies on the line of `a + c`. -/
 theorem exists_sameLine_missingBoxes (hψ : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ a = 0) (χ : K)
     (T : SkewPartition (legs (outerLegs Λ a))) (W : Multiset K)
-    (h : legsSeq ε₁ ε₂ (ψ + χ) Λ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    (h : legsSeq ε₁ ε₂ (ψ + χ) Λ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
       (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a)) (T.weights ε₁ ε₂))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) W)))
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) W)))
     {c : Box} (hc : boxWeight ε₁ ε₂ c ∈ W) : ∃ b ∈ (missingBoxes Λ a).added, SameLine (a + c) b := by
   have h1 := weights_missingBoxes_eq hε hψ χ T W h
   have h2 : boxWeight ε₁ ε₂ c + boxWeight ε₁ ε₂ a ∈ (missingBoxes Λ a).weights ε₁ ε₂ := by
@@ -338,23 +325,7 @@ end Kernel
 section Operators
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {M : Type*} [AddCommGroup M] [Module K M]
-  [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] {S : Submodule K M}
-
-/-- A submodule is stable under the operators `ψ_n`. -/
-theorem VertexModule.IsSubmodule.yangianPsi_mem (hS : IsSubmodule K (W1Inf K ε₁ ε₂ ψ) S) (n : ℕ) {x : M}
-    (hx : x ∈ S) : yangianPsi ε₁ ε₂ ψ M n x ∈ S := by
-  let := VertexModule.ofSubmodule hS
-  have h : (yangianPsi ε₁ ε₂ ψ S n ⟨x, hx⟩ : M) = yangianPsi ε₁ ε₂ ψ M n x :=
-    (VertexModule.isHom_subtype hS).map_yangianPsi n ⟨x, hx⟩
-  exact h ▸ Subtype.property _
-
-/-- A submodule is stable under the operators `e_j`. -/
-theorem VertexModule.IsSubmodule.yangianE_mem (hS : IsSubmodule K (W1Inf K ε₁ ε₂ ψ) S) (j : ℕ) {x : M}
-    (hx : x ∈ S) : yangianE ε₁ ε₂ ψ M j x ∈ S := by
-  let := VertexModule.ofSubmodule hS
-  have h : (yangianE ε₁ ε₂ ψ S j ⟨x, hx⟩ : M) = yangianE ε₁ ε₂ ψ M j x :=
-    (VertexModule.isHom_subtype hS).map_yangianE j ⟨x, hx⟩
-  exact h ▸ Subtype.property _
+  [VertexModule K (W1Inf K ε₁ ε₂ ψ) M]
 
 /-- The operators `ψ_n` commute. -/
 theorem yangianPsi_mul_comm (m n : ℕ) :
@@ -370,19 +341,20 @@ theorem iSup_eigenspace_of_surjective {X : Type*} [AddCommGroup X] [Module K X] 
 
 /-- The joint eigenvectors of the `ψ_n` are eigenvectors of `L₀`, because `ψ₂ = 2L₀`. -/
 theorem modeL_zero_of_yangianPsi {x : M} {ζ : ℕ → K} (hx : ∀ n, yangianPsi ε₁ ε₂ ψ M n x = ζ n • x) :
-    modeL ε₁ ε₂ ψ M 0 x = (half K * ζ 2) • x := by
+    modeL ε₁ ε₂ ψ M 0 x = (ratHalf K * ζ 2) • x := by
   have h := hx 2
   rw [yangianPsi_two, LinearMap.smul_apply] at h
-  rw [mul_smul, ← h, smul_smul, mul_comm, two_mul_half, one_smul]
+  rw [mul_smul, ← h, smul_smul, mul_comm, two_mul_ratHalf, one_smul]
 
 omit [Algebra ℚ K] in
 /-- The operator `ξ_n + b_n + σ ∑_{k < n} ξ_k b_{n-1-k}` on a joint eigenvector `z` of the `b_n` with the eigenvalues
 `β`: it acts by the coefficient of the product function. -/
 theorem TensorSpectrum.mulSeqOp_apply_of_eigen {N : Type*} [AddCommGroup N] [Module K N] (σ : K) (ξ : ℕ → K)
     {b : ℕ → Module.End K N} {z : N} {β : ℕ → K} (hz : ∀ n, b n z = β n • z) (n : ℕ) :
-    TensorSpectrum.mulSeqOp σ ξ b n z = Yangian.mulSeq σ ξ β n • z := by
-  simp only [TensorSpectrum.mulSeqOp, Yangian.mulSeq, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
-    LinearMap.sum_apply, hz, smul_smul, Finset.smul_sum, add_smul, Finset.mul_sum, Finset.sum_smul, mul_assoc]
+    TensorSpectrum.mulSeqOp σ ξ b n z = GeneratingFunctions.mulSeq σ ξ β n • z := by
+  simp only [TensorSpectrum.mulSeqOp, GeneratingFunctions.mulSeq, LinearMap.add_apply, LinearMap.smul_apply,
+    one_apply_eq_self, LinearMap.sum_apply, hz, smul_smul, Finset.smul_sum, add_smul, Finset.mul_sum, Finset.sum_smul,
+      mul_assoc]
 
 end Operators
 
@@ -410,7 +382,7 @@ theorem IsPlanePartitionModule.exists_basis_modeL {ψ : K} {N : Box} {U : Type*}
 theorem modeL_zero_tmul_eq {p p' h h' s t : K} (hJ : modeJ ε₁ ε₂ χ Y 0 = p • 1) (hJ' : modeJ ε₁ ε₂ χ' Q 0 = p' • 1)
     {y : Y} {z : Q} (hy : modeL ε₁ ε₂ χ Y 0 y = (h + s) • y) (hz : modeL ε₁ ε₂ χ' Q 0 z = (h' + t) • z) :
     modeL ε₁ ε₂ (χ + χ') (Y ⊗[K] Q) 0 (y ⊗ₜ z) =
-      ((h + h' - half K * sigma₃ ε₁ ε₂ * χ * p' + half K * sigma₃ ε₁ ε₂ * χ' * p) + (s + t)) • (y ⊗ₜ z) := by
+      ((h + h' - ratHalf K * sigma₃ ε₁ ε₂ * χ * p' + ratHalf K * sigma₃ ε₁ ε₂ * χ' * p) + (s + t)) • (y ⊗ₜ z) := by
   rw [modeL_tmul, hy, hz, hJ, hJ']
   simp only [LinearMap.smul_apply, one_apply_eq_self, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul',
     Int.cast_zero, zero_add, mul_one, smul_smul]
@@ -494,7 +466,7 @@ theorem TensorSpectrum.yangianE_mem_raising {p p' h' : K} (hJ : modeJ ε₁ ε�
       TensorSpectrum.raising (TensorSpectrum.tensorGE Y (modeL ε₁ ε₂ χ' Q 0 - h' • 1)) 1 ∧
     yangianE ε₁ ε₂ (χ + χ') (Y ⊗[K] Q) j ∈
       TensorSpectrum.raising (TensorSpectrum.tensorGE Y (modeL ε₁ ε₂ χ' Q 0 - h' • 1)) 0 := by
-  have hE : ∀ n, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q) n ∈
+  have hE : ∀ n, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q) n ∈
       TensorSpectrum.raising (TensorSpectrum.energyGE (modeL ε₁ ε₂ χ' Q 0 - h' • 1)) 1 := fun n =>
     Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (TensorSpectrum.mem_raising_of_lie hL (by
       rw [TensorSpectrum.sub_smul_one_lie, lie_modeL_zero_yangianE, Int.cast_one, one_smul]))
@@ -505,9 +477,9 @@ theorem TensorSpectrum.yangianE_mem_raising {p p' h' : K} (hJ : modeJ ε₁ ε�
     have e : yangianE ε₁ ε₂ (χ + χ') (Y ⊗[K] Q) j - TensorProduct.map (yangianE ε₁ ε₂ χ Y j) 1 =
         (yangianE ε₁ ε₂ (χ + χ') (Y ⊗[K] Q) j - (TensorProduct.map (yangianE ε₁ ε₂ χ Y j) 1 +
           TensorSpectrum.leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ χ Y i)
-            (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q)) j)) +
+            (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q)) j)) +
         TensorSpectrum.leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ χ Y i)
-          (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q)) j := by abel
+          (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (yangianE ε₁ ε₂ χ' Q)) j := by abel
     rw [e]
     exact Submodule.add_mem _ (TensorSpectrum.raising_mono TensorSpectrum.tensorGE_antitone (by norm_num) h1) h2
   refine ⟨h3, ?_⟩
@@ -527,8 +499,8 @@ theorem tmul_mem_sup_of_mem_raised {p p' h h' : K} (hJ : modeJ ε₁ ε₂ χ Y 
     {I : Submodule K (Y ⊗[K] Q)} (hI : IsSubmodule K (W1Inf K ε₁ ε₂ (χ + χ')) I) (hyq : y₀ ⊗ₜ q ∈ I) (n : ℕ) :
     ∀ y ∈ Yangian.raised (yangianE ε₁ ε₂ χ Y) y₀ n, y ⊗ₜ q ∈ I ⊔
       (TensorSpectrum.tensorGE Y (modeL ε₁ ε₂ χ' Q 0 - h' • 1) 1 ⊓ (modeL ε₁ ε₂ (χ + χ') (Y ⊗[K] Q) 0).eigenspace
-        ((h + h' - half K * sigma₃ ε₁ ε₂ * χ * p' + half K * sigma₃ ε₁ ε₂ * χ' * p) + n)) := by
-  set c₀ := h + h' - half K * sigma₃ ε₁ ε₂ * χ * p' + half K * sigma₃ ε₁ ε₂ * χ' * p
+        ((h + h' - ratHalf K * sigma₃ ε₁ ε₂ * χ * p' + ratHalf K * sigma₃ ε₁ ε₂ * χ' * p) + n)) := by
+  set c₀ := h + h' - ratHalf K * sigma₃ ε₁ ε₂ * χ * p' + ratHalf K * sigma₃ ε₁ ε₂ * χ' * p
   have hq' : modeL ε₁ ε₂ χ' Q 0 q = (h' + ((0 : ℕ) : K)) • q := by rw [Nat.cast_zero, add_zero]; exact hq
   -- the eigenvalue of `L₀` on `y ⊗ q` for `y` of degree `n`
   have hdeg : ∀ (n : ℕ), ∀ y ∈ Yangian.raised (yangianE ε₁ ε₂ χ Y) y₀ n,
@@ -557,7 +529,7 @@ theorem tmul_mem_sup_of_mem_raised {p p' h h' : K} (hJ : modeJ ε₁ ε₂ χ Y 
       rw [h1, ← hwg, map_add]
       abel
     rw [Submodule.mem_comap, LinearMap.flip_apply, TensorProduct.mk_apply, e]
-    refine Submodule.add_mem_sup (hI.yangianE_mem j hi) ⟨?_, ?_⟩
+    refine Submodule.add_mem_sup (hI.yangian_mem j hi).1 ⟨?_, ?_⟩
     · exact Submodule.sub_mem _ (TensorSpectrum.mem_raising.mp hE0 1 g hg.1)
         (TensorSpectrum.mem_raising.mp hE1 0 _ (hL' ▸ Submodule.mem_top))
     · -- both terms are eigenvectors of `L₀` for `c₀ + n + 1`
@@ -591,8 +563,8 @@ omit [Algebra ℚ K] in
 /-- The shifted operators `∑ₖ C(n,k) c^{n-k} ψ_k` on a joint eigenvector of the `ψ_k`. -/
 theorem Yangian.shiftSeq_apply_of_eigen {N : Type*} [AddCommGroup N] [Module K N] (c : K) {Ψ : ℕ → Module.End K N}
     {z : N} {ζ : ℕ → K} (hz : ∀ n, Ψ n z = ζ n • z) (n : ℕ) :
-    Yangian.shiftSeq c Ψ n z = Yangian.shiftSeq c ζ n • z := by
-  simp only [Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, hz, smul_smul, Finset.sum_smul,
+    GeneratingFunctions.shiftSeq c Ψ n z = GeneratingFunctions.shiftSeq c ζ n • z := by
+  simp only [GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, hz, smul_smul, Finset.sum_smul,
     smul_eq_mul]
 
 include hε in
@@ -602,8 +574,8 @@ the function of the legs `Λ` at the level `χ + χ'`, multiplied by `∏ φ(u -
 of `T` moved by `h_B = -σ₃χ`. -/
 theorem mulSeq_boxPsi_legsSeq_bot (hB : sigma₃ ε₁ ε₂ * χ + boxWeight ε₁ ε₂ B = 0) (Λ : Fin 3 → YoungDiagram)
     (W W' : Multiset K) :
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ Λ) W)
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ' (fun _ => ⊥)) W')) =
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ Λ) W)
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ' (fun _ => ⊥)) W')) =
     boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ (χ + χ') Λ) (W + W'.map (· + boxWeight ε₁ ε₂ B)) := by
   have hσ := sigma₃_ne_zero_of_independent hε
   have hc : -(sigma₃ ε₁ ε₂ * χ) = boxWeight ε₁ ε₂ B := by linear_combination -hB
@@ -656,8 +628,8 @@ theorem assoc_tmul_mem_range (hR : IsPlanePartitionModule ε₁ ε₂ ψ (outerL
   have hqL := hq.modeL_zero hσ
   set L := modeL ε₁ ε₂ χ' Q 0 - legsWeight ε₁ ε₂ χ' (fun _ => ⊥) • 1
   set c₀ := legsWeight ε₁ ε₂ χ (innerLegs Λ a) + legsWeight ε₁ ε₂ χ' (fun _ => ⊥) -
-    half K * sigma₃ ε₁ ε₂ * χ * legsCharge ε₁ ε₂ (fun _ => ⊥) +
-    half K * sigma₃ ε₁ ε₂ * χ' * legsCharge ε₁ ε₂ (innerLegs Λ a)
+    ratHalf K * sigma₃ ε₁ ε₂ * χ * legsCharge ε₁ ε₂ (fun _ => ⊥) +
+    ratHalf K * sigma₃ ε₁ ε₂ * χ' * legsCharge ε₁ ε₂ (innerLegs Λ a)
   have hLqb : ∀ T, L (qb T) = (T.1.size : K) • qb T := fun T => by
     simp only [L, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hqbL T]
     module
@@ -702,10 +674,10 @@ theorem assoc_tmul_mem_range (hR : IsPlanePartitionModule ε₁ ε₂ ψ (outerL
     (fun n => by rw [← hlp.map_yangianPsi, hξ, map_smul])
   -- it is an eigenvector of `L₀` for `c₀ + d`
   have hcL := modeL_zero_of_yangianPsi hζ
-  obtain ⟨d, hd⟩ : ∃ d : ℕ, half K * ζ 2 = c₀ + d := by
+  obtain ⟨d, hd⟩ : ∃ d : ℕ, ratHalf K * ζ 2 = c₀ + d := by
     by_contra hne
     push Not at hne
-    exact hc0 (W1Inf.IrreducibleModule.eq_zero_of_mem_iSup (μ := fun n : ℕ => c₀ + n) (fun n => (hne n).symm)
+    exact hc0 (VertexAlgebraTools.eq_zero_of_mem_iSup (μ := fun n : ℕ => c₀ + n) (fun n => (hne n).symm)
       hcL (hsumC ▸ Submodule.mem_top))
   rw [hd] at hcL
   -- a lift `u` with the same eigenvalue, a vector of `I` plus a combination of the `y_S ⊗ q_T` with `|T| ≥ 1`
@@ -751,10 +723,11 @@ theorem assoc_tmul_mem_range (hR : IsPlanePartitionModule ε₁ ε₂ ψ (outerL
       ⟨show p.1.1.size ≤ d by have := hp.1; omega, show p.2.1.size ≤ d by have := hp.1; omega⟩
   -- the function of the state `(S, T)`
   let l : AvoidStates (legs (innerLegs Λ a)) B × AvoidStates (legs (fun _ => ⊥)) b → ℕ → K := fun p =>
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) (p.1.1.weights ε₁ ε₂))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ' (fun _ => ⊥)) (p.2.1.weights ε₁ ε₂)))
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ (innerLegs Λ a)) (p.1.1.weights ε₁ ε₂))
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ))
+        (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ χ' (fun _ => ⊥)) (p.2.1.weights ε₁ ε₂)))
   have hu'I' : u' ∈ I := by
-    refine Yangian.mem_of_eigen_mod yangianPsi_mul_comm (fun n x hx => hI.yangianPsi_mem n hx)
+    refine Yangian.mem_of_eigen_mod yangianPsi_mul_comm (fun n x hx => (hI.yangian_mem n hx).2.2)
       (yb.tensorProduct qb) (fun p => p.2.1.size) l hA.toFinset (fun p hp n => ?_) (fun p hp hpζ => ?_) ?_ hu'I
     · -- `ψ_n` acts on `y_S ⊗ q_T` by its function, up to vectors with larger `|T|`
       rw [Set.Finite.mem_toFinset] at hp
@@ -1259,9 +1232,9 @@ theorem isLowestVector_or_exists_lower (hR : IsTightModule ε₁ ε₂ ψ (outer
     IsLowestVector ε₁ ε₂ (ψ + χ) Λ v ∨ ∃ (T : AvoidStates (legs (outerLegs Λ a)) a)
       (S : AvoidStates (legs (innerLegs Λ a)) N₂), (legs (innerLegs Λ a)).firstOutside N₂ ∈ S.1.added ∧
         T.1.size + S.1.size = (missingBoxes Λ a).size ∧ highestPsi ε₁ ε₂ (ψ + χ) ω =
-          Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a))
+          GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a))
             (T.1.weights ε₁ ε₂ + (S.1.weights ε₁ ε₂).map (· + boxWeight ε₁ ε₂ a)))
-            (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) := by
+            (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) := by
   have _ : CharZero K := algebraRat.charZero K
   have hσ := sigma₃_ne_zero_of_independent hε
   have hRp := hR.isPlanePartitionModule hε
@@ -1289,34 +1262,21 @@ theorem isLowestVector_or_exists_lower (hR : IsTightModule ε₁ ε₂ ψ (outer
     obtain ⟨S, hS₀, rfl⟩ := hker z hz0 hz ζ hζ
     -- the function of `v`
     have hc : -(sigma₃ ε₁ ε₂ * ψ) = boxWeight ε₁ ε₂ a := by linear_combination -hR.level
-    have e1 : ∀ (χ χ' : ℕ → K) (W : Multiset K), Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ χ W) χ' =
-        boxPsi ε₁ ε₂ (Yangian.mulSeq (sigma₃ ε₁ ε₂) χ χ') W := fun χ χ' W => by
-      have h1 := Yangian.mulSeq_boxPsi hσ χ χ' W 0
-      rwa [Yangian.boxPsi_zero hσ, add_zero] at h1
-    have hf : highestPsi ε₁ ε₂ (ψ + χ) ω = Yangian.mulSeq (sigma₃ ε₁ ε₂) (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a))
+    have hf :
+        highestPsi ε₁ ε₂ (ψ + χ) ω = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
+          (boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a))
         (T.1.weights ε₁ ε₂ + (S.1.weights ε₁ ε₂).map (· + boxWeight ε₁ ε₂ a)))
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) := by
-      rw [hη, Yangian.shiftSeq_boxPsi hσ, Yangian.mulSeq_boxPsi hσ, e1, hc]
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) := by
+      rw [hη, Yangian.shiftSeq_boxPsi hσ, Yangian.mulSeq_boxPsi hσ, Yangian.mulSeq_boxPsi_left hσ, hc]
     refine ⟨T, S, hS₀, ?_, hf⟩
     -- the number of boxes, from the eigenvalue of `L₀`
     obtain ⟨x₀, hx₀⟩ := hR.hasLowest
     obtain ⟨y₀, hy₀⟩ := hP.hasLowest
-    have hx₀L := hx₀.modeL_zero hσ
-    have hy₀L := hy₀.modeL_zero hσ
-    have hx₀J := hx₀.modeJ_zero hσ
-    have hy₀J := hy₀.modeJ_zero hσ
     obtain ⟨hx₀0, ωx, hx₀h, hωx⟩ := hx₀
     obtain ⟨hy₀0, ωy, hy₀h, hωy⟩ := hy₀
-    have hc₀ : modeL ε₁ ε₂ (ψ + χ) (R ⊗[K] P) 0 (x₀ ⊗ₜ y₀) =
-        (legsWeight ε₁ ε₂ ψ (outerLegs Λ a) + legsWeight ε₁ ε₂ χ (innerLegs Λ a) + sigma₃ ε₁ ε₂ *
-          (χ * legsCharge ε₁ ε₂ (outerLegs Λ a) - ψ * legsCharge ε₁ ε₂ (innerLegs Λ a)) / 2) • (x₀ ⊗ₜ y₀) := by
-      rw [modeL_zero_eq_map, TensorProduct.map_tmul, TensorProduct.map_tmul, TensorProduct.map_tmul,
-        TensorProduct.map_tmul, hx₀L, hy₀L, hx₀J, hy₀J]
-      simp only [LinearMap.id_apply, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul']
-      module
-    have h2 := modeL_zero_of_highestPsi_eq_mulSeq hσ hx₀h hy₀h (RationalModules.tmul_ne_zero hx₀0 hy₀0) hc₀ hv
-      (by rw [hf, hωx, shiftedPsi, hωy])
-    rw [hvL, legsWeight_cut hε Λ hR.level χ] at h2
+    have h2 := modeL_zero_of_highestPsi_eq_mulSeq hσ hx₀h hy₀h (RationalModules.tmul_ne_zero hx₀0 hy₀0)
+      (modeL_zero_tmul_legs hε hR.level hx₀h hωx hy₀h hωy) hv (by rw [hf, hωx, shiftedPsi, hωy])
+    rw [hvL, ← sub_add_cancel (legsWeight ε₁ ε₂ (ψ + χ) Λ) ((missingBoxes Λ a).size : K), add_sub_cancel_right] at h2
     have h3 := smul_left_injective K hv0 h2
     simp only [Multiset.card_add, Multiset.card_map, SkewPartition.card_weights] at h3
     exact_mod_cast (add_left_cancel h3).symm

@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.Triangular
+public import VertexAlgebraTools.Modules.LowestSpaces
+public import W1Infinity.WeightGrading
 public import W1Infinity.Yangian.Action
 public import W1Infinity.Yangian.HighestWeight
-public import W1Infinity.Yangian.Hankel
+public import VertexAlgebraTools.Series.HankelForms
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -16,7 +17,7 @@ Let `M` be a module of the vertex algebra `W1Inf R ε₁ ε₂ ψ`. For a state 
 conformal modes on `M`, and let `(u_{s+1})_n = modeGen s n` be the ones of the generators. A vector `v` is a highest
 weight vector with the weights `ω` if `(u_{s+1})_n v = 0` for `n > 0` and `(u_{s+1})₀ v = ω_s v` (`IsHighestWeight`).
 This file applies the results on the affine Yangian of `gl₁` in `W1Infinity.Yangian.HighestWeight` and
-`W1Infinity.Yangian.Hankel` to its action on `M` (`W1Infinity.Yangian.Action`).
+`VertexAlgebraTools.Series.HankelForms` to its action on `M` (`W1Infinity.Yangian.Action`).
 
 ## The eigenvalues of `ψ_n`
 
@@ -63,7 +64,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### The eigenvalues of `ψ_n` as functions of the weights -/
 
@@ -78,7 +79,8 @@ def highestPsi (n : ℕ) : R := Yangian.psiWeight (-eps₃ ε₁ ε₂) (ε₁ *
 `Yangian.weightSeries` and `W⁺` is `Yangian.weightSeriesShift`. In terms of `u = y⁻¹` and `𝒲(u) = W(u⁻¹)` this is the
 formula `1 + σ₃ ∑_n p_n u^{-n-1} = (u + σ₃ψ)/u · 𝒲(u - ε₃)/𝒲(u)`. -/
 theorem weightSeries_mul_highestPsi :
-    Yangian.weightSeries (-eps₃ ε₁ ε₂) (ε₁ * ε₂) ω * Yangian.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) =
+    Yangian.weightSeries (-eps₃ ε₁ ε₂) (ε₁ * ε₂) ω * GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω)
+      =
       (1 + PowerSeries.C (sigma₃ ε₁ ε₂ * ψ) * PowerSeries.X) *
         Yangian.weightSeriesShift (-eps₃ ε₁ ε₂) (ε₁ * ε₂) ω := by
   have h := Yangian.weightSeries_mul_one_sub_psiWeight (-eps₃ ε₁ ε₂) (b := ε₁ * ε₂) (ψ := ψ)
@@ -156,12 +158,17 @@ namespace HighestModule
 
 open VertexModule (act)
 
-/-! #### Induction over words
+/-! #### The general theorem on spaces of lowest weight
 
-Every homogeneous state is a combination of the vacuum and of states `(u_{s+1})₍₋₁₋ᵣ₎y`, where `y` has smaller weight.
-The iterate formula expresses the modes of such a state on `v` by `(u_{s+1})₍ₖ₎y₍ₗ₎v` and `y₍ₗ₎(u_{s+1})₍ₖ₎v`. In a term
-of the second kind with a creation operator `(u_{s+1})₍ₖ₎` one commutes the two operators. This gives modes of the
-states `y₍ᵢ₎u_{s+1}`, `i ≥ 0`, which also have smaller weight. -/
+The generators are strong generators of `W_{1+∞}`, and the multiples of a highest weight vector are a space of lowest
+weight, in the sense of `VertexAlgebraTools.Modules.LowestSpaces`. -/
+
+variable (ε₁ ε₂ ψ) in
+/-- The generators `u₁, u₂, …` of `W_{1+∞}` have the weights `1, 2, …`, and their creation words span the algebra. -/
+theorem isStrongGenerators_gen : IsStrongGenerators (weightGrading R ε₁ ε₂ ψ) (gen ε₁ ε₂ ψ) fun s => s + 1 where
+  pos s := s.succ_pos
+  mem_wt s := by exact_mod_cast gen_mem_wt (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) s
+  span := allWords_gen ε₁ ε₂ ψ
 
 /-- Induction over the words in the generators. Let `N d` be subspaces such that `N 0` contains the vacuum. Suppose that
 a state `(u_{s+1})₍₋₁₋ᵣ₎y` of weight `d` lies in `N d` whenever the spaces `N f` with `f < d` contain all states of
@@ -169,66 +176,11 @@ weight `f`. Then `N d` contains all states of weight `d`, for all `d`. -/
 theorem wt_le_of_words {N : ℤ → Submodule R (W1Inf R ε₁ ε₂ ψ)} (hvac : vac (𝕜 := R) ∈ N 0)
     (hword : ∀ (s r : ℕ) (e : ℤ) (y : W1Inf R ε₁ ε₂ ψ), y ∈ wt R ε₁ ε₂ ψ e →
       (∀ f < s + r + 1 + e, wt R ε₁ ε₂ ψ f ≤ N f) →
-        prod (𝕜 := R) (-1 - (r : ℤ)) (gen ε₁ ε₂ ψ s) y ∈ N (s + r + 1 + e)) (d : ℤ) : wt R ε₁ ε₂ ψ d ≤ N d := by
-  have neg : ∀ f < 0, wt R ε₁ ε₂ ψ f ≤ N f := fun f hf y hy => by
-    rw [eq_zero_of_wt_neg hf hy]
-    exact zero_mem _
-  have key : ∀ d : ℕ, wt R ε₁ ε₂ ψ d ≤ N d := fun d => by
-    induction d using Nat.strong_induction_on with
-    | _ d ih =>
-      refine fun x hx => wt_induction (p := (· ∈ N d)) (zero_mem _) (fun _ _ => add_mem)
-        (fun c _ => Submodule.smul_mem _ c) (fun m hm => ?_) hx
-      have hw : (listWt (wMonList m) : ℤ) = d := by rw [listWt_wMonList, hm]
-      rw [basis_eq_derivWord, derivWord_eq, ← hw]
-      refine Submodule.smul_mem _ _ ?_
-      generalize wMonList m = l at hw
-      cases l with
-      | nil => exact hvac
-      | cons p l =>
-        have e : (listWt (p :: l) : ℤ) = p.1 + p.2 + 1 + listWt l := by rw [listWt_cons]; push_cast; rfl
-        rw [e]
-        refine hword p.1 p.2 _ _ (modeWord_mem_wt gen_mem_wt l) fun f hf => ?_
-        rcases lt_or_ge f 0 with h | h
-        · exact neg f h
-        · obtain ⟨f, rfl⟩ := Int.eq_ofNat_of_zero_le h
-          exact ih f (by omega)
-  rcases lt_or_ge d 0 with h | h
-  · exact neg d h
-  · obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le h
-    exact key d
-
-variable (ε₁ ε₂ ψ) in
-/-- The states `x` such that `x₍ₚ₎v` lies in `S` for all integers `p` with the property `P`. -/
-def statesInto (v : M) (S : Submodule R M) (P : ℤ → Prop) : Submodule R (W1Inf R ε₁ ε₂ ψ) :=
-  ⨅ p : {p // P p}, S.comap ((act (R := R) (M := M) p).flip v)
-
-variable {S : Submodule R M}
-
-/-- `x ∈ statesInto v S P` means that `x₍ₚ₎v` lies in `S` for all `p` with the property `P`. -/
-theorem mem_statesInto {P : ℤ → Prop} {x : W1Inf R ε₁ ε₂ ψ} :
-    x ∈ statesInto ε₁ ε₂ ψ v S P ↔ ∀ p, P p → act (R := R) p x v ∈ S := by
-  simp only [statesInto, Submodule.mem_iInf, Submodule.mem_comap, LinearMap.flip_apply, Subtype.forall]
-
-/-- To show that `(a₍ₖ₎y)₍ₚ₎v` lies in `S`, it is enough to consider the terms of the iterate formula. -/
-theorem word_mem {a y : W1Inf R ε₁ ε₂ ψ} {p k : ℤ}
-    (h1 : ∀ j : ℕ, act (R := R) (k - j) a (act (R := R) (p + j) y v) ∈ S)
-    (h2 : ∀ j : ℕ, act (R := R) (p + k - j) y (act (R := R) j a v) ∈ S) :
-    act (R := R) p (prod (𝕜 := R) k a y) v ∈ S := by
-  rw [VertexModule.iterate_formula]
-  exact finiteSum_mem _ fun j => Submodule.smul_mem _ _ (sub_mem (h1 j) (Submodule.smul_mem _ _ (h2 j)))
-
-/-- To show that `y₍ₚ₎a₍q₎v` lies in `S`, it is enough to consider `a₍q₎y₍ₚ₎v` and the terms of the commutator
-formula. -/
-theorem swap_mem {a y : W1Inf R ε₁ ε₂ ψ} {p q : ℤ} (h1 : act (R := R) q a (act (R := R) p y v) ∈ S)
-    (h2 : ∀ i : ℕ, act (R := R) (p + q - i) (prod (𝕜 := R) (i : ℤ) y a) v ∈ S) :
-    act (R := R) p y (act (R := R) q a v) ∈ S := by
-  rw [VertexModule.comm_formula]
-  exact add_mem h1 (finiteSum_mem _ fun i => Submodule.smul_mem _ _ (h2 i))
-
-/-- The modes map the zero vector into every subspace. -/
-theorem act_mem_of_eq_zero {w : M} (hw : w = 0) (p : ℤ) (x : W1Inf R ε₁ ε₂ ψ) : act (R := R) p x w ∈ S := by
-  rw [hw, map_zero]
-  exact zero_mem _
+        prod (𝕜 := R) (-1 - (r : ℤ)) (gen ε₁ ε₂ ψ s) y ∈ N (s + r + 1 + e)) (d : ℤ) : wt R ε₁ ε₂ ψ d ≤ N d :=
+  (isStrongGenerators_gen ε₁ ε₂ ψ).wt_le hvac (fun s r e y hy h => by
+    have e1 : ((s + 1 : ℕ) : ℤ) + r + e = s + r + 1 + e := by push_cast; ring
+    rw [e1] at h ⊢
+    exact hword s r e y hy h) d
 
 /-- The positive modes of the generators annihilate `v`. -/
 theorem act_gen_eq_zero (hv : ∀ (s : ℕ) (n : ℤ), 0 < n → modeGen ε₁ ε₂ ψ M s n v = 0) {s : ℕ} {p : ℤ} (hp : s < p) :
@@ -238,59 +190,37 @@ theorem act_gen_eq_zero (hv : ∀ (s : ℕ) (n : ℤ), 0 < n → modeGen ε₁ �
 
 /-- If the positive modes of the generators annihilate `v`, then so do the positive modes of all states. -/
 theorem act_eq_zero (hv : ∀ (s : ℕ) (n : ℤ), 0 < n → modeGen ε₁ ε₂ ψ M s n v = 0) {d : ℤ} {x : W1Inf R ε₁ ε₂ ψ}
-    (hx : x ∈ wt R ε₁ ε₂ ψ d) {p : ℤ} (hp : d ≤ p) : act (R := R) p x v = 0 := by
-  refine (Submodule.mem_bot R).mp (mem_statesInto.mp (wt_le_of_words (N := fun d => statesInto ε₁ ε₂ ψ v ⊥ (d ≤ ·))
-    (mem_statesInto.mpr fun p hp => ?_) (fun s r e y hy ih => mem_statesInto.mpr fun p hp => ?_) d hx) p hp)
-  · exact VertexModule.vac_ne _ _ (by omega)
-  · have h0 : ∀ q, e ≤ q → act (R := R) q y v = 0 := fun q hq =>
-      (Submodule.mem_bot R).mp (mem_statesInto.mp (ih e (by omega) hy) q hq)
-    refine word_mem (fun j => act_mem_of_eq_zero (h0 _ (by omega)) _ _) fun j => ?_
-    rcases lt_or_ge (s : ℤ) j with hj | hj
-    · exact act_mem_of_eq_zero (act_gen_eq_zero hv hj) _ _
-    · exact swap_mem (act_mem_of_eq_zero (h0 _ (by omega)) _ _) fun i =>
-        mem_statesInto.mp (ih _ (by omega) (prod_mem_wt hy (gen_mem_wt s) i)) _ (by omega)
+    (hx : x ∈ wt R ε₁ ε₂ ψ d) {p : ℤ} (hp : d ≤ p) : act (R := R) p x v = 0 :=
+  (isStrongGenerators_gen ε₁ ε₂ ψ).act_eq_zero (fun _ _ hn => act_gen_eq_zero hv (by push_cast at hn; omega)) hx hp
+
+/-- **The multiples of a highest weight vector are a space of lowest weight.** -/
+theorem _root_.W1Infinity.W1Inf.IsHighestWeight.isLowestSpace (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) :
+    IsLowestSpace (weightGrading R ε₁ ε₂ ψ) (Submodule.span R {v}) := by
+  refine .of_generators (isStrongGenerators_gen ε₁ ε₂ ψ) (fun s n hn x hx => ?_) fun s x hx => ?_
+  · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx
+    rw [map_smul, act_gen_eq_zero hv.raise (by push_cast at hn; omega), smul_zero]
+  · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx
+    have h := hv.weight s
+    rw [modeGen, zero_add] at h
+    rw [Nat.cast_succ, add_sub_cancel_right, map_smul, h]
+    exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
 
 /-- The zero modes of all states map a highest weight vector to its multiples. -/
 theorem act_mem_span (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) {d : ℤ} {x : W1Inf R ε₁ ε₂ ψ} (hx : x ∈ wt R ε₁ ε₂ ψ d) :
-    act (R := R) (d - 1) x v ∈ Submodule.span R {v} := by
-  refine mem_statesInto.mp (wt_le_of_words (N := fun d => statesInto ε₁ ε₂ ψ v (Submodule.span R {v}) (· = d - 1))
-    (mem_statesInto.mpr fun p hp => ?_) (fun s r e y hy ih => mem_statesInto.mpr fun p hp => ?_) d hx) _ rfl
-  · rw [hp, zero_sub, VertexModule.vac_neg_one]
-    exact Submodule.mem_span_singleton_self v
-  · refine word_mem (fun j => act_mem_of_eq_zero (act_eq_zero hv.raise hy (by omega)) _ _) fun j => ?_
-    rcases lt_trichotomy j s with hj | rfl | hj
-    · exact swap_mem (act_mem_of_eq_zero (act_eq_zero hv.raise hy (by omega)) _ _) fun i =>
-        mem_statesInto.mp (ih _ (by omega) (prod_mem_wt hy (gen_mem_wt s) i)) _ (by omega)
-    · have h := hv.weight j
-      rw [modeGen, zero_add] at h
-      rw [h, map_smul]
-      exact Submodule.smul_mem _ _ (mem_statesInto.mp (ih e (by omega) hy) _ (by omega))
-    · exact act_mem_of_eq_zero (act_gen_eq_zero hv.raise (by omega)) _ _
+    act (R := R) (d - 1) x v ∈ Submodule.span R {v} :=
+  hv.isLowestSpace.zeroMode_mem hx v (Submodule.mem_span_singleton_self v)
 
 /-- The modes `x₋₁` of all states map a highest weight vector to the space of level one. -/
 theorem act_mem_levelOne (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) {d : ℤ} {x : W1Inf R ε₁ ε₂ ψ}
     (hx : x ∈ wt R ε₁ ε₂ ψ d) : act (R := R) (d - 2) x v ∈ levelOne ε₁ ε₂ ψ M v := by
-  refine mem_statesInto.mp (wt_le_of_words (N := fun d => statesInto ε₁ ε₂ ψ v (levelOne ε₁ ε₂ ψ M v) (· = d - 2))
-    (mem_statesInto.mpr fun p hp => ?_) (fun s r e y hy ih => mem_statesInto.mpr fun p hp => ?_) d hx) _ rfl
-  · rw [VertexModule.vac_ne _ _ (by omega)]
-    exact zero_mem _
-  · -- a generator acts on `y₍ₖ₎v`, which is a multiple of `v`
-    have h0 : ∀ k q : ℤ, e - 1 ≤ k → (k = e - 1 → q = -1 + s) →
-        act (R := R) q (gen ε₁ ε₂ ψ s) (act (R := R) k y v) ∈ levelOne ε₁ ε₂ ψ M v := fun k q hk hq => by
-      rcases hk.eq_or_lt with rfl | hk
-      · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (act_mem_span hv hy)
-        rw [← hc, map_smul, hq rfl]
-        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-      · exact act_mem_of_eq_zero (act_eq_zero hv.raise hy (by omega)) _ _
-    refine word_mem (fun j => h0 _ _ (by omega) (by omega)) fun j => ?_
-    rcases lt_trichotomy j s with hj | rfl | hj
-    · exact swap_mem (h0 _ _ (by omega) (by omega)) fun i =>
-        mem_statesInto.mp (ih _ (by omega) (prod_mem_wt hy (gen_mem_wt s) i)) _ (by omega)
-    · have h := hv.weight j
-      rw [modeGen, zero_add] at h
-      rw [h, map_smul]
-      exact Submodule.smul_mem _ _ (mem_statesInto.mp (ih e (by omega) hy) _ (by omega))
-    · exact act_mem_of_eq_zero (act_gen_eq_zero hv.raise (by omega)) _ _
+  refine Submodule.span_le.mpr ?_ (hv.isLowestSpace.act_mem_next (isStrongGenerators_gen ε₁ ε₂ ψ) hx
+    (Submodule.mem_span_singleton_self v))
+  rintro _ ⟨s, z, hz, rfl⟩
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
+  rw [map_smul]
+  have h : modeGen ε₁ ε₂ ψ M s (-1) v = act (R := R) (((s + 1 : ℕ) : ℤ) - 2) (gen ε₁ ε₂ ψ s) v := by
+    rw [modeGen, show ((s + 1 : ℕ) : ℤ) - 2 = -1 + s by push_cast; ring]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, h⟩)
 
 end HighestModule
 
@@ -325,10 +255,10 @@ theorem IsHighestWeight.exists_yangianT (hv : IsHighestWeight ε₁ ε₂ ψ M �
   have hL : modeL ε₁ ε₂ ψ M 0 v = l • v := hl
   have hV : modeV ε₁ ε₂ ψ M 0 v = w • v := hw
   have hB : Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) v = 0 := by
-    rw [Yangian.bilocal, Yangian.locSum_apply]
+    rw [Yangian.bilocal, VertexAlgebraTools.locSum_apply]
     refine finiteSum_eq_zero fun m => ?_
     rw [LinearMap.smul_apply, mul_apply_eq_comp, hv.modeJ_of_pos (by omega), map_zero, smul_zero]
-  refine ⟨half R * (w - sigma₃ ε₁ ε₂ * ψ * l + ratInv R 6 * sigma₃ ε₁ ε₂ * (ω 0 * ω 0)), ?_⟩
+  refine ⟨ratHalf R * (w - sigma₃ ε₁ ε₂ * ψ * l + ratInv R 6 * sigma₃ ε₁ ε₂ * (ω 0 * ω 0)), ?_⟩
   rw [yangianT, Yangian.hamiltonian]
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, mul_apply_eq_comp, hL, hV, hB,
     hv.modeJ_zero, map_smul]
@@ -417,73 +347,78 @@ open Polynomial
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {M : Type*} [AddCommGroup M] [Module K M]
   [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] {ω : ℕ → K} {v : M}
 
-/-- **Level one modulo null vectors** is `K[X] ⧸ I`, where `I = Yangian.hankelIdeal p` consists of the polynomials `q`
-with `∑_i q_i p_{i+n} = 0` for all `n`, and `p_n` are the eigenvalues of `ψ_n`. The class of `e_j v` corresponds to the
-class of `Xʲ` (`levelOneEquiv_mk`). -/
+/-- **Level one modulo null vectors** is `K[X] ⧸ I`, where `I = GeneratingFunctions.hankelIdeal p` consists of the
+polynomials `q` with `∑_i q_i p_{i+n} = 0` for all `n`, and `p_n` are the eigenvalues of `ψ_n`. The class of `e_j v`
+corresponds to the class of `Xʲ` (`levelOneEquiv_mk`). -/
 def levelOneEquiv (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) :
-    (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ≃ₗ[K] K[X] ⧸ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) :=
-  (Submodule.Quotient.equiv _ (Yangian.spanNull (fun j => yangianE ε₁ ε₂ ψ M j v) (yangianF ε₁ ε₂ ψ M))
+    (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ≃ₗ[K] K[X] ⧸ GeneratingFunctions.hankelIdeal
+      (highestPsi ε₁ ε₂ ψ ω) :=
+  (Submodule.Quotient.equiv _ (GeneratingFunctions.spanNull (fun j => yangianE ε₁ ε₂ ψ M j v) (yangianF ε₁ ε₂ ψ M))
     (LinearEquiv.ofEq _ _ hv.span_yangianE.symm) (by
       ext x
-      rw [Submodule.mem_map_equiv, hv.mem_levelOneNull_iff_yangianF, Yangian.mem_spanNull]
+      rw [Submodule.mem_map_equiv, hv.mem_levelOneNull_iff_yangianF, GeneratingFunctions.mem_spanNull]
       rfl)).trans
-    (Yangian.quotientEquiv (neg_ne_zero.mpr hv0) fun i j => by rw [hv.yangianF_yangianE, smul_neg])
+    (GeneratingFunctions.quotientEquiv (neg_ne_zero.mpr hv0) fun i j => by rw [hv.yangianF_yangianE, smul_neg])
 
 /-- The equivalence `levelOneEquiv` sends the class of `e_j v` to the class of `Xʲ`. -/
 theorem levelOneEquiv_mk (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (j : ℕ)
     (hj : yangianE ε₁ ε₂ ψ M j v ∈ levelOne ε₁ ε₂ ψ M v) :
     levelOneEquiv hv0 hv (Submodule.Quotient.mk ⟨yangianE ε₁ ε₂ ψ M j v, hj⟩) = Ideal.Quotient.mk _ (X ^ j) :=
-  Yangian.quotientEquiv_mk (neg_ne_zero.mpr hv0) (fun i j => by rw [hv.yangianF_yangianE, smul_neg]) j
+  GeneratingFunctions.quotientEquiv_mk (neg_ne_zero.mpr hv0) (fun i j => by rw [hv.yangianF_yangianE, smul_neg]) j
 
 /-- **Level one is finite dimensional if and only if the generating function of the `p_n` is rational.** Let `v ≠ 0` be
 a highest weight vector. For all parameters, the space of level one modulo null vectors is finite dimensional if and
 only if the generating function `∑_n p_n yⁿ` of the eigenvalues of `ψ_n` is a rational function of `y`. -/
 theorem levelOne_finiteDimensional_iff_rational (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) :
     FiniteDimensional K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ↔
-      Yangian.IsRational (PowerSeries.mk (highestPsi ε₁ ε₂ ψ ω)) := by
-  rw [← Yangian.hankelIdeal_ne_bot_iff_rational, ← Yangian.finiteDimensional_quotient_iff]
+      GeneratingFunctions.IsRational (PowerSeries.mk (highestPsi ε₁ ε₂ ψ ω)) := by
+  rw [← GeneratingFunctions.hankelIdeal_ne_bot_iff_rational, ← GeneratingFunctions.finiteDimensional_quotient_iff]
   exact Module.Finite.equiv_iff (levelOneEquiv hv0 hv)
 
 /-- **The dimension of level one.** Let `v ≠ 0` be a highest weight vector. Suppose that `∑_n p_n u^{-n-1}` is
 `A(u)/B(u)` with coprime polynomials `A` and `B`. Then the dimension of the space of level one modulo null vectors is
 the degree of `B`. -/
 theorem finrank_levelOne_of_rational (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) {A B : K[X]}
-    (h : Yangian.atInfinity B * Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω) = Yangian.atInfinity A)
+    (h : GeneratingFunctions.atInfinity B * GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω) =
+      GeneratingFunctions.atInfinity A)
     (hAB : IsCoprime A B) : Module.finrank K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) = B.natDegree := by
   rw [(levelOneEquiv hv0 hv).finrank_eq,
-    Yangian.finrank_quotient (Yangian.hankelIdeal_eq_span_of_isCoprime h hAB)]
+    GeneratingFunctions.finrank_quotient (GeneratingFunctions.hankelIdeal_eq_span_of_isCoprime h hAB)]
 
 /-- **Level one is finite dimensional if and only if `ψ(u)` is rational.** Let `v ≠ 0` be a highest weight vector and
 `σ₃ ≠ 0`. The space of level one modulo null vectors is finite dimensional if and only if the generating function
 `1 + σ₃ ∑_n p_n y^{n+1}` of the eigenvalues of `ψ_n` is a rational function of `y`. -/
 theorem levelOne_finiteDimensional_iff (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) :
     FiniteDimensional K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) ↔
-      Yangian.IsRational (Yangian.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω)) := by
-  rw [← Yangian.hankelIdeal_ne_bot_iff_rational_one_add hσ, ← Yangian.finiteDimensional_quotient_iff]
+      GeneratingFunctions.IsRational (GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω)) := by
+  rw [← GeneratingFunctions.hankelIdeal_ne_bot_iff_rational_one_add hσ,
+    ← GeneratingFunctions.finiteDimensional_quotient_iff]
   exact Module.Finite.equiv_iff (levelOneEquiv hv0 hv)
 
 /-- **The dimension of level one is the number of poles of `ψ(u)`.** Let `v ≠ 0` be a highest weight vector and
 `σ₃ ≠ 0`. Suppose that `ψ(u) = 1 + σ₃ ∑_n p_n u^{-n-1}` is `A(u)/B(u)` with coprime polynomials `A` and `B`. Then the
 dimension of the space of level one modulo null vectors is the degree of `B`. -/
 theorem finrank_levelOne (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) {A B : K[X]}
-    (h : Yangian.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) =
-      Yangian.atInfinity A) (hAB : IsCoprime A B) :
+    (h : GeneratingFunctions.atInfinity B *
+      (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) =
+      GeneratingFunctions.atInfinity A) (hAB : IsCoprime A B) :
     Module.finrank K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v) = B.natDegree := by
   rw [(levelOneEquiv hv0 hv).finrank_eq,
-    Yangian.finrank_quotient (Yangian.hankelIdeal_eq_span_of_isCoprime_one_add hσ h hAB)]
+    GeneratingFunctions.finrank_quotient (GeneratingFunctions.hankelIdeal_eq_span_of_isCoprime_one_add hσ h hAB)]
 
 /-- If the space of level one modulo null vectors is finite dimensional, then `ψ(u) = A(u)/B(u)` with coprime
 polynomials `A` and `B`, where `B` is monic. So `finrank_levelOne` applies, and the dimension is the degree of `B`. -/
 theorem exists_levelOne_lowest_terms (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv0 : v ≠ 0) (hv : IsHighestWeight ε₁ ε₂ ψ M ω v)
     (hfin : FiniteDimensional K (levelOne ε₁ ε₂ ψ M v ⧸ levelOneNull ε₁ ε₂ ψ M v)) :
     ∃ A B : K[X], B.Monic ∧ IsCoprime A B ∧
-      Yangian.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) =
-        Yangian.atInfinity A := by
-  obtain ⟨D, hD, -, h1, -, h2, -⟩ := Yangian.exists_lowest_terms
-    (Yangian.finiteDimensional_quotient_iff.mp ((Module.Finite.equiv_iff (levelOneEquiv hv0 hv)).mp hfin))
-  refine ⟨C (sigma₃ ε₁ ε₂) * Yangian.hankelNumerator (highestPsi ε₁ ε₂ ψ ω) D + 1 * D, D, hD, ?_, ?_⟩
+      GeneratingFunctions.atInfinity B *
+        (1 + HahnSeries.C (sigma₃ ε₁ ε₂) * GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) =
+        GeneratingFunctions.atInfinity A := by
+  obtain ⟨D, hD, -, h1, -, h2, -⟩ := GeneratingFunctions.exists_lowest_terms
+    (GeneratingFunctions.finiteDimensional_quotient_iff.mp ((Module.Finite.equiv_iff (levelOneEquiv hv0 hv)).mp hfin))
+  refine ⟨C (sigma₃ ε₁ ε₂) * GeneratingFunctions.hankelNumerator (highestPsi ε₁ ε₂ ψ ω) D + 1 * D, D, hD, ?_, ?_⟩
   · exact ((isCoprime_mul_unit_left_left (isUnit_C.mpr hσ.isUnit) _ _).mpr h2).add_mul_right_left 1
-  · have h3 : Yangian.atInfinity (C (sigma₃ ε₁ ε₂)) = HahnSeries.C (sigma₃ ε₁ ε₂) := eval₂_C _ _
+  · have h3 : GeneratingFunctions.atInfinity (C (sigma₃ ε₁ ε₂)) = HahnSeries.C (sigma₃ ε₁ ε₂) := eval₂_C _ _
     rw [map_add, map_mul, map_mul, map_one, h3, ← h1]
     ring
 

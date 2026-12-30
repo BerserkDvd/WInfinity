@@ -34,9 +34,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf Filter
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Filter
 open Finset (range)
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M N : Type*} [AddCommGroup M] [Module R M]
@@ -45,14 +44,8 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M N : Ty
 
 /-- The difference of two insertions with the same data is an insertion. -/
 theorem IsInsertion.sub {d : LineData R P} {O O' : P →ₗ[R] M →ₗ[R] N} (h : IsInsertion ε₁ ε₂ ψ d O)
-    (h' : IsInsertion ε₁ ε₂ ψ d O') : IsInsertion ε₁ ε₂ ψ d (O - O') where
-  current n f v := by
-    simp only [LinearMap.sub_apply, map_sub, h.current, h'.current]
-    abel
-  energy f v := by
-    filter_upwards [h.energy f v, h'.energy f v] with k hk hk'
-    simp only [LinearMap.sub_apply, map_sub, hk, hk', smul_sub, Finset.sum_sub_distrib]
-    abel
+    (h' : IsInsertion ε₁ ε₂ ψ d O') : IsInsertion ε₁ ε₂ ψ d (O - O') :=
+  isInsertion_iff_general.mpr ((isInsertion_iff_general.mp h).sub (isInsertion_iff_general.mp h'))
 
 section Conditions
 

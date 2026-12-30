@@ -28,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
   {W W' : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] [AddCommGroup W'] [Module K W']

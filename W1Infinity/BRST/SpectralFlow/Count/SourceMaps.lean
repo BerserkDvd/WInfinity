@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### The spaces -/
@@ -183,19 +183,11 @@ theorem DimLE.of_srcTarget {J₁ : Type*} {τ' : GlRep K p J₁} {k' : J₁ → 
     (h : DimLE (srcWeightMaps (lineOp n τ') (modeEnergy n p δ k') (tensorIn _ (letterSpan _ P)) σ κ w) A) :
     DimLE (srcWeightMaps (lineOp n τ) (modeEnergy n p δ k) (tensorIn _ (letterSpan _ P)) σ κ w) A := by
   refine .of_map (LinearMap.compRight K (TensorProduct.map g.toLinearMap LinearMap.id)) (fun f hf => ?_)
-    (fun f _ h0 => LinearMap.ext fun u => ?_) h
-  · have h1 := comp_mem_srcWeightMaps (c := 0) (E' := modeEnergy n p δ k') (P' := tensorIn _ (letterSpan _ P))
-      (fun x t _ => map_lineOp hg x t) (fun t _ => map_modeEnergy (fun u => by
-        rw [Int.cast_zero, zero_smul, add_zero]; exact hk u) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
-    rwa [sub_zero] at h1
-  · have h1 : ∀ y : (J →₀ K) ⊗[K] LineFree K n p, TensorProduct.map g.symm.toLinearMap LinearMap.id
-        (TensorProduct.map g.toLinearMap LinearMap.id y) = y := fun y => by
-      induction y using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
-      | tmul u f => simp
-    have h2 : TensorProduct.map g.toLinearMap LinearMap.id (f u) = 0 := LinearMap.congr_fun h0 u
-    rw [← h1 (f u), h2, map_zero]
-    rfl
+    (fun f _ h0 => LinearMap.ext fun u => (g.rTensor (LineFree K n p)).map_eq_zero_iff.mp (LinearMap.congr_fun h0 u)) h
+  have h1 := comp_mem_srcWeightMaps (c := 0) (E' := modeEnergy n p δ k') (P' := tensorIn _ (letterSpan _ P))
+    (fun x t _ => map_lineOp hg x t) (fun t _ => map_modeEnergy (fun u => by
+      rw [Int.cast_zero, zero_smul, add_zero]; exact hk u) t) (fun t ht => map_mem_tensorIn _ (fun f hf => hf) ht) hf
+  rwa [sub_zero] at h1
 
 omit [Algebra ℚ K] in
 /-- **An isomorphism of the source** that preserves the weights. Let `g` be an isomorphism from a representation `σ'`

@@ -1,15 +1,12 @@
 module
 
-public import W1Infinity.Foundation.Eigenspaces
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import VertexAlgebraTools.Algebra.Eigenvectors
 public import W1Infinity.Yangian.TensorAction
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
-import W1Infinity.Yangian.IrreducibleModule
 import W1Infinity.Yangian.Levels
 
 /-!
@@ -60,6 +57,8 @@ follows that `z` is an eigenvector of all `ψ̃_n`, and then of all `ψ_n` (`Ten
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 open scoped TensorProduct
 
@@ -282,7 +281,7 @@ end Leading
 
 section Modes
 
-open W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
   [AddCommGroup N] [Module K N] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] [VertexModule K (W1Inf K ε₁ ε₂ χ) N]
@@ -298,14 +297,14 @@ theorem lie_modeL_zero_yangianPsi (n : ℕ) : ⁅modeL ε₁ ε₂ χ N 0, yangi
 
 /-- The operators `t' = t - σ₃ψ L₀` and `g_n = ∑ₖ C(n,k) (-σ₃ψ)^{n-k} e_k` satisfy `[t', g_n] = g_{n+1}`. -/
 theorem lie_shiftT_shiftE (n : ℕ) : ⁅yangianT ε₁ ε₂ χ N - (sigma₃ ε₁ ε₂ * ψ) • modeL ε₁ ε₂ χ N 0,
-      Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n⁆ =
-    Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) (n + 1) := by
+      GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n⁆ =
+    GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) (n + 1) := by
   have h : ∀ k, ⁅yangianT ε₁ ε₂ χ N - (sigma₃ ε₁ ε₂ * ψ) • modeL ε₁ ε₂ χ N 0, yangianE ε₁ ε₂ χ N k⁆ =
       yangianE ε₁ ε₂ χ N (k + 1) + (-(sigma₃ ε₁ ε₂ * ψ)) • yangianE ε₁ ε₂ χ N k := fun k => by
     rw [sub_lie, smul_lie, lie_modeL_zero_yangianE, neg_smul, ← sub_eq_add_neg]
     rfl
-  rw [Yangian.shiftSeq_succ]
-  simp only [Yangian.shiftSeq, lie_sum, lie_smul, h, smul_add, Finset.sum_add_distrib, Finset.smul_sum]
+  rw [GeneratingFunctions.shiftSeq_succ]
+  simp only [GeneratingFunctions.shiftSeq, lie_sum, lie_smul, h, smul_add, Finset.sum_add_distrib, Finset.smul_sum]
   congr 1
   exact Finset.sum_congr rfl fun k _ => smul_comm _ _ _
 
@@ -322,7 +321,7 @@ theorem modeJ_mem_raising (n : ℤ) : modeJ ε₁ ε₂ χ N n ∈ raising (ener
 
 /-- The operators `g_n = ∑ₖ C(n,k) c^{n-k} e_k` raise the energy by `1`. -/
 theorem shiftE_mem_raising (c : K) (n : ℕ) :
-    Yangian.shiftSeq c (yangianE ε₁ ε₂ χ N) n ∈ raising (energyGE (modeL ε₁ ε₂ χ N 0)) 1 :=
+    GeneratingFunctions.shiftSeq c (yangianE ε₁ ε₂ χ N) n ∈ raising (energyGE (modeL ε₁ ε₂ χ N 0)) 1 :=
   Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (mem_raising_of_lie hL (by
     rw [lie_modeL_zero_yangianE, Int.cast_one, one_smul]))
 
@@ -364,18 +363,18 @@ theorem yangianT_sub_mem : yangianT ε₁ ε₂ (ψ + χ) (M ⊗[K] N) - (Tensor
 is `e_n ⊗ 1 + 1 ⊗ g_n + ∑_{i < n} σ₃ψ_i ⊗ g_{n-1-i}` with `g_n = ∑ₖ C(n,k) (-σ₃ψ)^{n-k} e_k`. -/
 theorem yangianE_sub_mem (n : ℕ) : yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n - (TensorProduct.map (yangianE ε₁ ε₂ ψ M n) 1 +
       leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ ψ M i)
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) n) ∈
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) n) ∈
     raising (tensorGE M (modeL ε₁ ε₂ χ N 0)) 2 := by
   refine sub_leading_mem (T := yangianT ε₁ ε₂ (ψ + χ) (M ⊗[K] N)) (t := yangianT ε₁ ε₂ ψ M)
     (j := sigma₃ ε₁ ε₂ • modeJ ε₁ ε₂ ψ M 1) ?_ (shiftT_mem_raising hL (sigma₃ ε₁ ε₂ * ψ)) (fun _ => rfl) (fun n => ?_)
     (fun n => ?_) lie_shiftT_shiftE (shiftE_mem_raising hL _) ?_ (fun _ => rfl) n
-  · rw [Yangian.shiftSeq_zero]
+  · rw [GeneratingFunctions.shiftSeq_zero]
     exact yangianT_sub_mem hM hN hL
   · -- `[J₁, e_n] = [e_n, f₀] = ψ_n`
     have h : ⁅yangianE ε₁ ε₂ ψ M n, -modeJ ε₁ ε₂ ψ M 1⁆ = yangianPsi ε₁ ε₂ ψ M n := rfl
     rw [smul_lie, ← h, lie_neg, lie_skew]
   · rw [lie_smul, lie_yangianT_yangianPsi, smul_zero]
-  · rw [Yangian.shiftSeq_zero]
+  · rw [GeneratingFunctions.shiftSeq_zero]
     exact TensorProduct.ext' fun x z => modeJ_tmul ε₁ ε₂ ψ χ x z (-1)
 
 /-- **The leading part of `ψ_n` on `M ⊗ N`**: up to an operator that raises the energy of the second factor by `1`, it
@@ -384,17 +383,17 @@ is `ψ_n ⊗ 1 + 1 ⊗ ψ̃_n + ∑_{i < n} σ₃ψ_i ⊗ ψ̃_{n-1-i}` with `ψ
 theorem yangianPsi_sub_mem (n : ℕ) :
     yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n - (TensorProduct.map (yangianPsi ε₁ ε₂ ψ M n) 1 +
       leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ ψ M i)
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) n) ∈
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) n) ∈
     raising (tensorGE M (modeL ε₁ ε₂ χ N 0)) 1 := by
   have hF : yangianF ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 = TensorProduct.map (yangianF ε₁ ε₂ ψ M 0) 1 +
       TensorProduct.map 1 (yangianF ε₁ ε₂ χ N 0) := TensorProduct.ext' fun x z => by
     change -modeJ ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 1 (x ⊗ₜ z) = (-modeJ ε₁ ε₂ ψ M 1 x) ⊗ₜ z + x ⊗ₜ (-modeJ ε₁ ε₂ χ N 1 z)
     rw [modeJ_tmul, TensorProduct.neg_tmul, TensorProduct.tmul_neg, neg_add]
   have h := lie_sub_leading_mem (f := yangianF ε₁ ε₂ ψ M 0) (fun _ => rfl) (f' := yangianF ε₁ ε₂ χ N 0)
-    (q := Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) (fun n => ?_)
+    (q := GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N)) (fun n => ?_)
     (neg_mem (modeJ_mem_raising hL 1)) (shiftE_mem_raising hL _) (yangianE_sub_mem hM hN hL n)
   · rwa [← hF] at h
-  · simp only [Yangian.shiftSeq, sum_lie, smul_lie]
+  · simp only [GeneratingFunctions.shiftSeq, sum_lie, smul_lie]
     rfl
 
 end Modes
@@ -407,7 +406,7 @@ variable {K M N ι : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGrou
   {L : Module.End K N} {S : Submodule K N} {m : ι → M} {σ : K}
 
 /-- The operator `ξ_n + b_n + σ ∑_{k < n} ξ_k b_{n-1-k}`. If `b_n z = ζ_n z` for all `n`, it maps `z` to
-`(Yangian.mulSeq σ ξ ζ)_n z`. -/
+`(GeneratingFunctions.mulSeq σ ξ ζ)_n z`. -/
 def mulSeqOp (σ : K) (ξ : ℕ → K) (b : ℕ → Module.End K N) (n : ℕ) : Module.End K N :=
   ξ n • 1 + b n + σ • ∑ k ∈ range n, ξ k • b (n - 1 - k)
 
@@ -423,20 +422,6 @@ theorem leading_tmul {p : ℕ → Module.End K M} {x : M} {ξ : ℕ → K} (hx :
 variable [CharZero K] (hL : ⨆ j : ℕ, L.eigenspace (j : K) = ⊤) (hS : ∀ z ∈ S, L z ∈ S)
 
 include hL hS
-
-/-- A subspace that is stable under `L` is spanned by the eigenvectors of `L` that it contains. -/
-theorem le_iSup_inf_eigenspace : S ≤ ⨆ j : ℕ, S ⊓ L.eigenspace (j : K) := by
-  classical
-  intro z hz
-  obtain ⟨f, hf, rfl⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ z).mp
-    (hL ▸ Submodule.mem_top : z ∈ ⨆ j : ℕ, L.eigenspace (j : K))
-  refine Submodule.sum_mem _ fun j hj => Submodule.mem_iSup_of_mem j ⟨?_, hf j⟩
-  have h : ∑ i ∈ f.support.erase j, f i ∈ ⨆ i : {i : ℕ // i ≠ j}, L.eigenspace ((i : ℕ) : K) :=
-    Submodule.sum_mem _ fun i hi =>
-      Submodule.mem_iSup_of_mem (⟨i, Finset.ne_of_mem_erase hi⟩ : {i : ℕ // i ≠ j}) (hf i)
-  refine W1Inf.IrreducibleModule.mem_of_add_mem (fun i => Nat.cast_injective.ne i.2) hS
-    (Module.End.mem_eigenspace_iff.mp (hf j)) h ?_
-  rwa [Finset.add_sum_erase _ _ hj]
 
 /-- Let `S` be stable under `L`. Every `y ≠ 0` in the span of the `m_i ⊗ z`, `z ∈ S`, is a finite sum `∑ m_i ⊗ z_{ij}`
 with `z_{ij} ∈ S` and `L z_{ij} = j z_{ij}`, and one of the terms with the smallest `j` that occurs has `z_{ij} ≠ 0`. -/
@@ -511,7 +496,7 @@ theorem exists_leading_eigenvector {p : ℕ → Module.End K M} {q : ℕ → Mod
       rw [one_smul]
       exact mem_energyGE (by omega) (hD p)
     · rw [zero_smul]; exact zero_mem _)).mp h3
-  exact sub_eq_zero.mp (W1Inf.IrreducibleModule.eq_zero_of_mem_iSup
+  exact sub_eq_zero.mp (VertexAlgebraTools.eq_zero_of_mem_iSup
     (μ := fun i : {j : ℕ // (p₀.2 : ℤ) + 1 ≤ j} => ((i : ℕ) : K)) (h := (p₀.2 : K))
     (fun i => Nat.cast_injective.ne (by have := i.2; omega)) (hD p₀) h4)
 
@@ -520,20 +505,22 @@ end LeadingVector
 /-- Let `b_n = ∑ₖ C(n,k) c^{n-k} ψ_k`, and let `(ξ_n + b_n + σ ∑_{k < n} ξ_k b_{n-1-k}) z = η_n z` for all `n`, where
 `z ≠ 0`. Then `z` is a joint eigenvector of the `ψ_n`. If `ζ` are its eigenvalues, then `η(u) = ξ(u) ζ(u - c)`. -/
 theorem exists_eigenvalues {K N : Type*} [Field K] [AddCommGroup N] [Module K N] {Ψ : ℕ → Module.End K N} {z : N}
-    (hz : z ≠ 0) {σ c : K} {ξ η : ℕ → K} (h : ∀ n, mulSeqOp σ ξ (Yangian.shiftSeq c Ψ) n z = η n • z) :
-    ∃ ζ : ℕ → K, (∀ n, Ψ n z = ζ n • z) ∧ η = Yangian.mulSeq σ ξ (Yangian.shiftSeq c ζ) := by
+    (hz : z ≠ 0) {σ c : K} {ξ η : ℕ → K} (h : ∀ n, mulSeqOp σ ξ (GeneratingFunctions.shiftSeq c Ψ) n z = η n • z) :
+    ∃ ζ : ℕ → K, (∀ n, Ψ n z = ζ n • z) ∧ η = GeneratingFunctions.mulSeq σ ξ (GeneratingFunctions.shiftSeq c ζ) := by
   have hzz := Submodule.mem_span_singleton_self (R := K) z
-  have h0 : ∀ n, ξ n • z + Yangian.shiftSeq c Ψ n z + σ • ∑ k ∈ range n, ξ k • Yangian.shiftSeq c Ψ (n - 1 - k) z =
+  have h0 : ∀ n, ξ n • z + GeneratingFunctions.shiftSeq c Ψ n z + σ • ∑ k ∈ range n,
+      ξ k • GeneratingFunctions.shiftSeq c Ψ (n - 1 - k) z =
       η n • z := fun n => by
     simpa only [mulSeqOp, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, one_apply_eq_self] using h n
-  have h1 : ∀ n, Yangian.shiftSeq c Ψ n z = ∑ k ∈ range (n + 1), ((n.choose k : K) * c ^ (n - k)) • Ψ k z := fun n => by
-    rw [Yangian.shiftSeq, LinearMap.sum_apply]; rfl
+  have h1 : ∀ n, GeneratingFunctions.shiftSeq c Ψ n z = ∑ k ∈ range (n + 1), ((n.choose k : K) * c ^ (n - k)) • Ψ k z :=
+    fun n => by
+    rw [GeneratingFunctions.shiftSeq, LinearMap.sum_apply]; rfl
   -- the operators `b_n` act on `z` by numbers
-  have h2 : ∀ n, Yangian.shiftSeq c Ψ n z ∈ Submodule.span K {z} := fun n => by
+  have h2 : ∀ n, GeneratingFunctions.shiftSeq c Ψ n z ∈ Submodule.span K {z} := fun n => by
     induction n using Nat.strong_induction_on with
     | _ n ih =>
-      have e : Yangian.shiftSeq c Ψ n z = η n • z - ξ n • z -
-          σ • ∑ k ∈ range n, ξ k • Yangian.shiftSeq c Ψ (n - 1 - k) z := by rw [← h0]; abel
+      have e : GeneratingFunctions.shiftSeq c Ψ n z = η n • z - ξ n • z -
+          σ • ∑ k ∈ range n, ξ k • GeneratingFunctions.shiftSeq c Ψ (n - 1 - k) z := by rw [← h0]; abel
       rw [e]
       exact sub_mem (sub_mem (Submodule.smul_mem _ _ hzz) (Submodule.smul_mem _ _ hzz)) (Submodule.smul_mem _ _
         (Submodule.sum_mem _ fun k hk => Submodule.smul_mem _ _ (ih _ (by have := Finset.mem_range.mp hk; omega))))
@@ -541,23 +528,26 @@ theorem exists_eigenvalues {K N : Type*} [Field K] [AddCommGroup N] [Module K N]
   have h3 : ∀ n, Ψ n z ∈ Submodule.span K {z} := fun n => by
     induction n using Nat.strong_induction_on with
     | _ n ih =>
-      have e : Ψ n z = Yangian.shiftSeq c Ψ n z - ∑ k ∈ range n, ((n.choose k : K) * c ^ (n - k)) • Ψ k z := by
+      have e : Ψ n z = GeneratingFunctions.shiftSeq c Ψ n z - ∑ k ∈ range n, ((n.choose k : K) * c ^ (n - k)) • Ψ k z :=
+        by
         rw [h1, Finset.sum_range_succ, Nat.choose_self, Nat.sub_self, pow_zero, Nat.cast_one, mul_one, one_smul,
           add_sub_cancel_left]
       rw [e]
       exact sub_mem (h2 n) (Submodule.sum_mem _ fun k hk => Submodule.smul_mem _ _ (ih k (Finset.mem_range.mp hk)))
   choose ζ hζ using fun n => Submodule.mem_span_singleton.mp (h3 n)
-  have h4 : ∀ n, Yangian.shiftSeq c Ψ n z = Yangian.shiftSeq c ζ n • z := fun n => by
-    rw [h1, Yangian.shiftSeq, Finset.sum_smul]
+  have h4 : ∀ n, GeneratingFunctions.shiftSeq c Ψ n z = GeneratingFunctions.shiftSeq c ζ n • z := fun n => by
+    rw [h1, GeneratingFunctions.shiftSeq, Finset.sum_smul]
     exact Finset.sum_congr rfl fun k _ => by rw [← hζ, smul_smul, smul_eq_mul]
   refine ⟨ζ, fun n => (hζ n).symm, funext fun n => smul_left_injective K hz ?_⟩
   change η n • z = _ • z
-  rw [← h0, Yangian.mulSeq, add_smul, add_smul, h4, mul_smul, Finset.sum_smul]
+  rw [← h0, GeneratingFunctions.mulSeq, add_smul, add_smul, h4, mul_smul, Finset.sum_smul]
   simp only [h4, smul_smul]
 
 end TensorSpectrum
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
   [AddCommGroup N] [Module K N] [VertexModule K (W1Inf K ε₁ ε₂ ψ) M] [VertexModule K (W1Inf K ε₁ ε₂ χ) N]
@@ -579,10 +569,12 @@ theorem exists_joint_eigenvector_of_tensor (hM : modeJ ε₁ ε₂ ψ M 0 = 0) (
     (hy : y ∈ Submodule.span K {w | ∃ i, ∃ z ∈ S, w = m i ⊗ₜ[K] z}) {η : ℕ → K}
     (hη : letI := tensorModule ε₁ ε₂ ψ χ M N; ∀ n, yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n y = η n • y) :
     ∃ i, ∃ z ∈ S, z ≠ 0 ∧ ∃ ζ : ℕ → K, (∀ n, yangianPsi ε₁ ε₂ χ N n z = ζ n • z) ∧
-      η = Yangian.mulSeq (sigma₃ ε₁ ε₂) (ξ i) (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) ζ) := by
+      η = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (ξ i) (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) ζ) := by
   have _ : CharZero K := algebraRat.charZero K
-  have hq : ∀ n, ⁅modeL ε₁ ε₂ χ N 0, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N) n⁆ = 0 := fun n => by
-    simp only [Yangian.shiftSeq, lie_sum, lie_smul, lie_modeL_zero_yangianPsi, smul_zero, Finset.sum_const_zero]
+  have hq : ∀ n, ⁅modeL ε₁ ε₂ χ N 0, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianPsi ε₁ ε₂ χ N) n⁆ = 0 :=
+    fun n => by
+    simp only [GeneratingFunctions.shiftSeq, lie_sum, lie_smul, lie_modeL_zero_yangianPsi, smul_zero,
+      Finset.sum_const_zero]
   obtain ⟨i, z, hzS, hz0, hz⟩ :=
     exists_leading_eigenvector hL hS (yangianPsi_sub_mem hM hN hL) hq hm hξ hy0 hy hη
   exact ⟨i, z, hzS, hz0, exists_eigenvalues hz0 hz⟩
