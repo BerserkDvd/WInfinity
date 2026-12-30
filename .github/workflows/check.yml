@@ -28,12 +28,18 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch the required Mathlib cache
         run: |
-          mapfile -t deps < <(grep -rhE --include='*.lean' '^(public )?import Mathlib\.' W1Infinity | awk '{print $NF}' | sort -u)
+          mapfile -t deps < <(grep -rhE --include='*.lean' --include='*.md' '^(public )?import Mathlib\.' VertexAlgebraTools W1Infinity RectangularW Guides *.md |
+            awk '{print $NF}' | sort -u)
           lake exe cache get "${deps[@]}"
+      - name: Check the arrangement of the files
+        run: python3 -I check_structure.py
       - name: Build with warnings as errors
-        run: lake build --wfail W1Infinity
+        run: lake build --wfail VertexAlgebraTools W1Infinity RectangularW OldNames
       - name: Audit axioms
-        run: lake env lean -DwarningAsError=true W1Infinity/Audit.lean
+        run: |
+          lake env lean -DwarningAsError=true VertexAlgebraTools/Audit.lean
+          lake env lean -DwarningAsError=true W1Infinity/Audit.lean
+          lake env lean -DwarningAsError=true RectangularW/Audit.lean
       - name: Check documentation examples separately
         run: python3 -I check_examples.py
       - name: Build a downstream Lake client

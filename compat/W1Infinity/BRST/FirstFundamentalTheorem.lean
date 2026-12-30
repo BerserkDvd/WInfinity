@@ -1,0 +1,16 @@
+module
+
+public import VertexAlgebraTools.FreePairs.FirstFundamentalTheorem
+
+/-!
+# Old names
+
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.FreePairs.FirstFundamentalTheorem`. This file
+declares the old names of the definitions and theorems.
+-/
+
+public section
+
+namespace W1Infinity.BRST
+export VertexAlgebraTools (biOp pairInv_eq_span)
+end W1Infinity.BRST

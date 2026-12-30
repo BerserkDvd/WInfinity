@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.KacDeterminant.Gram
 public import W1Infinity.Boxes.PlanePartition
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Algebra.MvPolynomial.Rename
 
 /-!
 # Polynomials in `ψ` over `ℚ[ε₁, ε₂]`
@@ -25,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 /-- The ring `ℚ[ε₁, ε₂]`. -/
 abbrev BiPar : Type := MvPolynomial (Fin 2) ℚ

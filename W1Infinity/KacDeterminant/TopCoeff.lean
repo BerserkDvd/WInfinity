@@ -1,9 +1,7 @@
 module
 
 public import W1Infinity.KacDeterminant.WickTop
-public import W1Infinity.Correlators.Hahn
-
-import W1Infinity.Correlators.Matchings
+public import VertexAlgebraTools.Series.Hahn
 
 /-!
 # The top coefficients of the Wick powers in the series ring
@@ -43,11 +41,16 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools
+
 
 /-! ### The axioms in the series rings -/
 
-namespace Ser
+end W1Infinity
+
+namespace VertexAlgebraTools.Ser
+
+open W1Infinity
 
 variable {R : Type*} [CommRing R]
 
@@ -195,7 +198,11 @@ theorem coeff_sum {n : ℕ} {ι : Type*} (S : Finset ι) (f : ι → Ser R n) (e
   | empty => rw [Finset.sum_empty, Finset.sum_empty, coeff_zero]
   | insert a S ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, coeff_add, ih]
 
-end Ser
+end VertexAlgebraTools.Ser
+
+namespace W1Infinity
+
+open VertexAlgebraTools
 
 section Series
 
@@ -203,7 +210,7 @@ variable {K : Type*} [CommRing K]
 
 /-- The series rings satisfy the axioms of the Wick combinatorics: the partial derivatives `Ser.D` are commuting
 derivations, `Ser.invSq j k` does not depend on the other points, and the constants are annihilated. -/
-theorem Ser.wickAxioms (n : ℕ) (p q : K) :
+theorem _root_.VertexAlgebraTools.Ser.wickAxioms (n : ℕ) (p q : K) :
     WickAxioms (n := n) Ser.D Ser.invSq (Ser.const K n p) (Ser.const K n q) where
   mul := Ser.D_mul
   comm := Ser.D_comm
@@ -212,7 +219,8 @@ theorem Ser.wickAxioms (n : ℕ) (p q : K) :
   const_q i := Ser.D_const i q
 
 /-- **The degree bound in the series rings**: `nilPow k s = 0` if `μ(s) < 2k`. -/
-theorem Ser.nilPow_eq_zero_of_lt {n : ℕ} (p q : K) {k : ℕ} {s : Fin n → ℕ} (hs : topWeight s < 2 * k) :
+theorem _root_.VertexAlgebraTools.Ser.nilPow_eq_zero_of_lt {n : ℕ} (p q : K) {k : ℕ} {s : Fin n → ℕ}
+    (hs : topWeight s < 2 * k) :
     nilPow Ser.D Ser.invSq (Ser.const K n p) (Ser.const K n q) k s = 0 :=
   W1Infinity.nilPow_eq_zero_of_lt (Ser.wickAxioms n p q) hs
 
@@ -258,29 +266,28 @@ private theorem monoCoeff_succ {n : ℕ} (χ : Fin (n + 1) → Bool) (N : Fin (n
   rw [Fin.prod_univ_succ]
   rfl
 
+/-- A product over the points outside `χ`, if the point `j` is removed from `χ` and gets the number `M`. -/
+private theorem prod_update {n : ℕ} {A : Type*} [CommMonoid A] (g : Fin n → ℕ → A) {χ : Fin n → Bool} (N : Fin n → ℕ)
+    {j : Fin n} (hj : χ j = true) (M : ℕ) :
+    (∏ i, if Function.update χ j false i then 1 else g i (Function.update N j M i)) =
+      (∏ i, if χ i then 1 else g i (N i)) * g j M := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
+    ← Finset.mul_prod_erase Finset.univ (fun i => if χ i then 1 else g i (N i)) (Finset.mem_univ j),
+    Function.update_self, Function.update_self, hj, Finset.prod_congr rfl fun i hi => by
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hi), Function.update_of_ne (Finset.ne_of_mem_erase hi)]]
+  simp [mul_comm]
+
 /-- Removing a point from `χ` and giving it a monomial. -/
 private theorem monoFac_update {n : ℕ} {χ : Fin n → Bool} (N : Fin n → ℕ) {j : Fin n} (hj : χ j = true)
     (M : ℕ) : (monoFac (Function.update χ j false) (Function.update N j M) : Ser K n) =
-      monoFac χ N * Ser.xinv j ^ M := by
-  unfold monoFac
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
-    Function.update_self, Function.update_self, hj]
-  rw [Finset.prod_congr rfl fun i hi => by
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hi), Function.update_of_ne (Finset.ne_of_mem_erase hi)]]
-  simp only [Bool.false_eq_true, ite_false, ite_true]
-  ring
+      monoFac χ N * Ser.xinv j ^ M :=
+  prod_update (fun i m => Ser.xinv i ^ m) N hj M
 
 /-- Removing a point from `χ`, for the coefficients. -/
 private theorem monoCoeff_update {n : ℕ} {χ : Fin n → Bool} (N : Fin n → ℕ) {j : Fin n} (hj : χ j = true)
     (M : ℕ) (e : Fin n → ℤ) : (monoCoeff (Function.update χ j false) (Function.update N j M) e : K) =
-      monoCoeff χ N e * if e j = -(M : ℤ) then 1 else 0 := by
-  unfold monoCoeff
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
-    Function.update_self, Function.update_self, hj]
-  rw [Finset.prod_congr rfl fun i hi => by
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hi), Function.update_of_ne (Finset.ne_of_mem_erase hi)]]
-  simp only [Bool.false_eq_true, ite_false, ite_true]
-  ring
+      monoCoeff χ N e * if e j = -(M : ℤ) then 1 else 0 :=
+  prod_update (fun i m => if e i = -(m : ℤ) then 1 else 0) N hj M
 
 /-- The pair functions of the points `1, …, n` do not depend on `x₀`. -/
 private theorem haf_pairFun_succ {n : ℕ} (w : Fin (n + 1) → Fin (n + 1) → K) (A : Fin (n + 1) → ℕ)
@@ -369,7 +376,8 @@ private theorem coeff_monoFac_haf : ∀ {n : ℕ} (w : Fin n → Fin n → K) (A
 /-- **Coefficients of a hafnian of pair functions.** The coefficient of a hafnian, over the points of `χ`, of
 constant multiples of derivatives of the functions `1/(xᵢ - xⱼ)²` is the hafnian of the coefficients `pairCoeff`. The
 points outside `χ` carry monomials `x_i^(-N i)`. -/
-theorem Ser.coeff_haf_pairs {n : ℕ} (w : Fin n → Fin n → K) (A : Fin n → ℕ) (χ : Fin n → Bool) (N : Fin n → ℕ)
+theorem _root_.VertexAlgebraTools.Ser.coeff_haf_pairs {n : ℕ} (w : Fin n → Fin n → K) (A : Fin n → ℕ) (χ : Fin n → Bool)
+    (N : Fin n → ℕ)
     (e : Fin n → ℤ) :
     Ser.coeff ((∏ i, if χ i then (1 : Ser K n) else Ser.xinv i ^ N i) *
         haf (fun i j => Ser.const K n (w i j) * (Ser.D i)^[A i] ((Ser.D j)^[A j] (Ser.invSq i j))) χ) e =
@@ -544,13 +552,15 @@ def pairTop (p q : K) (a b : ℕ) (e e' : ℤ) : K :=
     pairCoeff (a - 1) (b - 1) e e'
 
 /-- The rational structure of the series rings, through the constants. -/
-abbrev Ser.algebraRat (n : ℕ) : Algebra ℚ (Ser K n) := ((Ser.const K n).comp (algebraMap ℚ K)).toAlgebra
+abbrev _root_.VertexAlgebraTools.Ser.algebraRat (n : ℕ) : Algebra ℚ (Ser K n) :=
+    ((Ser.const K n).comp (algebraMap ℚ K)).toAlgebra
 
 attribute [local instance] Ser.algebraRat
 
 /-- **The coefficients of the top part.** For points `0, …, a - 1` with exponents `≥ 0` and points `a, …, a + b - 1`
 with exponents `< 0`, only the bijections between the two groups contribute to the coefficient of `topFam`. -/
-theorem Ser.coeff_topFam {a b : ℕ} (p q : K) (s : Fin (a + b) → ℕ) (hs : ∀ i, s i ≠ 0) (e : Fin (a + b) → ℤ)
+theorem _root_.VertexAlgebraTools.Ser.coeff_topFam {a b : ℕ} (p q : K) (s : Fin (a + b) → ℕ) (hs : ∀ i, s i ≠ 0)
+    (e : Fin (a + b) → ℤ)
     (he₁ : ∀ i : Fin a, 0 ≤ e (Fin.castAdd b i)) (he₂ : ∀ i : Fin b, e (Fin.natAdd a i) < 0) :
     Ser.coeff (topFam Ser.D Ser.invSq (Ser.const K _ p) (Ser.const K _ q) s) e =
       ∑ σ : Fin a ≃ Fin b, ∏ i, pairTop p q (s (Fin.castAdd b i)) (s (Fin.natAdd a (σ i)))
@@ -581,7 +591,7 @@ theorem Ser.coeff_topFam {a b : ℕ} (p q : K) (s : Fin (a + b) → ℕ) (hs : �
 `a, …, a + b - 1` exponents `< 0`, let all indices `sᵢ` be nonzero and `μ(s) = 2k`. The coefficient of `nilPow k s`
 is `k!` times the sum, over the bijections `σ` between the two groups, of the products of the pair coefficients
 `pairTop`. -/
-theorem Ser.coeff_nilPow_top {a b k : ℕ} (p q : K) (s : Fin (a + b) → ℕ) (hs : ∀ i, s i ≠ 0)
+theorem _root_.VertexAlgebraTools.Ser.coeff_nilPow_top {a b k : ℕ} (p q : K) (s : Fin (a + b) → ℕ) (hs : ∀ i, s i ≠ 0)
     (hk : topWeight s = 2 * k) (e : Fin (a + b) → ℤ)
     (he₁ : ∀ i : Fin a, 0 ≤ e (Fin.castAdd b i)) (he₂ : ∀ i : Fin b, e (Fin.natAdd a i) < 0) :
     Ser.coeff (nilPow Ser.D Ser.invSq (Ser.const K _ p) (Ser.const K _ q) k s) e =

@@ -29,7 +29,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.CosetBound
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -58,7 +58,7 @@ omit [Fintype I] in
 /-- The fields `c_k` are invariant. -/
 private theorem bilZero_c (x : I × I) (k : Fin n) : bilZero K n p x (Voa.gen _ (.inl k)) = 0 := by
   have hg := gen_hasOPE (hookFree K p n)
-  refine prod_nonneg_symm (hg.homog (.inl k)) (bilinear_homog hg.inr x) (fun m => ?_) 0
+  refine super_prod_nonneg_symm (hg.homog (.inl k)) (bilinear_homog hg.inr x) (fun m => ?_) 0
   refine (mode_normal (hg.homog (.inl k)) (hg.homog (.inr (.inr x.1)))
     (fun m _ => hg.inl_inr k (.inr x.1) m) _ m).trans ?_
   have h0 := hg.inl_inr k (.inr x.1) 0

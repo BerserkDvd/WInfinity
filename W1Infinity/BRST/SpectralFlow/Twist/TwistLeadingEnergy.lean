@@ -1,8 +1,6 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Count.BiCount
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLeading
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistEnergy
 import Mathlib.Tactic.Abel
@@ -39,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 /-! ### The weights of the substitution -/

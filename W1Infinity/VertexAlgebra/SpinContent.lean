@@ -33,8 +33,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
   [VertexAlgebra R V]
@@ -78,8 +77,6 @@ theorem invFact_two : invFact R 2 = ratInv R 2 := by
 theorem invFact_three : invFact R 3 = ratInv R 2 * ratInv R 3 := by
   unfold invFact ratInv; rw [← map_mul]; norm_num [Nat.factorial]
 
-theorem invFact_one : invFact R 1 = 1 := by unfold invFact; simp
-
 omit [Algebra ℚ R] in
 theorem intSign_eq_one {n : ℤ} (h : Even n) : intSign R n = 1 := by
   rw [Int.even_iff] at h; simp [intSign, h]
@@ -87,12 +84,6 @@ theorem intSign_eq_one {n : ℤ} (h : Even n) : intSign R n = 1 := by
 omit [Algebra ℚ R] in
 theorem intSign_eq_neg_one {n : ℤ} (h : ¬ Even n) : intSign R n = -1 := by
   rw [Int.even_iff] at h; simp [intSign, h]
-
-omit [VertexAlgebra R V] in
-theorem eq_of_natCast_smul {n : ℕ} (hn : n ≠ 0) {x y : V} (h : (n : R) • x = (n : R) • y) : x = y := by
-  rw [← sub_eq_zero]
-  refine eq_zero_of_natCast_smul (R := R) hn ?_
-  rw [smul_sub, h, sub_self]
 
 /-- Skew-symmetry for even modes, if the poles are of low order. -/
 theorem skew_even (a b : V) {k : ℕ} (hk : Even k)
@@ -153,51 +144,46 @@ theorem mode (m : ℕ) (k : ℤ) (x : V) : prod (𝕜 := R) (m : ℤ) τ (prod (
       ← add_smul]
     congr 1; push_cast; ring
 
-omit h in
-/-- `T₍ₘ₎(∂x) = ∂(T₍ₘ₎x) + m T₍ₘ₋₁₎x`. -/
-theorem mode_T (m : ℤ) (x : V) : prod (𝕜 := R) m τ (T (𝕜 := R) x) =
-    T (𝕜 := R) (prod (𝕜 := R) m τ x) + (m : R) • prod (𝕜 := R) (m - 1) τ x := prod_T_right _ _ _
-
 theorem two_w : prod (𝕜 := R) 2 τ w = 0 := h.TW_ge 2 le_rfl
 
 theorem three_w : prod (𝕜 := R) 3 τ w = 0 := h.TW_ge 3 (by omega)
 
 theorem one_Tw : prod (𝕜 := R) 1 τ (T (𝕜 := R) w) = (4 : R) • T (𝕜 := R) w := by
-  rw [mode_T, h.TW_one, sub_self, h.T_zero, map_smul]; push_cast; module
+  rw [prod_T_right, h.TW_one, sub_self, h.T_zero, map_smul]; push_cast; module
 
 theorem two_Tw : prod (𝕜 := R) 2 τ (T (𝕜 := R) w) = (6 : R) • w := by
   have e : (2 : ℤ) - 1 = 1 := by norm_num
-  rw [mode_T, h.two_w, e, h.TW_one, map_zero]; push_cast; module
+  rw [prod_T_right, h.two_w, e, h.TW_one, map_zero]; push_cast; module
 
 theorem three_Tw : prod (𝕜 := R) 3 τ (T (𝕜 := R) w) = 0 := by
   have e : (3 : ℤ) - 1 = 2 := by norm_num
-  rw [mode_T, h.three_w, e, h.two_w, map_zero, smul_zero, add_zero]
+  rw [prod_T_right, h.three_w, e, h.two_w, map_zero, smul_zero, add_zero]
 
 theorem one_TTw : prod (𝕜 := R) 1 τ (T (𝕜 := R) (T (𝕜 := R) w)) =
     (5 : R) • T (𝕜 := R) (T (𝕜 := R) w) := by
-  rw [mode_T, h.one_Tw, sub_self, h.T_zero, map_smul]; push_cast; module
+  rw [prod_T_right, h.one_Tw, sub_self, h.T_zero, map_smul]; push_cast; module
 
 theorem two_TTw : prod (𝕜 := R) 2 τ (T (𝕜 := R) (T (𝕜 := R) w)) = (14 : R) • T (𝕜 := R) w := by
   have e : (2 : ℤ) - 1 = 1 := by norm_num
-  rw [mode_T, h.two_Tw, e, h.one_Tw, map_smul]; push_cast; module
+  rw [prod_T_right, h.two_Tw, e, h.one_Tw, map_smul]; push_cast; module
 
 theorem three_TTw : prod (𝕜 := R) 3 τ (T (𝕜 := R) (T (𝕜 := R) w)) = (18 : R) • w := by
   have e : (3 : ℤ) - 1 = 2 := by norm_num
-  rw [mode_T, h.three_Tw, e, h.two_Tw, map_zero]; push_cast; module
+  rw [prod_T_right, h.three_Tw, e, h.two_Tw, map_zero]; push_cast; module
 
 theorem two_TTTw : prod (𝕜 := R) 2 τ (T (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w))) =
     (24 : R) • T (𝕜 := R) (T (𝕜 := R) w) := by
   have e : (2 : ℤ) - 1 = 1 := by norm_num
-  rw [mode_T, h.two_TTw, e, h.one_TTw, map_smul]; push_cast; module
+  rw [prod_T_right, h.two_TTw, e, h.one_TTw, map_smul]; push_cast; module
 
 theorem three_TTTw : prod (𝕜 := R) 3 τ (T (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w))) =
     (60 : R) • T (𝕜 := R) w := by
   have e : (3 : ℤ) - 1 = 2 := by norm_num
-  rw [mode_T, h.three_TTw, e, h.two_TTw, map_smul]; push_cast; module
+  rw [prod_T_right, h.three_TTw, e, h.two_TTw, map_smul]; push_cast; module
 
 theorem two_Tτ : prod (𝕜 := R) 2 τ (T (𝕜 := R) τ) = (4 : R) • τ := by
   have e : (2 : ℤ) - 1 = 1 := by norm_num
-  rw [mode_T, h.TT_two, e, h.TT_one, map_zero]; push_cast; module
+  rw [prod_T_right, h.TT_two, e, h.TT_one, map_zero]; push_cast; module
 
 /-- `T₍₂₎(T₍ₙ₎x)` for `n < 0`. -/
 theorem two_mode_τ (n : ℤ) (x : V) : prod (𝕜 := R) 2 τ (prod (𝕜 := R) n τ x) =
@@ -481,7 +467,7 @@ theorem exists_ope
     have q2 : (-1 : ℤ) + 1 = 0 := by norm_num
     have q3 : (-2 : ℤ) + 1 = -1 := by norm_num
     rw [q0, Nat.cast_ofNat, t2, map_smul, h0.w_zero_Tτ, habde] at e1
-    simp only [map_add, map_smul, PrimaryThree.mode_T (R := R) (τ := τ) 2 W5, u2, u1, h0.two_mode_τ,
+    simp only [map_add, map_smul, prod_T_right (R := R) 2 τ W5, u2, u1, h0.two_mode_τ,
       h0.two_Tw, h0.two_w, h0.two_TTTw, q1, q2, q3, h0.T_zero, map_zero] at e1
     push_cast at e1
     linear_combination (norm := module) -e1
@@ -500,7 +486,7 @@ theorem exists_ope
     have q3 : (-2 : ℤ) + 2 = 0 := by norm_num
     have q4 : prod (𝕜 := R) (-2) (vac (𝕜 := R)) w = 0 := vac_prod_ne _ _ (by norm_num)
     rw [q0, Nat.cast_ofNat, t3, map_smul, h0.w_zero, habde] at e1
-    simp only [map_add, map_smul, PrimaryThree.mode_T (R := R) (τ := τ) 3 W5, u3, u2, h0.three_mode_τ, h0.three_Tw,
+    simp only [map_add, map_smul, prod_T_right (R := R) 3 τ W5, u3, u2, h0.three_mode_τ, h0.three_Tw,
       h0.three_w, h0.one_Tw, h0.three_TTTw, q1, q2, q3, q4, h0.T_zero w, vac_neg_one, map_zero,
       smul_zero, zero_add, add_zero] at e1
     push_cast at e1

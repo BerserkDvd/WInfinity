@@ -2,10 +2,8 @@ module
 
 public import W1Infinity.Yangian.M2Action
 public import W1Infinity.Yangian.Shifted.Specialization
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 
 import W1Infinity.ParameterRoots
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 
 /-!
 # Polynomials in the central mode and the M2 image
@@ -24,7 +22,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 open Yangian.Shifted
 
 attribute [local instance] VertexModule.adjoint
@@ -37,7 +35,7 @@ theorem energyOp_vac (ψ : R) : energyOp ε₁ ε₂ ψ (W1Inf R ε₁ ε₂ ψ)
   have hJ (m : ℕ) : modeJ ε₁ ε₂ ψ (W1Inf R ε₁ ε₂ ψ) m (vac (𝕜 := R)) = 0 :=
     prod_vac_nonneg _ _ (by omega)
   simp only [energyOp, LinearMap.add_apply, hV, zero_add, LinearMap.smul_apply, Yangian.quadSum,
-    Yangian.locSum_apply, mul_apply_eq_comp, hJ, map_zero, smul_zero, finiteSum_zero]
+    VertexAlgebraTools.locSum_apply, mul_apply_eq_comp, hJ, map_zero, smul_zero, finiteSum_zero]
 
 /-- Every M2 element acts on the vacuum by a scalar independent of the level. -/
 theorem m2Action_vac (a : M2 (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂)) :
@@ -88,7 +86,7 @@ end W1Infinity.W1Inf
 
 namespace W1Infinity.Yangian.Shifted
 
-open AffineYangian Polynomial
+open VertexAlgebraTools GeneratingFunctions AffineYangian Polynomial
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (σ₂ σ₃ : R)
 

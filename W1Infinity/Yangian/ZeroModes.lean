@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Data.Finsupp.Weight
-public import Mathlib.RingTheory.MvPolynomial.Basic
 public import W1Infinity.Yangian.HighestModule
 
 import Mathlib.Tactic.Ring
@@ -39,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open MvPolynomial (eval)
 
 universe u

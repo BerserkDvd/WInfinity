@@ -1,10 +1,10 @@
 module
 
 public import W1Infinity.BRST.Bounds
-public import W1Infinity.BRST.Hook.ExtWeight
 public import W1Infinity.BRST.Hook.HookSymmetry
-public import W1Infinity.BRST.Hook.InnerCurrents
-public import W1Infinity.BRST.IrrationalLevel
+
+import W1Infinity.BRST.Hook.ExtWeight
+import VertexAlgebraTools.GeneralLinear.SingularVectors
 
 /-!
 # The upper bound for the coset of the Drinfeld–Sokolov reduction
@@ -44,8 +44,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
-open Cohomology.GlSuper (isShift_glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
+open GeneralLinear (isSugawaraForm_glForm)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -163,7 +163,7 @@ theorem finrank_hookCoset_le {Ψ : K} (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠
   refine LinearMap.finrank_le_finrank_of_injective (f := LinearMap.restrict f hf)
     ((injective_iff_map_eq_zero _).mpr fun v hv => Subtype.ext ?_)
   -- the coset contains no combination of images of the creation operators of `𝔤𝔩(M|L)`
-  refine eq_zero_of_mem_image (X := innerCurrents p q Ψ) (sub_one_irrational hΨ) (isShift_glForm K p (Ψ - 1))
+  refine eq_zero_of_mem_image (X := innerCurrents p q Ψ) (sub_one_irrational hΨ) (isSugawaraForm_glForm K p (Ψ - 1))
     (innerGraded p q Ψ)
     (mem_commutant.mp v.2.1.2) (Submodule.span_mono ?_ (h3 v.1 v.2.1 (congrArg Subtype.val hv)))
   rintro _ ⟨⟨⟨i | a, j | b⟩, hx⟩, m, u, ha, hm, rfl⟩

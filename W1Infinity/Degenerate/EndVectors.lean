@@ -1,10 +1,10 @@
 module
 
 public import W1Infinity.Degenerate.FockFields
-public import W1Infinity.Degenerate.InsertionProducts
 
 import W1Infinity.Degenerate.InverseSquare
 import W1Infinity.Degenerate.MiuraInsertions
+import VertexAlgebraTools.Algebra.FiniteSums
 import W1Infinity.Yangian.ModeTensor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -40,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open W1Infinity.VOA W1Infinity.Fock W1Inf Exponential Filter
+open VertexAlgebraTools W1Infinity.Fock GeneratingFunctions W1Infinity.W1Inf ExponentialFields Filter
 open scoped TensorProduct
 open Finset (range)
 
@@ -62,7 +62,7 @@ structure IsEndVector (ε ε' q : R) (w : M) : Prop where
   null : modeV ε₁ ε₂ ψ M (-2) w = (q * ε ^ 2) • modeL ε₁ ε₂ ψ M (-1) (modeL ε₁ ε₂ ψ M (-1) w) -
     (sigma₃ ε₁ ε₂ * ε') • modeJ ε₁ ε₂ ψ M (-2) w
   /-- The conformal weight is `(1 + λ)/2` with `λ = -σ₃ψ/ε`. -/
-  weight : modeL ε₁ ε₂ ψ M 0 w = (half R * (1 - sigma₃ ε₁ ε₂ * ψ * ε')) • w
+  weight : modeL ε₁ ε₂ ψ M 0 w = (ratHalf R * (1 - sigma₃ ε₁ ε₂ * ψ * ε')) • w
 
 /-- A vacuum vector: it is annihilated by `J_m`, `m ≥ 0`, by `L₋₁`, `L₀` and by `V₋₂`. -/
 structure IsVacuumVector (s : M) : Prop where
@@ -150,29 +150,22 @@ section Fock
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} (hψ : ψ ≠ 0) (hc : centralCharge ε₁ ε₂ ψ = 1) (p : K)
 
-/-- A sum over `ℕ` whose terms vanish from `k` on is a finite sum. -/
-theorem finsum_nat {G : Type*} [AddCommGroup G] {f : ℕ → G} (k : ℕ) (h : ∀ j, k ≤ j → f j = 0) :
-    ∑ᶠ j, f j = ∑ j ∈ range k, f j :=
-  finsum_eq_sum_of_support_subset _ fun j hj => by
-    by_contra hc
-    exact hj (h j (by simpa using hc))
-
 /-- The stress tensor on the Fock module is `J²/(2ψ)`. -/
 theorem modeL_fock (n : ℤ) (v : FockSpace hψ hc p) : modeL ε₁ ε₂ ψ (FockSpace hψ hc p) n v =
-    (half K * ψ⁻¹) • sqMode (modeJ ε₁ ε₂ ψ (FockSpace hψ hc p)) (n + 1) v := by
+    (ratHalf K * ψ⁻¹) • sqMode (modeJ ε₁ ε₂ ψ (FockSpace hψ hc p)) (n + 1) v := by
   have e : modeJ ε₁ ε₂ ψ (FockSpace hψ hc p) =
-      fun n => (heisenbergModule (ψ := ψ) p).act n (MultiHeisenbergVOA.J 0) := funext fun n =>
+      fun n => (heisenbergModule (ψ := ψ) p).act n (FreeBosons.J 0) := funext fun n =>
     congrArg (fun a => (heisenbergModule (ψ := ψ) p).act n a) (oneBoson_J hψ hc)
   rw [e]
   refine (congrArg (fun a => (heisenbergModule (ψ := ψ) p).act (n + 1) a v) (oneBoson_stress hψ hc)).trans ?_
   let := heisenbergModule (ψ := ψ) p
-  have h := act_sq (R := K) (M := MultiHeisenbergVOA K 1 ψ) (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) (n + 1) v
+  have h := act_sq (R := K) (M := FreeBosons K 1 ψ) (FreeBosons.J (κ := ψ) (0 : Fin 1)) (n + 1) v
   exact (LinearMap.congr_fun (map_smul ((heisenbergModule (ψ := ψ) p).act (n + 1)) _ _) v).trans
-    (congrArg (fun x => (half K * ψ⁻¹) • x) h)
+    (congrArg (fun x => (ratHalf K * ψ⁻¹) • x) h)
 
 /-- The zero mode of the current on the Fock module is the momentum. -/
 theorem modeJ_fock_zero (v : FockSpace hψ hc p) : modeJ ε₁ ε₂ ψ (FockSpace hψ hc p) 0 v = p • v := by
-  have h : momentumMode (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) p 0 = p • 1 := by
+  have h : momentumMode (FreeBosons.J (κ := ψ) (0 : Fin 1)) p 0 = p • 1 := by
     rw [momentumMode, ite_eq_left rfl]
     exact LinearMap.ext fun v => by rw [LinearMap.add_apply, boson_zero, zero_add]
   rw [modeJ_fock, h]
@@ -180,7 +173,7 @@ theorem modeJ_fock_zero (v : FockSpace hψ hc p) : modeJ ε₁ ε₂ ψ (FockSpa
 
 /-- The modes `J₁, J₂, …` annihilate `|p⟩`. -/
 theorem modeJ_fockVac_pos (m : ℕ) : modeJ ε₁ ε₂ ψ (FockSpace hψ hc p) (m + 1) (fockVac hψ hc p) = 0 := by
-  have e : momentumMode (MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) p (m + 1)
+  have e : momentumMode (FreeBosons.J (κ := ψ) (0 : Fin 1)) p (m + 1)
       (VertexSuperAlgebra.vac (𝕜 := K)) = 0 := by
     rw [momentumMode, LinearMap.add_apply, VertexSuperAlgebra.prod_vac_nonneg _ _ (by omega), zero_add,
       ite_eq_right (by omega), LinearMap.zero_apply]
@@ -204,29 +197,32 @@ theorem isEndVector_fock {ε : K} (hε : ε ≠ 0) (hk : ψ * ε * (ε - sigma�
   have one1 : A 1 (A (-1) v) = ψ • v := by
     rw [hA, modeJ_comm, ← hA, pos 1 one_pos, map_zero, ite_eq_left (by norm_num), zero_add, Int.cast_one, one_mul]
   have s0 : sqMode A 0 v = (2 * p) • A (-1) v := by
-    rw [sqMode, finsum_nat 1 fun j hj => by rw [pos (0 + j) (by omega), pos j (by omega), map_zero, map_zero, add_zero],
+    rw [sqMode, finsum_eq_sum_range 1 fun j hj => by rw [pos (0 + j) (by omega), pos j (by omega), map_zero, map_zero,
+        add_zero],
       Finset.sum_range_one]
     norm_num [zero]
     module
   have s1 : sqMode A 1 v = (p ^ 2) • v := by
-    rw [sqMode, finsum_nat 1 fun j hj => by rw [pos (1 + j) (by omega), pos j (by omega), map_zero, map_zero, add_zero],
+    rw [sqMode, finsum_eq_sum_range 1 fun j hj => by rw [pos (1 + j) (by omega), pos j (by omega), map_zero, map_zero,
+        add_zero],
       Finset.sum_range_one]
     norm_num [zero, pos]
     module
   have sm : sqMode A (-1) v = A (-1) (A (-1) v) + (2 * p) • A (-2) v := by
-    rw [sqMode, finsum_nat 2 fun j hj => by rw [pos (-1 + j) (by omega), pos j (by omega), map_zero, map_zero,
+    rw [sqMode, finsum_eq_sum_range 2 fun j hj => by rw [pos (-1 + j) (by omega), pos j (by omega), map_zero, map_zero,
         add_zero],
       Finset.sum_range_succ, Finset.sum_range_one]
     norm_num [zero, pos]
     module
   have s01 : sqMode A 0 (A (-1) v) = (2 * p) • A (-1) (A (-1) v) + (2 * ψ) • A (-2) v := by
-    rw [sqMode, finsum_nat 2 fun j hj => by rw [pos1 (0 + j) (by omega), pos1 j (by omega), map_zero, map_zero,
+    rw [sqMode, finsum_eq_sum_range 2 fun j hj => by rw [pos1 (0 + j) (by omega), pos1 j (by omega), map_zero, map_zero,
         add_zero],
       Finset.sum_range_succ, Finset.sum_range_one]
     norm_num [zero, one1]
     module
   have sbig : ∀ n : ℤ, 1 < n → sqMode A n v = 0 := fun n hn => by
-    rw [sqMode, finsum_nat 1 fun j hj => by rw [pos (n + j) (by omega), pos j (by omega), map_zero, map_zero, add_zero],
+    rw [sqMode, finsum_eq_sum_range 1 fun j hj => by rw [pos (n + j) (by omega), pos j (by omega), map_zero, map_zero,
+        add_zero],
       Finset.sum_range_one]
     rw [Nat.cast_zero, pos (n + 0) (by omega), map_zero, zero, map_smul, pos (n - 1 - 0) (by omega), smul_zero,
         add_zero]
@@ -236,32 +232,35 @@ theorem isEndVector_fock {ε : K} (hε : ε ≠ 0) (hk : ψ * ε * (ε - sigma�
     have h := sqMode_add_smul (smooth_modeJ ε₁ ε₂ ψ (FockSpace hψ hc p)) n c 0 x
     rwa [zero_add, ← hA, szero, zero_add] at h
   have cube : cubeMode A v = (3 * p) • A (-1) (A (-1) v) + (3 * p ^ 2) • A (-2) v := by
-    rw [cubeMode, finsum_nat 2 fun j hj => by rw [sbig j (by omega), pos j (by omega), map_zero, szero, add_zero],
+    rw [cubeMode, finsum_eq_sum_range 2 fun j hj => by rw [sbig j (by omega), pos j (by omega), map_zero, szero,
+        add_zero],
       Finset.sum_range_succ, Finset.sum_range_one]
     norm_num [zero, pos, s0, s1, sm, ssmul, szero]
     module
-  have e2 : (2 : K) * half K = 1 := two_mul_half (R := K)
-  have e3 : (3 : K) * third K = 1 := three_mul_third K
+  have e2 : (2 : K) * ratHalf K = 1 := two_mul_ratHalf (R := K)
+  have e3 : (3 : K) * ratThird K = 1 := three_mul_ratThird K
   have hψ' : ψ⁻¹ * ψ = 1 := inv_mul_cancel₀ hψ
   have hε' : ε⁻¹ * ε = 1 := inv_mul_cancel₀ hε
   have h4 := parameter_identity hψ' hε' hk
   have hp2 : p ^ 2 = ε⁻¹ ^ 2 := by
     linear_combination ε⁻¹ ^ 2 * hp - p ^ 2 * (ε⁻¹ * ε + 1) * hε'
   refine ⟨modeJ_fockVac_pos hψ hc p, zero v, ?_, ?_⟩
-  · have hL : ∀ x, modeL ε₁ ε₂ ψ (FockSpace hψ hc p) (-1) x = (half K * ψ⁻¹) • sqMode A 0 x := fun x => by
+  · have hL : ∀ x, modeL ε₁ ε₂ ψ (FockSpace hψ hc p) (-1) x = (ratHalf K * ψ⁻¹) • sqMode A 0 x := fun x => by
       rw [modeL_fock, show (-1 : ℤ) + 1 = 0 by norm_num]
     rw [modeV_fock, ← hA, cube, hL, hL, s0, ssmul, ssmul, s01]
-    have k1 : third K * ψ⁻¹ ^ 2 * (3 * p) = p * ε ^ 2 * (half K * ψ⁻¹ * (half K * ψ⁻¹ * (2 * p * (2 * p)))) := by
-      linear_combination p * ψ⁻¹ ^ 2 * e3 - p * ψ⁻¹ ^ 2 * hp - p ^ 3 * ε ^ 2 * ψ⁻¹ ^ 2 * (2 * half K + 1) * e2
-    have k2 : third K * ψ⁻¹ ^ 2 * (3 * p ^ 2) = p * ε ^ 2 * (half K * ψ⁻¹ * (half K * ψ⁻¹ * (2 * p * (2 * ψ)))) -
+    have k1 : ratThird K * ψ⁻¹ ^ 2 * (3 * p) = p * ε ^ 2 * (ratHalf K * ψ⁻¹ * (ratHalf K * ψ⁻¹ * (2 * p * (2 * p)))) :=
+      by
+      linear_combination p * ψ⁻¹ ^ 2 * e3 - p * ψ⁻¹ ^ 2 * hp - p ^ 3 * ε ^ 2 * ψ⁻¹ ^ 2 * (2 * ratHalf K + 1) * e2
+    have k2 : ratThird K * ψ⁻¹ ^ 2 * (3 * p ^ 2) = p * ε ^ 2 * (ratHalf K * ψ⁻¹ * (ratHalf K * ψ⁻¹ * (2 * p * (2 * ψ))))
+        -
         sigma₃ ε₁ ε₂ * ε⁻¹ := by
       linear_combination p ^ 2 * ψ⁻¹ ^ 2 * e3 + ψ⁻¹ ^ 2 * hp2 + h4 -
-        p ^ 2 * ε ^ 2 * ψ⁻¹ ^ 2 * ψ * (2 * half K + 1) * e2 - p ^ 2 * ε ^ 2 * ψ⁻¹ * hψ' - ψ⁻¹ * hp
+        p ^ 2 * ε ^ 2 * ψ⁻¹ ^ 2 * ψ * (2 * ratHalf K + 1) * e2 - p ^ 2 * ε ^ 2 * ψ⁻¹ * hψ' - ψ⁻¹ * hp
     linear_combination (norm := module) k1 • A (-1) (A (-1) v) + k2 • A (-2) v
   · have h5 := modeL_fock hψ hc p 0 v
     rw [zero_add, ← hA, s1, smul_smul] at h5
     refine h5.trans (congrArg (· • v) ?_)
-    linear_combination half K * ψ⁻¹ * hp2 + half K * ψ * h4 + (-(half K * (ψ⁻¹ * ε⁻¹ ^ 2)) + half K) * hψ'
+    linear_combination ratHalf K * ψ⁻¹ * hp2 + ratHalf K * ψ * h4 + (-(ratHalf K * (ψ⁻¹ * ε⁻¹ ^ 2)) + ratHalf K) * hψ'
 
 /-- A degenerate field `φ⁻` between Fock modules with given momenta `p` and `p' = p - 1/ε`, with the leading coefficient
 `|p⟩ ↦ |p'⟩`. -/

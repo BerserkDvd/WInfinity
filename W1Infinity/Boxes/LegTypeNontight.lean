@@ -3,15 +3,16 @@ module
 public import W1Infinity.Boxes.LegTypeCuts
 public import W1Infinity.Boxes.IrreducibleCuts
 public import W1Infinity.Boxes.PlanePartitionFaithful
-public import W1Infinity.Boxes.LowestTensors
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.LegSizes
 import W1Infinity.Boxes.LegTypeTensor
+import W1Infinity.Boxes.LowestTensors
+import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.QuotientAnnihilator
 import W1Infinity.Boxes.TensorProjection
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Modules of plane partitions for boxes that are not tight, from one homomorphism to a tensor product
@@ -70,7 +71,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsHom)
 open scoped TensorProduct
 
@@ -149,48 +150,6 @@ private theorem hasLegType_tmul_add {B b : Box} (h0 : ∃ i, b i = 0) (hB : B �
 
 end Peeling
 
-/-! ### Eigenvectors in the image of a homomorphism -/
-
-section Image
-
-variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ κ : K} {U V : Type*} [AddCommGroup U] [Module K U]
-  [AddCommGroup V] [Module K V] [VertexModule K (W1Inf K ε₁ ε₂ κ) U] [VertexModule K (W1Inf K ε₁ ε₂ κ) V]
-  {g : U →ₗ[K] V}
-
-/-- Let `U` be the sum of the eigenspaces of `L₀` for `h + d`, `d = 0, 1, 2, …`, and let `g` be a homomorphism. An
-eigenvector of `L₀` with the eigenvalue `h + d` in the image of `g` is the image of an eigenvector with the same
-eigenvalue. -/
-private theorem mem_map_eigenspace (hg : IsHom K (W1Inf K ε₁ ε₂ κ) g) {h : K}
-    (hU : ⨆ d : ℕ, (modeL ε₁ ε₂ κ U 0).eigenspace (h + d) = ⊤) {w : V} (hw : w ∈ LinearMap.range g) {d : ℕ}
-    (hwd : w ∈ (modeL ε₁ ε₂ κ V 0).eigenspace (h + d)) :
-    w ∈ ((modeL ε₁ ε₂ κ U 0).eigenspace (h + d)).map g := by
-  have _ : CharZero K := algebraRat.charZero K
-  have hμ : Function.Injective fun n : ℕ => h + (n : K) := fun m n hmn => Nat.cast_injective (add_left_cancel hmn)
-  -- `w` is a sum of images of eigenvectors, and only the eigenvalue `h + d` contributes
-  have h1 := JointEigenbasis.inf_iSup_le hμ (fun n => hg.map_eigenspace_le (h + n))
-    (S := (modeL ε₁ ε₂ κ V 0).eigenspace (h + d)) fun z hz => by
-      have hz' := Module.End.mem_eigenspace_iff.mp hz
-      rw [Module.End.mem_eigenspace_iff, hz', map_smul, hz']
-  have h2 : w ∈ (modeL ε₁ ε₂ κ V 0).eigenspace (h + d) ⊓
-      ⨆ n : ℕ, ((modeL ε₁ ε₂ κ U 0).eigenspace (h + n)).map g := by
-    refine Submodule.mem_inf.mpr ⟨hwd, ?_⟩
-    rw [← Submodule.map_iSup, hU, Submodule.map_top]
-    exact hw
-  have h3 : ⨆ n : ℕ, (modeL ε₁ ε₂ κ V 0).eigenspace (h + d) ⊓ ((modeL ε₁ ε₂ κ U 0).eigenspace (h + n)).map g ≤
-      ((modeL ε₁ ε₂ κ U 0).eigenspace (h + d)).map g := iSup_le fun n => by
-    by_cases hn : n = d
-    · subst hn
-      exact inf_le_right
-    · intro z hz
-      have h4 := Module.End.mem_eigenspace_iff.mp (Submodule.mem_inf.mp hz).1
-      have h5 := Module.End.mem_eigenspace_iff.mp (hg.map_eigenspace_le (h + n) (Submodule.mem_inf.mp hz).2)
-      have h6 : ((h + d) - (h + n)) • z = 0 := by rw [sub_smul, ← h4, ← h5, sub_self]
-      rw [(smul_eq_zero.mp h6).resolve_left (sub_ne_zero.mpr fun e => hn (hμ e).symm)]
-      exact zero_mem _
-  exact h3 (h1 h2)
-
-end Image
-
 /-! ### The criterion -/
 
 section Criterion
@@ -255,8 +214,9 @@ theorem IsBounded.isPlanePartitionModule_of_map {κ : K} {N : Box} (hN : sigma�
     have hv : LinearIndependent K v := hli.comp Subtype.val Subtype.val_injective
     have hvE : Submodule.span K (Set.range v) ≤ E.map g := Submodule.span_le.mpr (by
       rintro _ ⟨T, rfl⟩
-      refine mem_map_eigenspace hg hU.1 (hfg ⟨_, rfl⟩) (Module.End.mem_eigenspace_iff.mpr ?_)
-      rw [← hf.map_modeL_zero, modeL_zero_legsBasis, map_smul, T.2])
+      obtain ⟨u, hu, hgu⟩ := exists_lift_eigenvector hg hU.1 (x := v T) (hfg ⟨_, rfl⟩) (n := d) (by
+        rw [← hf.map_modeL_zero, modeL_zero_legsBasis, map_smul, T.2])
+      exact ⟨u, Module.End.mem_eigenspace_iff.mpr hu, hgu⟩)
     have h1 : Fintype.card {T : AvoidStates (legs Λ) N // T.1.size = d} ≤ Module.finrank K (E.map g) := by
       rw [← finrank_span_eq_card hv]
       exact Submodule.finrank_mono hvE

@@ -1,10 +1,10 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLineCohomology
-public import W1Infinity.BRST.SpectralFlow.FlowLineTriality
 
 import Mathlib.Tactic.FinCases
 import W1Infinity.BRST.LineOperators.CornerPermutations
+import W1Infinity.BRST.SpectralFlow.FlowLineTriality
 
 /-!
 # The modules with the twist in nonzero ghost numbers, and triality
@@ -41,7 +41,7 @@ universe u v
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf Hook
 
 section Corner
 

@@ -25,7 +25,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE MatterFields Restriction
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE MatterFields Restriction
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ : Type*} [Fintype I₁] [Fintype I₂] {p₁ : I₁ → Parity}
   {p₂ : I₂ → Parity} {Ψ : K} {B B' : Type*} [AddCommGroup B] [Module K B] [VertexSuperAlgebra K B] [AddCommGroup B']
@@ -33,7 +33,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ : Type*} [Fintype I�
 
 /-- A homomorphism of vertex superalgebras maps the expressions `blockImage` in the free fields `φ` to the same
 expressions in the images of these fields. -/
-theorem map_blockImage (f : VertexAlgHom K B B') (φ : FreeGen I₁ I₂ → B) (t : ℕ) (a b : Calc.Ix (I₁ ⊕ I₂)) :
+theorem map_blockImage (f : VertexAlgHom K B B') (φ : FreeGen I₁ I₂ → B) (t : ℕ) (a b : IndexCalculus.Ix (I₁ ⊕ I₂)) :
     f (blockImage p₁ p₂ Ψ φ t a b) = blockImage p₁ p₂ Ψ (fun g => f (φ g)) t a b := by
   unfold blockImage
   dsimp only

@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.Hook.StressRepresentative
 
 import W1Infinity.BRST.Hook.ColumnTriples
-import W1Infinity.BRST.StressFormulas
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -43,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) {Ψ : K}
@@ -56,7 +54,7 @@ variable (Ψ) in
 private theorem columnsTriple_eq_sum (m : ℕ) :
     columnsTriple p q Ψ m 0 = ∑ i ∈ Finset.range m, columnTriple p q Ψ i 0 ∧
     columnsTriple p q Ψ m 1 = ∑ i ∈ Finset.range m, columnTriple p q Ψ i 1 +
-      ∂ (∑ i ∈ Finset.range m, (oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) m, columnLevel p q Ψ j -
+      ∂ (∑ i ∈ Finset.range m, (ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) m, columnLevel p q Ψ j -
         ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) • columnTriple p q Ψ i 0) := by
   induction m with
   | zero => exact ⟨rfl, by simp [columnsTriple, joinAll]⟩
@@ -66,14 +64,14 @@ private theorem columnsTriple_eq_sum (m : ℕ) :
     · rw [Finset.sum_range_succ, ← h1]
       exact add_comm (columnTriple p q Ψ m 0) (columnsTriple p q Ψ m 0)
     · change columnTriple p q Ψ m 1 + columnsTriple p q Ψ m 1 +
-        (oneHalf K * -(Ψ * (Ψ - 1)) * columnLevel p q Ψ m) • ∂ (columnsTriple p q Ψ m 0) -
-          (oneHalf K * -(Ψ * (Ψ - 1)) * ∑ i ∈ Finset.range m, columnLevel p q Ψ i) • ∂ (columnTriple p q Ψ m 0) = _
-      have h3 : ∑ i ∈ Finset.range m, (oneHalf K * -(Ψ * (Ψ - 1)) *
+        (ratHalf K * -(Ψ * (Ψ - 1)) * columnLevel p q Ψ m) • ∂ (columnsTriple p q Ψ m 0) -
+          (ratHalf K * -(Ψ * (Ψ - 1)) * ∑ i ∈ Finset.range m, columnLevel p q Ψ i) • ∂ (columnTriple p q Ψ m 0) = _
+      have h3 : ∑ i ∈ Finset.range m, (ratHalf K * -(Ψ * (Ψ - 1)) *
           (∑ j ∈ Finset.Ico (i + 1) (m + 1), columnLevel p q Ψ j - ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) •
             columnTriple p q Ψ i 0 =
-          ∑ i ∈ Finset.range m, (oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) m, columnLevel p q Ψ j -
+          ∑ i ∈ Finset.range m, (ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) m, columnLevel p q Ψ j -
             ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) • columnTriple p q Ψ i 0 +
-              (oneHalf K * -(Ψ * (Ψ - 1)) * columnLevel p q Ψ m) • ∑ i ∈ Finset.range m, columnTriple p q Ψ i 0 := by
+              (ratHalf K * -(Ψ * (Ψ - 1)) * columnLevel p q Ψ m) • ∑ i ∈ Finset.range m, columnTriple p q Ψ i 0 := by
         rw [Finset.smul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun i hi => ?_
         rw [Finset.sum_Ico_succ_top (by have := Finset.mem_range.mp hi; omega)]
@@ -85,12 +83,12 @@ private theorem columnsTriple_eq_sum (m : ℕ) :
 omit [DecidableEq I] in
 /-- The coefficient of `∂J_i` in the sum of the columns. -/
 private theorem coeff_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) (i : Fin n) :
-    oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico ((i : ℕ) + 1) n, columnLevel p q Ψ j -
+    ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico ((i : ℕ) + 1) n, columnLevel p q Ψ j -
       ∑ j ∈ Finset.range i, columnLevel p q Ψ j) =
         sideDim K p q i / 2 - Ψ * (((n : K) - 1) / 2 - (i : ℕ)) := by
   have _ : CharZero K := algebraRat.charZero K
   have h2 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
-  have h3 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have h3 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have hi := i.2
   rw [Finset.sum_Ico_eq_sub _ (by omega : (i : ℕ) + 1 ≤ n), sum_columnLevel, sum_columnLevel, sum_columnLevel,
     ite_eq_left q.2, h3, sideDim_eq]
@@ -188,19 +186,19 @@ theorem hookField_one_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) : hookField p q Ψ 1 =
         change _ - _ • casimirVector K p (innerCurr p q Ψ) = _
         congr 2 <;> field_simp
       · rw [ite_eq_right h, columnTriple, tripleOf, ite_eq_right (hne h), dite_eq_left i.2]
-        change (oneHalf K * Ψ) • (-Ψ⁻¹ • neg p q Ψ (.inl i) (.inl i)) ⊙ (-Ψ⁻¹ • neg p q Ψ (.inl i) (.inl i)) = _
+        change (ratHalf K * Ψ) • (-Ψ⁻¹ • neg p q Ψ (.inl i) (.inl i)) ⊙ (-Ψ⁻¹ • neg p q Ψ (.inl i) (.inl i)) = _
         rw [map_smul, map_smul, LinearMap.smul_apply, smul_smul, smul_smul]
         congr 1
-        rw [show oneHalf K = 1 / 2 by simp [oneHalf]]
+        rw [show ratHalf K = 1 / 2 by simp [ratHalf]]
         field_simp
     rw [← Fin.sum_univ_eq_sum_range (fun i => columnTriple p q Ψ i 1), Finset.sum_congr rfl fun i _ => e2 i,
       sum_ite_column, columnCasimir_eq, sum_ite_column, ← Finset.smul_sum]
     module
   -- the derivatives
-  have e3 : ∑ i ∈ Finset.range n, (oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) n, columnLevel p q Ψ j -
+  have e3 : ∑ i ∈ Finset.range n, (ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) n, columnLevel p q Ψ j -
         ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) • columnTriple p q Ψ i 0 =
       ∑ r : Row n I, (dynkin K r - (2 * Ψ)⁻¹ * sideDim K p q (col q r)) • neg p q Ψ r r := by
-    have e4 : ∀ i : Fin n, (oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico ((i : ℕ) + 1) n, columnLevel p q Ψ j -
+    have e4 : ∀ i : Fin n, (ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico ((i : ℕ) + 1) n, columnLevel p q Ψ j -
         ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) • columnTriple p q Ψ i 0 = if i = q then
           -(Ψ⁻¹ * (((n : K) - 1) / 2 - (q : ℕ))) • oneJ' K Ψ (blockCurr p q Ψ) else
             (((n : K) - 1) / 2 - (i : ℕ) - (2 * Ψ)⁻¹ * sideDim K p q i) • neg p q Ψ (.inl i) (.inl i) := fun i => by
@@ -218,7 +216,7 @@ theorem hookField_one_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) : hookField p q Ψ 1 =
         congr 1
         field_simp
         ring
-    rw [← Fin.sum_univ_eq_sum_range (fun i => (oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) n,
+    rw [← Fin.sum_univ_eq_sum_range (fun i => (ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 1) n,
       columnLevel p q Ψ j - ∑ j ∈ Finset.range i, columnLevel p q Ψ j)) • columnTriple p q Ψ i 0),
       Finset.sum_congr rfl fun i _ => e4 i, sum_ite_column, Fintype.sum_sum_type]
     refine congrArg₂ (· + ·) rfl ?_

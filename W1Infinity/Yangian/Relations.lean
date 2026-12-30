@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Yangian.Commutator
+public import VertexAlgebraTools.Algebra.IteratedCommutators
 
 /-!
 # The affine Yangian of `gl₁`: relations and the data from which they are proved
@@ -21,6 +21,8 @@ All generators come from three elements `t`, `e₀`, `f₀` by `e_{j+1} = [t, e_
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

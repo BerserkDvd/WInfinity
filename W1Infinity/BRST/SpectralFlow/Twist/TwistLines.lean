@@ -1,6 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLeadingMap
+public import W1Infinity.Boxes.FlowLegs
 
 /-!
 # The line spaces with the twist and the two-sided table
@@ -59,10 +60,11 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 /-- **A representation of `𝔤𝔩(I)` as a representation of `𝔤𝔩(Fin 0 ⊕ I)`**, along the bijection `Fin 0 ⊕ I ≃ I`. -/
-def GlRep.rowZero {K : Type*} [CommRing K] {I : Type*} [DecidableEq I] {p : I → Parity} {J : Type*}
+def _root_.VertexAlgebraTools.GlRep.rowZero {K : Type*} [CommRing K] {I : Type*} [DecidableEq I] {p : I → Parity}
+    {J : Type*}
     (σ : GlRep K p J) : GlRep K (rowParity (n := 0) p) J :=
   σ.relabel (Equiv.emptySum (Fin 0) I) fun a => by
     rcases a with i | a
@@ -70,7 +72,8 @@ def GlRep.rowZero {K : Type*} [CommRing K] {I : Type*} [DecidableEq I] {p : I �
     · rfl
 
 /-- A representation of contravariant type `m` has this type as a representation of `𝔤𝔩(Fin 0 ⊕ I)`. -/
-theorem GlRep.IsContravariant.rowZero {K : Type*} [Field K] {I : Type*} [DecidableEq I] {p : I → Parity} {J : Type*}
+theorem _root_.VertexAlgebraTools.GlRep.IsContravariant.rowZero {K : Type*} [Field K] {I : Type*} [DecidableEq I]
+    {p : I → Parity} {J : Type*}
     {σ : GlRep K p J} {m : YoungDiagram} (h : σ.IsContravariant m) : σ.rowZero.IsContravariant m :=
   h.relabel _ _
 

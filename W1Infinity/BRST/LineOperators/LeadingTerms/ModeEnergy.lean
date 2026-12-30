@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} {n : ℕ} {p : I → Parity} {J : Type*}

@@ -1,15 +1,12 @@
 module
 
 public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.Yangian.TensorAction
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Boxes.LegSizes
-import W1Infinity.Boxes.LegZeros
 import W1Infinity.Boxes.LowestVectors
-import W1Infinity.Boxes.TensorHighestVectors
 import W1Infinity.Boxes.TensorProjection
 import W1Infinity.Yangian.QuasiFinite
 
@@ -52,7 +49,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 open scoped TensorProduct
 
@@ -77,7 +74,7 @@ theorem modeL_zero_eq_map (z : A ⊗[K] B) : modeL ε₁ ε₂ (ψ + χ) (A ⊗[
     TensorProduct.map (modeL ε₁ ε₂ ψ A 0) LinearMap.id z + TensorProduct.map LinearMap.id (modeL ε₁ ε₂ χ B 0) z +
       (sigma₃ ε₁ ε₂ / 2) • (χ • TensorProduct.map (modeJ ε₁ ε₂ ψ A 0) LinearMap.id z -
         ψ • TensorProduct.map LinearMap.id (modeJ ε₁ ε₂ χ B 0) z) := by
-  have h2 : half K = 1 / 2 := by simp [half]
+  have h2 : ratHalf K = 1 / 2 := by simp [ratHalf]
   induction z using TensorProduct.inductionOn with
   | add z z' hz hz' =>
     simp only [map_add, hz, hz']
@@ -140,8 +137,9 @@ include hε hψ hmiss
 
 /-- **The function of the legs for a cut without missing boxes**: `ψ_Λ(u) = ψ_outer(u) ψ_inner(u - h_{N₁})`. -/
 theorem mulSeq_legsSeq_of_missingBoxes_eq_empty (χ : K) :
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) (legsSeq ε₁ ε₂ ψ (outerLegs Λ N₁))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ N₁))) = legsSeq ε₁ ε₂ (ψ + χ) Λ := by
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (legsSeq ε₁ ε₂ ψ (outerLegs Λ N₁))
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ N₁))) =
+        legsSeq ε₁ ε₂ (ψ + χ) Λ := by
   have h := mulSeq_legsSeq hε Λ hψ χ
   rwa [hmiss, SkewPartition.weights_empty, Yangian.boxPsi_zero (sigma₃_ne_zero_of_independent hε)] at h
 

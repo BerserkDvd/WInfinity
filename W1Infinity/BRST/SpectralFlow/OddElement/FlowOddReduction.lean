@@ -14,10 +14,10 @@ finite weight bases, for which all weights are at most zero, and let `ρ₋` and
 for all additional indices.
 
 Let `D` be the zero mode of the odd current `∑_t Ê_{i_t o_t}`. A vector `x` *reduces* to a vector `u` of the algebra for
-the index set `I` if `x = f(u) + Dy` for some `y`, where `f` is the inclusion of the algebra for `I` (`Reduces`). The
-file `OddReduction` constructs with `D` a map between the line spaces of the Drinfeld–Sokolov reduction. This file
-contains the same construction for the reduction with a flow `g`. The rows of `I` and the additional rows have the flow
-zero, so the flow is the same for the two sets of indices.
+the index set `I` if `x = f(u) + Dy` for some `y`, where `f` is the inclusion of the algebra for `I`
+(`ReducesModExact`). The file `OddReduction` constructs with `D` a map between the line spaces of the Drinfeld–Sokolov
+reduction. This file contains the same construction for the reduction with a flow `g`. The rows of `I` and the
+additional rows have the flow zero, so the flow is the same for the two sets of indices.
 
 * `mem_closedFlow_of_reduces`: **if a closed vector for the BRST operator with a flow reduces to `u`, then `u` is a
   closed vector** for the BRST operator with the same flow.
@@ -50,20 +50,20 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-- **Reductions for modules.** Let the zero mode of the odd vector `d` of `V` have the square zero, and let it
 annihilate the image of the homomorphism `f : V' → V`. Let `S` be a module over `V`, let `S'` be a module over `V'`, and
 let `θ : S' → S` be a linear map with `θ(u₍ₘ₎w) = f(u)₍ₘ₎θ(w)`, such that `d₍₀₎` has the square zero on `S` and
 annihilates the image of `θ`. If `x = f(u) + d₍₀₎x'` and `v = θ(w) + d₍₀₎z`, then `x₍ₘ₎v = θ(u₍ₘ₎w) + d₍₀₎y` for some
 `y`. -/
-theorem IsOddCharge.exists_act_eq {K V V' M M' : Type*} [CommRing K] [Algebra ℚ K] [AddCommGroup V] [Module K V]
+theorem _root_.VertexAlgebraTools.IsOddCharge.exists_act_eq {K V V' M M' : Type*} [CommRing K] [Algebra ℚ K]
+    [AddCommGroup V] [Module K V]
     [VertexSuperAlgebra K V] [AddCommGroup V'] [Module K V'] [VertexSuperAlgebra K V'] [AddCommGroup M] [Module K M]
     [AddCommGroup M'] [Module K M'] {f : VertexAlgHom K V' V} {d : V} (h : IsOddCharge f d)
     {S : VertexSuperModule K V M} {S' : VertexSuperModule K V' M'} {θ : M' →ₗ[K] M}
     (hθ : ∀ m u w, θ (S'.act m u w) = S.act m (f u) (θ w)) (hd : ∀ w, S.act 0 d (θ w) = 0)
-    (hdd : ∀ y, S.act 0 d (S.act 0 d y) = 0) {x : V} {u : V'} (hx : Reduces f d x u) (w : M') (z : M) (m : ℤ) :
+    (hdd : ∀ y, S.act 0 d (S.act 0 d y) = 0) {x : V} {u : V'} (hx : ReducesModExact f d x u) (w : M') (z : M) (m : ℤ) :
     ∃ y, S.act m x (θ w + S.act 0 d z) = θ (S'.act m u w) + S.act 0 d y := by
   obtain ⟨x', rfl⟩ := hx
   obtain ⟨v, hv⟩ : ∃ v, v = θ w + S.act 0 d z := ⟨_, rfl⟩
@@ -120,9 +120,9 @@ algebra of the hatted currents, the ghosts `c` and the letters for the index set
 `f(u)` reduces to the differential of `u` with the same flow. Here `f` is the inclusion in the algebra for the larger
 index set. -/
 private theorem reduces_extFlowQ (hw : ∀ j r, ρ.wt j r ≤ 0) (u : ExtExt q Ψ (hookZeroPart ρ)) :
-    Reduces (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
+    ReducesModExact (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
       (extFlowQ q g Ψ ρ (extExtIncl q Ψ ρ u)) (extFlowQ q g Ψ (hookZeroPart ρ) u) := by
-  have h := (reduces_extExtDiff q Ψ hw u).add (Reduces.of_hom
+  have h := (reduces_extExtDiff q Ψ hw u).add (ReducesModExact.of_hom
     (extFlowQ q g Ψ (hookZeroPart ρ) u - extExtDiff q Ψ (hookZeroPart ρ) u))
   rwa [← extFlowQ_sub_extExtIncl, add_sub_cancel, add_sub_cancel] at h
 
@@ -144,7 +144,7 @@ private theorem extFlowQ_oddCurr (y : ExtExt q Ψ ρ) :
 let `v = f(u) + Dy` be a closed vector of the Weyl module of `ρ` for the BRST operator with a flow. Then `u` is a closed
 vector of the Weyl module of the zero part of `ρ` for the BRST operator with the same flow. -/
 theorem mem_closedFlow_of_reduces (hw : ∀ j r, ρ.wt j r ≤ 0) {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)}
-    (hv : v ∈ closedFlow q g Ψ ρ) (hu : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) :
+    (hv : v ∈ closedFlow q g Ψ ρ) (hu : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) :
     u ∈ closedFlow q g Ψ (hookZeroPart ρ) := by
   rw [mem_closedFlow_iff_extFlowQ] at hv ⊢
   refine ⟨(negExt_isReduction p q Ψ hw).mem_weyl hv.1 hu, ?_⟩
@@ -152,7 +152,7 @@ theorem mem_closedFlow_of_reduces (hw : ∀ j r, ρ.wt j r ≤ 0) {v : NegExt q 
   -- the differential of `f(u)` is exact, and it reduces to the differential of `u`
   have h2 := hv.2
   rw [hy, map_add, extFlowQ_oddCurr, map_neg, add_neg_eq_zero] at h2
-  exact (extExt_isReduction p q Ψ hw).unique (h2 ▸ reduces_extFlowQ q g Ψ hw _) (Reduces.of_exact _)
+  exact (extExt_isReduction p q Ψ hw).unique (h2 ▸ reduces_extFlowQ q g Ψ hw _) (ReducesModExact.of_exact _)
 
 end Differential
 
@@ -174,7 +174,7 @@ private theorem negExtIncl_flowAct (m : ℤ) (c : NegAlgebra p q Ψ) (u : NegExt
 /-- **The zero mode of the odd current** is the same for the module with a flow and without a flow. -/
 private theorem flowAct_oddCurr (v : NegExt q Ψ ρ) : (flowAct q g Ψ ρ).act 0 (oddCurr T p q Ψ) v =
     prod (𝕜 := K) 0 (negIncl q Ψ ρ (oddCurr T p q Ψ)) v := by
-  rw [oddCurr, map_sum, map_sum, Cohomology.prod_sum_left, LinearMap.sum_apply]
+  rw [oddCurr, map_sum, map_sum, VertexAlgebraTools.prod_sum_left, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun t _ => (flowAct_innerCurr q g ρ _ 0 v).trans ?_
   rw [ite_eq_right fun h => Sum.inl_ne_inr (Sum.inr_injective h.2), add_zero]
   rfl
@@ -183,10 +183,10 @@ private theorem flowAct_oddCurr (v : NegExt q Ψ ρ) : (flowAct q g Ψ ρ).act 0
 `≤ 0`. If `c` reduces to `c₀` and `v` reduces to `u`, then `c₍ₘ₎v` reduces to `c₀₍ₘ₎u`, for the modes in the modules
 with a flow. -/
 theorem reduces_flowAct (hw : ∀ j r, ρ.wt j r ≤ 0) {c : NegAlgebra (pairsParity (T := T) p) q Ψ}
-    {c₀ : NegAlgebra p q Ψ} (hc : Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) c c₀)
+    {c₀ : NegAlgebra p q Ψ} (hc : ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) c c₀)
     {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)}
-    (hv : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) (m : ℤ) :
-    Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) ((flowAct q g Ψ ρ).act m c v)
+    (hv : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) (m : ℤ) :
+    ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) ((flowAct q g Ψ ρ).act m c v)
       ((flowAct q g Ψ (hookZeroPart ρ)).act m c₀ u) := by
   have h := negExt_isReduction p q Ψ hw
   obtain ⟨z, rfl⟩ := hv
@@ -215,7 +215,7 @@ def flowOddReduction : flowLine q g Ψ ρ σ →ₗ[K] flowLine q g Ψ (hookZero
 
 /-- **The vectors `Φ_s` reduce to the vectors `F(Φ)_s`**, where `F` is the reduction of the line spaces with a flow. -/
 theorem reduces_flowOddReduction (Φ : flowLine q g Ψ ρ σ) (j : {j // σ.IsZeroAt (Equiv.refl (WithPairs I T)) j}) :
-    Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((flowOddReduction hρ hσ Φ).1 j) :=
+    ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) (Φ.1 j) ((flowOddReduction hρ hσ Φ).1 j) :=
   reduces_oddHomReduction hρ hσ _ Φ j
 
 variable [Finite J']
@@ -226,7 +226,7 @@ reduction is a homomorphism of modules over `C`. -/
 theorem isHom_flowOddReduction {C : Type*} [AddCommGroup C] [Module K C] [VertexAlgebra K C]
     (f : VertexAlgHom K C (hookCoset (pairsParity (T := T) p) q Ψ).carrier)
     (f₀ : VertexAlgHom K C (hookCoset p q Ψ).carrier)
-    (h : ∀ c, Reduces (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (f c).1 (f₀ c).1) :
+    (h : ∀ c, ReducesModExact (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) (f c).1 (f₀ c).1) :
     letI := flowLineAct q g ρ f σ
     letI := flowLineAct q g (hookZeroPart ρ) f₀ (innerZeroPart σ)
     VertexModule.IsHom K C (flowOddReduction (q := q) (g := g) (Ψ := Ψ) hρ hσ) := fun m c Φ =>

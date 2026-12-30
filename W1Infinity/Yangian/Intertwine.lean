@@ -2,6 +2,8 @@ module
 
 public import W1Infinity.Yangian.AffineYangian
 
+import W1Infinity.Yangian.Specialization
+
 /-!
 # Intertwiners of actions of the affine Yangian, the sign flip, and restriction of scalars
 
@@ -40,6 +42,8 @@ with `r • x = (image of r in K) • x`.
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -189,19 +193,8 @@ relations with `σ₂`, `σ₃` themselves. For example, `R` can be a polynomial
 contains `k`, with chosen values of `ε₁` and `ε₂` in `K`. -/
 theorem Relations.restrictScalars {R K A : Type*} [CommRing R] [CommRing K] [Algebra R K] [Ring A] [Algebra K A]
     [Algebra R A] [IsScalarTower R K A] {σ₂ σ₃ : R} {E F Ψ : ℕ → A}
-    (h : Relations (algebraMap R K σ₂) (algebraMap R K σ₃) E F Ψ) : Relations σ₂ σ₃ E F Ψ := by
+    (h : Relations (algebraMap R K σ₂) (algebraMap R K σ₃) E F Ψ) : Relations σ₂ σ₃ E F Ψ :=
   -- multiplication by `r ∈ R` is multiplication by its image in `K`
-  have hs : ∀ (c : R) (x : A), c • x = (algebraMap R K c) • x := fun c x => (algebraMap_smul K c x).symm
-  have hcubic : ∀ (X Y : ℕ → A) (i j : ℕ), cubic σ₂ X Y i j = cubic (algebraMap R K σ₂) X Y i j := by
-    intro X Y i j
-    simp only [cubic, hs, map_ofNat]
-  refine ⟨h.ef, h.psipsi, fun i j => ?_, fun i j => ?_, fun i j => ?_, fun i j => ?_, h.psi0_e, h.psi0_f, h.psi1_e,
-    h.psi1_f, fun i => ?_, fun i => ?_, h.serre_e, h.serre_f⟩
-  · rw [hcubic, hs]; exact h.ee i j
-  · rw [hcubic, hs]; exact h.ff i j
-  · rw [hcubic, hs]; exact h.psie i j
-  · rw [hcubic, hs]; exact h.psif i j
-  · rw [hs, map_ofNat]; exact h.psi2_e i
-  · rw [hs, map_ofNat]; exact h.psi2_f i
+  h.restrict (algebraMap R K) rfl rfl fun r x => (algebraMap_smul K r x).symm
 
 end W1Infinity.Yangian

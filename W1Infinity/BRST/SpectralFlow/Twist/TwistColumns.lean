@@ -51,8 +51,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.BRST.Cohomology (VertexSuperModule ModuleSign inverseHom inverseHom_apply tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 section RowFree
@@ -61,69 +60,21 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₀ J₁ J₂ : Type*} [Finty
   [DecidableEq I₀] {p : I → Parity} {p₀ : I₀ → Parity} (Ψ : K) (ρ₁ : GlRep K (rowParity (n := 1) p₀) J₁)
   (ρ₂ : GlRep K p J₂)
 
-variable [IsEmpty I₀]
-
-/-- **The flow of the currents of `𝔤𝔩(1+M|L)` corresponds to the flow of the free fields**, for indices of all parities.
-The affine algebra of `𝔤𝔩(1+M|L)` acts on the algebra with letters through the free field realization. The flow `h` of
-this module is the module in which the free fields act with the flow `h` of the first factor and with the flow `h` of
-the pairs. -/
-theorem module_rowExtHom_mixed (h : ℕ) :
-    (negFlow p (0 : Fin 1) ![h] Ψ).module (VertexSuperModule.ofHom (rowExtHom Ψ ρ₁ ρ₂)) =
-      (rowFlowAct Ψ ρ₁ ρ₂ h h).comap (rowHom p p₀ Ψ) := by
-  have hF := isFreeFlow_rowFlowAct (p := p) Ψ ρ₁ ρ₂ h
-  have H := row_freeFields p p₀ Ψ
-  refine VertexSuperModule.ext_of_gen fun x n v => ?_
-  obtain ⟨⟨r, s⟩, hx⟩ := x
-  have hg : Voa.gen (negOPE p (0 : Fin 1) Ψ) ⟨(r, s), hx⟩ = neg p (0 : Fin 1) Ψ r s :=
-    (neg_eq_gen p (0 : Fin 1) Ψ hx).symm
-  have hS : ∀ m, (VertexSuperModule.ofHom (rowExtHom Ψ ρ₁ ρ₂)).act m (neg p (0 : Fin 1) Ψ r s) v =
-      (VertexSuperModule.ofHom (rowIncl Ψ ρ₁ ρ₂)).act m (rowCurr p p₀ Ψ (r, s)) v := fun m =>
-    congrArg (fun u => prod (𝕜 := K) m u v) (rowExtHom_neg Ψ ρ₁ ρ₂ r s)
-  have h0 : ∀ r s hx, r ≠ s → (negFlow p (0 : Fin 1) ![h] Ψ).const ⟨(r, s), hx⟩ = 0 := fun r s hx hrs =>
-    (negFlow_const_one h _).trans (ite_eq_right hrs)
-  have hc : (negFlow p (0 : Fin 1) ![h] Ψ).charge ⟨(r, s), hx⟩ = rowFlow I ![h] r - rowFlow I ![h] s := rfl
-  rw [Flow.module_gen, VertexSuperModule.comap_act, hg, rowHom_neg, hS, hc]
-  rcases r with r | a <;> rcases s with s | b
-  · obtain rfl := Subsingleton.elim r 0
-    obtain rfl := Subsingleton.elim s 0
-    refine Eq.trans ?_ (hF.current_diag_mixed H n v).symm
-    rw [negFlow_const_one_inl, sub_self, add_zero, Int.cast_natCast]
-    rfl
-  · obtain rfl := Subsingleton.elim r 0
-    refine Eq.trans ?_ (hF.current_upper_mixed H b n v).symm
-    rw [h0 _ _ hx Sum.inl_ne_inr, zero_smul, ite_self, add_zero,
-      show rowFlow I ![h] (.inl 0) - rowFlow I ![h] (.inr b) = h by change (h : ℤ) - 0 = h; exact sub_zero _]
-    rfl
-  · obtain rfl := Subsingleton.elim s 0
-    refine Eq.trans ?_ (hF.current_lower a n v).symm
-    rw [h0 _ _ hx Sum.inr_ne_inl, zero_smul, ite_self, add_zero,
-      show rowFlow I ![h] (.inr a) - rowFlow I ![h] (.inl 0) = -h by change 0 - (h : ℤ) = -h; exact zero_sub _,
-      ← sub_eq_add_neg]
-    rfl
-  · refine Eq.trans ?_ (hF.current_inner_mixed H a b n v).symm
-    rw [negFlow_const_one_inr, Int.cast_natCast,
-      show rowFlow I ![h] (.inr a) - rowFlow I ![h] (.inr b) = 0 from sub_self _, add_zero]
-    refine congrArg₂ (· + ·) rfl ?_
-    by_cases hn : n = 0 <;> by_cases hab : a = b <;> simp [hn, hab]
-
-
 /-- **The free fields as a tensor product of three modules**: the algebra with the letters of `ρ₁` with the flow `h`,
 the algebra with the letters of `ρ₂` without a flow, and the pairs with the flow of the charges `k`. -/
 def rowTensorModule (h : ℕ) (k : I → ℤ) :
     VertexSuperModule K (NegAlgebra p₀ (0 : Fin 1) Ψ ⊗[K] Matter p Ψ) (RowExt Ψ ρ₁ ρ₂) :=
   VertexSuperModule.tensor (negSign (0 : Fin 1) ![h] Ψ ρ₁)
     (VertexSuperModule.tensor (ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
-      ((pairFlow (R := K) p k).module (VertexSuperModule.adjoint K (Pairs K p))))
+      ((pairFlow (R := K) p k).module (VertexSuperModule.adjoint K (FreePairs K p))))
 
-omit [IsEmpty I₀] in
 /-- The operators `σ^q` of the sign of the algebra with letters are the operators `v ↦ (-1)^{q|v|} v`. -/
 theorem negSign_pow {q₁ : Fin 1} {g₁ : Fin 1 → ℕ} (r : Parity) (v : NegExt q₁ Ψ ρ₁) :
-    (negSign q₁ g₁ Ψ ρ₁).pow r v = Cohomology.signTwist (𝕜 := K) r v := by
+    (negSign q₁ g₁ Ψ ρ₁).pow r v = VertexAlgebraTools.signTwist (𝕜 := K) r v := by
   cases r
   · exact (signTwist_even v).symm
   · rfl
 
-omit [IsEmpty I₀] in
 /-- The modes of the current of `𝔤𝔩(1)` in the tensor product of three modules. -/
 theorem rowTensorModule_gen_left (h : ℕ) (k : I → ℤ) (x : Neg I₀ (0 : Fin 1)) (n : ℤ) (t : RowExt Ψ ρ₁ ρ₂) :
     (rowTensorModule Ψ ρ₁ ρ₂ h k).act n (Voa.gen (negOPE p₀ (0 : Fin 1) Ψ) x ⊗ₜ vac (𝕜 := K)) t =
@@ -135,16 +86,15 @@ theorem rowTensorModule_gen_left (h : ℕ) (k : I → ℤ) (x : Neg I₀ (0 : Fi
     rw [map_add, hv, hw, map_add, smul_add]
     split_ifs <;> abel
   | tmul v w =>
-    rw [rowTensorModule, VertexSuperModule.tensor_act_inl, CosetInvariants.tensor_prod_vac_right_tmul]
+    rw [rowTensorModule, VertexSuperModule.tensor_act_inl, VertexAlgebraTools.tensor_prod_vac_right_tmul]
     change ((negFlow p₀ (0 : Fin 1) ![h] Ψ).module _).act n _ v ⊗ₜ w = _
-    rw [Flow.module_gen, TensorProduct.add_tmul]
+    rw [LinearOPE.SpectralFlow.module_gen, TensorProduct.add_tmul]
     split_ifs
     · rw [TensorProduct.smul_tmul']
       rfl
     · rw [TensorProduct.zero_tmul]
       rfl
 
-omit [IsEmpty I₀] in
 /-- The modes of the currents `A_ab` and of the pairs in the tensor product of three modules. -/
 theorem rowTensorModule_gen_right (h : ℕ) (k : ℤ) (y : (I × I) ⊕ (I ⊕ I)) (n : ℤ) (t : RowExt Ψ ρ₁ ρ₂) :
     (rowTensorModule Ψ ρ₁ ρ₂ h fun _ => k).act n (vac (𝕜 := K) ⊗ₜ Sum.elim (matterCurr p Ψ) (matterPair p Ψ) y) t =
@@ -158,9 +108,9 @@ theorem rowTensorModule_gen_right (h : ℕ) (k : ℤ) (y : (I × I) ⊕ (I ⊕ I
         (matterIncl Ψ ρ₂ (Sum.elim (matterCurr p Ψ) (matterPair p Ψ) y)) =
           matterIncl Ψ ρ₂ (Sum.elim (matterCurr p Ψ) (matterPair p Ψ) y) := by
       rw [← VertexAlgHom.map_proj, hO]
-    change _ = prod (𝕜 := K) _ (CosetInvariants.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)
+    change _ = prod (𝕜 := K) _ (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)
       (matterIncl Ψ ρ₂ _)) (v ⊗ₜ w)
-    rw [rowTensorModule, VertexSuperModule.tensor_act_inr _ _ n hO, Cohomology.prod_inr_tmul hb, negSign_pow]
+    rw [rowTensorModule, VertexSuperModule.tensor_act_inr _ _ n hO, VertexAlgebraTools.prod_inr_tmul hb, negSign_pow]
     congr 1
     induction w using TensorProduct.inductionOn with
     | add w w' hw hw' => rw [map_add, hw, hw', map_add]
@@ -170,18 +120,18 @@ theorem rowTensorModule_gen_right (h : ℕ) (k : ℤ) (y : (I × I) ⊕ (I ⊕ I
         change (VertexSuperModule.tensor _ _).act n (curr p (Ψ - sdim K p) 1 y ⊗ₜ vac (𝕜 := K)) (w₁ ⊗ₜ w₂) =
           prod (𝕜 := K) n (matterIncl Ψ ρ₂ (curr p (Ψ - sdim K p) 1 y ⊗ₜ vac (𝕜 := K))) (w₁ ⊗ₜ w₂)
         rw [VertexSuperModule.tensor_act_inl]
-        exact (CosetInvariants.tensor_prod_vac_right_tmul n _ w₁ w₂).symm
+        exact (VertexAlgebraTools.tensor_prod_vac_right_tmul n _ w₁ w₂).symm
       · have ha := Voa.gen_homog (pairOPE K p) a
         rw [Sum.elim_inr, matterIncl_pair]
         change (VertexSuperModule.tensor _ _).act n (vac (𝕜 := K) ⊗ₜ Voa.gen (pairOPE K p) a) (w₁ ⊗ₜ w₂) =
-          prod (𝕜 := K) _ (CosetInvariants.tensorInrHom (𝕜 := K) (V := ρ₂.Ext (Ψ - sdim K p) 1)
+          prod (𝕜 := K) _ (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := ρ₂.Ext (Ψ - sdim K p) 1)
             (Voa.gen (pairOPE K p) a)) (w₁ ⊗ₜ w₂)
-        rw [VertexSuperModule.tensor_act_inr _ _ n ha, Cohomology.prod_inr_tmul ha, Flow.module_gen,
-          show (pairFlow (R := K) p fun _ => k).const a = 0 from rfl, zero_smul, ite_self, add_zero]
+        rw [VertexSuperModule.tensor_act_inr _ _ n ha, VertexAlgebraTools.prod_inr_tmul ha,
+          LinearOPE.SpectralFlow.module_gen, show (pairFlow (R := K) p fun _ => k).const a = 0 from rfl, zero_smul,
+            ite_self, add_zero]
         congr 1
         exact ModuleSign.adjoint_pow _ _
 
-omit [IsEmpty I₀] in
 /-- **The free fields with the flow of the pairs are the tensor product of three modules.** For the flow `h` of the
 first factor and the charge `k` of all pairs the modules `rowFlowAct` and `rowTensorModule` agree. -/
 theorem rowFlowAct_eq_rowTensorModule (h : ℕ) (k : ℤ) (u : NegAlgebra p₀ (0 : Fin 1) Ψ ⊗[K] Matter p Ψ) (n : ℤ)
@@ -242,14 +192,15 @@ def weylModuleSign : ModuleSign (weylModuleAct Ψ ρ₂) :=
 /-- **The three factors of the free fields**, for the twist: the reduction of the last column `ρ₁` with the flow `α`,
 the Weyl module of `ρ₂`, and the pairs with the flow `α`. -/
 def rowBundled (α : ℕ) (ρ₁ : GlRep K (rowParity (n := 1) p₀) J₁) :
-    Twisting.BundledSignedModule K (HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] Pairs K p)) :=
+    ModeLocalization.BundledSignedModule K (HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p)) :=
   (flowBundled (0 : Fin 1) ![α] Ψ ρ₁).tensor
-    ((⟨ρ₂.weylModule Ψ, weylModuleAct Ψ ρ₂, weylModuleSign Ψ ρ₂⟩ : Twisting.BundledSignedModule K (VGl p Ψ)).tensor
+    ((⟨ρ₂.weylModule Ψ, weylModuleAct Ψ ρ₂, weylModuleSign Ψ ρ₂⟩ : ModeLocalization.BundledSignedModule K
+      (VGl p Ψ)).tensor
       (pairFlowModule (K := K) p fun _ => (α : ℤ)))
 
 /-- The inclusion of the tensor product of the closed vectors of `ρ₁`, the Weyl module of `ρ₂` and the pairs in the
 algebra of the free fields with letters. -/
-def closedRowIncl : closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] Pairs K p) →ₗ[K] RowExt Ψ ρ₁ ρ₂ :=
+def closedRowIncl : closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] FreePairs K p) →ₗ[K] RowExt Ψ ρ₁ ρ₂ :=
   TensorProduct.map (closedFlow (0 : Fin 1) ![α] Ψ ρ₁).subtype
     (TensorProduct.map (ρ₂.weylModule Ψ).subtype LinearMap.id)
 
@@ -306,7 +257,7 @@ theorem rowLift_flowAct (a : NegAlgebra p (0 : Fin 1) Ψ) (n : ℤ) (v : NegExt 
     rowLift Ψ hb ((flowAct (0 : Fin 1) ![α] Ψ ρ).act n a v) =
       (rowTensorModule Ψ ρ₁ ρ₂ α fun _ => (α : ℤ)).act n (rowHom p p₀ Ψ a) (rowLift Ψ hb v) := by
   rw [← rowFlowAct_eq_rowTensorModule]
-  refine (Flow.map_module_act (F := negFlow p (0 : Fin 1) ![α] Ψ) (F' := negFlow p (0 : Fin 1) ![α] Ψ)
+  refine (LinearOPE.SpectralFlow.map_module_act (F := negFlow p (0 : Fin 1) ![α] Ψ) (F' := negFlow p (0 : Fin 1) ![α] Ψ)
     (S' := VertexSuperModule.ofHom (rowExtHom Ψ ρ₁ ρ₂)) (f := VertexAlgHom.id _) (fun _ => rfl) (fun _ => rfl)
     (fun _ => rfl) (fun x m v => rowLift_act Ψ hb _ m v) n a v).trans ?_
   rw [module_rowExtHom_mixed Ψ ρ₁ ρ₂ α]
@@ -315,7 +266,7 @@ theorem rowLift_flowAct (a : NegAlgebra p (0 : Fin 1) Ψ) (n : ℤ) (v : NegExt 
 /-- **The free field realization on the reduction**: the map to the tensor product of the closed vectors of `ρ₁`, the
 Weyl module of `ρ₂` and the pairs, for the representative of a class. -/
 def rowBaseClosed : flowCohomology (0 : Fin 1) ![α] Ψ ρ 0 →ₗ[K]
-    closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] Pairs K p) :=
+    closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] FreePairs K p) :=
   (LinearEquiv.ofInjective (closedRowIncl Ψ ρ₂) (closedRowIncl_injective Ψ ρ₂)).symm.toLinearMap ∘ₗ
     (rowLift Ψ hb ∘ₗ (isFlowShape_one α).flowRepresentative (0 : Fin 1) Ψ ρ).codRestrict _ fun v =>
       rowModule_le_range Ψ ρ₂ (rowLift_mem Ψ hb (by
@@ -332,38 +283,39 @@ theorem closedRowIncl_rowBaseClosed (v : flowCohomology (0 : Fin 1) ![α] Ψ ρ 
 /-- **The free field realization of the reduction**: the map to the tensor product of the reduction of the last
 column, the Weyl module of `ρ₂` and the pairs. -/
 def rowBase : flowCohomology (0 : Fin 1) ![α] Ψ ρ 0 →ₗ[K] flowCohomology (0 : Fin 1) ![α] Ψ ρ₁ 0 ⊗[K]
-    (ρ₂.weylModule Ψ ⊗[K] Pairs K p) :=
+    (ρ₂.weylModule Ψ ⊗[K] FreePairs K p) :=
   TensorProduct.map (closedFlowClass (0 : Fin 1) ![α] Ψ ρ₁) LinearMap.id ∘ₗ rowBaseClosed Ψ hb
 
 variable {Ψ} in
 /-- **The pairs of modes that the free field realization intertwines**: the class of an element `c` of the affine
 algebra of `𝔤𝔩(1+M|L)`, and the class of its image `rowHom c` in the first factor. -/
-def RowRel (a : HookReduction p (0 : Fin 1) Ψ) (b : HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] Pairs K p)) :
+def RowRel (a : HookReduction p (0 : Fin 1) Ψ) (b : HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p)) :
     Prop :=
   ∃ c : NegAlgebra p (0 : Fin 1) Ψ, hookClass p 0 Ψ (closedOne p Ψ c) = a ∧
     superTensorHom ((hookClass p₀ 0 Ψ).comp (closedOne p₀ Ψ)) (VertexAlgHom.id _) (rowHom p p₀ Ψ c) = b
 
 /-- The module of the tensor product of the closed vectors of `ρ₁`, the Weyl module of `ρ₂` and the pairs. -/
 abbrev rowClosedModule (α : ℕ) (ρ₁ : GlRep K (rowParity (n := 1) p₀) J₁) :
-    VertexSuperModule K ((hookClosed p₀ (0 : Fin 1) Ψ).carrier ⊗[K] (VGl p Ψ ⊗[K] Pairs K p))
-      (closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] Pairs K p)) :=
+    VertexSuperModule K ((hookClosed p₀ (0 : Fin 1) Ψ).carrier ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p))
+      (closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] FreePairs K p)) :=
   VertexSuperModule.tensor (closedFlowSign (0 : Fin 1) ![α] Ψ ρ₁)
     (VertexSuperModule.tensor (weylModuleSign Ψ ρ₂) (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
 
 omit [IsEmpty I₀] [Finite J] [Finite J₁] [Finite J₂] in
 /-- The inclusion of the three factors intertwines their modes with the modes of the free fields. -/
-theorem closedRowIncl_act (m : ℤ) (d : (hookClosed p₀ (0 : Fin 1) Ψ).carrier ⊗[K] (VGl p Ψ ⊗[K] Pairs K p))
-    (z : closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] Pairs K p)) :
+theorem closedRowIncl_act (m : ℤ) (d : (hookClosed p₀ (0 : Fin 1) Ψ).carrier ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p))
+    (z : closedFlow (0 : Fin 1) ![α] Ψ ρ₁ ⊗[K] (ρ₂.weylModule Ψ ⊗[K] FreePairs K p)) :
     closedRowIncl Ψ ρ₂ ((rowClosedModule Ψ α ρ₁ (ρ₂ := ρ₂)).act m d z) =
       (rowTensorModule Ψ ρ₁ ρ₂ α fun _ => (α : ℤ)).act m
         (superTensorHom (hookClosed p₀ (0 : Fin 1) Ψ).valHom (VertexAlgHom.id _) d) (closedRowIncl Ψ ρ₂ z) :=
-  Twisting.map_tensor_act (f := (closedFlow (0 : Fin 1) ![α] Ψ ρ₁).subtype)
-    (g := TensorProduct.map (ρ₂.weylModule Ψ).subtype LinearMap.id) (φ := (hookClosed p₀ (0 : Fin 1) Ψ).valHom)
-    (ψ := VertexAlgHom.id _) _ _ _ _ (fun _ _ _ => rfl) (fun _ => rfl)
-    (fun n b y => (Twisting.map_tensor_act (f := (ρ₂.weylModule Ψ).subtype) (g := LinearMap.id)
-      (φ := VertexAlgHom.id _) (ψ := VertexAlgHom.id _) (weylModuleSign Ψ ρ₂)
-        (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod (ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
-        ((pairFlow (R := K) p fun _ => (α : ℤ)).module (VertexSuperModule.adjoint K (Pairs K p)))
+  VertexSuperModule.tensor_act_map (θ := (closedFlow (0 : Fin 1) ![α] Ψ ρ₁).subtype)
+    (κ := TensorProduct.map (ρ₂.weylModule Ψ).subtype LinearMap.id) (f := (hookClosed p₀ (0 : Fin 1) Ψ).valHom)
+    (h := VertexAlgHom.id _) (fun _ _ _ => rfl) (fun _ => rfl)
+    (fun n b y => (VertexSuperModule.tensor_act_map (θ := (ρ₂.weylModule Ψ).subtype) (κ := LinearMap.id)
+      (f := VertexAlgHom.id _) (h := VertexAlgHom.id _) (σ := weylModuleSign Ψ ρ₂)
+        (S' := (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
+          (σ₁ := ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
+        (S₁' := (pairFlow (R := K) p fun _ => (α : ℤ)).module (VertexSuperModule.adjoint K (FreePairs K p)))
         (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl) n b y).trans (by rw [superTensorHom_id_id]; rfl)) m d z
 
 /-- The free field realization on the classes of closed vectors intertwines the modes. -/
@@ -385,7 +337,7 @@ theorem rowBaseClosed_act (c : NegAlgebra p (0 : Fin 1) Ψ) (m : ℤ) (x : close
 
 /-- **The free field realization of the reduction intertwines the modes** of the pairs of `RowRel`. -/
 theorem rowBase_act {a : HookReduction p (0 : Fin 1) Ψ}
-    {b : HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] Pairs K p)} (hab : RowRel a b) (m : ℤ)
+    {b : HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p)} (hab : RowRel a b) (m : ℤ)
     (v : flowCohomology (0 : Fin 1) ![α] Ψ ρ 0) :
     rowBase Ψ hb ((flowModule (0 : Fin 1) ![α] Ψ ρ 0).act m a v) =
       (rowBundled Ψ ρ₂ α ρ₁).mod.act m b (rowBase Ψ hb v) := by
@@ -395,11 +347,11 @@ theorem rowBase_act {a : HookReduction p (0 : Fin 1) Ψ}
   refine (congrArg (TensorProduct.map (closedFlowClass (0 : Fin 1) ![α] Ψ ρ₁) LinearMap.id)
     (rowBaseClosed_act Ψ hb c m x)).trans ?_
   -- the classes of the last column intertwine the modes and the sign operators
-  refine (Twisting.map_tensor_act (closedFlowSign (0 : Fin 1) ![α] Ψ ρ₁)
-    (VertexSuperModule.tensor (weylModuleSign Ψ ρ₂) (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
-      (flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
-      (VertexSuperModule.tensor (weylModuleSign Ψ ρ₂) (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
-      (ψ := VertexAlgHom.id _) (fun n a x => closedFlowClass_act _ _ Ψ ρ₁ n a x)
+  refine (VertexSuperModule.tensor_act_map (σ := closedFlowSign (0 : Fin 1) ![α] Ψ ρ₁)
+    (S' := VertexSuperModule.tensor (weylModuleSign Ψ ρ₂) (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
+      (σ₁ := flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
+      (S₁' := VertexSuperModule.tensor (weylModuleSign Ψ ρ₂) (pairFlowModule (K := K) p fun _ => (α : ℤ)).mod)
+      (h := VertexAlgHom.id _) (fun n a x => closedFlowClass_act _ _ Ψ ρ₁ n a x)
       (fun x => (flowSign_closedFlowClass _ _ Ψ ρ₁ x).symm) (fun _ _ _ => rfl) m _ _).trans ?_
   rw [superTensorHom_superTensorHom]
   rfl
@@ -407,15 +359,16 @@ theorem rowBase_act {a : HookReduction p (0 : Fin 1) Ψ}
 /-! ### The twist of the free field realization -/
 
 /-- The Weyl module of `ρ₂` as a module over the affine algebra of `𝔤𝔩(M|L)` with its sign operator. -/
-abbrev weylBundled (ρ₂ : GlRep K p J₂) : Twisting.BundledSignedModule K (VGl p Ψ) :=
+abbrev weylBundled (ρ₂ : GlRep K p J₂) : ModeLocalization.BundledSignedModule K (VGl p Ψ) :=
   ⟨ρ₂.weylModule Ψ, weylModuleAct Ψ ρ₂, weylModuleSign Ψ ρ₂⟩
 
 variable (p₀) in
 /-- **The twist data of the free fields**: `(1 ⊗ 1 ⊗ y_u, α - m)` for the even indices `u` and `1 ≤ m ≤ α`, the images
 of the data `(Ê_{u,r₀}, α - m)`. -/
-abbrev rowData (α : ℕ) : List (Twisting.TwistDatum K (HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] Pairs K p))) :=
-  ((yData (K := K) p fun _ => α).map (Twisting.TwistDatum.inr (VGl p Ψ))).map
-    (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ))
+abbrev rowData (α : ℕ) :
+    List (ModeLocalization.TwistDatum K (HookReduction p₀ (0 : Fin 1) Ψ ⊗[K] (VGl p Ψ ⊗[K] FreePairs K p))) :=
+  ((yData (K := K) p fun _ => α).map (ModeLocalization.TwistDatum.inr (VGl p Ψ))).map
+    (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ))
 
 omit [Finite J] [Finite J₁] [Finite J₂] in
 /-- **The roots are pairs**: `Ê_{u,r₀} ↦ 1 ⊗ 1 ⊗ y_u`. -/
@@ -429,48 +382,50 @@ theorem rowRel_root (u : I) : RowRel (p₀ := p₀) (reductionRoot p (0 : Fin 1)
 
 omit [Finite J] [Finite J₁] [Finite J₂] in
 /-- **The twist data of the reduction and of the free fields correspond.** -/
-theorem forall₂_rowRel_twistData : List.Forall₂ (Twisting.DatumRel (RowRel (p₀ := p₀) (Ψ := Ψ)))
+theorem forall₂_rowRel_twistData : List.Forall₂ (ModeLocalization.DatumRel (RowRel (p₀ := p₀) (Ψ := Ψ)))
     (twistData p (0 : Fin 1) Ψ rfl ![α]) (rowData p₀ Ψ α) := by
   rw [List.forall₂_map_right_iff, List.forall₂_map_right_iff, twistData, yData, evenIndices]
-  refine Twisting.forall₂_flatMap _ fun u _ => ?_
+  refine ModeLocalization.forall₂_flatMap _ fun u _ => ?_
   rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact List.forall₂_same.mpr fun i _ => ⟨rowRel_root Ψ u.1, rfl⟩
 
 /-- **The twist of the free field realization**, a map of towers to the twist of the tensor product of three
 modules. -/
 def rowTwist : (twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ).carrier →ₗ[K]
-    (Twisting.twistTower (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁)).carrier :=
-  Twisting.towerMap (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α]) (rowData p₀ Ψ α)
+    (ModeLocalization.twistTower (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁)).carrier :=
+  ModeLocalization.towerMap (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α]) (rowData p₀ Ψ α)
     (flowBundled (0 : Fin 1) ![α] Ψ ρ) (rowBundled Ψ ρ₂ α ρ₁) (rowBase Ψ hb)
     (fun _ _ hab m v => rowBase_act Ψ hb hab m v) (forall₂_rowRel_twistData Ψ)
 
 /-- The isomorphism of the twisted flowed pairs with the pairs (`exists_pairFlowEquiv_mixed`). -/
-def rowPairEquiv (α : ℕ) : Pairs K p ≃ₗ[K]
-    (Twisting.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).carrier :=
+def rowPairEquiv (α : ℕ) : FreePairs K p ≃ₗ[K]
+    (ModeLocalization.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).carrier :=
   (exists_pairFlowEquiv_mixed (K := K) (p := p) fun _ => α).choose
 
 omit [Finite J] [Finite J₁] [Finite J₂] [IsEmpty I₀] in
 /-- The inverse of the isomorphism of the pairs maps the modes of the twisted flowed pairs to the modes of the pairs. -/
-theorem rowPairEquiv_symm_act (α : ℕ) (n : ℤ) (b : Pairs K p)
-    (y : (Twisting.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).carrier) :
-    (rowPairEquiv α).symm ((Twisting.twistTower (yData (K := K) p fun _ => α)
+theorem rowPairEquiv_symm_act (α : ℕ) (n : ℤ) (b : FreePairs K p)
+    (y :
+      (ModeLocalization.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).carrier)
+        :
+    (rowPairEquiv α).symm ((ModeLocalization.twistTower (yData (K := K) p fun _ => α)
       (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod.act n b y) =
-        ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (Pairs K p))).act n b
+        ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (FreePairs K p))).act n b
           ((rowPairEquiv α).symm y) := by
-  refine VertexSuperModule.map_act_of_gen (S := (Twisting.twistTower (yData (K := K) p fun _ => α)
+  refine VertexSuperModule.map_act_of_gen (S := (ModeLocalization.twistTower (yData (K := K) p fun _ => α)
     (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod) (S' := (pairFlow (R := K) p fun _ => (0 : ℤ)).module
-      (VertexSuperModule.adjoint K (Pairs K p))) (N := ⊤) (θ := (rowPairEquiv α).symm.toLinearMap)
+      (VertexSuperModule.adjoint K (FreePairs K p))) (N := ⊤) (θ := (rowPairEquiv α).symm.toLinearMap)
     (fun _ _ _ _ => Submodule.mem_top) (fun x m v _ => ?_) b n Submodule.mem_top
   -- the generators: the isomorphism intertwines the modes of the generators
   obtain ⟨w, rfl⟩ := (rowPairEquiv α).surjective v
-  have e : (rowPairEquiv α) (Voa.op (pairOPE K p) x m w) = (Twisting.twistTower (yData (K := K) p fun _ => α)
+  have e : (rowPairEquiv α) (Voa.op (pairOPE K p) x m w) = (ModeLocalization.twistTower (yData (K := K) p fun _ => α)
       (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod.act m (Voa.gen (pairOPE K p) x) ((rowPairEquiv α) w) :=
     (exists_pairFlowEquiv_mixed (K := K) (p := p) fun _ => α).choose_spec.1 x m w
-  change (rowPairEquiv α).symm ((Twisting.twistTower (yData (K := K) p fun _ => α)
+  change (rowPairEquiv α).symm ((ModeLocalization.twistTower (yData (K := K) p fun _ => α)
       (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod.act m (Voa.gen (pairOPE K p) x) ((rowPairEquiv α) w)) =
-    ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (Pairs K p))).act m
+    ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (FreePairs K p))).act m
       (Voa.gen (pairOPE K p) x) ((rowPairEquiv α).symm ((rowPairEquiv α) w))
-  rw [← e, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, Flow.module_gen,
+  rw [← e, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, LinearOPE.SpectralFlow.module_gen,
     show (pairFlow (R := K) p fun _ => (0 : ℤ)).const x = 0 from rfl, zero_smul, ite_self, add_zero,
     show (pairFlow (R := K) p fun _ => (0 : ℤ)).charge x = 0 by rcases x with x | x <;> simp [pairFlow], add_zero]
   exact (Voa.prod_gen _ _ _ _).symm
@@ -504,9 +459,9 @@ the pairs. -/
 def rowTheta : (twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ).carrier →ₗ[K] RowExt Ψ ρ₁ ρ₂ :=
   TensorProduct.map ((isFlowShape_one α).flowRepresentative (0 : Fin 1) Ψ ρ₁)
       (TensorProduct.map (ρ₂.weylModule Ψ).subtype (rowPairEquiv α).symm.toLinearMap) ∘ₗ
-    ((Twisting.twistTensorEquiv (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
+    ((ModeLocalization.twistTensorEquiv (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
       (pairFlowModule (K := K) p fun _ => (α : ℤ))).toLinearMap.lTensor _) ∘ₗ
-    (Twisting.twistTensorEquiv ((yData (K := K) p fun _ => α).map (Twisting.TwistDatum.inr (VGl p Ψ)))
+    (ModeLocalization.twistTensorEquiv ((yData (K := K) p fun _ => α).map (ModeLocalization.TwistDatum.inr (VGl p Ψ)))
       (flowBundled (0 : Fin 1) ![α] Ψ ρ₁)
       ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ)))).toLinearMap ∘ₗ
     rowTwist Ψ hb
@@ -530,43 +485,46 @@ theorem rowTheta_act (c : NegAlgebra p (0 : Fin 1) Ψ) (m : ℤ) (w : (twistFlow
     rowTheta Ψ hb ((twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ).mod.act m (hookClass p 0 Ψ (closedOne p Ψ c)) w) =
       (rowTensorModule Ψ ρ₁ ρ₂ α fun _ => (0 : ℤ)).act m (rowHom p p₀ Ψ c) (rowTheta Ψ hb w) := by
   -- the map of the towers, the two isomorphisms of the tensor factors, and the isomorphism of the pairs
-  have e1 := Twisting.towerMap_act (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α])
+  have e1 := ModeLocalization.towerMap_act (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α])
     (rowData p₀ Ψ α) (flowBundled (0 : Fin 1) ![α] Ψ ρ) (rowBundled Ψ ρ₂ α ρ₁) (rowBase Ψ hb)
     (fun _ _ hab m v => rowBase_act Ψ hb hab m v) (forall₂_rowRel_twistData Ψ) _ _ ⟨c, rfl, rfl⟩ m w
-  have e2 := Twisting.twistTensorEquiv_act ((yData (K := K) p fun _ => α).map (Twisting.TwistDatum.inr (VGl p Ψ)))
+  have e2 :=
+    ModeLocalization.twistTensorEquiv_act
+      ((yData (K := K) p fun _ => α).map (ModeLocalization.TwistDatum.inr (VGl p Ψ)))
     (flowBundled (0 : Fin 1) ![α] Ψ ρ₁) ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ))) m
       (superTensorHom ((hookClass p₀ 0 Ψ).comp (closedOne p₀ Ψ)) (VertexAlgHom.id _) (rowHom p p₀ Ψ c))
       (rowTwist Ψ hb w)
-  have e3 := Twisting.map_tensor_act (flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
-    (Twisting.twistTower ((yData (K := K) p fun _ => α).map (Twisting.TwistDatum.inr (VGl p Ψ)))
-      ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ)))).mod
-    (flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
-    (VertexSuperModule.tensor (weylModuleSign Ψ ρ₂)
-      (Twisting.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod)
-    (f := LinearMap.id) (φ := VertexAlgHom.id _) (ψ := VertexAlgHom.id _) (fun _ _ _ => rfl) (fun _ => rfl)
-    (fun n b y => Twisting.twistTensorEquiv_act (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
+  have e3 := VertexSuperModule.tensor_act_map (σ := flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
+    (S' := (ModeLocalization.twistTower ((yData (K := K) p fun _ => α).map (ModeLocalization.TwistDatum.inr (VGl p Ψ)))
+      ((weylBundled Ψ ρ₂).tensor (pairFlowModule (K := K) p fun _ => (α : ℤ)))).mod)
+    (σ₁ := flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
+    (S₁' := VertexSuperModule.tensor (weylModuleSign Ψ ρ₂)
+      (ModeLocalization.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod)
+    (θ := LinearMap.id) (f := VertexAlgHom.id _) (h := VertexAlgHom.id _) (fun _ _ _ => rfl) (fun _ => rfl)
+    (fun n b y => ModeLocalization.twistTensorEquiv_act (yData (K := K) p fun _ => α) (weylBundled Ψ ρ₂)
       (pairFlowModule (K := K) p fun _ => (α : ℤ)) n b y) m
     (superTensorHom ((hookClass p₀ 0 Ψ).comp (closedOne p₀ Ψ)) (VertexAlgHom.id _) (rowHom p p₀ Ψ c))
-    (Twisting.twistTensorEquiv _ _ _ (rowTwist Ψ hb w))
-  have e4 := Twisting.map_tensor_act (flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
-    (VertexSuperModule.tensor (weylModuleSign Ψ ρ₂)
-      (Twisting.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod)
-    (negSign (0 : Fin 1) ![α] Ψ ρ₁)
-    (VertexSuperModule.tensor (ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
-      ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (Pairs K p))))
-    (f := (isFlowShape_one α).flowRepresentative (0 : Fin 1) Ψ ρ₁)
-    (g := TensorProduct.map (ρ₂.weylModule Ψ).subtype (rowPairEquiv α).symm.toLinearMap)
-    (φ := representative p₀ (0 : Fin 1) Ψ) (ψ := superTensorHom (VertexAlgHom.id _) (VertexAlgHom.id _))
+    (ModeLocalization.twistTensorEquiv _ _ _ (rowTwist Ψ hb w))
+  have e4 := VertexSuperModule.tensor_act_map (σ := flowSign (0 : Fin 1) ![α] Ψ ρ₁ 0)
+    (S' := VertexSuperModule.tensor (weylModuleSign Ψ ρ₂)
+      (ModeLocalization.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod)
+    (σ₁ := negSign (0 : Fin 1) ![α] Ψ ρ₁)
+    (S₁' := VertexSuperModule.tensor (ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
+      ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (FreePairs K p))))
+    (θ := (isFlowShape_one α).flowRepresentative (0 : Fin 1) Ψ ρ₁)
+    (κ := TensorProduct.map (ρ₂.weylModule Ψ).subtype (rowPairEquiv α).symm.toLinearMap)
+    (f := representative p₀ (0 : Fin 1) Ψ) (h := superTensorHom (VertexAlgHom.id _) (VertexAlgHom.id _))
     (fun n a x => flowRepresentative_one_act Ψ n a x) (fun x => flowRepresentative_one_sign Ψ x)
-    (fun n b y => Twisting.map_tensor_act (weylModuleSign Ψ ρ₂)
-      (Twisting.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod
-      (ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
-      ((pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (Pairs K p)))
-      (φ := VertexAlgHom.id _) (ψ := VertexAlgHom.id _) (fun _ _ _ => rfl) (fun _ => rfl)
+    (fun n b y => VertexSuperModule.tensor_act_map (σ := weylModuleSign Ψ ρ₂)
+      (S' :=
+        (ModeLocalization.twistTower (yData (K := K) p fun _ => α) (pairFlowModule (K := K) p fun _ => (α : ℤ))).mod)
+      (σ₁ := ModuleSign.ofHom (extendHom (ρ₂.letters (Ψ - sdim K p) 1)))
+      (S₁' := (pairFlow (R := K) p fun _ => (0 : ℤ)).module (VertexSuperModule.adjoint K (FreePairs K p)))
+      (f := VertexAlgHom.id _) (h := VertexAlgHom.id _) (fun _ _ _ => rfl) (fun _ => rfl)
       (fun n b y => rowPairEquiv_symm_act α n b y) n b y) m
     (superTensorHom (VertexAlgHom.id _) (VertexAlgHom.id _)
       (superTensorHom ((hookClass p₀ 0 Ψ).comp (closedOne p₀ Ψ)) (VertexAlgHom.id _) (rowHom p p₀ Ψ c)))
-    (LinearMap.lTensor _ (Twisting.twistTensorEquiv _ _ _).toLinearMap (Twisting.twistTensorEquiv _ _ _
+    (LinearMap.lTensor _ (ModeLocalization.twistTensorEquiv _ _ _).toLinearMap (ModeLocalization.twistTensorEquiv _ _ _
       (rowTwist Ψ hb w)))
   rw [superTensorHom_representative_rowHom] at e4
   exact ((congrArg _ ((congrArg _ ((congrArg _ e1).trans e2)).trans e3)).trans e4)
@@ -575,10 +533,10 @@ theorem rowTheta_act (c : NegAlgebra p (0 : Fin 1) Ψ) (m : ℤ) (w : (twistFlow
 /-- **The image of the twist of the free field realization lies in the tensor product of the Weyl modules.** -/
 theorem rowTheta_mem (w : (twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ).carrier) :
     rowTheta Ψ hb w ∈ tmulSpan (closedFlow (0 : Fin 1) ![α] Ψ ρ₁) (matterModule Ψ ρ₂) := by
-  refine Cohomology.tmulSpan_map_mem (N := ⊤) (M := ⊤) (fun v _ => Submodule.coe_mem _) (fun y _ => ?_)
-    (by rw [Cohomology.tmulSpan_top]; trivial)
-  exact Cohomology.tmulSpan_map_mem (N := ⊤) (M := ⊤) (fun v _ => Submodule.coe_mem _) (fun _ _ => trivial)
-    (by rw [Cohomology.tmulSpan_top]; trivial)
+  refine VertexAlgebraTools.tmulSpan_map_mem (N := ⊤) (M := ⊤) (fun v _ => Submodule.coe_mem _) (fun y _ => ?_)
+    (by rw [VertexAlgebraTools.tmulSpan_top]; trivial)
+  exact VertexAlgebraTools.tmulSpan_map_mem (N := ⊤) (M := ⊤) (fun v _ => Submodule.coe_mem _) (fun _ _ => trivial)
+    (by rw [VertexAlgebraTools.tmulSpan_top]; trivial)
 
 variable {J' : Type} (σ : GlRep K p J')
 
@@ -586,7 +544,7 @@ variable {J' : Type} (σ : GlRep K p J')
 total currents of the matter algebra. -/
 theorem rowTheta_mem_homSpace (Φ : twistLine (0 : Fin 1) rfl Ψ ![α] ρ σ) :
     (fun j => rowTheta Ψ hb (Φ.1 j)) ∈ homSpace ((matterExtCurrents Ψ ρ₂).map
-      (CosetInvariants.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)))
+      (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)))
       (tmulSpan (closedFlow (0 : Fin 1) ![α] Ψ ρ₁) (matterModule Ψ ρ₂)) σ := by
   refine ⟨fun j => rowTheta_mem Ψ hb (Φ.1 j), fun x n j => ?_⟩
   -- the currents of `𝔤𝔩(M|L)` with the flow go to the total currents without a flow
@@ -603,7 +561,7 @@ theorem rowTheta_mem_homSpace (Φ : twistLine (0 : Fin 1) rfl Ψ ![α] ρ σ) :
 /-- **The map of the line spaces for one column**: the twist of the free field realization applied to the components of
 the homomorphisms. -/
 def rowLine : twistLine (0 : Fin 1) rfl Ψ ![α] ρ σ →ₗ[K]
-    homSpace ((matterExtCurrents Ψ ρ₂).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)))
+    homSpace ((matterExtCurrents Ψ ρ₂).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := NegExt (0 : Fin 1) Ψ ρ₁)))
       (tmulSpan (closedFlow (0 : Fin 1) ![α] Ψ ρ₁) (matterModule Ψ ρ₂)) σ where
   toFun Φ := ⟨fun j => rowTheta Ψ hb (Φ.1 j), rowTheta_mem_homSpace Ψ hb σ Φ⟩
   map_add' Φ Φ' := Subtype.ext (funext fun j => map_add (rowTheta Ψ hb) (Φ.1 j) (Φ'.1 j))
@@ -628,7 +586,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I I₀ J J₀ J₁ J₂ J' : Type} [Fintype I] [DecidableEq I] [Fintype I₀]
@@ -710,7 +668,7 @@ theorem isHom_twistColumnMapRow :
     (fun _ => matterIncl_mem_stab Ψ ρ₂ _) _ (W1Inf.coprod 1 (-Ψ) ψ₁ ψ₂) (rowLine Ψ hb σ) fun n a Φ j => ?_
   · -- the elements of the coset commute with the total currents
     change prod (𝕜 := K) (n : ℤ) _ (prod (𝕜 := K) m ((matterIncl Ψ ρ₂).comp g₂ c) v) = prod (𝕜 := K) m _ _
-    rw [modes_comm ((matterExtCurrents Ψ ρ₂).par x) (proj_even_hom ((matterIncl Ψ ρ₂).comp g₂) c)
+    rw [super_modes_comm ((matterExtCurrents Ψ ρ₂).par x) (proj_even_hom ((matterIncl Ψ ρ₂).comp g₂) c)
       (matterIncl_commute ρ₂ φ₂ c x) n m v, Parity.koszulSign_even_right, one_smul]
     rfl
   · -- the image of an element of `W_{1+∞}` in the free fields is the image of its coproduct

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Correlators.Family
 
-import W1Infinity.Correlators.Matchings
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Push
@@ -51,7 +50,8 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools
+
 
 variable {A : Type*} [CommRing A] {n : ℕ}
 
@@ -158,7 +158,7 @@ theorem TopBelow.derivAt {m : ℕ} {G : (Fin n → ℕ) → A} (hG : TopBelow m 
 
 /-- `derivAt` keeps the independence of the points where `s` vanishes. -/
 theorem IndepFam.derivAt (h : WickAxioms der c p q) {G : (Fin n → ℕ) → A} (hG : IndepFam der G) (i : Fin n) :
-    IndepFam der (W1Infinity.derivAt der q i G) := by
+    IndepFam der (VertexAlgebraTools.derivAt der q i G) := by
   intro s j hj
   rw [derivAt_apply, map_sub, h.mul, h.const_q, zero_mul, zero_add, h.comm, (hG.lowerAt i) s j hj, map_zero,
     mul_zero, sub_zero]
@@ -174,11 +174,11 @@ theorem TopBelow.sub {m : ℕ} {G H : (Fin n → ℕ) → A} (hG : TopBelow m G)
 
 /-- A paired point with index zero kills the steps. -/
 theorem steps_eq_zero_of_true {χ : Fin n → Bool} {i : Fin n} (hχ : χ i = true) (G : (Fin n → ℕ) → A) :
-    ∀ (l : List (Fin n)), i ∈ l → ∀ s : Fin n → ℕ, s i = 0 → steps der q χ l G s = 0
+    ∀ (l : List (Fin n)), i ∈ l → ∀ s : Fin n → ℕ, s i = 0 → firstOrderSteps der q χ l G s = 0
   | [], hl, _, _ => absurd hl List.not_mem_nil
   | j :: l, hl, s, hs => by
-    rw [steps_cons]
-    unfold stepAt
+    rw [firstOrderSteps_cons]
+    unfold firstOrderStepAt
     by_cases hji : j = i
     · subst hji
       rw [ite_eq_left hχ, lowerAt_apply, ite_eq_left hs]
@@ -186,7 +186,7 @@ theorem steps_eq_zero_of_true {χ : Fin n → Bool} {i : Fin n} (hχ : χ i = tr
         rcases List.mem_cons.mp hl with h | h
         · exact absurd h.symm hji
         · exact h
-      have key : ∀ t : Fin n → ℕ, t i = 0 → steps der q χ l G t = 0 := steps_eq_zero_of_true hχ G l hl'
+      have key : ∀ t : Fin n → ℕ, t i = 0 → firstOrderSteps der q χ l G t = 0 := steps_eq_zero_of_true hχ G l hl'
       have hupd : (Function.update s j (s j - 1)) i = 0 := by
         rw [Function.update_of_ne (Ne.symm hji)]; exact hs
       split_ifs
@@ -200,14 +200,15 @@ theorem steps_eq_zero_of_true {χ : Fin n → Bool} {i : Fin n} (hχ : χ i = tr
 /-- The steps raise the bound of vanishing by the number of paired points and keep the independence. -/
 theorem TopBelow.steps (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ) → A} (hG : TopBelow m G)
     (hI : IndepFam der G) (χ : Fin n → Bool) :
-    ∀ l : List (Fin n), TopBelow (m + l.countP (fun i => χ i)) (W1Infinity.steps der q χ l G) ∧
-      IndepFam der (W1Infinity.steps der q χ l G)
-  | [] => by simpa [W1Infinity.steps] using ⟨hG, hI⟩
+    ∀ l : List (Fin n), TopBelow (m + l.countP (fun i => χ i)) (VertexAlgebraTools.firstOrderSteps der q χ l G) ∧
+      IndepFam der (VertexAlgebraTools.firstOrderSteps der q χ l G)
+  | [] => by simpa [VertexAlgebraTools.firstOrderSteps] using ⟨hG, hI⟩
   | i :: l => by
     obtain ⟨h1, h2⟩ := TopBelow.steps h hG hI χ l
-    have e : W1Infinity.steps der q χ (i :: l) G = stepAt der q χ i (W1Infinity.steps der q χ l G) := rfl
+    have e : VertexAlgebraTools.firstOrderSteps der q χ (i :: l) G =
+      firstOrderStepAt der q χ i (VertexAlgebraTools.firstOrderSteps der q χ l G) := rfl
     rw [e]
-    unfold stepAt
+    unfold firstOrderStepAt
     by_cases hi : χ i = true
     · rw [ite_eq_left hi, List.countP_cons_of_pos (by simpa using hi)]
       exact ⟨by simpa [Nat.add_assoc] using h1.lowerAt i, h2.lowerAt i⟩
@@ -217,19 +218,20 @@ theorem TopBelow.steps (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ)
 /-- Without paired points, the steps differ from the identity by a family that vanishes below `m + 2`. -/
 theorem TopBelow.steps_false_sub (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ) → A} (hG : TopBelow m G)
     (hI : IndepFam der G) :
-    ∀ l : List (Fin n), TopBelow (m + 2) (W1Infinity.steps der q (fun _ => false) l G - G)
-  | [] => fun s _ => by simp [W1Infinity.steps]
+    ∀ l : List (Fin n), TopBelow (m + 2) (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G)
+  | [] => fun s _ => by simp [VertexAlgebraTools.firstOrderSteps]
   | i :: l => by
-    have e : W1Infinity.steps der q (fun _ => false) (i :: l) G =
-        W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G) := rfl
+    have e : VertexAlgebraTools.firstOrderSteps der q (fun _ => false) (i :: l) G =
+        VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) := rfl
     obtain ⟨h1, h2⟩ := TopBelow.steps h hG hI (fun _ => false) l
     rw [show l.countP (fun i => (fun _ => false : Fin n → Bool) i) = 0 from List.countP_eq_zero.mpr (by simp),
       add_zero] at h1
     have h3 := h1.derivAt_sub (q := q) h2 i
     have h4 := TopBelow.steps_false_sub h hG hI l
-    rw [e, show W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G) - G =
-      (W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G) -
-        W1Infinity.steps der q (fun _ => false) l G) + (W1Infinity.steps der q (fun _ => false) l G - G) by abel]
+    rw [e, show VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) - G =
+      (VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) -
+        VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) +
+          (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G) by abel]
     exact fun s hs => by rw [Pi.add_apply, h3 s hs, h4 s hs, add_zero]
 
 /-- A hafnian over a single point vanishes. -/
@@ -366,25 +368,27 @@ points. -/
 private theorem TopBelow.steps_sub_lowers (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ) → A} (hG : TopBelow m G)
     (hI : IndepFam der G) (χ : Fin n → Bool) :
     ∀ l : List (Fin n), TopBelow (m + l.countP (fun i => χ i) + 2)
-      (W1Infinity.steps der q χ l G - lowers χ l G)
-  | [] => fun s _ => by simp [W1Infinity.steps, lowers]
+      (VertexAlgebraTools.firstOrderSteps der q χ l G - lowers χ l G)
+  | [] => fun s _ => by simp [VertexAlgebraTools.firstOrderSteps, lowers]
   | i :: l => by
     have hS := TopBelow.steps h hG hI χ l
     have ih := TopBelow.steps_sub_lowers h hG hI χ l
-    have e1 : W1Infinity.steps der q χ (i :: l) G = stepAt der q χ i (W1Infinity.steps der q χ l G) := rfl
-    have e2 : lowers χ (i :: l) G = (if χ i then W1Infinity.lowerAt i else AddMonoidHom.id _) (lowers χ l G) :=
+    have e1 : VertexAlgebraTools.firstOrderSteps der q χ (i :: l) G =
+      firstOrderStepAt der q χ i (VertexAlgebraTools.firstOrderSteps der q χ l G) := rfl
+    have e2 : lowers χ (i :: l) G = (if χ i then VertexAlgebraTools.lowerAt i else AddMonoidHom.id _) (lowers χ l G) :=
       rfl
     rw [e1, e2]
-    unfold stepAt
+    unfold firstOrderStepAt
     by_cases hi : χ i = true
     · rw [ite_eq_left hi, ite_eq_left hi, List.countP_cons_of_pos (by simpa using hi), ← map_sub]
       have := ih.lowerAt i
       intro s hs
       exact this s (by omega)
     · rw [ite_eq_right hi, ite_eq_right hi, List.countP_cons_of_neg (by simpa using hi), AddMonoidHom.id_apply,
-        show W1Infinity.derivAt der q i (W1Infinity.steps der q χ l G) - lowers χ l G =
-          (W1Infinity.derivAt der q i (W1Infinity.steps der q χ l G) - W1Infinity.steps der q χ l G) +
-            (W1Infinity.steps der q χ l G - lowers χ l G) by abel]
+        show VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q χ l G) - lowers χ l G =
+          (VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q χ l G) -
+            VertexAlgebraTools.firstOrderSteps der q χ l G) +
+            (VertexAlgebraTools.firstOrderSteps der q χ l G - lowers χ l G) by abel]
       have h1 := hS.1.derivAt_sub (q := q) hS.2 i
       exact fun s hs => by rw [Pi.add_apply, h1 s hs, ih s hs, add_zero]
 
@@ -392,23 +396,23 @@ private theorem TopBelow.steps_sub_lowers (h : WickAxioms der c p q) {m : ℕ} {
 `m + 4`. -/
 theorem TopBelow.steps_false_sub_sum (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ) → A}
     (hG : TopBelow m G) (hI : IndepFam der G) :
-    ∀ l : List (Fin n), TopBelow (m + 4) (W1Infinity.steps der q (fun _ => false) l G - G -
-      (l.map fun i => W1Infinity.derivAt der q i G - G).sum)
-  | [] => fun s _ => by simp [W1Infinity.steps]
+    ∀ l : List (Fin n), TopBelow (m + 4) (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G -
+      (l.map fun i => VertexAlgebraTools.derivAt der q i G - G).sum)
+  | [] => fun s _ => by simp [VertexAlgebraTools.firstOrderSteps]
   | i :: l => by
-    have e : W1Infinity.steps der q (fun _ => false) (i :: l) G =
-        W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G) := rfl
+    have e : VertexAlgebraTools.firstOrderSteps der q (fun _ => false) (i :: l) G =
+        VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) := rfl
     obtain ⟨_, h2⟩ := TopBelow.steps h hG hI (fun _ => false) l
     have h3 := TopBelow.steps_false_sub h hG hI l
     have h4 := h3.derivAt_sub (q := q) (h2.sub hI) i
     have ih := TopBelow.steps_false_sub_sum h hG hI l
     rw [e, List.map_cons, List.sum_cons]
-    have key : W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G) - G -
-        ((W1Infinity.derivAt der q i G - G) + (l.map fun i => W1Infinity.derivAt der q i G - G).sum) =
-        (W1Infinity.derivAt der q i (W1Infinity.steps der q (fun _ => false) l G - G) -
-          (W1Infinity.steps der q (fun _ => false) l G - G)) +
-        (W1Infinity.steps der q (fun _ => false) l G - G -
-          (l.map fun i => W1Infinity.derivAt der q i G - G).sum) := by
+    have key : VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G) - G -
+        ((VertexAlgebraTools.derivAt der q i G - G) + (l.map fun i => VertexAlgebraTools.derivAt der q i G - G).sum) =
+        (VertexAlgebraTools.derivAt der q i (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G) -
+          (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G)) +
+        (VertexAlgebraTools.firstOrderSteps der q (fun _ => false) l G - G -
+          (l.map fun i => VertexAlgebraTools.derivAt der q i G - G).sum) := by
       rw [map_sub]; abel
     rw [key]
     exact fun s hs => by rw [Pi.add_apply, h4 s (by omega), ih s hs, add_zero]
@@ -587,7 +591,7 @@ lowerings. -/
 private theorem top_term (h : WickAxioms der c p q) {m : ℕ} {G : (Fin n → ℕ) → A} (hG : TopBelow m G)
     (hI : IndepFam der G) {s : Fin n → ℕ} (hs : topWeight s = m + 2) (χ : Fin n → Bool)
     (hχ : χ ≠ fun _ => false) :
-    haf (fun i j => -p * c i j) χ * W1Infinity.steps der q χ (List.finRange n) G s =
+    haf (fun i j => -p * c i j) χ * VertexAlgebraTools.firstOrderSteps der q χ (List.finRange n) G s =
       haf (fun i j => -p * c i j) χ * lowers χ (List.finRange n) G s := by
   obtain ⟨i, hi⟩ : ∃ i, χ i = true := by
     by_contra hne

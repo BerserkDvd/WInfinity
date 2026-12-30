@@ -1,9 +1,7 @@
 module
 
 public import W1Infinity.Yangian.Raised
-public import W1Infinity.Yangian.Hankel
-public import Mathlib.RingTheory.PolynomialAlgebra
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import VertexAlgebraTools.Series.HankelForms
 
 import Mathlib.Data.Sym.Card
 import Mathlib.RingTheory.IsAdjoinRoot
@@ -71,7 +69,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open Module Polynomial
+open VertexAlgebraTools GeneratingFunctions Module Polynomial
 open scoped TensorProduct
 open Bounded (boxPoly)
 
@@ -546,18 +544,7 @@ variable {K : Type*} [Field K] {p : ℕ → K} {A B : K[X]} {c : K}
 
 variable (hc : c ≠ 0) (h : atInfinity B * (1 + HahnSeries.C c * momentSeries p) = atInfinity A) (hB : B.Monic)
 
-include hc h
-
-/-- If `1 + c ∑ₙ pₙ u^{-n-1} = A(u)/B(u)` with `c ≠ 0`, then `B(u) ∑ₙ pₙ u^{-n-1}` is a polynomial. -/
-theorem mem_hankelIdeal_of_atInfinity : B ∈ hankelIdeal p := by
-  have h1 : atInfinity (C c⁻¹) = HahnSeries.C c⁻¹ := eval₂_C _ _
-  have h2 : HahnSeries.C c⁻¹ * HahnSeries.C c = (1 : HahnSeries ℤ K) := by
-    rw [← map_mul, inv_mul_cancel₀ hc, map_one]
-  refine mem_hankelIdeal_iff_exists.mpr ⟨C c⁻¹ * (A - B), ?_⟩
-  rw [map_mul, map_sub, ← h, h1]
-  linear_combination (-(atInfinity B * momentSeries p)) * h2
-
-include hB
+include hc h hB
 
 /-- If `1 + c ∑ₙ pₙ u^{-n-1} = A(u)/B(u)` with `c ≠ 0` and a monic polynomial `B`, then `A` is monic and has the same
 degree as `B`. -/

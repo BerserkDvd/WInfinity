@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowPairs
 
 import Mathlib.Tactic.Linarith
@@ -42,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -218,13 +217,13 @@ private theorem isRank_flowRank : IsRank (extOPE p q Ψ) (flowRank I q) where
     classical
     have h := Finsupp.mem_support_iff.mp hc
     -- the products of a hatted current with a ghost
-    have hf : ∀ {x : Neg I q} {d i : Pos I q}, (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f x.1 i.1 d.1 ≠ 0 →
+    have hf : ∀ {x : Neg I q} {d i : Pos I q}, (GeneralLinear.gl K (rowParity (n := n) p)).f x.1 i.1 d.1 ≠ 0 →
         flowRank I q (.inr i) < flowRank I q (.inl x) + flowRank I q (.inr d) := fun {x d i} h => by
       obtain ⟨⟨r, s⟩, hx⟩ := x
       obtain ⟨d, hd⟩ := d
       obtain ⟨⟨i, l⟩, hi⟩ := i
       rcases mem_support_glBracket (R := K) (Finsupp.mem_support_iff.mpr
-        ((Cohomology.GlSuper.glBracket_apply K (rowParity p) _ _ _).trans_ne h)) with ⟨e, h1⟩ | ⟨e, h1⟩
+        ((GeneralLinear.glBracket_apply K (rowParity p) _ _ _).trans_ne h)) with ⟨e, h1⟩ | ⟨e, h1⟩
       · dsimp only at e h1
         subst e h1
         exact flowRank_lt_left q hx hd hi

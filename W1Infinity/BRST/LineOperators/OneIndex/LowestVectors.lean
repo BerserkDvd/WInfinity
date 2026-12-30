@@ -1,11 +1,10 @@
 module
 
 public import W1Infinity.Boxes.Bounded
-public import W1Infinity.Boxes.Recognition
 
 import W1Infinity.Boxes.LowestVectors
-import W1Infinity.Yangian.IrreducibleModule
 import W1Infinity.Yangian.QuasiFinite
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -35,8 +34,8 @@ quotient of polynomials of degree at most the dimension of the eigenspace for `h
 of the legs is a product of `n₀` functions of the form `(u - a)/(u - b)` (`exists_hasZerosPoles_legsSeq`). In particular
 there are at most `n₀` plane partitions with one box outside of the legs. So both functions are quotients of polynomials
 of degree at most `n₀`. The coefficients of such a function satisfy a linear recurrence relation of the order `n₀`, and
-two such functions are equal if the first `2n₀` coefficients agree (`Yangian.eq_of_hankelIdeal`). The irreducibility is
-the recognition theorem `isIrreducible_of_finrank`.
+two such functions are equal if the first `2n₀` coefficients agree (`GeneratingFunctions.eq_of_hankelIdeal`). The
+irreducibility is the recognition theorem `isIrreducible_of_finrank`.
 -/
 
 @[expose] public section
@@ -45,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet Polynomial
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet Polynomial
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ : K} (hε : LinearIndependent ℚ ![ε₁, ε₂])
   {Λ : Fin 3 → YoungDiagram} {ψ : K} {N : Box}
@@ -69,12 +68,13 @@ include hε
 `σ₃ψ = -h_N`, if `N` is outside of the legs: there is a monic polynomial of at most this degree that gives a linear
 recurrence relation for the coefficients. -/
 theorem exists_mem_hankelIdeal_legsSeq (hN : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ N = 0) (hNΛ : N ∉ (legs Λ).boxes) :
-    ∃ f : K[X], f.Monic ∧ f.natDegree ≤ N 0 + N 1 + N 2 ∧ Yangian.hankelIdeal (legsSeq ε₁ ε₂ ψ Λ) = Ideal.span {f} := by
+    ∃ f : K[X], f.Monic ∧ f.natDegree ≤ N 0 + N 1 + N 2 ∧ GeneratingFunctions.hankelIdeal (legsSeq ε₁ ε₂ ψ Λ) =
+      Ideal.span {f} := by
   obtain ⟨l, rfl, hl⟩ := exists_hasZerosPoles_legsSeq hε hNΛ hN
   obtain ⟨h1, h2⟩ := hl.finrank_le (sigma₃_ne_zero_of_independent hε)
-  obtain ⟨f, hf, h3⟩ := Yangian.exists_monic_hankelIdeal_eq_span h1
+  obtain ⟨f, hf, h3⟩ := GeneratingFunctions.exists_monic_hankelIdeal_eq_span h1
   refine ⟨f, hf, ?_, h3⟩
-  rw [← Yangian.finrank_quotient h3, sum_kinds]
+  rw [← GeneratingFunctions.finrank_quotient h3, sum_kinds]
   exact h2.trans (List.length_map _).le
 
 /-- **The number of the plane partitions with one box outside of the legs** that do not contain `N` is at most
@@ -92,7 +92,7 @@ theorem card_avoidStates_one (hN : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ �
   have h2 := finrank_eigenspace_legs hε hM hv hv0 hω hh 1
   rw [Nat.cast_one, ← hv.levelOne_eq_eigenspace hh (hM.generated_eq_top hv0),
     ← (Submodule.quotEquivOfEqBot _ (hv.levelOneNull_eq_bot hv0 hM)).finrank_eq, (levelOneEquiv hv0 hv).finrank_eq, hω,
-    Yangian.finrank_quotient h1] at h2
+    GeneratingFunctions.finrank_quotient h1] at h2
   have h3 : Nat.card {T : SkewStates (legs Λ) ε₁ ε₂ ψ // T.1.size = 1} =
       Nat.card {T : AvoidStates (legs Λ) N // T.1.size = 1} :=
     Nat.card_congr ((Equiv.subtypeEquivRight hiff).subtypeEquiv fun T => Iff.rfl)
@@ -113,10 +113,10 @@ theorem W1Inf.IsHighestWeight.yangianPsi_three_apply {ω : ℕ → K} {x : U}
     yangianPsi ε₁ ε₂ ψ U 3 x = (3 * w - sigma₃ ε₁ ε₂ * ψ * l + sigma₃ ε₁ ε₂ * j ^ 2 / 2) • x := by
   have _ : CharZero K := algebraRat.charZero K
   have hB : Yangian.bilocal (modeJ ε₁ ε₂ ψ U) (smooth_modeJ ε₁ ε₂ ψ U) x = 0 := by
-    rw [Yangian.bilocal, Yangian.locSum_apply]
+    rw [Yangian.bilocal, VertexAlgebraTools.locSum_apply]
     refine finiteSum_eq_zero fun m => ?_
     rw [LinearMap.smul_apply, mul_apply_eq_comp, hx.modeJ_of_pos (by omega), map_zero, smul_zero]
-  have h1 : half K = 1 / 2 := by simp [half]
+  have h1 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have h2 : ratInv K 6 = 1 / 6 := by simp [ratInv]
   rw [yangianPsi_three, yangianT, Yangian.hamiltonian]
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, mul_apply_eq_comp, hj, hl, hw, hB,
@@ -148,15 +148,16 @@ theorem IsBounded.isIrreducible_of_lowest (hU : IsBounded ε₁ ε₂ ψ Λ N U)
       (h2.trans (card_avoidStates_one hε hN hNΛ h0))⟩
   obtain ⟨hfin, h2⟩ := h1
   -- so the function of `x` has at most `n₀` poles
-  have h3 : Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) ≠ ⊥ :=
-    Yangian.finiteDimensional_quotient_iff.mp (Module.Finite.equiv (levelOneEquiv hx0 hω))
-  obtain ⟨g, hg, h4⟩ := Yangian.exists_monic_hankelIdeal_eq_span h3
+  have h3 : GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) ≠ ⊥ :=
+    GeneratingFunctions.finiteDimensional_quotient_iff.mp (Module.Finite.equiv (levelOneEquiv hx0 hω))
+  obtain ⟨g, hg, h4⟩ := GeneratingFunctions.exists_monic_hankelIdeal_eq_span h3
   have h5 : g.natDegree ≤ N 0 + N 1 + N 2 := by
-    rw [← Yangian.finrank_quotient h4, ← (levelOneEquiv hx0 hω).finrank_eq]
+    rw [← GeneratingFunctions.finrank_quotient h4, ← (levelOneEquiv hx0 hω).finrank_eq]
     exact (Submodule.finrank_quotient_le _).trans h2
   obtain ⟨f, hf, h6, h7⟩ := exists_mem_hankelIdeal_legsSeq hε hN hNΛ
   have h8 : highestPsi ε₁ ε₂ ψ ω = legsSeq ε₁ ε₂ ψ Λ :=
-    Yangian.eq_of_hankelIdeal hg hf (h4 ▸ Ideal.mem_span_singleton_self g) (h7 ▸ Ideal.mem_span_singleton_self f)
+    GeneratingFunctions.eq_of_hankelIdeal hg hf (h4 ▸ Ideal.mem_span_singleton_self g)
+      (h7 ▸ Ideal.mem_span_singleton_self f)
       fun n hn => smul_left_injective K hx0 ((hω.yangianPsi_apply n).symm.trans (hp n (by omega)))
   exact ⟨ω, hω, h8, isIrreducible_of_finrank hε hN hNΛ h0 hω hx0 h8 hx hU.1 hU.2⟩
 

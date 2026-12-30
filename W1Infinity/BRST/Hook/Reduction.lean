@@ -1,10 +1,8 @@
 module
 
-public import W1Infinity.BRST.Hook.Hat
 public import W1Infinity.BRST.Hook.HatCharge
 public import W1Infinity.BRST.Hook.HatLie
 public import W1Infinity.BRST.Hook.Fields
-public import W1Infinity.BRST.Lines
 
 /-!
 # The closed vectors, the coset, and the invariants for the upper bound
@@ -35,7 +33,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The invariants -/
 
@@ -83,14 +81,15 @@ def toComplex : VertexAlgHom K (NegAlgebra p q Ψ) (HookComplex p q Ψ) := (hat_
 /-- **The closed vectors** in the affine algebra of `𝔭`: the vectors `v` with `Qv = 0` in the complex. They form a
 vertex subalgebra, because `Q` is the zero mode of a homogeneous vector and `toComplex` is a homomorphism. -/
 def hookClosed : VertexSubalgebra K (NegAlgebra p q Ψ) :=
-  Cohomology.comapSubalgebra (toComplex p q Ψ) (Cohomology.zeroKer {(hookMatter p q Ψ).q} <| by
+  VertexAlgebraTools.comapSubalgebra (toComplex p q Ψ) (VertexAlgebraTools.zeroKer {(hookMatter p q Ψ).q} <| by
     rintro _ rfl
     exact ⟨Parity.odd, (hookMatter p q Ψ).q_par⟩)
 
 /-- The elements of `hookClosed`. -/
 theorem mem_hookClosed {v : NegAlgebra p q Ψ} :
     v ∈ (hookClosed p q Ψ).carrier ↔ (hookMatter p q Ψ).Q (toComplex p q Ψ v) = 0 := by
-  rw [hookClosed, Cohomology.comapSubalgebra, Submodule.mem_comap, Cohomology.mem_zeroKer, Set.forall_mem_singleton]
+  rw [hookClosed, VertexAlgebraTools.comapSubalgebra, Submodule.mem_comap, VertexAlgebraTools.mem_zeroKer,
+    Set.forall_mem_singleton]
   rfl
 
 /-! ### The currents of the columns -/

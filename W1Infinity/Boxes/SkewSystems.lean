@@ -1,8 +1,9 @@
 module
 
-public import W1Infinity.Boxes.SkewStates
+public import W1Infinity.Boxes.SkewModel
 
-import Mathlib.Tactic.Ring
+import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.Boxes.BoxAmplitudes
 
 /-!
 # Systems of states that are labelled by extensions of a set of boxes
@@ -15,8 +16,13 @@ this model (`Yangian.BoxModel.IsStates`) consists of vectors `x_T` of a module, 
 the `f_j` remove boxes, with amplitudes `a(T,b)` and `c(T,b)`. In the definition the configurations are the multisets of
 the weights of the boxes. This file translates it to the boxes themselves.
 
+* `SkewModel.linearIndependent`, `SkewModel.raised_eq_span`: the `x_T` are linearly independent, and those with `n`
+  boxes have the same span as the vectors `e_{j₁} ⋯ e_{jₙ} x_∅`.
 * `SkewModel.E_eq_finsum`, `SkewModel.F_eq_finsum`: `e_j x_T = ∑_b h_bʲ a(T,b) x_{T+b}` and
   `f_j x_T = ∑_b h_bʲ c(T,b) x_{T-b}`.
+* `SkewModel.amplitude_mul_amplitude`, `SkewModel.amplitude_mul_amplitude_eraseBox`: **the crystal identity**
+  `a(T,b) c(T+b,b) = -r_T(h_b)` and `c(T,b) a(T-b,b) = r_T(h_b)`. Here `σ₃ r_T(s)` is the residue at `u = s` of the
+  eigenvalue of `ψ(u)` on `x_T`.
 * `SkewModel.amplitude_ne_zero`: the amplitude `a(T,b)` for the addition of an allowed box `b` is not zero.
 * `SkewModel.exists_polyOp_insertBox`: for every allowed box `b` that can be added there is a polynomial `q` with
   `∑ⱼ qⱼ e_j x_T = x_{T+b}`.
@@ -28,9 +34,26 @@ the weights of the boxes. This file translates it to the boxes themselves.
 
 @[expose] public section
 
-namespace W1Infinity.SkewModel
+namespace W1Infinity
 
-open Yangian Polynomial
+open VertexAlgebraTools
+
+/-- A sum over the weights of some boxes, whose weights are different, as a sum over the boxes. -/
+theorem sum_eq_finsum_boxes {K M : Type*} [Field K] [AddCommGroup M] {ε₁ ε₂ : K} {s : Finset K} {p q : Box → Prop}
+    (h : ∀ c, c ∈ s ↔ ∃ b, p b ∧ q b ∧ boxWeight ε₁ ε₂ b = c)
+    (hinj : ∀ b b', p b → q b → p b' → q b' → boxWeight ε₁ ε₂ b = boxWeight ε₁ ε₂ b' → b = b') (f : K → M) :
+    ∑ c ∈ s, f c = ∑ᶠ (b : Box) (_ : p b) (_ : q b), f (boxWeight ε₁ ε₂ b) := by
+  have e : (s : Set K) = boxWeight ε₁ ε₂ '' {b | p b ∧ q b} := by
+    ext c
+    simp [h, and_assoc]
+  rw [← finsum_mem_coe_finset, e, finsum_mem_image (s := {b | p b ∧ q b}) fun b hb b' hb' h =>
+    hinj b b' hb.1 hb.2 hb'.1 hb'.2 h]
+  refine finsum_congr fun b => ?_
+  by_cases h1 : p b <;> by_cases h2 : q b <;> simp [h1, h2]
+
+namespace SkewModel
+
+open GeneratingFunctions W1Infinity.Yangian Polynomial
 
 variable {K M : Type*} [Field K] [Algebra ℚ K] [AddCommGroup M] [Module K M] {ε₁ ε₂ : K}
   {hε : LinearIndependent ℚ ![ε₁, ε₂]} {S₀ : BoxSet} {Z P : Multiset K} {hS : S₀.HasDivisor ε₁ ε₂ Z P} {ψ : K}
@@ -54,7 +77,26 @@ private theorem erase_weights [DecidableEq K] (hr : T.toBoxSet.IsRemovable b) (h
     (T.weights ε₁ ε₂).erase (boxWeight ε₁ ε₂ b) = (T.eraseBox b hr hb).weights ε₁ ε₂ := by
   rw [SkewPartition.weights_eraseBox ε₁ ε₂ hr hb, Multiset.erase_cons_head]
 
-include hx hT
+include hx
+
+/-- The states of different extensions are linearly independent. -/
+theorem linearIndependent :
+    LinearIndependent K fun T : {T : SkewPartition S₀ // ∀ b ∈ T.added, A b} => x (T.1.weights ε₁ ε₂) :=
+  have _ : CharZero K := algebraRat.charZero K
+  (hx.linearIndependent (sigma₃_ne_zero_of_independent hε)).comp (fun T => ⟨T.1.weights ε₁ ε₂, weights_mem T.2⟩)
+    fun _ _ h => Subtype.ext (SkewPartition.weights_injective hε (congrArg Subtype.val h))
+
+/-- The states of the extensions with `n` boxes have the same span as the vectors `e_{j₁} ⋯ e_{jₙ} x_∅`. -/
+theorem raised_eq_span (n : ℕ) : raised E (x 0) n = Submodule.span K
+    ((fun T : SkewPartition S₀ => x (T.weights ε₁ ε₂)) '' {T | (∀ b ∈ T.added, A b) ∧ T.size = n}) := by
+  rw [BoxModel.raised_eq_span hx.e hx.a_ne_zero]
+  refine congrArg _ (Set.ext fun z => ⟨?_, ?_⟩)
+  · rintro ⟨_, ⟨⟨T, hT, rfl⟩, hn⟩, rfl⟩
+    exact ⟨T, ⟨hT, (SkewPartition.card_weights ε₁ ε₂ T).symm.trans hn⟩, rfl⟩
+  · rintro ⟨T, ⟨hT, hn⟩, rfl⟩
+    exact ⟨_, ⟨weights_mem hT, (SkewPartition.card_weights ε₁ ε₂ T).trans hn⟩, rfl⟩
+
+include hT
 
 /-- **The operators `e_j` add a box**: `e_j x_T = ∑_b h_bʲ a(T,b) x_{T+b}`. The sum is over the allowed boxes that can
 be added to `T`. -/
@@ -80,20 +122,32 @@ theorem amplitude_ne_zero (hb : T.toBoxSet.IsAddable b) (h : A b) :
     a (T.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) ≠ 0 :=
   hx.a_ne_zero _ (weights_mem hT) _ ((skewModel_add hε hS ψ hA hrem T _).mpr ⟨b, h, hb, rfl⟩)
 
-/-- **The amplitude for the removal of a box `b`** is zero if and only if `σ₃ψ + h_b = 0`. For the product of the
-amplitudes for adding `b` to `T - b` and for removing it from `T` is, up to the sign, the residue of the function of
-`T - b` at `h_b`, and this function has the factor `u + σ₃ψ`. -/
+/-- **The crystal identity** for the addition of an allowed box: `a(T,b) c(T+b,b) = -r_T(h_b)` with
+`r_T(s) = (s + σ₃ψ)/σ₃ · T.residue s`. -/
+theorem amplitude_mul_amplitude (hb : T.toBoxSet.IsAddable b) (h : A b) :
+    a (T.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) * c ((T.insertBox b hb).weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) =
+      -((sigma₃ ε₁ ε₂)⁻¹ * (boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ) * T.residue ε₁ ε₂ Z P (boxWeight ε₁ ε₂ b)) := by
+  rw [SkewPartition.weights_insertBox ε₁ ε₂ hb, hx.mul_eq _ (weights_mem hT) _
+    ((skewModel_add hε hS ψ hA hrem T _).mpr ⟨b, h, hb, rfl⟩), skewModel_res]
+
+/-- **The crystal identity** for the removal of a box: `c(T,b) a(T-b,b) = r_T(h_b)` with
+`r_T(s) = (s + σ₃ψ)/σ₃ · T.residue s`. -/
+theorem amplitude_mul_amplitude_eraseBox (hb : b ∈ T.added) (hr : T.toBoxSet.IsRemovable b) :
+    c (T.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) * a ((T.eraseBox b hr hb).weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) =
+      (sigma₃ ε₁ ε₂)⁻¹ * (boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ) * T.residue ε₁ ε₂ Z P (boxWeight ε₁ ε₂ b) := by
+  classical
+  rw [← erase_weights hr hb, hx.mul_eq_rem (weights_mem hT) ((skewModel_rem hε hS ψ hA hrem T _).mpr ⟨b, hb, hr, rfl⟩),
+    skewModel_res]
+
+/-- **The amplitude for the removal of a box `b`** is zero if and only if `σ₃ψ + h_b = 0`. By the crystal identity its
+product with the amplitude `a(T-b,b) ≠ 0` is `r_T(h_b)`, which is `σ₃ψ + h_b` times a number different from zero. -/
 theorem amplitude_eq_zero_iff (hb : b ∈ T.added) (hr : T.toBoxSet.IsRemovable b) :
     c (T.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b) = 0 ↔ sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0 := by
   classical
   have hs := (skewModel_rem hε hS ψ hA hrem T (boxWeight ε₁ ε₂ b)).mpr ⟨b, hb, hr, rfl⟩
-  have h1 := BoxModel.erase_mem (weights_mem hT) hs
-  have h2 := BoxModel.mem_add_erase (weights_mem hT) hs
-  have h3 := hx.mul_eq _ h1 _ h2
-  have h4 := skewModel_res hε hS ψ hA hrem (T.eraseBox b hr hb) (boxWeight ε₁ ε₂ b)
-  rw [← erase_weights hr hb] at h4
-  rw [BoxModel.cons_erase (weights_mem hT) hs, h4] at h3
-  rw [← mul_eq_zero_iff_left (hx.a_ne_zero _ h1 _ h2), h3, neg_eq_zero,
+  have ha := hx.a_ne_zero _ (BoxModel.erase_mem (weights_mem hT) hs) _ (BoxModel.mem_add_erase (weights_mem hT) hs)
+  rw [erase_weights hr hb] at ha
+  rw [← mul_eq_zero_iff_right ha, amplitude_mul_amplitude_eraseBox hx hT hb hr,
     mul_eq_zero_iff_right (SkewPartition.residue_ne_zero _ _ _ _ _ _),
     mul_eq_zero_iff_left (inv_ne_zero (sigma₃_ne_zero_of_independent hε)), add_comm]
 
@@ -119,4 +173,6 @@ theorem exists_polyOp_eraseBox (hb : b ∈ T.added) (hr : T.toBoxSet.IsRemovable
   rw [BoxModel.sum_eval_basis_smul hs, erase_weights hr hb] at h1
   exact exists_polyOp_eq (mt (amplitude_eq_zero_iff hx hT hb hr).mp h) h1
 
-end W1Infinity.SkewModel
+end SkewModel
+
+end W1Infinity

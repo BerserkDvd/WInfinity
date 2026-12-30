@@ -31,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] {I T : Type*} {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
 

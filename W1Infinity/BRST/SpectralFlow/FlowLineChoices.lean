@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 
-import W1Infinity.Boxes.CornerQuotients
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
 import W1Infinity.Boxes.ModuleTriality
 
@@ -41,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u v w
 

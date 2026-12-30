@@ -17,8 +17,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 

@@ -1,5 +1,171 @@
 # Changes
 
+## 0.3.0 (2026-12-30)
+
+The package now has three libraries. `VertexAlgebraTools` contains statements about
+arbitrary vertex algebras, their modules and their cohomology. Most of them were a part
+of `W1Infinity`. `W1Infinity` keeps the files on $W_{1+\infty}$, together with some general
+statements that only one of its proofs uses. New is `RectangularW`, for
+$K\times K$ matrices of generating fields, $K\ge2$. Old imports and names
+[still work](#names-of-version-020).
+
+`VertexAlgebraTools` consists of directories, one for each subject, in a fixed order. A
+file uses only its own directory and those in front of it, and nothing from the other two
+libraries. Each directory has a module that imports all its files and describes them, for
+example [`OperatorProducts`](VertexAlgebraTools/OperatorProducts.lean). A
+[guide](Guides/Tools.md) shows how to use the library for another vertex algebra. These
+tools are new:
+
+* A list of operator products of even generators, whose double poles are numbers and whose
+  simple poles are linear in the generators, defines a simple vertex algebra over a field,
+  if it satisfies the Jacobi identity and the generators have positive weights
+  (`simpleVoa_simple`). For the currents of a Lie algebra of Mathlib with a basis and a
+  symmetric invariant form see `affineHomEquiv` and `simpleAffine_simple`.
+* Every vertex algebra over a field with a grading of CFT type and a nonzero vacuum has a
+  simple quotient (`exists_simple_quotient`).
+* An irreducible module of a graded vertex algebra with a conformal vector is determined by
+  the zero modes of strong generators on its vectors of the lowest energy
+  (`existsUnique_isHom_of_families`).
+* Operators between modules: the field of a vector of a module (`fieldOfVector`), operators
+  with prescribed commutators and their products (`IsInsertion.family`), products of two
+  fields with matrix indices that begin with the identity (`IsVacuumChannel.matrix`), and
+  primary fields of algebras with linear operator products (`exists_isPrimaryField`).
+* Modules from local fields (`moduleOfFields`), and from fields that map a space to a given
+  module (`moduleOfPartners`).
+* Matrices of differential operators that commute with a Hamiltonian or with operators of
+  first order (`eq_of_matrixCommutesWith`, `eq_of_twoKindCharge`).
+* Other files treat energy operators without a conformal vector, criteria for free
+  generation and for injective homomorphisms, words of bounded weight, generating functions
+  of characters, bounded sequences in a vertex algebra, commuting copies, and Ward
+  identities.
+
+`W1Infinity` has one new group of theorems. A degenerate field from the vacuum module to a
+module is the same as a vector with the equations `IsEndVector` (`Degenerate.bijOn_leftEnd`,
+`Degenerate.bijOn_rightEnd`). For irrational $\varepsilon_2/\varepsilon_1$ the highest weight vector
+of the irreducible module with one box at infinity is such a vector
+(`W1Inf.IsHighestWeight.exists_leftEnd_iff`).
+
+`RectangularW` has two guides, on the [algebras](Guides/Matrices.md) and on their
+[correlators and degenerate fields](Guides/MatrixSphere.md), and
+[worked examples](Guides/WorkedMatrices.md).
+
+* `MatW1Inf` is $W_{1+\infty}$ with matrix coefficients over any commutative
+  $\mathbb Q$-algebra, with a basis of ordered words, coproduct and conjugation, a
+  universal property if $\varepsilon_3$ is invertible (`MatW1Inf.homEquiv`), and a
+  conformal vector if $\varepsilon_2$ is invertible.
+* `miuraW` is the algebra of the matrix Miura operator with $L$ factors. Over a field it is
+  the quantum Drinfeld–Sokolov reduction of $\mathfrak{gl}_{KL}$ for $K$ Jordan blocks of
+  size $L$, at every level (`Reduction.rectReduction_main`). It is a quotient of the
+  universal algebra (`MatW1Inf.truncation`).
+* The operator products of two generators are at most quadratic and do not depend on $K$
+  (`MatW1Inf.exists_contraction`, `MatW1Inf.indexMap`). Those of the fields of weight one
+  and two with all fields are given in closed form (`MatW1Inf.gen_matrixOPE`,
+  `MatW1Inf.gen_one_prod`).
+* One diagonal entry generates `W1Inf`, if $\varepsilon_1+\varepsilon_3$ is invertible
+  (`MatW1Inf.rankOneEquiv`).
+* The exchange of $\varepsilon_2$ and $\varepsilon_3$ is an isomorphism, if both are
+  invertible (`MatW1Inf.dualEquiv`). At $\alpha=-KM/(L+M)$ and $\beta=-KL/(L+M)$ it
+  identifies the simple quotients of the algebras with $L$ factors $\alpha\partial-J$ and
+  with $M$ factors $\beta\partial-J$ (`miuraW.exists_simpleQuotient_equiv`).
+* The vacuum correlators are the coefficients of a power of a sum over permutations
+  (`MatW1Inf.cor_tgen`).
+* For generic parameters there are no null vectors
+  (`MatW1Inf.isSimple_of_algebraicIndependent`).
+* If $\varepsilon_3$ is invertible, the fields of weight one and two generate the algebra
+  (`MatW1Inf.vertexClosure_lowGen`). At $\varepsilon_1=0$ all operator products are given in
+  closed form (`MatW1Inf.gen_hasLinearProducts`), with realizations by free fermions and
+  symplectic bosons (`fermionHom`, `symplecticBosonHom`).
+* `RectangularW.Sphere`: if $\varepsilon_2$ and $\varepsilon_3$ are invertible, the algebra
+  contains the coefficients of two matrix Miura operators (`MatW1Inf.miuraField`). Their
+  correlators, in any combination, are the only normalized operators with their exponents
+  that commute with a Calogero Hamiltonian with exchange of the matrix indices
+  (`MatW1Inf.eq_miuraCorrelator_iff`), and also the only ones that commute with certain
+  operators of first order (`MatW1Inf.eq_miuraCorrelator_iff_charge`). Fields with such
+  correlators generate the matrix algebra up to null vectors, if $\varepsilon_1$ is
+  invertible (`HasSpinCalogeroCorrelators.exists_equiv_generated`).
+* The correlators of pairs of degenerate fields with matrix indices are characterized in the
+  same way (`MatW1Inf.eq_pairCorrelator_iff`), if $1+\lambda$, twice the weight of the fields, is
+  not one of the numbers $0,1,2,\ldots$ For two pairs they are hypergeometric functions
+  or a linear function of the cross ratio (`MatW1Inf.pairCorrelator_two_same`,
+  `MatW1Inf.pairCorrelator_two_ne`). The two-point functions of all generators are given in closed
+  form for all parameters (`MatW1Inf.vacExp_prod_gen_gen`).
+* `RectangularW.Degenerate` contains these fields as operators between modules. A product of
+  two of them that begins with the identity is the kernel of a Miura operator
+  (`fusion_eq_miuraField`), and such pairs exist at every level at which this kernel is
+  defined (`exists_isDegeneratePair`). A field from the vacuum module is the same as a family of vectors
+  with a relation at level one (`bijOn_leftEnd`). The zero modes of all generators act on
+  these vectors by explicit matrices (`IsLeftMultiplet.act_gen`). Over a field, if
+  $\varepsilon_2$ and $\varepsilon_3$ are not zero, there is an irreducible module with such vectors
+  for all $\varepsilon_1$ and $\mathsf c$, and it is unique up to isomorphism
+  (`exists_irreducible_left`, `existsUnique_linearEquiv_left`).
+
+### Names of version 0.2.0
+
+The general files of `W1Infinity` have new names, and their definitions and theorems are in
+the namespace `VertexAlgebraTools`. For example, the module
+`W1Infinity.VertexAlgebra.Decoupling` is now `VertexAlgebraTools.FreeBosons.Decoupling`,
+and the class `W1Infinity.VOA.VertexAlgebra` is `VertexAlgebraTools.VertexAlgebra`. Code that
+was written for version 0.2.0 can be used in two ways.
+
+* *With the old names.* Add the line `import W1Infinity.OldNames` to every file that uses old
+  names. The imports of old modules still work. A module that has moved is now in the
+  directory `compat`. It imports the new one and declares the old names of this one module,
+  but not the old names of the modules that it used to import.
+* *With the new names.* Put `open VertexAlgebraTools` in front of the other `open` lines. Delete
+  the namespaces that do not exist any more, `W1Infinity.VOA`, `W1Infinity.Algebra`,
+  `W1Infinity.Configuration` and `W1Infinity.BRST.Cohomology`, also inside longer names. Keep `W1Infinity`,
+  `W1Infinity.BRST` and `W1Infinity.Fock`, which still contain many names. The tables below show
+  the other changes.
+
+Some remarks for both ways:
+
+* A few theorems of version 0.2.0 were special cases of others and are not used any more. They
+  are collected in `W1Infinity.SpecialCases`, which `import W1Infinity` contains. A file that
+  imports only single modules needs this one as well, if it uses such a name. Eight auxiliary
+  theorems have another form now, for example `Degenerate.onTuples_tuple`; the old statements are
+  in `W1Infinity.OldStatements`, which `W1Infinity.OldNames` imports.
+* The files import less of each other than before, and some statements stand in another file of
+  `W1Infinity` now, for example `biLegsWeight_flowDiagram`. If an import of a single old module
+  does not show a name any more, `import W1Infinity` does.
+* If your code adds a theorem `foo` to a type that has moved, under the old name of the type,
+  Lean does not find it in the form `x.foo`. Use the new name of the type.
+* The notation for the coefficients of formulas is switched on by
+  `open VertexAlgebraTools.IndexCalculus.Poly`.
+
+| Old namespace | New namespace |
+| --- | --- |
+| `W1Infinity.VOA`, `W1Infinity.Algebra`, `W1Infinity.Configuration`, `W1Infinity.BRST.Cohomology` | `VertexAlgebraTools` |
+| `W1Infinity`, `W1Infinity.BRST`, `W1Infinity.Fock`, `W1Infinity.Degenerate`, for general names such as `IsCurrent`, `NullQuotient`, `VertexModule`, `LinearOPE` | `VertexAlgebraTools` |
+| `W1Infinity.BRST.LinearOPE`, `W1Infinity.BRST.GlRep`, `W1Infinity.VertexModule`, `W1Infinity.ModeFamily`, `W1Infinity.ModuleShift` | the same with `VertexAlgebraTools`, without `BRST` |
+| `W1Infinity.Ser`, `W1Infinity.Laurent`, `W1Infinity.FormalCalculus`, and `W1Infinity.Calogero` for differential operators | the same with `VertexAlgebraTools` |
+| `W1Infinity.BRST.Cohomology.GlSuper` | `VertexAlgebraTools.GeneralLinear` |
+| `W1Infinity.BRST.Twisting` | `VertexAlgebraTools.ModeLocalization` |
+| `W1Infinity.BRST.PairOps`, `W1Infinity.BRST.InvariantBilinears`, `W1Infinity.BRST.Restriction` | `VertexAlgebraTools.FreePairs` |
+| `W1Infinity.BRST.Hook.Hatted` | `VertexAlgebraTools.DrinfeldSokolov` |
+| `W1Infinity.Calc` | `VertexAlgebraTools.IndexCalculus` |
+| `W1Infinity.Exponential` | `VertexAlgebraTools.ExponentialFields` |
+| `W1Infinity.Yangian`, `W1Infinity.W1Inf.RationalModules`, `W1Infinity.W1Inf.SpectralShift`, for power series such as `atInfinity` | `VertexAlgebraTools.GeneratingFunctions` |
+| `W1Infinity.Foundation` | `VertexAlgebraTools`, and `VertexAlgebraTools.MathlibComparison` for the comparison with Mathlib |
+
+The last part of a name has changed only if it was misleading, if two names would have been
+equal, or if it is an everyday word. The most frequent cases:
+
+| Old name | New name |
+| --- | --- |
+| `Fock.MultiHeisenbergVOA`, `BRST.Pairs` | `FreeBosons`, `FreePairs` |
+| `BRST.Cohomology.Form`, `BRST.Cohomology.Inverse` | `InvariantForm`, `InverseForm` |
+| `BRST.Cohomology.Currents`, `BRST.Cohomology.Embedding` | `AffineCurrents`, `MatterEmbedding` |
+| `BRST.Cohomology.TopSpace` | `LowestSpace` |
+| `BRST.LinearOPE.Flow` | `LinearOPE.SpectralFlow` |
+| `BRST.modes_comm`, `BRST.prod_nonneg_symm` | `super_modes_comm`, `super_prod_nonneg_symm` |
+| `Calogero.miuraProduct`, `Calogero.slot` | `operatorComposition`, `correlatorAt` |
+| `IsNil`, `energy` | `IsKilledByModes`, `currentEnergy` |
+| `half`, `third` | `ratHalf`, `ratThird` |
+| `ofInjective`, `ofSpanning`, `restrictScalars`, `specialize` | the same names in the namespace `VertexAlgebra` |
+
+The files in `compat` contain the complete list: new names in the lines with `old_name`, and
+names that only changed their namespace in the lines with `export`.
+
 ## 0.2.0 (2026-12-29)
 
 New are the [Calogero Hamiltonians](Guides/Calogero.md) and the

@@ -24,10 +24,10 @@ one-boson algebra. The following proves the key identity in the Fock space.
 ```lean
 import W1Infinity.LowSpin
 
-open W1Infinity W1Inf VOA Fock
+open VertexAlgebraTools W1Infinity W1Inf Fock
 
 example {R : Type} [CommRing R] [Algebra ℚ R] (a b : Rˣ) :
-    toFock a b 1 (J (a : R) b _) = MultiHeisenbergVOA.J 0 := by
+    toFock a b 1 (J (a : R) b _) = FreeBosons.J 0 := by
   rw [toFock_J, miura_one_eq (mul_level₃ a b), Fin.sum_univ_one]
 ```
 
@@ -48,7 +48,7 @@ strong generator. This last step is not part of the Lean theorem.
 ```lean
 import W1Infinity.WSl
 
-open W1Infinity W1Inf
+open VertexAlgebraTools W1Infinity W1Inf
 
 example {R : Type} [CommRing R] [Algebra ℚ R] (a b : Rˣ) :
     toFock a b 2 (gen (a : R) b _ 2) = 0 ∧
@@ -80,7 +80,7 @@ retain just the underlying vertex algebra equivalence.
 ```lean
 import W1Infinity.BRST.Hook.Triality
 
-open W1Infinity BRST VOA
+open VertexAlgebraTools W1Infinity BRST
 
 example {K : Type} [Field K] [Algebra ℚ K] {Ψ : K}
     (irr : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) :
@@ -101,7 +101,7 @@ to $Y_{0,0,0}$. The latter is the one-dimensional simple quotient.
 ```lean
 import W1Infinity.Boxes.CornerQuotients
 
-open W1Infinity W1Inf VOA
+open VertexAlgebraTools W1Infinity GeneratingFunctions W1Infinity.W1Inf
 
 example {K : Type} [Field K] [Algebra ℚ K] {a b c : Kˣ}
     (h : (a : K) + b + c = 0) (hi : LinearIndependent ℚ ![(a : K), (b : K)]) :
@@ -123,7 +123,7 @@ a current gives $J$. This explains the extra mode in the
 ```lean
 import W1Infinity.Yangian.VacuumLine
 
-open W1Infinity W1Inf VOA
+open VertexAlgebraTools W1Infinity W1Inf
 
 attribute [local instance] VertexModule.adjoint
 

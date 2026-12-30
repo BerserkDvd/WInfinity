@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.Algebra.Multisets
 public import W1Infinity.Weights
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
@@ -7,9 +8,6 @@ public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 import Mathlib.Algebra.Order.Antidiag.Prod
 import Mathlib.Data.Finset.NatAntidiagonal
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # The character of `W_{1+∞}`
@@ -29,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Counting monomials -/
 
@@ -51,85 +48,25 @@ instance finite_countIn (F : Finset (ℕ × ℕ)) (d : ℕ) :
   Finite.of_injective (β := {m : WMonomial // wMonWeight m = d}) (fun m => ⟨m.1, m.2.1⟩)
     fun _ _ h => Subtype.ext (congrArg (fun x => x.1) h)
 
-theorem countIn_empty (d : ℕ) : countIn ∅ d = if d = 0 then 1 else 0 := by
-  unfold countIn
-  by_cases hd : d = 0
-  · subst hd
-    have h1 : Subsingleton {m : WMonomial // wMonWeight m = 0 ∧ m.support ⊆ ∅} := by
-      constructor
-      intro a b
-      have ha := W1Inf.wMonWeight_eq_zero a.2.1
-      have hb := W1Inf.wMonWeight_eq_zero b.2.1
-      exact Subtype.ext (ha.trans hb.symm)
-    rw [ite_eq_left rfl, Nat.card_eq_one_iff_unique]
-    exact ⟨h1, ⟨⟨0, wMonWeight_zero, by simp⟩⟩⟩
-  · rw [ite_eq_right hd, Nat.card_eq_zero]
-    refine Or.inl ⟨fun a => hd ?_⟩
-    have h1 : a.1 = 0 := by simpa using a.2.2
-    rw [← a.2.1, h1, wMonWeight_zero]
+/-- A monomial corresponds to the multiset of its letters. -/
+theorem countIn_eq_ncard (F : Finset (ℕ × ℕ)) (d : ℕ) :
+    countIn F d = (multisetsIn (fun p : ℕ × ℕ => p.1 + p.2 + 1) F d).ncard := by
+  rw [← Nat.card_coe_set_eq]
+  refine Nat.card_congr (Finsupp.orderIsoMultiset.toEquiv.subtypeEquiv fun m => ?_)
+  change _ ↔ (∀ p ∈ Finsupp.toMultiset m, p ∈ F) ∧ ((Finsupp.toMultiset m).map _).sum = d
+  rw [and_comm, sum_map_toMultiset, wMonWeight, Finset.subset_iff]
+  simp only [Finsupp.mem_toMultiset]
+
+/-- The only monomial without letters is `1`, and it has the weight zero. -/
+theorem countIn_empty (d : ℕ) : countIn ∅ d = if d = 0 then 1 else 0 :=
+  (countIn_eq_ncard ∅ d).trans (ncard_multisetsIn_empty _ d)
 
 /-- Removing one letter `p`. -/
 theorem countIn_insert {F : Finset (ℕ × ℕ)} {p : ℕ × ℕ} (hp : p ∉ F) (d : ℕ) :
     countIn (insert p F) d = countIn F d +
       if p.1 + p.2 + 1 ≤ d then countIn (insert p F) (d - (p.1 + p.2 + 1)) else 0 := by
-  classical
-  -- split according to whether the letter `p` occurs
-  have e1 : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} ≃
-      {m : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} // m.1 p = 0} ⊕
-      {m : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} // ¬ m.1 p = 0} :=
-    (Equiv.sumCompl fun m : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} =>
-      m.1 p = 0).symm
-  have e2 : {m : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} // m.1 p = 0} ≃
-      {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ F} :=
-    { toFun := fun m => ⟨m.1.1, m.1.2.1, fun q hq => by
-        rcases Finset.mem_insert.mp (m.1.2.2 hq) with h | h
-        · exact absurd (h ▸ m.2) (Finsupp.mem_support_iff.mp hq)
-        · exact h⟩
-      invFun := fun m => ⟨⟨m.1, m.2.1, m.2.2.trans (Finset.subset_insert _ _)⟩, by
-        by_contra h
-        exact hp (m.2.2 (Finsupp.mem_support_iff.mpr h))⟩
-      left_inv := fun m => rfl
-      right_inv := fun m => rfl }
-  have h1 : countIn (insert p F) d = countIn F d + Nat.card
-      {m : {m : WMonomial // wMonWeight m = d ∧ m.support ⊆ insert p F} // ¬ m.1 p = 0} := by
-    unfold countIn
-    rw [Nat.card_congr e1, Nat.card_sum, Nat.card_congr e2]
-  rw [h1]
-  congr 1
-  split
-  · rename_i hd
-    -- remove one letter
-    refine Nat.card_congr
-      { toFun := fun m => ⟨m.1.1 - Finsupp.single p 1, ?_, ?_⟩
-        invFun := fun m => ⟨⟨m.1 + Finsupp.single p 1, ?_, ?_⟩, ?_⟩
-        left_inv := fun m => ?_
-        right_inv := fun m => ?_ }
-    · have h2 : m.1.1 - Finsupp.single p 1 + Finsupp.single p 1 = m.1.1 :=
-        Finsupp.sub_add_single_one_cancel m.2
-      have h3 := congrArg wMonWeight h2
-      rw [wMonWeight_add, wMonWeight_single, m.1.2.1] at h3
-      omega
-    · exact fun q hq => m.1.2.2 (Finsupp.support_tsub hq)
-    · rw [wMonWeight_add, wMonWeight_single, m.2.1]; omega
-    · intro q hq
-      rcases Finset.mem_union.mp (Finsupp.support_add hq) with h | h
-      · exact m.2.2 h
-      · have := Finsupp.support_single_subset h
-        rw [Finset.mem_singleton] at this
-        rw [this]; exact Finset.mem_insert_self _ _
-    · rw [Finsupp.add_apply, Finsupp.single_eq_same]; omega
-    · exact Subtype.ext (Subtype.ext (Finsupp.sub_add_single_one_cancel m.2))
-    · refine Subtype.ext ?_
-      change m.1 + Finsupp.single p 1 - Finsupp.single p 1 = m.1
-      rw [add_tsub_cancel_right]
-  · rename_i hd
-    rw [Nat.card_eq_zero]
-    refine Or.inl ⟨fun m => hd ?_⟩
-    have h2 := mem_support_wMonWeight_le (Finsupp.mem_support_iff.mpr m.2)
-    have h3 : 1 * (p.1 + p.2 + 1) ≤ m.1.1 p * (p.1 + p.2 + 1) :=
-      Nat.mul_le_mul_right _ (Nat.pos_of_ne_zero m.2)
-    have h4 := m.1.2.1
-    omega
+  simp only [countIn_eq_ncard]
+  exact ncard_multisetsIn_insert (fun _ => Nat.succ_pos _) hp d
 
 end Count
 
@@ -142,27 +79,11 @@ open PowerSeries
 /-- The generating function of the monomials in letters from `F`. -/
 def genIn (F : Finset (ℕ × ℕ)) : PowerSeries ℤ := PowerSeries.mk fun d => (countIn F d : ℤ)
 
+/-- The generating function of the monomials in letters from a finite set `F` is `∏_{(s,r) ∈ F} (1 - q^{s+r+1})⁻¹`. -/
 theorem genIn_mul_prod (F : Finset (ℕ × ℕ)) :
     genIn F * ∏ p ∈ F, (1 - (X : PowerSeries ℤ) ^ (p.1 + p.2 + 1)) = 1 := by
-  classical
-  induction F using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty, mul_one]
-    ext d
-    rw [genIn, coeff_mk, countIn_empty, coeff_one]
-    split <;> simp
-  | insert p F hp ih =>
-    rw [Finset.prod_insert hp, ← mul_assoc]
-    have h : genIn (insert p F) * (1 - (X : PowerSeries ℤ) ^ (p.1 + p.2 + 1)) = genIn F := by
-      ext d
-      rw [mul_sub, mul_one, map_sub, coeff_mul_X_pow']
-      unfold genIn
-      simp only [coeff_mk]
-      rw [countIn_insert hp d]
-      split
-      · push_cast; ring
-      · push_cast; ring
-    rw [h, ih]
+  simp only [genIn, countIn_eq_ncard]
+  exact mk_ncard_multisetsIn_mul_prod (w := fun p : ℕ × ℕ => p.1 + p.2 + 1) (fun _ => Nat.succ_pos _) F
 
 /-- The letters of weight at most `N`. -/
 def lettersUpTo (N : ℕ) : Finset (ℕ × ℕ) := (Finset.range N).biUnion Finset.HasAntidiagonal.antidiagonal

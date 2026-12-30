@@ -1,13 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowComplex
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
 
-import W1Infinity.BRST.Hook.ComplexCurrents
 import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
-import W1Infinity.BRST.Representations.GlConstructions
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -63,10 +58,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open W1Infinity.VOA.CosetInvariants (tensorInlHom)
-open Cohomology (VertexSuperModule GhostFields)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -104,7 +96,7 @@ private theorem complexFlowAct_one_ghosts (v : ComplexExt q Ψ ρ) :
       (ghostShift g a : K) • S.act 0 (F.E a a) v +
         ((posLie K p q).s a * ((ghostShift g a : K) * (ghostShift g a + 1) / 2)) • v := fun a => by
     have e : genChoose ((-ghostShift g a : ℤ) : K) 2 = (ghostShift g a : K) * (ghostShift g a + 1) / 2 := by
-      rw [genChoose_two, half, map_div₀, map_one, map_ofNat]
+      rw [genChoose_two, ratHalf, map_div₀, map_one, map_ofNat]
       push_cast
       ring
     rw [VertexSuperModule.act_prod_of_shifted (F.b_par a) (F.c_par a) (hb a) (hc a),
@@ -177,16 +169,16 @@ private theorem sum_hat (v : ComplexExt q Ψ ρ) :
       ∑ r, (rowFlow I g r : K) • prod (𝕜 := K) 0 (complexIncl q Ψ ρ (hookCurr p q Ψ (r, r))) v -
         ∑ a, (ghostShift g a : K) • prod (𝕜 := K) 0 (complexIncl q Ψ ρ ((hookGhosts p q Ψ).E a a)) v := by
   have h1 : ∀ r, hat p q Ψ (r, r) = hookCurr p q Ψ (r, r) +
-      ∑ a : Pos I q, (Cohomology.GlSuper.diagWt r a.1 : K) • (hookGhosts p q Ψ).E a a := fun r => by
-    have h2 : (Cohomology.GlSuper.gl K (rowParity (n := n) p)).s (r, r) = 1 := by
+      ∑ a : Pos I q, (GeneralLinear.diagWt r a.1 : K) • (hookGhosts p q Ψ).E a a := fun r => by
+    have h2 : (GeneralLinear.gl K (rowParity (n := n) p)).s (r, r) = 1 := by
       refine (sgn_eq _).symm.trans ?_
       change sgn K (rowParity p r + rowParity p r) = 1
       rw [Parity.add_self, sgn_even]
     rw [hat, h2, one_smul]
     refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
-    rw [Finset.sum_eq_single i (fun j _ hj => ?_) fun h => absurd (Finset.mem_univ i) h, Cohomology.GlSuper.f_diag,
+    rw [Finset.sum_eq_single i (fun j _ hj => ?_) fun h => absurd (Finset.mem_univ i) h, GeneralLinear.f_diag,
       ite_eq_left rfl]
-    rw [Cohomology.GlSuper.f_diag, ite_eq_right fun h => hj (Subtype.ext h).symm, zero_smul]
+    rw [GeneralLinear.f_diag, ite_eq_right fun h => hj (Subtype.ext h).symm, zero_smul]
   simp only [h1, map_add, map_sum, map_smul, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, smul_add,
     Finset.smul_sum, smul_smul, Finset.sum_add_distrib]
   rw [Finset.sum_comm]
@@ -195,7 +187,7 @@ private theorem sum_hat (v : ComplexExt q Ψ ρ) :
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [← Finset.sum_smul, ← neg_smul]
   refine congrArg (· • _) ?_
-  simp only [Cohomology.GlSuper.diagWt, ghostShift]
+  simp only [GeneralLinear.diagWt, ghostShift]
   push_cast
   simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
@@ -369,14 +361,14 @@ theorem complexConst_eq (hg : IsFlowShape q g) (h0 : Ψ ≠ 0) : complexConst p 
   have h4 : prod (𝕜 := K) 1 (negIncl q Ψ ρ₀ (columnStress p q Ψ)) m = 0 := by
     have h5 : ∀ r s, prod (𝕜 := K) 1 (prod (𝕜 := K) (-1) (negIncl q Ψ ρ₀ (neg p q Ψ r s))
         (negIncl q Ψ ρ₀ (neg p q Ψ s r))) m = 0 := fun r s =>
-      Cohomology.normal_of_killed (map_neg_homog _ r s) (map_neg_homog _ s r) (neg_trivial q Ψ r s)
+      VertexAlgebraTools.normal_of_killed (map_neg_homog _ r s) (map_neg_homog _ s r) (neg_trivial q Ψ r s)
         (neg_trivial q Ψ s r) 1
     rw [columnStress_one]
     refine (congrArg₂ (· - ·) ?_ (Finset.sum_eq_zero fun r _ => (congrArg _ (neg_trivial q Ψ r r 0)).trans
       (smul_zero _))).trans (sub_zero _)
-    rw [columnCasimir, map_smul, map_smul, LinearMap.smul_apply, map_sum, Cohomology.prod_sum_left]
+    rw [columnCasimir, map_smul, map_smul, LinearMap.smul_apply, map_sum, VertexAlgebraTools.prod_sum_left]
     refine (congrArg _ (Finset.sum_eq_zero fun r _ => ?_)).trans (smul_zero _)
-    rw [map_sum, Cohomology.prod_sum_left]
+    rw [map_sum, VertexAlgebraTools.prod_sum_left]
     refine Finset.sum_eq_zero fun s _ => ?_
     split_ifs
     · rw [map_smul, map_smul, LinearMap.smul_apply, VertexAlgHom.map_prod, h5, smul_zero]

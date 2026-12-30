@@ -1,11 +1,7 @@
 module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import W1Infinity.Yangian.ZeroModes
-
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 /-!
 # The dimension of the space of polynomials of bounded weight
@@ -30,15 +26,14 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 /-! ### Monomials and Young diagrams -/
 
 /-- The weight of a monomial is the sum of the weights `s + 1` of its factors `X_s`. -/
 theorem sum_map_toMultiset (m : ℕ →₀ ℕ) :
-    ((Finsupp.toMultiset m).map (· + 1)).sum = Finsupp.weight (fun s : ℕ => s + 1) m := by
-  induction m using Finsupp.induction_linear with
-  | zero => simp
-  | add f g hf hg => rw [map_add, Multiset.map_add, Multiset.sum_add, hf, hg, map_add]
-  | single s c => simp [Finsupp.toMultiset_single, Finsupp.weight_single, Multiset.map_nsmul, Multiset.sum_nsmul]
+    ((Finsupp.toMultiset m).map (· + 1)).sum = Finsupp.weight (fun s : ℕ => s + 1) m :=
+  VertexAlgebraTools.sum_map_toMultiset (· + 1) m
 
 /-- The parts of a partition are positive. So subtracting one from every part and adding it again changes nothing. -/
 theorem map_sub_one_add_one {n : ℕ} (p : Nat.Partition n) : (p.parts.map (· - 1)).map (· + 1) = p.parts := by

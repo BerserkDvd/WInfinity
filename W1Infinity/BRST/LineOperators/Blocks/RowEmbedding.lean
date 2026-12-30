@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HomTensorOne
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.LineOperators.Blocks.RowLetters
-public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.BRST.Hook.Miura
 import W1Infinity.BRST.LineOperators.OneIndex.BosonModules
@@ -51,9 +49,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom)
-open Cohomology (tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I₀ J J₁ J₂ : Type*} [Fintype I] [DecidableEq I] [Fintype I₀]

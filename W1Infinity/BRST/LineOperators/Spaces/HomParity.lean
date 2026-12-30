@@ -1,10 +1,7 @@
 module
 
-public import W1Infinity.BRST.CosetEven
-public import W1Infinity.BRST.Representations.GlMorphisms
+public import VertexAlgebraTools.Representations.Morphisms
 public import W1Infinity.BRST.LineOperators.Spaces.MatterGraded
-
-import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Parities of homomorphisms from a representation to a module of the currents
@@ -35,10 +32,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.VOA.CosetInvariants VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (Currents Form)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 open GlRep (weightParity)
 
 /-! ### Vectors whose parity is the parity of their charge, up to a constant -/
@@ -95,8 +90,8 @@ private theorem homog_of_shiftedCharged {w : W} (hw : w ∈ Submodule.span R (sh
   have h2 : proj (𝕜 := R) (Parity.odd + (c + intPar n)) w = 0 := by
     refine eq_zero_of_eigen (f := prod (𝕜 := R) 0 N) (c := (n : R)) ?_ h1 ?_
     · rintro x ⟨m, hm, hx⟩
-      exact ⟨m, by rw [← Int.cast_sub]; exact LinearOPE.isUnit_intCast (sub_ne_zero.mpr hm.symm), hx⟩
-    · rw [Cohomology.zeroMode_proj hN, Parity.even_add, h, map_smul]
+      exact ⟨m, by rw [← Int.cast_sub]; exact isUnit_intCast _ (sub_ne_zero.mpr hm.symm), hx⟩
+    · rw [VertexAlgebraTools.zeroMode_proj hN, Parity.even_add, h, map_smul]
   have h3 : ∀ q : Parity, proj (𝕜 := R) q w + proj (𝕜 := R) (Parity.odd + q) w = w := fun q => by
     cases q
     · exact proj_add w
@@ -118,15 +113,15 @@ private theorem intPar_sum_oddDeg {I : Type*} [Fintype I] (p : I → Parity) (w 
 section Currents
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
-  {κ : Form (gl K p)} {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
+  {κ : InvariantForm (gl K p)} {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
 
 /-- **The parity of the vectors of `N` is the parity of their charge plus `c`**: every vector of `N` is a sum of
 homogeneous eigenvectors of the charge `∑_{p(i) odd} X(E_ii)₍₀₎`, whose eigenvalues are integers `n`, and the parity of
 such an eigenvector is `c` plus the parity of `n`. -/
-def HasChargeParity (X : Currents κ A) (N : Submodule K A) (c : Parity) : Prop :=
+def HasChargeParity (X : AffineCurrents κ A) (N : Submodule K A) (c : Parity) : Prop :=
   N ≤ Submodule.span K (shiftedChargedSet K c (oddCharge X))
 
-variable {X : Currents κ A} {N : Submodule K A} {c : Parity}
+variable {X : AffineCurrents κ A} {N : Submodule K A} {c : Parity}
 
 /-- **The parity of the vectors of a homomorphism.** Let the parity of the vectors of `N` be the parity of their charge
 plus `c`, and let the parity of the basis vectors of `σ` be the parity of their odd charge plus `q`. Then for every
@@ -146,14 +141,15 @@ theorem HasChargeParity.homSpace (h : HasChargeParity X N c) {σ : GlRep K p J} 
 /-- **All vectors `Φ(j)` have the parity `|j| + c` with one constant `c`**, if the parity of the vectors of `N` is the
 parity of their charge up to a constant, and `σ` is balanced. -/
 theorem HasChargeParity.exists_parity (h : HasChargeParity X N c) {σ : GlRep K p J} (hσ : σ.IsBalanced) :
-    ∃ c', ∀ Φ ∈ BRST.homSpace X N σ, ∀ j, proj (𝕜 := K) (σ.par j + c') (Φ j) = Φ j := by
+    ∃ c', ∀ Φ ∈ VertexAlgebraTools.homSpace X N σ, ∀ j, proj (𝕜 := K) (σ.par j + c') (Φ j) = Φ j := by
   obtain ⟨q, hq⟩ := hσ
   exact ⟨q + c, fun Φ hΦ j => h.homSpace hq hΦ j⟩
 
 /-- Transport along a homomorphism: a homomorphism that maps the currents to the currents maps vectors whose parity
 is the parity of their charge to such vectors. -/
 private theorem map_mem_charged {A₀ : Type*} [AddCommGroup A₀] [Module K A₀] [VertexSuperAlgebra K A₀]
-    (X₀ : Currents κ A₀) (f : VertexAlgHom K A₀ A) {a : A₀} (ha : a ∈ Submodule.span K (chargedSet K (oddCharge X₀))) :
+    (X₀ : AffineCurrents κ A₀) (f : VertexAlgHom K A₀ A) {a : A₀}
+      (ha : a ∈ Submodule.span K (chargedSet K (oddCharge X₀))) :
     f a ∈ Submodule.span K (chargedSet K (oddCharge (X₀.map f))) := by
   have hf : f (oddCharge X₀) = oddCharge (X₀.map f) := by
     simp only [oddCharge, map_sum, map_smul]
@@ -183,7 +179,7 @@ theorem matterModule_hasChargeParity {c : Parity} (hρ : ∀ j, ρ.par j = c + w
       (matter_charged p Ψ a)) hv n
   · -- the parity of the letter
     rw [intPar_sum_oddDeg, ← hρ]
-    exact ((tensorInlHom (𝕜 := K) (W := Pairs K p)).map_proj (ρ.par j) _).symm.trans
+    exact ((tensorInlHom (𝕜 := K) (W := FreePairs K p)).map_proj (ρ.par j) _).symm.trans
       (congrArg _ (letterVec_homog (ρ.letters (Ψ - sdim K p) 1) j))
   · -- the charge of the letter
     simp only [oddCharge_apply, matterExtCurrents_letter, smul_smul, ← Finset.sum_smul, ← Int.cast_mul, ← Int.cast_sum]

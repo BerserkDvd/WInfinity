@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 7 of 7
+[WInfinity](../README.md) / 7 of 9
 
 # BRST reduction and triality
 
@@ -34,9 +34,9 @@ so all three are units. Let $L,M,N$ be nonnegative integers.
 
 ## What the relative complex computes
 
-For the [general cohomology theorem](../W1Infinity/BRST/Cohomology/Main.lean)
-alone, import `W1Infinity.BRST.Cohomology.Main` and look up
-`W1Infinity.BRST.Cohomology.GlSuper.brst_main`.
+For the [general cohomology theorem](../VertexAlgebraTools/GeneralLinear/Reduction.lean)
+alone, import `VertexAlgebraTools.GeneralLinear.Reduction` and look up
+`VertexAlgebraTools.GeneralLinear.brst_main`.
 For $\mathfrak{gl}(M|L)$ write $d=M-L$. A current
 algebra at level $k$ here uses the form
 
@@ -44,7 +44,7 @@ $$
 (k-d)\thinspace\mathrm{str}(xy)+\mathrm{str}(x)\thinspace\mathrm{str}(y).
 $$
 
-Take a vertex superalgebra $A$ [graded](../W1Infinity/BRST/Cohomology/Graded.lean)
+Take a vertex superalgebra $A$ [graded](../VertexAlgebraTools/GeneralLinear/Gradings.lean)
 by nonnegative half-integer weights with finite-dimensional pieces. The
 currents have weight one, level $k\notin\mathbb Q$, and the diagonal matrix
 units have diagonalizable zero modes with integral eigenvalues. Let $U$ have
@@ -72,10 +72,10 @@ this complex is the super version of the relative semi-infinite cohomology of
 Feigin and of I. Frenkel, Garland and Zuckerman, Proc. Natl. Acad. Sci. USA 83
 (1986) 8442.
 
-The [comparison proof](../W1Infinity/BRST/Cohomology/Comparison.lean) uses
+The [comparison proof](../VertexAlgebraTools/BRST/Commutant.lean) uses
 local finiteness of the Sugawara operator and exclusion of eigenvalues
 $-1/2,-1,-3/2,\ldots$. The finite weight filtration gives local finiteness.
-The [irrational-level argument](../W1Infinity/BRST/Cohomology/Irrational.lean)
+The [irrational-level argument](../VertexAlgebraTools/GeneralLinear/IrrationalLevel.lean)
 uses integrality of the Casimir on highest vectors to rule out the forbidden
 eigenvalues. The general theorem can be imported without the corner construction.
 
@@ -149,7 +149,7 @@ first exchange to $Y_{0,1,N}$ and forgets the equality of conformal vectors.
 ```lean
 import W1Infinity.BRST.Hook.Triality
 
-open W1Infinity W1Infinity.BRST
+open VertexAlgebraTools W1Infinity W1Infinity.BRST
 
 example {K : Type*} [Field K] [Algebra ℚ K] {Ψ : K}
     (h : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) (N : ℕ) :
@@ -230,4 +230,4 @@ paper. All sources are listed under
 [examples](../Examples.md#dual-letters-and-spectral-flow) continue with the
 calculation on words.
 
-[Previous · Plane partitions](Boxes.md) · [Return to the library](../README.md)
+[Previous · Plane partitions](Boxes.md) · [Next · Matrices of fields](Matrices.md)

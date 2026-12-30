@@ -26,8 +26,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Base change of the operator products -/
 
@@ -95,7 +94,7 @@ theorem five_eq_zero {y z : W1Inf R ε₁ ε₂ (ψ : R)} (hy : y ∈ wt R ε₁
 /-- The norm of `W`. -/
 theorem primaryW_five : prod (𝕜 := R) 5 (primaryW ε₁ ε₂ ψ) (primaryW ε₁ ε₂ ψ) =
     (spin3Norm ε₁ ε₂ (ψ : R) - 2 * ((ψ⁻¹ : Rˣ) : R) * (centralCharge ε₁ ε₂ (ψ : R) - 1) -
-      2 * third R * ((ψ⁻¹ : Rˣ) : R)) • vac (𝕜 := R) := by
+      2 * ratThird R * ((ψ⁻¹ : Rˣ) : R)) • vac (𝕜 := R) := by
   have hJ := isCurrent_J ε₁ ε₂ (ψ : R)
   have hj := J_mem_wt (R := R) (ε₁ := ε₁) (ε₂ := ε₂) (ψ := (ψ : R))
   have hT := stressW_mem_wt ε₁ ε₂ ψ
@@ -123,10 +122,10 @@ theorem primaryW_five : prod (𝕜 := R) 5 (primaryW ε₁ ε₂ ψ) (primaryW �
     rw [hB, mulJ_five ε₁ ε₂ ψ hJJ hW fun j _ => current_primaryW ε₁ ε₂ ψ j, w1, map_zero]
   have WA := five_eq_zero ε₁ ε₂ ψ hAw hW AW
   have WB := five_eq_zero ε₁ ε₂ ψ hBw hW BW
-  have AA : prod (𝕜 := R) 5 A A = ((ψ : R) * (half R * (centralCharge ε₁ ε₂ (ψ : R) - 1))) •
+  have AA : prod (𝕜 := R) 5 A A = ((ψ : R) * (ratHalf R * (centralCharge ε₁ ε₂ (ψ : R) - 1))) •
       vac (𝕜 := R) := by
     have e : prod (𝕜 := R) 3 (stressW ε₁ ε₂ ψ) (stressW ε₁ ε₂ ψ) =
-        (half R * (centralCharge ε₁ ε₂ (ψ : R) - 1)) • vac (𝕜 := R) :=
+        (ratHalf R * (centralCharge ε₁ ε₂ (ψ : R) - 1)) • vac (𝕜 := R) :=
       congrArg Subtype.val (virasoroW ε₁ ε₂ ψ).omega_three
     nth_rewrite 1 [hA]
     rw [mulJ_five ε₁ ε₂ ψ hT hAw a2, a1, map_smul, e, smul_smul]
@@ -142,28 +141,28 @@ theorem primaryW_five : prod (𝕜 := R) 5 (primaryW ε₁ ε₂ ψ) (primaryW �
   have BB : prod (𝕜 := R) 5 B B = (6 * (ψ : R) ^ 3) • vac (𝕜 := R) := hJ.cube_five_cube
   -- expand `V = W + (2/ψ) A + (1/(3ψ²)) B`
   have hV : spin3 ε₁ ε₂ (ψ : R) = primaryW ε₁ ε₂ ψ + (2 * ((ψ⁻¹ : Rˣ) : R)) • A +
-      (third R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • B := by
+      (ratThird R * ((ψ⁻¹ : Rˣ) : R) ^ 2) • B := by
     unfold primaryW; rw [hA, hB]; module
   have key := spin3_five ε₁ ε₂ (ψ : R)
   rw [hV] at key
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, AW, BW, WA, WB, AA, BA, AB,
     BB, smul_zero, add_zero, zero_add] at key
   have h1 := inv_mul_unit ψ
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   set ψ' := ((ψ⁻¹ : Rˣ) : R)
   have key' : prod (𝕜 := R) 5 (primaryW ε₁ ε₂ ψ) (primaryW ε₁ ε₂ ψ) =
       spin3Norm ε₁ ε₂ (ψ : R) • vac (𝕜 := R) -
-      (2 * ψ' * (2 * ψ' * ((ψ : R) * (half R * (centralCharge ε₁ ε₂ (ψ : R) - 1)))) +
-        third R * ψ' ^ 2 * (third R * ψ' ^ 2 * (6 * (ψ : R) ^ 3))) • vac (𝕜 := R) := by
+      (2 * ψ' * (2 * ψ' * ((ψ : R) * (ratHalf R * (centralCharge ε₁ ε₂ (ψ : R) - 1)))) +
+        ratThird R * ψ' ^ 2 * (ratThird R * ψ' ^ 2 * (6 * (ψ : R) ^ 3))) • vac (𝕜 := R) := by
     rw [← key]; module
   rw [key', ← sub_smul]
   congr 1
   have e3 : ψ' ^ 4 * (ψ : R) ^ 3 = ψ' := by
     linear_combination (ψ' * (ψ' ^ 2 * (ψ : R) ^ 2 + ψ' * ψ + 1)) * h1
-  linear_combination (-(4 * half R * ψ' * (centralCharge ε₁ ε₂ (ψ : R) - 1))) * h1 -
-    (2 * ψ' * (centralCharge ε₁ ε₂ (ψ : R) - 1)) * h2 - (6 * third R ^ 2) * e3 -
-    (2 * third R * ψ') * h3
+  linear_combination (-(4 * ratHalf R * ψ' * (centralCharge ε₁ ε₂ (ψ : R) - 1))) * h1 -
+    (2 * ψ' * (centralCharge ε₁ ε₂ (ψ : R) - 1)) * h2 - (6 * ratThird R ^ 2) * e3 -
+    (2 * ratThird R * ψ') * h3
 
 end Norm
 
@@ -203,7 +202,7 @@ theorem wMap_wT : wMap f h₁ h₂ h₃ (wT ε₁ ε₂ ψ) = wT ε₁' ε₂' �
   have h := map_isVertexHom f h₁ h₂ h₃
   have e : map f h₁ h₂ h₃ (J ε₁ ε₂ (ψ : R)) = J ε₁' ε₂' (ψ' : S) := map_gen f h₁ h₂ h₃ 0
   unfold stressW
-  rw [map_sub, map_smulₛₗ, h.map_prod, map_stress, e, map_mul, map_half, map_inv_unit f h₃]
+  rw [map_sub, map_smulₛₗ, h.map_prod, map_stress, e, map_mul, map_ratHalf, map_inv_unit f h₃]
 
 /-- Specialization preserves the spin-three primary of the commutant. -/
 theorem wMap_wW : wMap f h₁ h₂ h₃ (wW ε₁ ε₂ ψ) = wW ε₁' ε₂' ψ' := by
@@ -215,7 +214,7 @@ theorem wMap_wW : wMap f h₁ h₂ h₃ (wW ε₁ ε₂ ψ) = wW ε₁' ε₂' �
   have e : map f h₁ h₂ h₃ (J ε₁ ε₂ (ψ : R)) = J ε₁' ε₂' (ψ' : S) := map_gen f h₁ h₂ h₃ 0
   unfold primaryW
   rw [map_sub, map_sub, map_smulₛₗ, map_smulₛₗ, h.map_prod, h.map_prod, h.map_prod, map_spin3, hT, e,
-    map_mul, map_mul, map_pow, map_third, map_inv_unit f h₃, map_ofNat]
+    map_mul, map_mul, map_pow, map_ratThird, map_inv_unit f h₃, map_ofNat]
 
 end Map
 
@@ -226,38 +225,38 @@ section Constants
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-- The constant `μ` of `W_∞`: `W₍₃₎W = 2μT'`. -/
-def muOf (ε₁ ε₂ : R) (ψ : Rˣ) : R := -(half R * ((ψ⁻¹ : Rˣ) : R) *
+def muOf (ε₁ ε₂ : R) (ψ : Rˣ) : R := -(ratHalf R * ((ψ⁻¹ : Rˣ) : R) *
   (8 + 4 * sigma₂ ε₁ ε₂ * ψ + sigma₃ ε₁ ε₂ ^ 2 * (ψ : R) ^ 3))
 
 /-- The constant `ρ` of `W_∞`. -/
-def rhoOf (ψ : Rˣ) : R := half R * ((ψ⁻¹ : Rˣ) : R)
+def rhoOf (ψ : Rˣ) : R := ratHalf R * ((ψ⁻¹ : Rˣ) : R)
 
 /-- The spin-three coefficient `μ` commutes with specialization at a unit level. -/
 theorem map_muOf {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S) {ε₁ ε₂ : R} {ψ : Rˣ} {ψ' : Sˣ}
     (h₃ : f (ψ : R) = ψ') : f (muOf ε₁ ε₂ ψ) = muOf (f ε₁) (f ε₂) ψ' := by
   unfold muOf
-  simp only [map_neg, map_mul, map_add, map_pow, map_half, map_sigma₂, map_sigma₃, map_ofNat,
+  simp only [map_neg, map_mul, map_add, map_pow, map_ratHalf, map_sigma₂, map_sigma₃, map_ofNat,
     map_inv_unit f h₃, h₃]
 
 /-- The coefficient `ρ` commutes with specialization at a unit level. -/
 theorem map_rhoOf {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S) {ψ : Rˣ} {ψ' : Sˣ}
     (h₃ : f (ψ : R) = ψ') : f (rhoOf ψ) = rhoOf ψ' := by
   unfold rhoOf
-  rw [map_mul, map_half, map_inv_unit f h₃]
+  rw [map_mul, map_ratHalf, map_inv_unit f h₃]
 
 /-- The norm of `W` in terms of `μ` and the central charge. -/
 theorem norm_eq_mu (ε₁ ε₂ : R) (ψ : Rˣ) :
     spin3Norm ε₁ ε₂ (ψ : R) - 2 * ((ψ⁻¹ : Rˣ) : R) * (centralCharge ε₁ ε₂ (ψ : R) - 1) -
-      2 * third R * ((ψ⁻¹ : Rˣ) : R) =
+      2 * ratThird R * ((ψ⁻¹ : Rˣ) : R) =
       ratInv R 3 * (muOf ε₁ ε₂ ψ * (centralCharge ε₁ ε₂ (ψ : R) - 1)) := by
   have h1 := inv_mul_unit ψ
   have h6 := mul_ratInv R (n := 6) (by norm_num)
   push_cast at h6
-  have e2 : half R = 3 * ratInv R 6 := by
-    unfold half ratInv
+  have e2 : ratHalf R = 3 * ratInv R 6 := by
+    unfold ratHalf ratInv
     rw [← map_ofNat (algebraMap ℚ R) 3, ← map_mul]; norm_num
-  have e3 : third R = 2 * ratInv R 6 := by
-    unfold third ratInv
+  have e3 : ratThird R = 2 * ratInv R 6 := by
+    unfold ratThird ratInv
     rw [← map_ofNat (algebraMap ℚ R) 2, ← map_mul]; norm_num
   have e3' : ratInv R 3 = 2 * ratInv R 6 := by
     unfold ratInv
@@ -373,10 +372,10 @@ theorem wInftyOPE_univ : WInfinityOPE ParInv
       (parInv_injective (h0.trans (map_zero _).symm)))
   have hρ' : ρ = rhoOf ψInv := by
     have h1 := inv_mul_unit ψInv
-    have h2 := two_mul_half (R := ParInv)
+    have h2 := two_mul_ratHalf (R := ParInv)
     unfold rhoOf
-    linear_combination (half ParInv * ((ψInv⁻¹ : ParInvˣ) : ParInv)) * hρ -
-      (2 * half ParInv * ρ) * h1 - ρ * h2
+    linear_combination (ratHalf ParInv * ((ψInv⁻¹ : ParInvˣ) : ParInv)) * hρ -
+      (2 * ratHalf ParInv * ρ) * h1 - ρ * h2
   rw [← hμ, ← hρ']
   exact h
 

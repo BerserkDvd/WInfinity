@@ -2,15 +2,10 @@ module
 
 public import W1Infinity.BRST.LineOperators.LineFamily
 
-import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.Blocks.BlockRestriction
 import W1Infinity.BRST.LineOperators.OneIndex.BosonModules
-import W1Infinity.BRST.Representations.GlPairing
-import W1Infinity.BRST.Representations.GlRow
 import W1Infinity.BRST.LineOperators.Weights.LineBoundsCount
-import W1Infinity.BRST.LineOperators.LeadingTerms.LineNonvanishing
 import W1Infinity.BRST.LineOperators.OddElement.OddNonvanishing
-import W1Infinity.BRST.LineOperators.OneIndex.OneIndexModules
 import W1Infinity.BRST.LineOperators.Columns.RemoveColumn
 import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
 
@@ -60,8 +55,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open Hook (hookLine hookLineAct hookCoset hookField hookLevel hookBox rowParity)
 
 /-! ### One index -/

@@ -3,7 +3,6 @@ module
 public import W1Infinity.WInftyOPE
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -36,8 +35,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Rescaling of `W` -/
 
@@ -147,7 +145,7 @@ theorem two_ne_zero' : (2 : K) ≠ 0 := by
   have h := (map_ne_zero (algebraMap ℚ K)).mpr (show (2 : ℚ) ≠ 0 by norm_num)
   rwa [map_ofNat] at h
 
-theorem half_field : half K = 1 / 2 := by unfold half; rw [map_div₀, map_one, map_ofNat]
+theorem half_field : ratHalf K = 1 / 2 := by unfold ratHalf; rw [map_div₀, map_one, map_ofNat]
 
 variable [IsAlgClosed K]
 
@@ -270,8 +268,8 @@ theorem muOf_eq_rhoOf (ε₁ ε₂ : R) (ψ : Rˣ) : muOf ε₁ ε₂ ψ =
 theorem two_mul_rhoOf (ψ : Rˣ) : 2 * (ψ : R) * rhoOf ψ = 1 := by
   unfold rhoOf
   have h1 := inv_mul_unit ψ
-  have h2 := two_mul_half (R := R)
-  linear_combination (2 * half R) * h1 + h2
+  have h2 := two_mul_ratHalf (R := R)
+  linear_combination (2 * ratHalf R) * h1 + h2
 
 /-- The constants of two algebras with the same `σ₂ψ` and `σ₃²ψ³`. -/
 theorem constants_rescale {s : R} (hs : (ψ' : R) = s ^ 2 * ψ)

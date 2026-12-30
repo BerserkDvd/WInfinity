@@ -7,7 +7,6 @@ public import W1Infinity.Yangian.Divisors
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.LegSteps
 import W1Infinity.Yangian.Classification
 
@@ -59,7 +58,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf BoxSet
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsIrreducible IsHom annihilator)
 open PowerSeries (C X)
 
@@ -75,39 +74,17 @@ variable {K : Type u} [Field K] {ε₁ ε₂ : K}
 `ψ + (∑_{p ∈ P} p - ∑_{z ∈ Z} z)/σ₃`. -/
 theorem divisorSeq_zero (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) (Z P : Multiset K) :
     divisorSeq ε₁ ε₂ ψ Z P 0 = ψ + (P.sum - Z.sum) / sigma₃ ε₁ ε₂ := by
-  -- the coefficient of `y` in a product of series with the constant term one
-  have key : ∀ (M : Multiset K) (f : K → PowerSeries K), (∀ a, PowerSeries.constantCoeff (f a) = 1) →
-      PowerSeries.constantCoeff (M.map f).prod = 1 ∧
-        PowerSeries.coeff 1 (M.map f).prod = (M.map fun a => PowerSeries.coeff 1 (f a)).sum := fun M f hf => by
-    induction M using Multiset.induction_on with
-    | empty => simp [PowerSeries.coeff_one]
-    | cons a M ih => simp [PowerSeries.coeff_one_mul, hf, ih.1, ih.2]
-  obtain ⟨h1, h2⟩ := key Z (fun z => 1 - C z * X) fun a => by simp
-  obtain ⟨h3, h4⟩ := key P Yangian.invOneSub fun a => by
-    rw [Yangian.invOneSub, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_mk, pow_zero]
-  rw [divisorSeq, zero_add, PowerSeries.coeff_one_mul, PowerSeries.coeff_one_mul, map_mul PowerSeries.constantCoeff
-    (Multiset.prod _), h1, h2, h3, h4]
-  simp [Yangian.invOneSub, PowerSeries.coeff_one, PowerSeries.coeff_succ_mul_X, Multiset.sum_map_neg']
+  have h := GeneratingFunctions.mul_zero_eq_of_prod_eq (prod_mul_psiSeries_divisorSeq hσ ψ Z P)
+  rw [Multiset.sum_cons] at h
   field_simp
-  ring
-
-/-- The function `(u + σ₃ψ) ∏_{z ∈ Z} (u - z)/∏_{p ∈ P} (u - p)` has the zeros `-σ₃ψ` and `z ∈ Z` and the poles
-`p ∈ P`. -/
-theorem hasDivisor_divisorSeq (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) {Z P : Multiset K}
-    (hc : Multiset.card P = Multiset.card Z + 1) :
-    RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P) (-(sigma₃ ε₁ ε₂ * ψ) ::ₘ Z) P where
-  card_eq := by rw [Multiset.card_cons, hc]
-  prod_eq := by
-    rw [psiSeries_divisorSeq hσ, Multiset.map_cons, Multiset.prod_cons, map_neg]
-    linear_combination (1 + C (sigma₃ ε₁ ε₂ * ψ) * X) * (Z.map fun z => 1 - C z * X).prod *
-      Yangian.prod_one_sub_mul_prod_invOneSub P
+  linear_combination h
 
 /-- Let `l` be a list of pairs `(aₙ, xₙ)`. If the zeros are the `aₙ`, and the poles are `-σ₃ψ` and the `xₙ`, then the
 factor `u + σ₃ψ` cancels, and the function is `ψ(u) = ∏ (u - aₙ)/(u - xₙ)`. -/
 theorem hasZerosPoles_divisorSeq (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) (l : List (K × K)) :
     RationalModules.HasZerosPoles (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ (l.map Prod.fst : List K)
       (-(sigma₃ ε₁ ε₂ * ψ) :: l.map Prod.snd : List K)) l :=
-  RationalModules.hasDivisor_coe_iff.mp (RationalModules.hasDivisor_cons.mp (hasDivisor_divisorSeq hσ ψ (by simp)))
+  RationalModules.hasDivisor_coe_iff.mp (GeneratingFunctions.hasDivisor_cons.mp (hasDivisor_divisorSeq hσ ψ (by simp)))
 
 /-- The eigenvalues of the `ψ_n` on the highest weight vector for the three asymptotic Young diagrams `Λ`. The function
 is `ψ(u) = (u + σ₃ψ)/u ∏ Rᵢ(u - h_c)`, where the product is over the rows `(i, c)` of the legs (`legsRows`), and

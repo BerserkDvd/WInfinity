@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 6 of 7
+[WInfinity](../README.md) / 6 of 9
 
 # Plane partitions and corner modules
 

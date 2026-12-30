@@ -27,8 +27,8 @@ the two blocks. These values lie in `C(I₁) ⊗ C(I₂)`, so `r` maps the subal
    operator products are in `Restriction/BlockMap.lean`.
 2. *Projection.* Let `π` be the projection that annihilates all vectors with a creation operator of the pairs `a`,
    `s`. If `v` lies in the coset, then `ρ(v)` is annihilated by the modes `a_ib₍ₙ₎`, `n ≥ 0`. On vectors with this
-   property `π` respects all products (`Restriction/Projection.lean`). So `r = π ∘ ρ` is a homomorphism on the coset
-   (`Restriction/Homomorphism.lean`).
+   property `π` respects all products (`VertexAlgebraTools/FreePairs/Projection.lean`). So `r = π ∘ ρ` is a homomorphism
+   on the coset (`Restriction/Homomorphism.lean`).
 3. *Values.* The restriction of a word in currents and pairs is given by a simple rule, which is similar to the
    Harish-Chandra projection (`Restriction/Words.lean`). The calculus for operator products applies this rule to `J`,
    `T` and `V` (`Restriction/Coproduct.lean`).
@@ -40,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]

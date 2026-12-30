@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Boxes.BoxModel
 
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -52,8 +51,7 @@ For `exists_scale` the numbers `μ_Λ` are defined by recursion along one chosen
 on the number of boxes, with `ee_diamond` for both systems (the factor `P₊` does not vanish by the field `rem_sep`). In
 `exists_linearEquiv` the map `x_Λ ↦ μ_Λ x'_Λ` intertwines the `e_j` by the definition of `μ`, the `f_j` by the crystal
 identity (both systems have the same residues), and the `ψ_j` because both systems have the same eigenvalues.
-`eq_zero_of_sum_mul_pow` evaluates the hypothesis on the polynomial `∏_{j ≠ i} (z - xⱼ)`, which vanishes at all the
-points `xⱼ` except `xᵢ`.
+`eq_zero_of_sum_mul_pow` holds because the Vandermonde matrix of different numbers is invertible.
 -/
 
 @[expose] public section
@@ -62,7 +60,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open Polynomial
+open VertexAlgebraTools GeneratingFunctions Polynomial
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -168,51 +166,6 @@ theorem IsStates.ff_diamond (hx : B.IsStates E F Ψ x a b)
   simp only [eps₃] at hc ⊢
   linear_combination hc
 
-/-- The formula for `f_i E(p) x_Λ` of `BoxModel.exists_F_polyOp`, with the coefficients `γ(s, s')` for `s' ≠ s`. -/
-private theorem exists_F_polyOp' (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂) E F Ψ) (hΛ : Λ ∈ B.mem)
-    (hψ : ∀ n, Ψ n (x Λ) = boxPsi ε₁ ε₂ χ Λ n • x Λ) {β : K → K}
-    (hF : ∀ j, F j (x Λ) = ∑ s ∈ B.rem Λ, (s ^ j * β s) • x (Λ.erase s))
-    (hβ : ∀ s ∈ B.rem Λ, a (Λ.erase s) s * β s = B.res Λ s)
-    (hE : ∀ s ∈ B.rem Λ, ∀ j, E j (x (Λ.erase s)) =
-      ∑ s' ∈ B.add (Λ.erase s), (s' ^ j * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s)) :
-    ∃ γ : K → K → K, (∀ s, γ s s = -B.res Λ s) ∧ (∀ s s', s' ≠ s → γ s s' = β s' * a (Λ.erase s') s) ∧
-      ∀ i p, F i (polyOp E p (x Λ)) =
-        ∑ s ∈ B.add Λ, p.eval s • ∑ s' ∈ B.rem (s ::ₘ Λ), (s' ^ i * γ s s') • x ((s ::ₘ Λ).erase s') := by
-  classical
-  obtain ⟨γ, hγ, hγ'⟩ : ∃ γ : K → K → K, (∀ s, γ s s = -B.res Λ s) ∧
-      ∀ s s', s' ≠ s → γ s s' = β s' * a (Λ.erase s') s :=
-    ⟨fun s s' => if s' = s then -B.res Λ s else β s' * a (Λ.erase s') s, fun _ => ite_eq_left rfl,
-      fun _ _ h => ite_eq_right h⟩
-  refine ⟨γ, hγ, hγ', fun i p => ?_⟩
-  have h1 : polyOp (fun j => Ψ (j + i)) p (x Λ) =
-      ∑ s ∈ B.rem Λ, p.eval s • s ^ i • B.res Λ s • x Λ + ∑ s ∈ B.add Λ, p.eval s • s ^ i • B.res Λ s • x Λ := by
-    rw [← Finset.sum_union (B.disjoint Λ hΛ).symm]
-    refine polyOp_apply_eq_sum (fun j => ?_) p
-    rw [hψ, B.boxPsi_eq Λ hΛ, add_comm, ← Finset.sum_union (B.disjoint Λ hΛ).symm, Finset.sum_smul]
-    exact Finset.sum_congr rfl fun s _ => by module
-  have h2 : polyOp E p (F i (x Λ)) = ∑ s ∈ B.rem Λ, p.eval s • s ^ i • B.res Λ s • x Λ +
-      ∑ s ∈ B.rem Λ, ∑ s' ∈ (B.add (Λ.erase s)).erase s,
-        (s ^ i * β s * p.eval s' * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s) := by
-    rw [hF, map_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun s hs => ?_
-    rw [map_smul, polyOp_apply_eq_sum (y := fun s' => a (Λ.erase s) s' • x (s' ::ₘ Λ.erase s)) (by
-      simpa only [mul_smul] using hE s hs), ← Finset.add_sum_erase _ _ (mem_add_erase hΛ hs), smul_add,
-      Finset.smul_sum, cons_erase hΛ hs, ← hβ s hs]
-    exact congrArg₂ _ (by module) (Finset.sum_congr rfl fun s' _ => by module)
-  have h3 : ∑ s ∈ B.rem Λ, ∑ s' ∈ (B.add (Λ.erase s)).erase s,
-        (s ^ i * β s * p.eval s' * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s) =
-      ∑ s' ∈ B.add Λ, ∑ s ∈ (B.rem (s' ::ₘ Λ)).erase s',
-        (s ^ i * β s * p.eval s' * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s) :=
-    Finset.sum_comm' fun _ _ => mem_rem_and_mem_add_iff hΛ
-  rw [F_polyOp hY, h1, h2, h3, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun s hs => ?_
-  rw [← Finset.add_sum_erase _ _ (mem_rem_cons hΛ hs), hγ, Multiset.erase_cons_head, smul_add, Finset.smul_sum,
-    sub_eq_neg_add]
-  refine congrArg₂ _ (by module) (Finset.sum_congr rfl fun s' hs' => ?_)
-  have hne := Finset.ne_of_mem_erase hs'
-  rw [hγ' s s' hne, Multiset.erase_cons_tail Λ hne.symm]
-  module
-
 variable [CharZero K]
 
 /-- If `σ₃ ≠ 0` and `K` has characteristic zero, then the states `x_{Λ-s}`, `s ∈ R(Λ)`, are linearly independent. -/
@@ -239,7 +192,7 @@ theorem IsStates.ef_diamond (hx : B.IsStates E F Ψ x a b)
     have h2 := B.res_cons _ (erase_mem hΛ hu) u (mem_add_erase hΛ hu)
     rw [cons_erase hΛ hu] at h1 h2
     rw [h1, h2]
-  obtain ⟨γ, -, hγ', hγF⟩ := exists_F_polyOp' hY hΛ (hx.psi Λ hΛ) (hx.f Λ hΛ) hβ fun u hu =>
+  obtain ⟨γ, -, hγ', hγF⟩ := exists_F_polyOp_coeff hY hΛ (hx.psi Λ hΛ) (hx.f Λ hΛ) hβ fun u hu =>
     hx.e _ (erase_mem hΛ hu)
   have h1 := hγF 0 (Lagrange.basis (B.add Λ) id t)
   rw [sum_eval_basis_smul ht' (fun u => ∑ s' ∈ B.rem (u ::ₘ Λ), (s' ^ 0 * γ u s') • x ((u ::ₘ Λ).erase s')),
@@ -255,34 +208,12 @@ end BoxModel
 /-- **Vandermonde.** If `∑_{i ∈ S} cᵢ xᵢᵏ = 0` for all `k` and `x` is injective on `S`, then `c` vanishes on `S`. -/
 theorem eq_zero_of_sum_mul_pow {K ι : Type*} [Field K] {S : Finset ι} {x c : ι → K} (hx : Set.InjOn x S)
     (h : ∀ k : ℕ, ∑ i ∈ S, c i * x i ^ k = 0) : ∀ i ∈ S, c i = 0 := by
-  classical
-  intro t ht
-  -- evaluate `∑ cᵢ p(xᵢ)` for the polynomial `p` that vanishes at the `xᵢ` with `i ≠ t`
-  let p : K[X] := ∏ s ∈ S.erase t, (X - C (x s))
-  have hp : ∀ i ∈ S, p.eval (x i) = if i = t then ∏ s ∈ S.erase t, (x t - x s) else 0 := by
-    intro i hi
-    simp only [p, eval_prod, eval_sub, eval_X, eval_C]
-    split_ifs with hit
-    · rw [hit]
-    · exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hit, hi⟩) (sub_self _)
-  have hsum : ∑ i ∈ S, c i * p.eval (x i) = 0 := by
-    simp_rw [eval_eq_sum_range, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun k _ => ?_
-    calc ∑ i ∈ S, c i * (p.coeff k * x i ^ k) = p.coeff k * ∑ i ∈ S, c i * x i ^ k := by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
-      _ = 0 := by rw [h k, mul_zero]
-  have hne : ∏ s ∈ S.erase t, (x t - x s) ≠ 0 := by
-    refine Finset.prod_ne_zero_iff.mpr fun s hs => sub_ne_zero.mpr fun hts => ?_
-    obtain ⟨hst, hsS⟩ := Finset.mem_erase.mp hs
-    exact hst (hx hsS ht hts.symm)
-  have : ∑ i ∈ S, c i * p.eval (x i) = c t * ∏ s ∈ S.erase t, (x t - x s) := by
-    rw [Finset.sum_congr rfl fun i hi => by rw [hp i hi], Finset.sum_eq_single t]
-    · simp
-    · intro i _ hit; simp [hit]
-    · intro h; exact absurd ht h
-  rw [this] at hsum
-  exact (mul_eq_zero.mp hsum).resolve_right hne
+  have h1 := Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero (f := fun j => x (S.equivFin.symm j))
+    (v := fun j => c (S.equivFin.symm j))
+    (fun i j e => S.equivFin.symm.injective (Subtype.ext (hx (Subtype.coe_prop _) (Subtype.coe_prop _) e)))
+    fun k => ((S.equivFin.symm.sum_comp fun i : S => c i * x i ^ (k : ℕ)).trans
+      (Finset.sum_coe_sort S fun i => c i * x i ^ (k : ℕ))).trans (h k)
+  exact fun i hi => by simpa using congrFun h1 (S.equivFin ⟨i, hi⟩)
 
 namespace BoxModel
 

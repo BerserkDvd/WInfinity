@@ -1,16 +1,13 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Count.ChainCount
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLineBound
-public import W1Infinity.BRST.LineOperators.Weights.HookWeights
 public import W1Infinity.BRST.LineOperators.Weights.LineLegs
-public import W1Infinity.BRST.LineOperators.Weights.LineLevels
 public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterBound
-public import W1Infinity.BRST.LineOperators.Weights.MatterWeights
 
-import W1Infinity.BRST.Representations.GlExistence
+import W1Infinity.BRST.LineOperators.Count.ChainCount
+import W1Infinity.BRST.LineOperators.Weights.HookWeights
 import W1Infinity.BRST.LineOperators.Weights.HookWeylStress
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.LineOperators.Weights.LineLevels
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -47,8 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] [Finite J']
   {l m : YoungDiagram}
@@ -139,7 +135,7 @@ theorem modeL_zero_hookLineWeight {w : ℤ} {Φ : hookLine q Ψ ρ σ} (hΦ : Φ
     (fun v hv => ?_) hσ Φ j).trans ?_
   · -- the action of the conformal vector of the reduction
     refine (two_representative_one q ρ w₀ rfl (fun _ => rfl) hρ.casimir_apply hρ.sum_wt hk h0 hv).trans ?_
-    rw [map_sum, Cohomology.prod_sum_left]
+    rw [map_sum, VertexAlgebraTools.prod_sum_left]
     rfl
   · rw [(mem_hookLineWeight_iff (w₀ := w₀) rfl (fun _ => rfl) hk hρ.sum_wt hσ.sum_wt).mp hΦ j, ← add_smul]
     change _ = (2 : K) • ((_ : K) • Φ.1 j)

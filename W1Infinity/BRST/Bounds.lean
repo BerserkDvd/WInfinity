@@ -1,8 +1,7 @@
 module
 
 public import W1Infinity.Boxes.CornerQuotients
-public import W1Infinity.BRST.Weights
-public import W1Infinity.BRST.Currents
+public import VertexAlgebraTools.OperatorProducts.Commutants
 
 /-!
 # From two bounds for the dimensions to an isomorphism
@@ -28,7 +27,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {C T' : Type*} [AddCommGroup C] [Module K C]
   [VertexSuperAlgebra K C] [AddCommGroup T'] [Module K T'] [VertexSuperAlgebra K T']

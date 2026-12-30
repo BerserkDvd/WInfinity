@@ -11,6 +11,29 @@ import Mathlib.Tactic.Ring
 
 /-!
 # PBW coordinates of a product at fixed rank
+
+Let `U_m` be the Miura monomials of `L` free bosons of level `α + 1` (`evalMiuraPBW`,
+`W1Infinity.Construction.Monomials`), and write `|m|` for the conformal weight of `m`. This file expands the product
+`(U_{m₁})₍ₙ₎U_{m₂}` in the `U_m`, for a fixed number `L` of bosons, the *rank*. The `U_m` are monomials of
+Poincaré–Birkhoff–Witt (PBW) type, so the coefficients are called PBW coordinates. The weight of the product is
+`w = |m₁| + |m₂| - n - 1` (`prodWeight n m₁ m₂`).
+
+* `exists_unique_wL_prod_coords`: let `n + 1 ≤ |m₁| + |m₂|`, and let `L` be at least `|m₁|`, `|m₂|` and `w`. Then there
+  are unique coefficients `c_m` with `(U_{m₁})₍ₙ₎U_{m₂} = ∑ c_m U_m`, where the sum is over all monomials `m` of weight
+  `w`. This holds for every element `α` of a commutative `ℚ`-algebra.
+* `wLProdCoord L n m₁ m₂ m` is this coefficient `c_m` for the case that `α` is a variable, a polynomial in `ℚ[α]`. It is
+  defined as zero if one of the conditions fails or if the weight of `m` is not `w`.
+* `evalMiuraPBW_prod_eq_sum_wLProdCoord_Q`: under the same conditions, the coefficients for a rational number `α` are
+  the values of these polynomials at `α`.
+* `coord_eq_zero_of_conformalWt_ne`: if a combination of Miura monomials with fields of spin at most `L` is homogeneous
+  of weight `w`, only monomials of weight `w` have nonzero coefficients.
+
+The proof uses that the span of the Miura monomials with fields of spin at most `L` is closed under products and that
+these monomials are linearly independent (`W1Infinity.Construction.FixedRank`). A monomial of weight at most `L`
+contains only such fields. For this reason `L` has to be large: if `L < w`, the field `U_w` of `L` bosons vanishes, and
+the coefficients are not unique.
+
+How the coefficients depend on `L` is the subject of `W1Infinity.Construction.Interpolation.Coordinates`.
 -/
 
 @[expose] public section
@@ -19,47 +42,50 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section EventuallyRational
 
-/-- Specialization of `MultiHeisenbergVOA.T` under `evalAlphaVOA α`. -/
+/-- The specialization at `α` (`evalAlphaVOA`) commutes with the translation operator: `(T u)(α) = T u(α)`. -/
 theorem evalAlphaVOA_T (α : ℚ) {k : ℕ}
-    (u : MultiHeisenbergVOA (Polynomial ℚ) k (Polynomial.X + 1)) :
-    evalAlphaVOA α (MultiHeisenbergVOA.T u) = MultiHeisenbergVOA.T (evalAlphaVOA α u) := by
-  apply MultiHeisenbergVOA.ext
-  rw [evalAlphaVOA_val, MultiHeisenbergVOA.T_val, MultiHeisenbergVOA.T_val, evalAlphaVOA_val]
+    (u : FreeBosons (Polynomial ℚ) k (Polynomial.X + 1)) :
+    evalAlphaVOA α (FreeBosons.T u) = FreeBosons.T (evalAlphaVOA α u) := by
+  apply FreeBosons.ext
+  rw [evalAlphaVOA_val, FreeBosons.T_val, FreeBosons.T_val, evalAlphaVOA_val]
   rcases u with ⟨p⟩
   induction p using MvPolynomial.induction_on with
-  | C a => simp [MultiHeisenbergVOA.T_poly_C]
+  | C a => simp [FreeBosons.T_poly_C]
   | add g h hg hh => simp [map_add, hg, hh]
   | mul_X g ir hg =>
     rcases ir with ⟨i, r⟩
-    simp only [map_mul, MultiHeisenbergVOA.T_poly_mul, MultiHeisenbergVOA.T_poly_X,
+    simp only [map_mul, FreeBosons.T_poly_mul, FreeBosons.T_poly_X,
       map_add, MvPolynomial.map_X, hg]
     congr 1
     rw [Algebra.smul_def, Algebra.smul_def, MvPolynomial.algebraMap_eq, MvPolynomial.algebraMap_eq,
       map_mul, MvPolynomial.map_C]
     simp
 
-/-- Specialization of `MultiHeisenbergVOA.renameBosons` under `evalAlphaVOA α`. -/
+/-- The specialization at `α` (`evalAlphaVOA`) commutes with the renaming of the bosons by a map `f` of their indices
+(`renameBosons f`). -/
 theorem evalAlphaVOA_renameBosons (α : ℚ) {k₁ k₂ : ℕ} (f : Fin k₁ → Fin k₂)
-    (u : MultiHeisenbergVOA (Polynomial ℚ) k₁ (Polynomial.X + 1)) :
-    evalAlphaVOA α (MultiHeisenbergVOA.renameBosons f u) =
-      MultiHeisenbergVOA.renameBosons f (evalAlphaVOA α u) := by
-  apply MultiHeisenbergVOA.ext
-  simp only [evalAlphaVOA_val, MultiHeisenbergVOA.renameBosons_val]
+    (u : FreeBosons (Polynomial ℚ) k₁ (Polynomial.X + 1)) :
+    evalAlphaVOA α (FreeBosons.renameBosons f u) =
+      FreeBosons.renameBosons f (evalAlphaVOA α u) := by
+  apply FreeBosons.ext
+  simp only [evalAlphaVOA_val, FreeBosons.renameBosons_val]
   rcases u with ⟨p⟩
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add g h hg hh => simp [map_add, hg, hh]
   | mul_X g ir hg => simp [map_mul, MvPolynomial.map_X, MvPolynomial.rename_X, hg]
 
-/-- Specialization of `MultiHeisenbergVOA.miuraU Polynomial.X L s` under `evalAlphaVOA α`. -/
+/-- The specialization of the Miura field `U_s` of `L` bosons of level `X + 1`, for the parameter `X`, at a rational
+number `α` is the Miura field `U_s` of `L` bosons of level `α + 1`. -/
 theorem evalAlphaVOA_miuraU (α : ℚ) (L s : ℕ) :
-    evalAlphaVOA α (MultiHeisenbergVOA.miuraU Polynomial.X L s) =
-      MultiHeisenbergVOA.miuraU α L s := by
+    evalAlphaVOA α (FreeBosons.miuraU Polynomial.X L s) =
+      FreeBosons.miuraU α L s := by
   induction L generalizing s with
   | zero =>
     cases s with
@@ -69,26 +95,27 @@ theorem evalAlphaVOA_miuraU (α : ℚ) (L s : ℕ) :
     cases s with
     | zero => exact evalAlphaVOA_vac α
     | succ s =>
-      rw [MultiHeisenbergVOA.miuraU_succ_succ, MultiHeisenbergVOA.miuraU_succ_succ,
+      rw [FreeBosons.miuraU_succ_succ, FreeBosons.miuraU_succ_succ,
         evalAlphaVOA_sub, evalAlphaVOA_add, evalAlphaVOA_prod, evalAlphaVOA_smul,
         Polynomial.eval_X, evalAlphaVOA_T]
-      have hemb : ∀ (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
-          evalAlphaVOA α (MultiHeisenbergVOA.embedSucc u) =
-            MultiHeisenbergVOA.embedSucc (evalAlphaVOA α u) := fun u => by
-        rw [MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.embedSucc_apply]
+      have hemb : ∀ (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
+          evalAlphaVOA α (FreeBosons.embedSucc u) =
+            FreeBosons.embedSucc (evalAlphaVOA α u) := fun u => by
+        rw [FreeBosons.embedSucc_apply, FreeBosons.embedSucc_apply]
         exact evalAlphaVOA_renameBosons α Fin.succ u
-      have hJ : evalAlphaVOA α (MultiHeisenbergVOA.J (𝕜 := Polynomial ℚ) (L := L + 1)
-          (κ := Polynomial.X + 1) 0) = MultiHeisenbergVOA.J 0 := by
-        apply MultiHeisenbergVOA.ext; simp [MultiHeisenbergVOA.J_val]
+      have hJ : evalAlphaVOA α (FreeBosons.J (𝕜 := Polynomial ℚ) (L := L + 1)
+          (κ := Polynomial.X + 1) 0) = FreeBosons.J 0 := by
+        apply FreeBosons.ext; simp [FreeBosons.J_val]
       rw [hemb, hemb, hJ, ih (s + 1), ih s]
 
-/-- Specialization of `evalMiuraPBW Polynomial.X L m` under `evalAlphaVOA α`. -/
+/-- The specialization of the Miura monomial of `m` in `L` bosons of level `X + 1`, for the parameter `X`, at a rational
+number `α` is the Miura monomial of `m` in `L` bosons of level `α + 1`. -/
 theorem evalAlphaVOA_evalMiuraPBW (α : ℚ) (L : ℕ) (m : WMonomial) :
     evalAlphaVOA α (evalMiuraPBW Polynomial.X L m) = evalMiuraPBW α L m := by
   unfold evalMiuraPBW
-  have hT_iter : ∀ (r : ℕ) (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
-      evalAlphaVOA α (((MultiHeisenbergVOA.T (L := L) (κ := Polynomial.X + 1))^[r]) u) =
-        ((MultiHeisenbergVOA.T (L := L) (κ := α + 1))^[r]) (evalAlphaVOA α u) := by
+  have hT_iter : ∀ (r : ℕ) (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
+      evalAlphaVOA α (((FreeBosons.T (L := L) (κ := Polynomial.X + 1))^[r]) u) =
+        ((FreeBosons.T (L := L) (κ := α + 1))^[r]) (evalAlphaVOA α u) := by
     intro r u
     induction r with
     | zero => rfl
@@ -99,26 +126,27 @@ theorem evalAlphaVOA_evalMiuraPBW (α : ℚ) (L : ℕ) (m : WMonomial) :
     simp only [List.foldr_cons]
     rw [evalAlphaVOA_prod, hT_iter, evalAlphaVOA_miuraU, ih]
 
-/-- Homogeneity of PBW coordinates: if a `𝕜`-linear combination of `{evalMiuraPBW α L x.1}`
-has exact conformal weight `w`, then every coordinate with `wMonWeight x.1 ≠ w` vanishes. -/
+/-- Let `∑ c_m U_m` be a linear combination of Miura monomials of `L` bosons of level `α + 1` that contain only fields
+of spin at most `L`, where `α` is an element of a commutative `ℚ`-algebra. If it is homogeneous of conformal weight
+`w`, then `c_m = 0` for all monomials `m` whose weight is not `w`. -/
 theorem coord_eq_zero_of_conformalWt_ne {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
     (α : 𝕜) (L w : ℕ) (s : Finset { m : WMonomial // inFilt L m })
     (c : { m : WMonomial // inFilt L m } → 𝕜)
     (hwt : ConformalWtEq w (∑ x ∈ s, c x • evalMiuraPBW α L x.1)) :
     ∀ x ∈ s, wMonWeight x.1 ≠ w → c x = 0 := by
   classical
-  -- Show each weight-slice `w' ≠ w` sums to 0, then apply `evalMiuraPBW_linearIndependent_general`.
+  -- The terms of a weight `w' ≠ w` add up to zero. Then the linear independence shows that their coefficients vanish.
   intro x₀ hx₀ hne
   let w' := wMonWeight x₀.1
   let sw' := s.filter fun x => wMonWeight x.1 = w'
   have hsum_zero : ∑ x ∈ sw', c x • evalMiuraPBW α L x.1 = 0 := by
-    apply MultiHeisenbergVOA.ext
+    apply FreeBosons.ext
     apply MvPolynomial.ext
     intro μ
-    rw [MultiHeisenbergVOA.zero_val]; simp
-    by_cases hμ : MultiHeisenbergVOA.monoWeight μ = w'
-    · -- Every monomial in `s \ sw'` has weight ≠ `w'`, while the whole sum has weight `w ≠ w'`,
-      -- so the `μ`-coefficient of the whole sum is `0`, and of `s \ sw'` is `0`.
+    rw [FreeBosons.zero_val]; simp
+    by_cases hμ : FreeBosons.monoWeight μ = w'
+    · -- Let `μ` have the weight `w'`. Its coefficient is zero in the whole sum, which has the weight `w ≠ w'`, and
+      -- in the sum of the terms whose weight is not `w'`. So it is zero in the sum of the terms of weight `w'`.
       have htot0 : (∑ x ∈ s, c x • evalMiuraPBW α L x.1).val.coeff μ = 0 := by
         by_contra hnz
         have := hwt μ (MvPolynomial.mem_support_iff.mpr hnz)
@@ -126,7 +154,7 @@ theorem coord_eq_zero_of_conformalWt_ne {𝕜 : Type*} [CommRing 𝕜] [Algebra 
       have hrest0 : (∑ x ∈ s.filter (fun x => wMonWeight x.1 ≠ w'), c x • evalMiuraPBW α L x.1).val.coeff μ = 0 := by
         rw [show (∑ x ∈ s.filter (fun x => wMonWeight x.1 ≠ w'), c x • evalMiuraPBW α L x.1).val =
             ∑ x ∈ s.filter (fun x => wMonWeight x.1 ≠ w'), (c x • evalMiuraPBW α L x.1).val from
-          map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := α + 1)) _ _,
+          map_sum (FreeBosons.toPolyEquiv (L := L) (κ := α + 1)) _ _,
           MvPolynomial.coeff_sum]
         refine Finset.sum_eq_zero fun x hx => ?_
         by_contra hnz
@@ -137,12 +165,12 @@ theorem coord_eq_zero_of_conformalWt_ne {𝕜 : Type*} [CommRing 𝕜] [Algebra 
           (∑ x ∈ sw', c x • evalMiuraPBW α L x.1) +
           (∑ x ∈ s.filter (fun x => wMonWeight x.1 ≠ w'), c x • evalMiuraPBW α L x.1) :=
         (Finset.sum_filter_add_sum_filter_not s (fun x => wMonWeight x.1 = w') _).symm
-      rw [hsplit, MultiHeisenbergVOA.add_val, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+      rw [hsplit, FreeBosons.add_val, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
         hrest0, add_zero] at htot0
       exact htot0
     · rw [show (∑ x ∈ sw', c x • evalMiuraPBW α L x.1).val =
           ∑ x ∈ sw', (c x • evalMiuraPBW α L x.1).val from
-        map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := α + 1)) _ _,
+        map_sum (FreeBosons.toPolyEquiv (L := L) (κ := α + 1)) _ _,
         MvPolynomial.coeff_sum]
       refine Finset.sum_eq_zero fun x hx => ?_
       by_contra hnz
@@ -152,12 +180,15 @@ theorem coord_eq_zero_of_conformalWt_ne {𝕜 : Type*} [CommRing 𝕜] [Algebra 
   have hlin := linearIndependent_iff'.mp (evalMiuraPBW_linearIndependent_general α L)
   exact hlin sw' c hsum_zero x₀ (Finset.mem_filter.mpr ⟨hx₀, rfl⟩)
 
-/-- Conformal weight of the `n`-th vertex product `(m₁)_{(n)} m₂` (when `n + 1 ≤ w₁ + w₂`). -/
+/-- The conformal weight `|m₁| + |m₂| - n - 1` of the product `(m₁)₍ₙ₎m₂` of two monomials, where `|m|` is the weight of
+`m`. If this number is negative, the value is `0` by definition. -/
 abbrev prodWeight (n : ℤ) (m₁ m₂ : WMonomial) : ℕ :=
   Int.toNat ((wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ) - n - 1)
 
-/-- Existence and uniqueness of PBW coordinates of weight `prodWeight n m₁ m₂` for `(m₁)_{(n)} m₂` in `wLSubalgebra α L`
-if `n + 1 ≤ wMonWeight m₁ + wMonWeight m₂` and `L ≥ max (max (wMonWeight m₁) (wMonWeight m₂)) (prodWeight n m₁ m₂)`. -/
+/-- **The coordinates of a product.** Let `U_m` be the Miura monomials of `L` bosons of level `α + 1`, where `α` is an
+element of a commutative `ℚ`-algebra, and let `w = |m₁| + |m₂| - n - 1` be the weight of the product
+`(U_{m₁})₍ₙ₎U_{m₂}`. If `w ≥ 0`, and `L` is at least `|m₁|`, `|m₂|` and `w`, then there are unique coefficients
+`c_m` with `(U_{m₁})₍ₙ₎U_{m₂} = ∑ c_m U_m`, where the sum is over all monomials `m` of weight `w`. -/
 theorem exists_unique_wL_prod_coords {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
     (α : 𝕜) (L : ℕ) (n : ℤ) (m₁ m₂ : WMonomial)
     (hn : n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ))
@@ -236,9 +267,10 @@ theorem exists_unique_wL_prod_coords {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ
   rw [dite_eq_left m₃.2] at h0
   exact sub_eq_zero.mp h0
 
-/-- Canonical finite-`L` polynomial-in-`α` PBW structure constant $c^L_{m_1, m_2; n}^{m_3}(\alpha)
-\in \mathbb{Q}[\alpha]$ in `wLSubalgebra Polynomial.X L`, defined to be `0` outside the valid
-weight/rank range. -/
+/-- The coefficient of the Miura monomial of `m₃` in the product `(U_{m₁})₍ₙ₎U_{m₂}` of two Miura monomials of `L`
+bosons of level `α + 1`, where `α` is a variable. It is a polynomial in `ℚ[α]`. It is defined as zero if one of the
+conditions of `exists_unique_wL_prod_coords` fails, or if the weight of `m₃` is not the weight of the product
+(`prodWeight n m₁ m₂`). -/
 noncomputable def wLProdCoord (L : ℕ) (n : ℤ) (m₁ m₂ m₃ : WMonomial) : Polynomial ℚ :=
   if h : n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ) ∧
       wMonWeight m₁ ≤ L ∧ wMonWeight m₂ ≤ L ∧
@@ -247,7 +279,9 @@ noncomputable def wLProdCoord (L : ℕ) (n : ℤ) (m₁ m₂ m₃ : WMonomial) :
       h.1 h.2.1 h.2.2.1 h.2.2.2.1) ⟨m₃, h.2.2.2.2⟩
   else 0
 
-/-- Exact PBW expansion of `(evalMiuraPBW X L m₁)_{(n)} (evalMiuraPBW X L m₂)` using `wLProdCoord`. -/
+/-- The product `(U_{m₁})₍ₙ₎U_{m₂}` of two Miura monomials of `L` bosons of level `α + 1`, where `α` is a variable, is
+the sum of `wLProdCoord L n m₁ m₂ m₃` times `U_{m₃}` over the monomials `m₃` of weight `prodWeight n m₁ m₂`. The
+conditions on `n` and `L` are those of `exists_unique_wL_prod_coords`. -/
 theorem evalMiuraPBW_prod_eq_sum_wLProdCoord (L : ℕ) (n : ℤ) (m₁ m₂ : WMonomial)
     (hn : n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ))
     (hL₁ : wMonWeight m₁ ≤ L) (hL₂ : wMonWeight m₂ ≤ L)
@@ -264,7 +298,9 @@ theorem evalMiuraPBW_prod_eq_sum_wLProdCoord (L : ℕ) (n : ℤ) (m₁ m₂ : WM
   unfold wLProdCoord
   rw [dite_eq_left ⟨hn, hL₁, hL₂, hLw, m₃.2⟩]
 
-/-- Specialized PBW expansion over `ℚ` at every `α : ℚ`. -/
+/-- The product `(U_{m₁})₍ₙ₎U_{m₂}` of two Miura monomials of `L` bosons of level `α + 1` for a rational number `α`. The
+coefficients of the monomials `U_{m₃}` of weight `prodWeight n m₁ m₂` are the values of the polynomials
+`wLProdCoord L n m₁ m₂ m₃` at `α`. The conditions on `n` and `L` are those of `exists_unique_wL_prod_coords`. -/
 theorem evalMiuraPBW_prod_eq_sum_wLProdCoord_Q (α : ℚ) (L : ℕ) (n : ℤ) (m₁ m₂ : WMonomial)
     (hn : n + 1 ≤ (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ))
     (hL₁ : wMonWeight m₁ ≤ L) (hL₂ : wMonWeight m₂ ≤ L)
@@ -278,6 +314,8 @@ theorem evalMiuraPBW_prod_eq_sum_wLProdCoord_Q (α : ℚ) (L : ℕ) (n : ℤ) (m
   refine Finset.sum_congr rfl fun m₃ _ => ?_
   rw [evalAlphaVOA_smul, evalAlphaVOA_evalMiuraPBW]
 
+/-- The coefficient `wLProdCoord L n m₁ m₂ m₃` is zero if the weight `|m₁| + |m₂| - n - 1` of the product is
+negative. -/
 theorem wLProdCoord_eq_zero_of_lt (L : ℕ) (n : ℤ) (m₁ m₂ m₃ : WMonomial)
     (hgt : (wMonWeight m₁ : ℤ) + (wMonWeight m₂ : ℤ) < n + 1) :
     wLProdCoord L n m₁ m₂ m₃ = 0 := by
@@ -285,6 +323,8 @@ theorem wLProdCoord_eq_zero_of_lt (L : ℕ) (n : ℤ) (m₁ m₂ m₃ : WMonomia
   rw [dite_eq_right]
   intro h; omega
 
+/-- The coefficient `wLProdCoord L n m₁ m₂ m₃` is zero if the weight of `m₃` is not the weight of the product
+(`prodWeight n m₁ m₂`). -/
 theorem wLProdCoord_eq_zero_of_weight_ne (L : ℕ) (n : ℤ) (m₁ m₂ m₃ : WMonomial)
     (hne : wMonWeight m₃ ≠ prodWeight n m₁ m₂) :
     wLProdCoord L n m₁ m₂ m₃ = 0 := by

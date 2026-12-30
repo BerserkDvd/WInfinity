@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Boxes.PlanePartition
-public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Data.Int.ModEq
 
 import Mathlib.Data.Fintype.Lattice

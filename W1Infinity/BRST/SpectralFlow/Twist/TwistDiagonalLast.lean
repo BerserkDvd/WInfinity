@@ -1,8 +1,6 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLastWords
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
 
 /-!
 # The projection of the lowest vector to the last column
@@ -26,7 +24,7 @@ both rows in one group act on the two factors, and those with the first row in t
 other columns are annihilated by `pr` (the conditions of `IsLetterSplit`). The other matrix units have a positive
 degree, and they annihilate the top vector `t` (`IsTwistTop.op_eq_zero_of_pos`). If `pr t = 0`, the vectors whose images
 under all words in the matrix units of degree `≤ 0` lie in the kernel of `pr` form a subspace that contains `t` and is
-stable under these matrix units. Since `ρ` is irreducible, this subspace is all of `ρ` (`Satisfies.eq_top`), so
+stable under these matrix units. Since `ρ` is irreducible, this subspace is all of `ρ` (`SatisfiesRelations.eq_top`), so
 `pr = 0`.
 
 *Proof of `lastBase_lowestClosed_not_mem`.* The letters `Ê_{a,r₀}(-d)` of the odd word lie in the first column, which
@@ -52,7 +50,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I I₀ J J₁ J₂ : Type} [Fintype I] [DecidableEq I] [Fintype I₀]
@@ -89,7 +87,7 @@ include h in
 first column, `ρ` be of contravariant type, and `pr ≠ 0`. The top vector is annihilated by the matrix units of positive
 degree. If `pr t = 0`, the vectors whose images under all words in the matrix units of degree `≤ 0` are annihilated by
 `pr` form a subspace that contains `t` and is stable under these matrix units; since `ρ` is irreducible, it is all of
-`ρ` (`Satisfies.eq_top`), so `pr = 0`. -/
+`ρ` (`SatisfiesRelations.eq_top`), so `pr = 0`. -/
 theorem pr_ne_zero_of_isTwistTop (hq : (q : ℕ) = 0) {l : YoungDiagram} (hρ : ρ.IsContravariant l) (hpr : pr ≠ 0)
     {t : J →₀ K} (ht : IsTwistTop ρ t) (h0 : t ≠ 0) : pr t ≠ 0 := by
   classical
@@ -154,7 +152,7 @@ private theorem splitWordOp_lastLetterInr_tmul {r : Parity} {a : NegExt (0 : Fin
           (splitWordOp h (b.map (lastLetterInr p p₀ q)) (a ⊗ₜ y)) := by
       rw [List.map_cons, ← splitNeg_gen_lastLetterInr h z]
       rfl
-    rw [e, splitWordOp_lastLetterInr_tmul ha y b, map_smul, CosetInvariants.tensor_prod_vac_left_homog_tmul _
+    rw [e, splitWordOp_lastLetterInr_tmul ha y b, map_smul, VertexAlgebraTools.tensor_prod_vac_left_homog_tmul _
       (Voa.gen_homog ((negOPE p q Ψ).extend (negRep q Ψ ρ₂)) (.inl z.1)) ha, smul_smul, List.map_cons,
       List.prod_cons, negWordOp_cons, Voa.prod_gen, mul_comm]
     rfl
@@ -179,8 +177,8 @@ theorem lastBase_lowestClosed_not_mem (hg : IsFlowShape q.castSucc g)
     {l : YoungDiagram} (hρ : ρ.IsContravariant l) (hpr : pr ≠ 0) {t : J →₀ K} (ht : IsTwistTop ρ t) (h0 : t ≠ 0) :
     lastBase Ψ h hg (closedFlowClass q.castSucc g Ψ ρ ⟨lowestClosed (castSucc_eq_zero hq) Ψ ρ (g q.castSucc) t,
         lowestClosed_mem (castSucc_eq_zero hq) Ψ ρ hg ht⟩) ∉
-      ⨆ j, LinearMap.range (Twisting.towerE
-        ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+      ⨆ j, LinearMap.range (ModeLocalization.towerE
+        ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
           ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j) := by
   classical
   intro hmem

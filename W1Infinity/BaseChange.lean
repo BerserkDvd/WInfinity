@@ -1,9 +1,7 @@
 module
 
 public import W1Infinity.LowSpin
-public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.RingTheory.Ideal.Maps
 public import Mathlib.RingTheory.TensorProduct.Free
 
 import Mathlib.Tactic.Ring
@@ -29,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -147,6 +144,8 @@ theorem fiber_isVertexHom (a b c : S) : IsVertexHom (fiber a b c) := map_isVerte
 theorem fiber_gen (a b c : S) (s : ℕ) : fiber a b c (gen _ _ _ s) = gen a b c s :=
   map_gen _ _ _ _ s
 
+/-- For complex numbers `a`, `b`, `c` the specialization `ε₁ = a`, `ε₂ = b`, `ψ₀ = c` (`fiber`) is surjective: every
+element of the algebra over `ℂ` with these parameters is the image of an element of the algebra over `ℂ[ε₁, ε₂, ψ₀]`. -/
 theorem fiber_surjective (a b c : ℂ) : Function.Surjective (fiber a b c) :=
   map_surjective _ _ _ _ fun z => ⟨C z, evalPar_C a b c z⟩
 

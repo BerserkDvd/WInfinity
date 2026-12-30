@@ -49,13 +49,15 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
+open VertexAlgebraTools
+
 open Finset (range)
 
 /-! ### Series -/
 
 section Series
 
-open Yangian Yangian.HighestWeight
+open GeneratingFunctions W1Infinity.Yangian Yangian.HighestWeight
 open PowerSeries (C X coeff)
 
 variable {R : Type*} [CommRing R]
@@ -140,7 +142,7 @@ end Series
 
 section Weights
 
-open W1Infinity.VOA W1Infinity.Fock W1Inf
+open W1Infinity.Fock GeneratingFunctions W1Infinity.W1Inf
 open PowerSeries (C X)
 
 variable {R : Type*} [CommRing R] {ε₁ ε₂ ψ ε ε' : R}
@@ -245,7 +247,7 @@ end Weights
 
 section Symmetries
 
-open W1Infinity.VOA W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ε₁' ε₂' ψ : R} {M M' : Type*} [AddCommGroup M] [Module R M]
   [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] [AddCommGroup M'] [Module R M'] {ε ε' q : R} {w : M}
@@ -292,8 +294,7 @@ end Symmetries
 
 section Directions
 
-open Calogero W1Infinity.VOA W1Infinity.Fock W1Inf
-open W1Infinity.Algebra hiding invFact
+open Calogero W1Infinity.Fock GeneratingFunctions W1Infinity.W1Inf
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε : Fin 3 → R) (hε : ∑ i, ε i = 0) (ψ : R) {M : Type*}
   [AddCommGroup M] [Module R M] [VertexModule R (W1Inf R (ε 0) (ε 1) ψ) M] {ω : ℕ → R} {v w : M} {ε' q : R}

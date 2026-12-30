@@ -3,7 +3,6 @@ module
 public import W1Infinity.Yangian.Shifted.Raising
 public import Mathlib.Algebra.FreeAlgebra
 public import Mathlib.Algebra.RingQuot
-public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 
 /-!
 # The algebra of M2 branes with arbitrary parameters
@@ -22,6 +21,8 @@ by `M2.lift`. It suffices to specify the values on `t 0 m` and `t 2 0`, since re
 noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

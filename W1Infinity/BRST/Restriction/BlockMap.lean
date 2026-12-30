@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.BRST.Calculus.Images
 public import W1Infinity.BRST.Restriction.FreeFields
+
+import VertexAlgebraTools.IndexCalculus.Images
 
 /-!
 # The free field realization for two blocks
@@ -28,7 +29,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Restriction
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly MatterFields
 
 /-! ### Currents and pairs with indices in two blocks -/
 
@@ -84,15 +85,8 @@ theorem exists_splitLab (e : I ≃ I₁ ⊕ I₂) {t : ℕ} {a b : Ix (I₁ ⊕ 
     ⟨.inr (.inl (e.symm (.inr i))), by simp [splitLab, freeLab, blockLab, matterLab, blockSort]⟩,
     ⟨.inr (.inr (e.symm (.inr i))), by simp [splitLab, freeLab, blockLab, matterLab, blockSort]⟩]
 
-variable {K : Type*} [CommRing K] [Fintype I] [Fintype I₁] [Fintype I₂]
-
-/-- The superdimension is additive. -/
-theorem sdim_sum {p : I → Parity} {p₁ : I₁ → Parity} {p₂ : I₂ → Parity} (e : I ≃ I₁ ⊕ I₂)
-    (hp : ∀ a, p a = Sum.elim p₁ p₂ (e a)) : sdim K p = sdim K p₁ + sdim K p₂ := by
-  rw [sdim, ← e.symm.sum_comp, Fintype.sum_sum_type]
-  simp [sdim, hp]
-
-variable [DecidableEq I] [DecidableEq I₁] [DecidableEq I₂]
+variable {K : Type*} [CommRing K] [Fintype I] [Fintype I₁] [Fintype I₂] [DecidableEq I] [DecidableEq I₁]
+  [DecidableEq I₂]
 
 /-- **The signature `splitSig` describes the operator products of currents and pairs** with indices in `I`. -/
 theorem models_split (e : I ≃ I₁ ⊕ I₂) {p : I → Parity} {p₁ : I₁ → Parity} {p₂ : I₂ → Parity} (Ψ : K)

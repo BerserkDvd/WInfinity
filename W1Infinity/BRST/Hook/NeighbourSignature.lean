@@ -18,10 +18,10 @@ additional terms. To compute the action of the BRST operator on them it is enoug
   the right (`b = true`).
 
 `neighbourSig b` is the list of the operator products of these fields, in the form that is required by the calculus in
-`W1Infinity.BRST.Calculus.Algorithm`. The types `1, …, 4` are the four types of currents of `𝔤𝔩(M+1|L)` as in `oneSig`,
-the type `5` is `h`, the type `6` is the ghost `C_none`, and the type `7` stands for the ghosts `C_a`, `a ∈ I`. The file
-`W1Infinity.BRST.Hook.NeighbourRealization` shows that fields with the properties `NeighbourFields` are a realization of
-this signature.
+`VertexAlgebraTools.IndexCalculus.Algorithm`. The types `1, …, 4` are the four types of currents of `𝔤𝔩(M+1|L)` as in
+`oneSig`, the type `5` is `h`, the type `6` is the ghost `C_none`, and the type `7` stands for the ghosts `C_a`,
+`a ∈ I`. The file `W1Infinity.BRST.Hook.NeighbourRealization` shows that fields with the properties `NeighbourFields`
+are a realization of this signature.
 
 *Signs.* The ghost `C_o` has the parity `|o| + 1`. In the calculus the summand `1` is the parity of the label `1`. Signs
 `(-1)^{|a|}` that come from the exchange of a ghost and a field with the index `a` are written with the pair of labels
@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Neighbour
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly OneCalc
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly OneCalc
 
 /-! ### The signature -/
 
@@ -107,7 +107,7 @@ structure NeighbourFields (b : Bool) (p : I → Parity) (Ψ : K) (F : Option I �
   ghost_ghost : ∀ o o' (n : ℕ), prod (𝕜 := K) (n : ℤ) (C o) (C o') = 0
   block_ghost : ∀ x y o, prod (𝕜 := K) 0 (F (x, y)) (C o) = match b with
     | false => if x = o then -Parity.koszulSign K (oneParity p x + oneParity p y) (oneParity p o) • C y else 0
-    | true => if y = o then BRST.sgn K (oneParity p x + oneParity p y) • C x else 0
+    | true => if y = o then VertexAlgebraTools.sgn K (oneParity p x + oneParity p y) • C x else 0
   block_ghost_pos : ∀ x o (n : ℕ), 1 ≤ n → prod (𝕜 := K) (n : ℤ) (F x) (C o) = 0
   boson_ghost : ∀ o, prod (𝕜 := K) 0 h (C o) = (ghostCharge b : K) • C o
   boson_ghost_pos : ∀ o (n : ℕ), 1 ≤ n → prod (𝕜 := K) (n : ℤ) h (C o) = 0

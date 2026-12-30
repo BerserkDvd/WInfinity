@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Yangian.Relations
-public import W1Infinity.Foundation.RationalScalars
+public import VertexAlgebraTools.Algebra.RationalScalars
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -31,6 +31,8 @@ relations of the `f_j` follow by the symmetry `Seed.symm`, which sends `(t, e₀
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

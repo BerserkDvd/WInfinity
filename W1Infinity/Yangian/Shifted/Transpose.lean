@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Yangian.Shifted.TopRelations
-public import Mathlib.Algebra.Algebra.Opposite
 
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -23,6 +22,8 @@ Gaiotto and Rapčák, arXiv:2012.04118, §2.7, use this map to exchange lines on
 noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
+
+open VertexAlgebraTools
 
 open Finset (range)
 open MulOpposite (op unop)

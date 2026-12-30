@@ -1,14 +1,12 @@
 module
 
 public import W1Infinity.BRST.Hook.BRSTCorner
-public import W1Infinity.Boxes.Ideals
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
 import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
-import W1Infinity.Boxes.CornerTriality
 import W1Infinity.Boxes.PlanePartitionModules
 import W1Infinity.SymmetricForm
 
@@ -45,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 

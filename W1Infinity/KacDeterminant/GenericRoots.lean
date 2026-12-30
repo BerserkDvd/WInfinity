@@ -4,8 +4,8 @@ public import W1Infinity.KacDeterminant.BoxClasses
 public import W1Infinity.KacDeterminant.Polynomial
 public import W1Infinity.Boxes.Ideals
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.RingTheory.AlgebraicIndependent.Basic
-public import Mathlib.RingTheory.Localization.FractionRing
+
+import Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 /-!
 # The vacuum Kac determinant at generic `ε₁, ε₂`
@@ -38,7 +38,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 /-! ### The generic point -/
 
@@ -78,6 +78,8 @@ theorem linearIndependent_genE : LinearIndependent ℚ ![genE₁, genE₂] := by
   fin_cases i <;> rfl
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-! ### Null vectors at linearly independent parameters -/
 

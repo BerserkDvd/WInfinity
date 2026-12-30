@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.HeightFunction
-public import W1Infinity.Yangian.Divisors
 
 import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.BosonStep
@@ -98,7 +97,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra RationalModules
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible annihilator)
 
 universe u

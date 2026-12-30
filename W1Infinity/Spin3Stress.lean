@@ -26,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ ψ : R)
 
@@ -68,8 +68,8 @@ private theorem stress_two_spin3_eq_smul : ∃ c : R,
   obtain ⟨β', γ', hx'⟩ : ∃ β' γ' : R, prod (𝕜 := R) 2 (stress ε₁ ε₂ ψ) (spin3 ε₁ ε₂ ψ) =
       (α • stress ε₁ ε₂ ψ + β' • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ)) +
         γ' • T (𝕜 := R) (J ε₁ ε₂ ψ) := by
-    refine ⟨β + α * (half R * (ε₁ * ε₂)),
-      γ + α * (half R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)), ?_⟩
+    refine ⟨β + α * (ratHalf R * (ε₁ * ε₂)),
+      γ + α * (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)), ?_⟩
     rw [hx]
     unfold stress
     module
@@ -111,7 +111,7 @@ theorem stress_three_spin3 : prod (𝕜 := R) 3 (stress ε₁ ε₂ ψ) (spin3 �
     have h2 : (c + (sigma₂ Par.e₁ Par.e₂ + sigma₃ Par.e₁ Par.e₂ ^ 2 * Par.ψ ^ 2)) * Par.ψ = 0 := by
       unfold centralCharge at h1
       linear_combination h1 + (-(sigma₂ Par.e₁ Par.e₂ * Par.ψ) -
-        sigma₃ Par.e₁ Par.e₂ ^ 2 * Par.ψ ^ 3) * two_mul_half (R := Par)
+        sigma₃ Par.e₁ Par.e₂ ^ 2 * Par.ψ ^ 3) * two_mul_ratHalf (R := Par)
     have h3 := (mul_eq_zero.mp h2).resolve_right (MvPolynomial.X_ne_zero _)
     rw [hc, eq_neg_of_add_eq_zero_left h3]
   have h := congrArg (ofUniv ε₁ ε₂ ψ) hU

@@ -1,15 +1,12 @@
 module
 
-public import W1Infinity.Duality
 public import W1Infinity.Yangian.Divisors
-public import W1Infinity.Yangian.HighestModule
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.AddBox
 import W1Infinity.Yangian.IrreducibleModule
-import W1Infinity.Yangian.TensorAction
 
 /-!
 # Modules twisted by the duality automorphism
@@ -41,8 +38,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open Finset (range)
 
 /-! ### The function `f(c - u)` -/
@@ -81,10 +77,10 @@ private theorem rescale_psiSeries (σ : K) (p : ℕ → K) :
     ring
 
 /-- If `f(u)` has the zeros `Z` and the poles `Q`, then `f(c - u)` has the zeros `c - z` and the poles `c - q`. -/
-theorem _root_.W1Infinity.W1Inf.RationalModules.HasDivisor.reflectSeq {σ : K} {p : ℕ → K} {Z Q : Multiset K}
-    (h : RationalModules.HasDivisor σ p Z Q) (c : K) :
-    RationalModules.HasDivisor σ (reflectSeq c p) (Z.map fun a => c - a) (Q.map fun a => c - a) := by
-  have h1 : RationalModules.HasDivisor σ (fun j => -((-1) ^ j * p j)) (Z.map Neg.neg) (Q.map Neg.neg) := by
+theorem _root_.VertexAlgebraTools.GeneratingFunctions.HasDivisor.reflectSeq {σ : K} {p : ℕ → K} {Z Q : Multiset K}
+    (h : GeneratingFunctions.HasDivisor σ p Z Q) (c : K) :
+    GeneratingFunctions.HasDivisor σ (reflectSeq c p) (Z.map fun a => c - a) (Q.map fun a => c - a) := by
+  have h1 : GeneratingFunctions.HasDivisor σ (fun j => -((-1) ^ j * p j)) (Z.map Neg.neg) (Q.map Neg.neg) := by
     refine ⟨by rw [Multiset.card_map, Multiset.card_map, h.card_eq], ?_⟩
     rw [← rescale_psiSeries, ← rescale_prod, ← rescale_prod, ← map_mul, h.prod_eq]
   have h2 := h1.shiftSeq c
@@ -94,10 +90,10 @@ theorem _root_.W1Infinity.W1Inf.RationalModules.HasDivisor.reflectSeq {σ : K} {
 
 /-- Let `f(u)` have the zeros `Z` and the poles `Q`, and let `f'(u) f(c - u) = 1`. Then `f'(u)` has the zeros `c - q`
 and the poles `c - z`. -/
-theorem _root_.W1Infinity.W1Inf.RationalModules.HasDivisor.of_mulSeq_reflectSeq {σ c : K} {p p' : ℕ → K}
+theorem _root_.VertexAlgebraTools.GeneratingFunctions.HasDivisor.of_mulSeq_reflectSeq {σ c : K} {p p' : ℕ → K}
     {Z Q : Multiset K}
-    (h : RationalModules.HasDivisor σ p Z Q) (h' : ∀ n, mulSeq σ p' (Yangian.reflectSeq c p) n = 0) :
-    RationalModules.HasDivisor σ p' (Q.map fun a => c - a) (Z.map fun a => c - a) := by
+    (h : GeneratingFunctions.HasDivisor σ p Z Q) (h' : ∀ n, mulSeq σ p' (Yangian.reflectSeq c p) n = 0) :
+    GeneratingFunctions.HasDivisor σ p' (Q.map fun a => c - a) (Z.map fun a => c - a) := by
   have h1 := h.reflectSeq c
   have h2 : psiSeries σ p' * psiSeries σ (Yangian.reflectSeq c p) = 1 := by
     rw [← series_mulSeq, funext h', psiSeries]
@@ -112,7 +108,7 @@ end Yangian
 
 namespace W1Inf
 
-open W1Infinity.Yangian (mulSeq reflectSeq)
+open W1Infinity.Yangian (reflectSeq)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -164,17 +160,17 @@ theorem yangianT_dualModule {x : M} (hx : ∀ m : ℕ, modeJ ε₁ ε₂ ψ M (m
         (ratInv K 6 * sigma₃ ε₁ ε₂) • modeJ ε₁ ε₂ ψ M 0 (modeJ ε₁ ε₂ ψ M 0 x) := by
   have hB : Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) x =
       modeJ ε₁ ε₂ ψ M (-1) (modeJ ε₁ ε₂ ψ M 1 x) := by
-    rw [Yangian.bilocal, Yangian.locSum_apply, finiteSum_eq_single 0 fun m hm => ?_]
+    rw [Yangian.bilocal, VertexAlgebraTools.locSum_apply, finiteSum_eq_single 0 fun m hm => ?_]
     · simp
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
       rw [LinearMap.smul_apply, mul_apply_eq_comp, show (((m.succ : ℕ) : ℤ) + 1) = (m : ℤ) + 2 by push_cast; ring, hx,
         map_zero, smul_zero]
   have hB' : (letI := dualModule ε₁ ε₂ ψ M; Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M)) x =
       modeJ ε₁ ε₂ ψ M (-1) (modeJ ε₁ ε₂ ψ M 1 x) := by
-    rw [← hB, Yangian.bilocal, Yangian.bilocal, Yangian.locSum_apply, Yangian.locSum_apply]
+    rw [← hB, Yangian.bilocal, Yangian.bilocal, VertexAlgebraTools.locSum_apply, VertexAlgebraTools.locSum_apply]
     refine congrArg _ (funext fun m => ?_)
     rw [modeJ_dualModule, modeJ_dualModule, neg_mul_neg]
-  have h2 := two_mul_half (R := K)
+  have h2 := two_mul_ratHalf (R := K)
   rw [yangianT, yangianT, Yangian.hamiltonian, Yangian.hamiltonian, modeV_dualModule, modeL_dualModule,
     modeJ_dualModule]
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.neg_apply, mul_apply_eq_comp, hB,
@@ -224,18 +220,19 @@ theorem IsHighestWeight.exists_dualModule (hv : IsHighestWeight ε₁ ε₂ ψ M
   have hE1 : ∀ j, modeJ ε₁ ε₂ ψ M 1 (yangianE ε₁ ε₂ ψ M j v) = p j • v := fun j => by
     rw [← yangianPsi_apply_eq hJ1, hv.yangianPsi_apply]
   -- the vectors `y_n = ∑ₖ C(n,k) c^{n-k} (-1)ᵏ e_k v` with `c = -σ₃ψ`, and the numbers `r_n` with `J₁y_n = r_n v`
-  let r : ℕ → K := Yangian.shiftSeq c fun j => (-1) ^ j * p j
-  let y : ℕ → M := Yangian.shiftSeq c fun j => ((-1 : K) ^ j) • yangianE ε₁ ε₂ ψ M j v
+  let r : ℕ → K := GeneratingFunctions.shiftSeq c fun j => (-1) ^ j * p j
+  let y : ℕ → M := GeneratingFunctions.shiftSeq c fun j => ((-1 : K) ^ j) • yangianE ε₁ ε₂ ψ M j v
   have hy0 : y 0 = modeJ ε₁ ε₂ ψ M (-1) v := by
-    change Yangian.shiftSeq c _ 0 = _
-    rw [Yangian.shiftSeq_zero, pow_zero, one_smul]; rfl
+    change GeneratingFunctions.shiftSeq c _ 0 = _
+    rw [GeneratingFunctions.shiftSeq_zero, pow_zero, one_smul]; rfl
   have hJy : ∀ n, modeJ ε₁ ε₂ ψ M 1 (y n) = r n • v := fun n => by
-    simp only [y, r, Yangian.shiftSeq, map_sum, map_smul, hE1, Finset.sum_smul, smul_smul, mul_assoc, smul_eq_mul]
+    simp only [y, r, GeneratingFunctions.shiftSeq, map_sum, map_smul, hE1, Finset.sum_smul, smul_smul, mul_assoc,
+      smul_eq_mul]
   have hTy : ∀ n, y (n + 1) = -(yangianT ε₁ ε₂ ψ M (y n) - τ • y n) + c • y n := fun n => by
-    have h1 : y (n + 1) = _ := Yangian.shiftSeq_succ c _ n
+    have h1 : y (n + 1) = _ := GeneratingFunctions.shiftSeq_succ c _ n
     rw [h1]
     congr 1
-    simp only [y, Yangian.shiftSeq, map_sum, map_smul, Finset.smul_sum, ← Finset.sum_sub_distrib,
+    simp only [y, GeneratingFunctions.shiftSeq, map_sum, map_smul, Finset.smul_sum, ← Finset.sum_sub_distrib,
       ← Finset.sum_neg_distrib, yangianE_succ_apply hτ]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [pow_succ]
@@ -254,7 +251,7 @@ theorem IsHighestWeight.exists_dualModule (hv : IsHighestWeight ε₁ ε₂ ψ M
       modeL_zero_yangianE hh hτ]
     module
   have hΔy : ∀ n, Δ (y n) = 0 := fun n => by
-    simp only [y, Yangian.shiftSeq, map_sum, map_smul, hΔ, smul_zero, Finset.sum_const_zero]
+    simp only [y, GeneratingFunctions.shiftSeq, map_sum, map_smul, hΔ, smul_zero, Finset.sum_const_zero]
   have hT'y : ∀ n, (letI := dualModule ε₁ ε₂ ψ M; yangianT ε₁ ε₂ ψ M) (y n) - τ' • y n = y (n + 1) + (σ * r n) • y 0 :=
     fun n => by
       have h3 := hΔy n
@@ -311,7 +308,7 @@ theorem IsHighestWeight.exists_dualModule (hv : IsHighestWeight ε₁ ε₂ ψ M
   obtain ⟨ω', hω', hpω⟩ := letI := dualModule ε₁ ε₂ ψ M; exists_isHighestWeight_of_yangianF hv0 hF hpsi
   refine ⟨ω', hω', fun n => ?_⟩
   have hs : ∀ m, reflectSeq c p m = -r m := fun m => by
-    simp only [reflectSeq, r, Yangian.shiftSeq, smul_neg, Finset.sum_neg_distrib]
+    simp only [reflectSeq, r, GeneratingFunctions.shiftSeq, smul_neg, Finset.sum_neg_distrib]
   rw [hpω, mulSeq, hs]
   simp only [hs, mul_neg, Finset.sum_neg_distrib]
   linear_combination hp' n
@@ -320,9 +317,9 @@ theorem IsHighestWeight.exists_dualModule (hv : IsHighestWeight ε₁ ε₂ ψ M
 zeros `z` and the poles `q`. Then `v` is a highest weight vector of the twisted module, and its function there has the
 zeros `-q - σ₃ψ₀` and the poles `-z - σ₃ψ₀`. -/
 theorem IsHighestWeight.exists_dualModule_hasDivisor (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
-    {Z Q : Multiset K} (h : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) Z Q) :
+    {Z Q : Multiset K} (h : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) Z Q) :
     ∃ ω' : ℕ → K, (letI := dualModule ε₁ ε₂ ψ M; IsHighestWeight ε₁ ε₂ ψ M ω' v) ∧
-      RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω') (Q.map fun a => -(sigma₃ ε₁ ε₂ * ψ) - a)
+      GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω') (Q.map fun a => -(sigma₃ ε₁ ε₂ * ψ) - a)
         (Z.map fun a => -(sigma₃ ε₁ ε₂ * ψ) - a) := by
   obtain ⟨ω', h1, h2⟩ := hv.exists_dualModule hv0
   exact ⟨ω', h1, h.of_mulSeq_reflectSeq h2⟩

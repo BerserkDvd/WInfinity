@@ -31,7 +31,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
 

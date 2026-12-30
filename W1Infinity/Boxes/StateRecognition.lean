@@ -1,8 +1,10 @@
 module
 
 public import W1Infinity.Boxes.DegenerateAmplitudes
-public import W1Infinity.Yangian.Intertwine
 public import W1Infinity.Boxes.BoxModules
+
+import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.Yangian.Intertwine
 
 /-!
 # Recognition of the degenerate modules from a system of states
@@ -37,7 +39,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsIrreducible)
 
 attribute [local instance 100] LieRing.ofAssociativeRing

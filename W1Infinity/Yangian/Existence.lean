@@ -1,12 +1,12 @@
 module
 
-public import W1Infinity.VertexAlgebra.SequenceModule
-public import W1Infinity.Yangian.IrreducibleModule
+public import VertexAlgebraTools.Modules.BoundedSequences
 public import W1Infinity.Yangian.RationalModules
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Highest weight modules with arbitrary weights
@@ -42,8 +42,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra PointedModule RationalModules
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra PointedModule GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible boundedSeq boundedSeqModule finiteSeq isSubmodule_finiteSeq seq_ext)
 open Finset (range)
 
@@ -85,14 +84,14 @@ variable {K : Type u} [Field K] {ε₁ ε₂ : K}
 
 /-- If `x₀, …, x_{m-1}` vanish, then a shift does not change `x₀, …, x_m`, and it adds `(m+1) c x_m` to `x_{m+1}`. -/
 theorem shiftSeq_of_zero {x : ℕ → K} {m : ℕ} (h : ∀ n < m, x n = 0) (c : K) :
-    (∀ n ≤ m, Yangian.shiftSeq c x n = x n) ∧
-      Yangian.shiftSeq c x (m + 1) = x (m + 1) + (m + 1) * c * x m := by
+    (∀ n ≤ m, GeneratingFunctions.shiftSeq c x n = x n) ∧
+      GeneratingFunctions.shiftSeq c x (m + 1) = x (m + 1) + (m + 1) * c * x m := by
   constructor
   · intro n hn
-    rw [Yangian.shiftSeq, Finset.sum_range_succ, Finset.sum_eq_zero fun k hk => by
+    rw [GeneratingFunctions.shiftSeq, Finset.sum_range_succ, Finset.sum_eq_zero fun k hk => by
       rw [h k (by have := Finset.mem_range.mp hk; omega), smul_zero], zero_add, Nat.choose_self, Nat.sub_self]
     simp
-  · rw [Yangian.shiftSeq, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_eq_zero fun k hk => by
+  · rw [GeneratingFunctions.shiftSeq, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_eq_zero fun k hk => by
       rw [h k (Finset.mem_range.mp hk), smul_zero], zero_add, Nat.choose_self, Nat.sub_self]
     simp
     ring
@@ -109,24 +108,26 @@ theorem exists_single (m : ℕ) :
     intro d
     obtain ⟨χ, P, hP, hP1⟩ := ih 1
     obtain ⟨χ', Q, hQ, hQ1⟩ := ih (-1)
-    let q := Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) Q.psi
+    let q := GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * χ)) Q.psi
     have hq : ∀ n ≤ m, q n = Q.psi n := (shiftSeq_of_zero hQ _).1
     -- the part of `p_{m+1}` that does not depend on `c`
     let s := P.psi (m + 1) + q (m + 1) + sigma₃ ε₁ ε₂ * ∑ i ∈ range (m + 1), P.psi i * q (m + 1 - 1 - i)
     let c := (d - s) / (m + 1)
     have hc : ((m : K) + 1) * c = d - s := mul_div_cancel₀ _ (Nat.cast_add_one_ne_zero m)
     obtain ⟨h1, h2⟩ := shiftSeq_of_zero hP c
-    have e : ((P.shift c).tensor Q).psi = Yangian.mulSeq (sigma₃ ε₁ ε₂) (Yangian.shiftSeq c P.psi) q := by
+    have e :
+      ((P.shift c).tensor Q).psi = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (GeneratingFunctions.shiftSeq c P.psi) q :=
+        by
       rw [psi_tensor, psi_shift]
     refine ⟨χ + χ', (P.shift c).tensor Q, fun n hn => ?_, ?_⟩
     · have hn' : n ≤ m := Nat.lt_succ_iff.mp hn
-      rw [e, Yangian.mulSeq, h1 n hn', hq n hn', Finset.sum_eq_zero fun i hi => by
+      rw [e, GeneratingFunctions.mulSeq, h1 n hn', hq n hn', Finset.sum_eq_zero fun i hi => by
         have := Finset.mem_range.mp hi
         rw [h1 i (by omega), hP i (by omega), zero_mul], mul_zero, add_zero]
       rcases hn'.eq_or_lt with rfl | hn'
       · rw [hP1, hQ1, add_neg_cancel]
       · rw [hP n hn', hQ n hn', add_zero]
-    · rw [e, Yangian.mulSeq, h2, hP1, Finset.sum_congr rfl fun i hi => by
+    · rw [e, GeneratingFunctions.mulSeq, h2, hP1, Finset.sum_congr rfl fun i hi => by
         rw [h1 i (by have := Finset.mem_range.mp hi; omega)]]
       linear_combination hc
 
@@ -140,7 +141,7 @@ theorem exists_jet (p : ℕ → K) (m : ℕ) : ∃ (χ : K) (P : PointedModule �
     have hq := (shiftSeq_of_zero hQ (-(sigma₃ ε₁ ε₂ * χ))).1
     refine ⟨χ + χ', P.tensor Q, fun n hn => ?_⟩
     have hn' : n ≤ m := Nat.lt_succ_iff.mp hn
-    rw [psi_tensor, Yangian.mulSeq, hq n hn', Finset.sum_eq_zero fun i hi => by
+    rw [psi_tensor, GeneratingFunctions.mulSeq, hq n hn', Finset.sum_eq_zero fun i hi => by
       have := Finset.mem_range.mp hi
       rw [hq _ (by omega), hQ _ (by omega), mul_zero], mul_zero, add_zero]
     rcases hn'.eq_or_lt with rfl | hn'

@@ -1,11 +1,11 @@
 module
 
 public import W1Infinity.Yangian.Shifted.VerticalShift
-public import W1Infinity.Yangian.Shifted.SerreLetters
-public import W1Infinity.Yangian.Shifted.FourLetters
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
+import W1Infinity.Yangian.Shifted.FourLetters
+import W1Infinity.Yangian.Shifted.SerreLetters
 
 /-!
 # The bracket of `ψ₄` with the vertical modes
@@ -55,7 +55,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
-open W1Infinity.Yangian.AffineYangian
+open VertexAlgebraTools W1Infinity.Yangian.AffineYangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -132,7 +132,7 @@ theorem psi_four_lie_adIter_succ (k : ℕ) : ⁅𝛙 4, 𝛗 (k + 1) (𝐟 0)⁆
 /-- `[t, F₂] = -3[f₁, [f₂, f₀]]`. -/
 private theorem shiftElt_lie_F2 : ⁅𝐭, 𝛗 2 (𝐟 0)⁆ = (-3 : R) • ⁅𝐟 1, ⁅𝐟 2, 𝐟 0⁆⁆ := by
   have h := two_shiftElt_lie_adIter_eq (σ₂ := σ₂) (σ₃ := σ₃) 1
-  refine eq_of_natCast_smul_eq (R := R) (n := 2) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2) (by norm_num) ?_
   push_cast
   rw [h]
   simp only [adIter]
@@ -188,7 +188,7 @@ theorem adIter_f_three_f_zero (k : ℕ) :
     rw [adIter_succ', ← lie_skew (𝐟 2) (𝐟 1), lie_neg, hS.lie_one_lie_one_two, neg_zero, adIter_zero_right]
   have hF : 𝛗 (k + 1) ⁅𝐟 1, 𝐟 0⁆ = 𝛗 (k + 2) (𝐟 0) := adIter_adIter (𝐟 1) (𝐟 0) (k + 1) 1
   rw [h21, hF] at h
-  refine eq_of_natCast_smul_eq (R := R) (n := 2) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2) (by norm_num) ?_
   push_cast
   linear_combination (norm := module) h
 

@@ -7,7 +7,6 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.BoxSeries
 import W1Infinity.Yangian.Divisors
 import W1Infinity.Yangian.IrreducibleModule
 
@@ -55,28 +54,19 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 /-! ### Shifted sequences and polynomials -/
 
 namespace Yangian
 
-open Polynomial
+open GeneratingFunctions Polynomial
 
 variable {K : Type*} [Field K]
 
 /-- The functional `Xⁿ ↦ p̃ₙ` for the shifted sequence `p̃` is `q(X) ↦ moment p (q(X + a))`. -/
 theorem moment_shiftSeq (a : K) (p : ℕ → K) (q : K[X]) :
-    moment (shiftSeq a p) q = moment p (q.comp (X + C a)) := by
-  induction q using Polynomial.induction_on' with
-  | add q r hq hr => rw [map_add, hq, hr, add_comp, map_add]
-  | monomial j c =>
-    rw [moment_monomial, monomial_comp, add_pow, Finset.mul_sum, map_sum, shiftSeq, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have h : C c * (X ^ k * C a ^ (j - k) * (j.choose k : K[X])) =
-        monomial k (c * ((j.choose k : K) * a ^ (j - k))) := by
-      rw [← C_mul_X_pow_eq_monomial, C_mul, C_mul, C_pow, C_eq_natCast]
-      ring
-    rw [h, moment_monomial, smul_eq_mul]
-    ring
+    moment (shiftSeq a p) q = moment p (q.comp (X + C a)) := lsum_shiftSeq a p q
 
 /-- If `q` belongs to the ideal of the shifted sequence, then `q(X + a)` belongs to the ideal of the sequence. -/
 theorem comp_mem_hankelIdeal {a : K} {p : ℕ → K} {q : K[X]} (h : q ∈ hankelIdeal (shiftSeq a p)) :
@@ -88,6 +78,8 @@ theorem comp_mem_hankelIdeal {a : K} {p : ℕ → K} {q : K[X]} (h : q ∈ hanke
 end Yangian
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 open VertexModule (IsIrreducible)
 open Polynomial
@@ -137,13 +129,13 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Ty
 function of a highest weight vector with the weights `ω` at the level `χ`. The function of the second factor of a
 tensor product `M ⊗ N` appears in this form, where `ψ` is the level of `M`. -/
 abbrev shiftedPsi (ε₁ ε₂ ψ χ : K) (ω : ℕ → K) : ℕ → K :=
-  Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (highestPsi ε₁ ε₂ χ ω)
+  GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (highestPsi ε₁ ε₂ χ ω)
 
 /-- The operators `ψ_n` act on the tensor product `v ⊗ w` of two highest weight vectors by the function
 `ψ_v(u) ψ_w(u + σ₃ψ)`, where `ψ` is the level of the first factor. -/
 theorem IsHighestWeight.yangianPsi_tmul (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hw : IsHighestWeight ε₁ ε₂ χ N ω' w)
     (n : ℕ) : yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n (v ⊗ₜ w) =
-      Yangian.mulSeq (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) (shiftedPsi ε₁ ε₂ ψ χ ω') n • (v ⊗ₜ[K] w) := by
+      GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) (shiftedPsi ε₁ ε₂ ψ χ ω') n • (v ⊗ₜ[K] w) := by
   obtain ⟨τ, hτ⟩ := hv.exists_yangianT
   obtain ⟨τ', hτ'⟩ := hw.exists_yangianT
   obtain ⟨h', hh'⟩ := hw.exists_modeL_zero
@@ -156,7 +148,7 @@ theorem IsHighestWeight.yangianPsi_tmul (hv : IsHighestWeight ε₁ ε₂ ψ M �
 theorem IsHighestWeight.exists_tensor (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hw : IsHighestWeight ε₁ ε₂ χ N ω' w) (hw0 : w ≠ 0) :
     ∃ ω'' : ℕ → K, IsHighestWeight ε₁ ε₂ (ψ + χ) (M ⊗[K] N) ω'' (v ⊗ₜ w) ∧ highestPsi ε₁ ε₂ (ψ + χ) ω'' =
-      Yangian.mulSeq (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) (shiftedPsi ε₁ ε₂ ψ χ ω') := by
+      GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ ψ ω) (shiftedPsi ε₁ ε₂ ψ χ ω') := by
   obtain ⟨ω'', h⟩ := hv.tensor hw
   exact ⟨ω'', h, funext fun n => smul_left_injective K (RationalModules.tmul_ne_zero hv0 hw0)
     ((h.yangianPsi_apply n).symm.trans (hv.yangianPsi_tmul hw n))⟩
@@ -164,7 +156,7 @@ theorem IsHighestWeight.exists_tensor (hv : IsHighestWeight ε₁ ε₂ ψ M ω 
 /-- The operators `h_n = ∑ₖ C(n,k) (-σ₃ψ)^{n-k} f_k` on `N`. -/
 private abbrev shiftedF (ε₁ ε₂ ψ χ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [VertexModule K (W1Inf K ε₁ ε₂ χ) N] : ℕ → Module.End K N :=
-  Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianF ε₁ ε₂ χ N)
+  GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianF ε₁ ε₂ χ N)
 
 omit [Algebra ℚ K] in
 /-- The map `1 ⊗ φ` is linear in `φ`. -/
@@ -242,7 +234,7 @@ omit hv hM in
 /-- `φ(h_n e₀ z) = -p̃ₙ φ(z)`. -/
 private theorem functional_shiftedF_yangianE (n : ℕ) (z : N) :
     φ (shiftedF ε₁ ε₂ ψ χ N n (yangianE ε₁ ε₂ χ N 0 z)) = -(shiftedPsi ε₁ ε₂ ψ χ ω' n * φ z) := by
-  simp only [shiftedF, Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
+  simp only [shiftedF, GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
     hw.functional_yangianF_yangianE hN hφ, zero_add, smul_eq_mul, shiftedPsi, Finset.sum_mul]
   rw [← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun k _ => by ring
@@ -255,7 +247,7 @@ theorem applyRight_yangianF_eq (n : ℕ) (u : M ⊗[K] N) :
     applyRight φ (yangianF ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n u) =
       (yangianF ε₁ ε₂ ψ M n + sigma₃ ε₁ ε₂ • ∑ i ∈ range n,
         shiftedPsi ε₁ ε₂ ψ χ ω' i • yangianF ε₁ ε₂ ψ M (n - 1 - i)) (applyRight φ u) +
-      applyRight (φ ∘ₗ Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianF ε₁ ε₂ χ N) n) u := by
+      applyRight (φ ∘ₗ GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianF ε₁ ε₂ χ N) n) u := by
   obtain ⟨l, s, hl, hs⟩ := hw.exists_functional_yangianT hN hφ
   have hJ0 := hv.modeJ_zero_eq hM
   have hJ0' := hw.modeJ_zero_eq hN
@@ -279,7 +271,7 @@ theorem applyRight_yangianF_eq (n : ℕ) (u : M ⊗[K] N) :
     · rw [neg_mul]
       exact functional_shiftedF_yangianE hw hN hφ n z
     · change φ (shiftedF ε₁ ε₂ ψ χ N n (modeJ ε₁ ε₂ χ N (-((m : ℤ) + 2)) z)) = 0
-      simp only [shiftedF, Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
+      simp only [shiftedF, GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
         hw.functional_yangianF_modeJ hN hφ, smul_zero, Finset.sum_const_zero]
     · -- `h_n t = t h_n + h_{n+1} + σ₃ψ h_n` and `h_n L₀ = L₀ h_n + h_n`
       have h1 : ∀ (k : ℕ) (z : N), yangianF ε₁ ε₂ χ N k (yangianT ε₁ ε₂ χ N z) =
@@ -300,16 +292,16 @@ theorem applyRight_yangianF_eq (n : ℕ) (u : M ⊗[K] N) :
       have h3 : shiftedF ε₁ ε₂ ψ χ N n (yangianT ε₁ ε₂ χ N z) = yangianT ε₁ ε₂ χ N (shiftedF ε₁ ε₂ ψ χ N n z) +
           (shiftedF ε₁ ε₂ ψ χ N (n + 1) z + (sigma₃ ε₁ ε₂ * ψ) • shiftedF ε₁ ε₂ ψ χ N n z) := by
         have e : shiftedF ε₁ ε₂ ψ χ N (n + 1) z + (sigma₃ ε₁ ε₂ * ψ) • shiftedF ε₁ ε₂ ψ χ N n z =
-            Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianF ε₁ ε₂ χ N (k + 1)) n z := by
-          rw [shiftedF, Yangian.shiftSeq_succ, LinearMap.add_apply, LinearMap.smul_apply]
+            GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (fun k => yangianF ε₁ ε₂ χ N (k + 1)) n z := by
+          rw [shiftedF, GeneratingFunctions.shiftSeq_succ, LinearMap.add_apply, LinearMap.smul_apply]
           module
         rw [e]
-        simp only [shiftedF, Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, h1,
-          smul_add, Finset.sum_add_distrib]
+        simp only [shiftedF, GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
+          h1, smul_add, Finset.sum_add_distrib]
       have h4 : shiftedF ε₁ ε₂ ψ χ N n (modeL ε₁ ε₂ χ N 0 z) =
           modeL ε₁ ε₂ χ N 0 (shiftedF ε₁ ε₂ ψ χ N n z) + shiftedF ε₁ ε₂ ψ χ N n z := by
-        simp only [shiftedF, Yangian.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, h2,
-          smul_add, Finset.sum_add_distrib]
+        simp only [shiftedF, GeneratingFunctions.shiftSeq, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
+          h2, smul_add, Finset.sum_add_distrib]
       simp only [LinearMap.comp_apply, h3, h4, map_add, map_smul, hs, hl, smul_eq_mul]
       ring
   induction n generalizing u with
@@ -317,7 +309,7 @@ theorem applyRight_yangianF_eq (n : ℕ) (u : M ⊗[K] N) :
     induction u using TensorProduct.inductionOn with
     | add u u' hu hu' => simp only [map_add, hu, hu']; module
     | tmul x z =>
-      rw [Finset.range_zero, Finset.sum_empty, smul_zero, add_zero, Yangian.shiftSeq_zero]
+      rw [Finset.range_zero, Finset.sum_empty, smul_zero, add_zero, GeneratingFunctions.shiftSeq_zero]
       change applyRight φ (-modeJ ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 1 (x ⊗ₜ z)) =
         -modeJ ε₁ ε₂ ψ M 1 _ + φ (-modeJ ε₁ ε₂ χ N 1 z) • x
       rw [modeJ_tmul, map_neg, map_add, applyRight_tmul, applyRight_tmul, applyRight_tmul, map_smul, map_neg]
@@ -366,9 +358,10 @@ theorem applyRight_yangianPsi (n : ℕ) (u : M ⊗[K] N) :
 functional `φ` on `N` vanish on all vectors `e_j z`. Suppose that `ψ_N(u + σ₃ψ) = A(u)/B(u)` with polynomials `A` and
 `B`, and that `B(u) ∑ₙ p̃ₙ u^{-n-1}` is a polynomial, where the `p̃ₙ` are the coefficients of `ψ_N(u + σ₃ψ)`. For
 `σ₃ ≠ 0` the second condition follows from the first one. Then `(1 ⊗ φ) ∑ₙ Bₙ f_n = (∑ₙ Aₙ f_n)(1 ⊗ φ)`. -/
-theorem applyRight_polyOp_yangianF {A B : K[X]} (hAB : Yangian.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
-      Yangian.momentSeries (shiftedPsi ε₁ ε₂ ψ χ ω')) = Yangian.atInfinity A)
-    (hB : B ∈ Yangian.hankelIdeal (shiftedPsi ε₁ ε₂ ψ χ ω')) (u : M ⊗[K] N) :
+theorem applyRight_polyOp_yangianF {A B : K[X]} (hAB : GeneratingFunctions.atInfinity B *
+    (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
+      GeneratingFunctions.momentSeries (shiftedPsi ε₁ ε₂ ψ χ ω')) = GeneratingFunctions.atInfinity A)
+    (hB : B ∈ GeneratingFunctions.hankelIdeal (shiftedPsi ε₁ ε₂ ψ χ ω')) (u : M ⊗[K] N) :
     applyRight φ (Yangian.polyOp (yangianF ε₁ ε₂ (ψ + χ) (M ⊗[K] N)) B u) =
       Yangian.polyOp (yangianF ε₁ ε₂ ψ M) A (applyRight φ u) := by
   -- the formula for `f_n`, for an arbitrary polynomial in place of `Xⁿ`
@@ -399,20 +392,20 @@ theorem applyRight_yangianF {a : K} (ha : ∀ n, highestPsi ε₁ ε₂ χ ω' (
         (a - sigma₃ ε₁ ε₂ * ψ) • yangianF ε₁ ε₂ (ψ + χ) (M ⊗[K] N) j) u) =
       (yangianF ε₁ ε₂ ψ M (j + 1) - (a - sigma₃ ε₁ ε₂ * (ψ + χ)) • yangianF ε₁ ε₂ ψ M j) (applyRight φ u) := by
   -- `ψ_N(u) = (u - a + σ₃χ)/(u - a)`
-  have hd : RationalModules.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') {a - sigma₃ ε₁ ε₂ * χ} {a} := by
+  have hd : GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') {a - sigma₃ ε₁ ε₂ * χ} {a} := by
     refine ⟨rfl, PowerSeries.ext fun n => ?_⟩
     match n with
-    | 0 => simp [Yangian.psiSeries]
-    | 1 => simp [Yangian.psiSeries, sub_mul, mul_assoc, highestPsi_zero, PowerSeries.coeff_one]
+    | 0 => simp [GeneratingFunctions.psiSeries]
+    | 1 => simp [GeneratingFunctions.psiSeries, sub_mul, mul_assoc, highestPsi_zero, PowerSeries.coeff_one]
     | n + 2 =>
-      simp [Yangian.psiSeries, sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one, ha]
+      simp [GeneratingFunctions.psiSeries, sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one, ha]
       ring
   have h1 := (hd.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ))).atInfinity
   simp only [Multiset.map_singleton, Multiset.prod_singleton] at h1
   -- the coefficients of the shifted function
   have h2 : ∀ n, shiftedPsi ε₁ ε₂ ψ χ ω' (n + 1) = (a - sigma₃ ε₁ ε₂ * ψ) * shiftedPsi ε₁ ε₂ ψ χ ω' n := fun n => by
-    rw [shiftedPsi, Yangian.shiftSeq_succ, funext ha]
-    simp only [Yangian.shiftSeq, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+    rw [shiftedPsi, GeneratingFunctions.shiftSeq_succ, funext ha]
+    simp only [GeneratingFunctions.shiftSeq, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
   have h3 : ∀ (y : K) (E : ℕ → Module.End K (M ⊗[K] N)), Yangian.polyOp E (X ^ (j + 1) - y • X ^ j) =
       E (j + 1) - y • E j := fun y E => by
@@ -423,12 +416,12 @@ theorem applyRight_yangianF {a : K} (ha : ∀ n, highestPsi ε₁ ε₂ χ ω' (
   have h5 : ∀ y : K, (X ^ (j + 1) - y • X ^ j : K[X]) = (X - C y) * X ^ j := fun y => by
     rw [smul_eq_C_mul]; ring
   rw [← h3, ← h4]
-  refine applyRight_polyOp_yangianF hv hM hw hN hφ ?_ (Yangian.mem_hankelIdeal_iff_moment.mpr fun n => ?_) u
+  refine applyRight_polyOp_yangianF hv hM hw hN hφ ?_ (GeneratingFunctions.mem_hankelIdeal_iff_moment.mpr fun n => ?_) u
   · rw [h5, h5, map_mul, map_mul, mul_right_comm, sub_eq_add_neg a, h1]
     congr 4
     ring
-  · rw [sub_mul, smul_mul_assoc, ← pow_add, ← pow_add, map_sub, map_smul, Yangian.moment_X_pow, Yangian.moment_X_pow,
-      add_right_comm, h2, smul_eq_mul, sub_self]
+  · rw [sub_mul, smul_mul_assoc, ← pow_add, ← pow_add, map_sub, map_smul, GeneratingFunctions.moment_X_pow,
+      GeneratingFunctions.moment_X_pow, add_right_comm, h2, smul_eq_mul, sub_self]
 
 /-- **Joint eigenvectors.** Let `M` and `N` be generated by highest weight vectors, let `ψ_N(u)` be the function of the
 highest weight vector of `N`, and let the functional `φ` on `N` vanish on all vectors `e_j z`. Let `Ω ∈ M ⊗ N` be a
@@ -437,7 +430,7 @@ function `ξ(u)` satisfies `ψ_Ω(u) = ψ_N(u + σ₃ψ) ξ(u)`. -/
 theorem exists_eigenvalues_applyRight {Ω : M ⊗[K] N} {η : ℕ → K} (h0 : applyRight φ Ω ≠ 0)
     (hΩ : ∀ n, yangianPsi ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n Ω = η n • Ω) :
     ∃ ξ : ℕ → K, (∀ n, yangianPsi ε₁ ε₂ ψ M n (applyRight φ Ω) = ξ n • applyRight φ Ω) ∧
-      η = Yangian.mulSeq (sigma₃ ε₁ ε₂) (shiftedPsi ε₁ ε₂ ψ χ ω') ξ := by
+      η = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (shiftedPsi ε₁ ε₂ ψ χ ω') ξ := by
   set z := applyRight φ Ω
   have h1 : ∀ n, η n • z = yangianPsi ε₁ ε₂ ψ M n z + shiftedPsi ε₁ ε₂ ψ χ ω' n • z +
       sigma₃ ε₁ ε₂ • ∑ i ∈ range n, shiftedPsi ε₁ ε₂ ψ χ ω' i • yangianPsi ε₁ ε₂ ψ M (n - 1 - i) z := fun n => by
@@ -456,7 +449,7 @@ theorem exists_eigenvalues_applyRight {Ω : M ⊗[K] N} {η : ℕ → K} (h0 : a
   choose ξ hξ using fun n => Submodule.mem_span_singleton.mp (h2 n)
   refine ⟨ξ, fun n => (hξ n).symm, funext fun n => smul_left_injective K h0 ?_⟩
   change η n • z = _ • z
-  rw [h1, Yangian.mulSeq, add_smul, add_smul, mul_smul, Finset.sum_smul]
+  rw [h1, GeneratingFunctions.mulSeq, add_smul, add_smul, mul_smul, Finset.sum_smul]
   simp only [← hξ, smul_smul]
   module
 

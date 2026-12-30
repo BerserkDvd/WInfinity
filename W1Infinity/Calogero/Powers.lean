@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.Calogero.SphereCorrelators
 
-import Mathlib.Algebra.Polynomial.Monic
+import VertexAlgebraTools.DifferentialOperators.MatrixUniqueness
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -38,8 +38,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.Fock W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero W1Infinity.Fock
 open W1Inf PsiDS
 open Finset (range)
 
@@ -165,7 +164,7 @@ theorem coeffFam_wickPowerFactor_one (c : R) (s : Fin n → ℕ) : coeffFam (wic
   have h : (fun i => -(s i : ℤ)) - (fun _ => -1) = fun i => 1 - (s i : ℤ) := funext fun i => by
     rw [Pi.sub_apply]; ring
   unfold coeffFam wickPowerFactor
-  rw [fractionalPowFactor_one, L0Pow, coeffMono_mul_xiPow, h, wickOperator, coeffMono_sum]
+  rw [fractionalPowFactor_one, prodDerivPow, coeffMono_mul_xiPow, h, wickOperator, coeffMono_sum]
   exact Finset.sum_congr rfl fun σ _ => coeffMono_singleMon _ _ _
 
 /-- The coefficients of `F_n(c) ∏ᵢ ∂ᵢ⁻¹` are polynomials in `c`. -/
@@ -247,7 +246,7 @@ theorem potential_const (c : R) : potential (fun _ _ : Fin n => c) = c • poten
 theorem commute_calogero_wickOperator (n : ℕ) (c : R) : Commute (calogero n c) (wickOperator n c) := by
   have h1 : (fun _ : Fin n => (1 : R)) = fun i => (((fun _ => 1 : Fin n → ℤ) i : ℤ) : R) := funext fun _ => by simp
   have h2 (c : R) : wickPowerFactor n c 1 * xiPow (fun _ => 1) = wickOperator n c := by
-    rw [wickPowerFactor, fractionalPowFactor_one, mul_assoc, L0Pow, xiPow_mul_xiPow]
+    rw [wickPowerFactor, fractionalPowFactor_one, mul_assoc, prodDerivPow, xiPow_mul_xiPow]
     exact mul_one _
   -- the values `c = (k+1)(k+2)`
   have h3 (k : ℕ) : CommutesWith (calogero n (((k : R) + 1) * (k + 2))) (fun _ => 1)

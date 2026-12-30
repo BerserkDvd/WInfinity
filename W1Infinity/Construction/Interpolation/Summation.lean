@@ -12,6 +12,28 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial sums over ordered index sets
+
+Let `P` be a polynomial with rational coefficients in the variables `α`, `L`, `i_0, …, i_{k-1}`. This file proves that
+the sum
+
+`∑_{0 ≤ i_0 < i_1 < ⋯ < i_{k-1} < L} P(α, L, i_0, …, i_{k-1})`
+
+is a polynomial in `α` and `L`, and constructs the polynomials that arise if one index after the other is summed.
+
+* `eval_faulhaberPoly`: Faulhaber's formula. There is a polynomial `faulhaberPoly d` in one variable whose value at
+  every natural number `n` is `0^d + 1^d + ⋯ + (n-1)^d`, with `0⁰ = 1`.
+* `aeval_sumVarIco`: let `a`, `b` and `P` be polynomials in several variables, and let `x` be one of the variables. The
+  polynomial `sumVarIco x a b P` has the value `∑ P`, summed over `x = a, a + 1, …, b - 1`, at all points at which the
+  values of `a` and `b` are natural numbers with `a ≤ b`. The other variables keep their values.
+* `evalWeight_eliminateIdx_fiber`: the sum of `P` over one index `i_r` between its two neighbours,
+  `i_{r-1} < i_r < i_{r+1}`, is a polynomial in `α`, `L` and the other indices (`eliminateIdx r P`). For the first index
+  the lower bound is `0`, and for the last one the upper bound is `L`.
+* `evalAL_sumAllOrdered`: the total sum is the value of the polynomial `sumAllOrdered P` at `(α, L)`, for every rational
+  number `α` and every natural number `L`, also if `L < k` and the sum is empty.
+
+`OrderedTuples k L` is the set of the increasing tuples `(i_0, …, i_{k-1})`, and `evalWeight P α f` is the value of `P`
+at `α`, `L` and the tuple `f`. In the applications `L` is a number of free bosons, and the indices label the bosons that
+occur in a term. The file itself contains no statement on bosons.
 -/
 
 @[expose] public section
@@ -22,7 +44,8 @@ namespace W1Infinity.Fock
 
 section Faulhaber
 
-/-- Evaluation homomorphism `MvPolynomial (Fin 2) ℚ →ₐ[ℚ] ℚ` sending `X 0 ↦ α` and `X 1 ↦ (L : ℚ)`. -/
+/-- The value `P(α, L)` of a polynomial in two variables with rational coefficients at a rational number `α` and a
+natural number `L`, as a homomorphism of `ℚ`-algebras. -/
 def evalAL (α : ℚ) (L : ℕ) : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] ℚ :=
   MvPolynomial.aeval fun i : Fin 2 => if i = 0 then α else (L : ℚ)
 
@@ -32,8 +55,8 @@ def evalAL (α : ℚ) (L : ℕ) : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] ℚ :=
 @[simp] theorem evalAL_X1 (α : ℚ) (L : ℕ) : evalAL α L (MvPolynomial.X 1) = (L : ℚ) := by
   simp [evalAL]
 
-/-- **Faulhaber Polynomial** `faulhaberPoly d : Polynomial ℚ` satisfying
-`(faulhaberPoly d).eval (n : ℚ) = ∑ i ∈ Finset.range n, (i : ℚ) ^ d` for all `n : ℕ`. -/
+/-- Faulhaber's polynomial, a polynomial in one variable over `ℚ`. Its value at every natural number `n` is
+`0^d + 1^d + ⋯ + (n-1)^d`, with `0⁰ = 1` (`eval_faulhaberPoly`). It is defined by recursion in `d`. -/
 def faulhaberPoly (d : ℕ) : Polynomial ℚ :=
   (((d + 1 : ℕ) : ℚ)⁻¹) •
     ((Polynomial.X : Polynomial ℚ) ^ (d + 1) -
@@ -42,6 +65,7 @@ def faulhaberPoly (d : ℕ) : Polynomial ℚ :=
           have : j.1 < d := Finset.mem_range.mp j.2
           faulhaberPoly j.1)
 
+/-- The recursion for Faulhaber's polynomials `F_d`: `(d+1) F_d(X) = X^{d+1} - ∑_{j<d} C(d+1, j) F_j(X)`. -/
 theorem faulhaberPoly_eq (d : ℕ) :
     faulhaberPoly d =
       (((d + 1 : ℕ) : ℚ)⁻¹) •
@@ -52,8 +76,8 @@ theorem faulhaberPoly_eq (d : ℕ) :
   exact Finset.sum_attach (Finset.range d)
     (fun j => ((Nat.choose (d + 1) j : ℕ) : ℚ) • faulhaberPoly j)
 
-/-- Exact evaluation of `faulhaberPoly d` at every natural number `n`:
-`(faulhaberPoly d).eval (n : ℚ) = ∑ i ∈ Finset.range n, (i : ℚ) ^ d`. -/
+/-- Faulhaber's formula: the value of the polynomial `faulhaberPoly d` at a natural number `n` is
+`0^d + 1^d + ⋯ + (n-1)^d`, with `0⁰ = 1`. -/
 theorem eval_faulhaberPoly (d n : ℕ) :
     (faulhaberPoly d).eval (n : ℚ) = ∑ i ∈ Finset.range n, (i : ℚ) ^ d := by
   induction d using Nat.strong_induction_on with
@@ -104,16 +128,18 @@ theorem eval_faulhaberPoly (d n : ℕ) :
     rw [hswap, add_sub_cancel_right, ← mul_assoc,
       inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero d)), one_mul]
 
-/-- Sum variable `x` of a multivariate polynomial `P` over `0 ≤ x < bPoly`:
-every monomial $c \cdot X^{\mu_{\neq x}} X_x^d$ is sent to $c \cdot X^{\mu_{\neq x}} \cdot
-\mathrm{faulhaberPoly}(d)(\mathrm{bPoly})$. -/
+/-- The sum of a polynomial `P` over the values `x = 0, 1, …, b - 1` of one of its variables `x`, as a polynomial. The
+bound `b` is a polynomial itself (`bPoly` in Lean). Every power `x^d` in `P` is replaced by the value of Faulhaber's
+polynomial `faulhaberPoly d` at `b`, and the other variables do not change. -/
 def sumVarRange {σ : Type*} [DecidableEq σ] (x : σ) (bPoly P : MvPolynomial σ ℚ) :
     MvPolynomial σ ℚ :=
   ∑ μ ∈ P.support,
     MvPolynomial.monomial (μ.erase x) (P.coeff μ) *
       Polynomial.aeval bPoly (faulhaberPoly (μ x))
 
-/-- Exact evaluation of `sumVarRange` when `bPoly` evaluates to a natural number `N`. -/
+/-- At every point at which the bound `bPoly` has a natural number `N` as its value, the value of
+`sumVarRange x bPoly P` is the sum of the values of `P` for `x = 0, 1, …, N - 1`. The other variables keep their
+values. -/
 theorem aeval_sumVarRange {σ : Type*} [DecidableEq σ] (x : σ) (bPoly P : MvPolynomial σ ℚ)
     (v : σ → ℚ) (N : ℕ) (hb : MvPolynomial.aeval v bPoly = (N : ℚ)) :
     MvPolynomial.aeval v (sumVarRange x bPoly P) =
@@ -165,12 +191,15 @@ theorem aeval_sumVarRange {σ : Type*} [DecidableEq σ] (x : σ) (bPoly P : MvPo
         AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply]
   exact hcomp (faulhaberPoly (μ x))
 
-/-- Sum variable `x` of `P` over the half-open interval `aPoly ≤ x < bPoly`. -/
+/-- The sum of a polynomial `P` over the values `x = a, a + 1, …, b - 1` of one of its variables `x`, as a polynomial.
+The bounds `a` and `b` are polynomials themselves (`aPoly` and `bPoly` in Lean). -/
 def sumVarIco {σ : Type*} [DecidableEq σ] (x : σ) (aPoly bPoly P : MvPolynomial σ ℚ) :
     MvPolynomial σ ℚ :=
   sumVarRange x bPoly P - sumVarRange x aPoly P
 
-/-- Exact evaluation of `sumVarIco` when `a ≤ b` are natural numbers. -/
+/-- At every point at which the bounds `aPoly` and `bPoly` have natural numbers `a ≤ b` as their values, the value of
+`sumVarIco x aPoly bPoly P` is the sum of the values of `P` for `x = a, a + 1, …, b - 1`. The other variables keep
+their values. -/
 theorem aeval_sumVarIco {σ : Type*} [DecidableEq σ] (x : σ) (aPoly bPoly P : MvPolynomial σ ℚ)
     (v : σ → ℚ) {a b : ℕ} (hab : a ≤ b)
     (ha : MvPolynomial.aeval v aPoly = (a : ℚ)) (hb : MvPolynomial.aeval v bPoly = (b : ℚ)) :
@@ -186,25 +215,26 @@ end Faulhaber
 
 section OrderedTuplesSection
 
-/-- Finset of strictly increasing `k`-tuples `f : Fin k → Fin L`. -/
+/-- The finite set of the increasing tuples `0 ≤ i_0 < i_1 < ⋯ < i_{k-1} < L` with `k` entries. In Lean a tuple is a
+strictly increasing map from `Fin k` to `Fin L`. -/
 def OrderedTuples (k L : ℕ) : Finset (Fin k → Fin L) :=
   Finset.univ.filter StrictMono
 
+/-- The elements of the set `OrderedTuples k L` are the strictly increasing maps from `Fin k` to `Fin L`. -/
 theorem mem_OrderedTuples {k L : ℕ} {f : Fin k → Fin L} :
     f ∈ OrderedTuples k L ↔ StrictMono f := by
   simp [OrderedTuples]
 
-/-- Evaluation vector on `Fin (2 + k)` for `(α : ℚ, L : ℕ, f : Fin k → Fin L)`:
-- `0 ↦ α`,
-- `1 ↦ (L : ℚ)`,
-- `2 + a ↦ ((f a).val : ℚ)`. -/
+/-- The values of the variables `α`, `L`, `i_0, …, i_{k-1}` for a rational number `α`, a natural number `L` and a tuple
+`f`: the index `i_a` has the value `f(a)`. In Lean the variables are numbered from `0` to `k + 1`, in this order. -/
 def weightEnv {k L : ℕ} (α : ℚ) (f : Fin k → Fin L) : Fin (2 + k) → ℚ :=
   fun i =>
     if h0 : i.1 = 0 then α
     else if h1 : i.1 = 1 then (L : ℚ)
     else ((f ⟨i.1 - 2, by omega⟩).val : ℚ)
 
-/-- Evaluate a weight polynomial `P : MvPolynomial (Fin (2 + k)) ℚ` at `(α, L, f)`. -/
+/-- The value of a polynomial `P` in the variables `α`, `L`, `i_0, …, i_{k-1}` with rational coefficients at a rational
+number `α`, a natural number `L` and a tuple `f` of values of the indices. -/
 def evalWeight {k L : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) (α : ℚ) (f : Fin k → Fin L) : ℚ :=
   MvPolynomial.aeval (weightEnv α f) P
 
@@ -220,17 +250,18 @@ def evalWeight {k L : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) (α : ℚ) (f : 
   rw [dite_eq_right (by omega), dite_eq_right (by omega)]
   exact congrArg (fun x : Fin k => ((f x).val : ℚ)) (Fin.ext (by dsimp only; omega))
 
-/-- Left inverse `Fin (2 + (k + 1)) → Fin (2 + k)` collapsing variable `2 + r` to `0`. -/
+/-- The new numbers of the variables `α`, `L`, `i_0, …, i_k` if the index `i_r` is removed: the variables before it keep
+their numbers, and those after it move down by one. The variable `i_r` itself gets the number `0`. This value has no
+meaning, because the map is only used for polynomials without `i_r`. -/
 def dropVar {k : ℕ} (r : Fin (k + 1)) (i : Fin (2 + (k + 1))) : Fin (2 + k) :=
   if h0 : i.1 < 2 then ⟨i.1, by omega⟩
   else if hlt : i.1 - 2 < r.1 then ⟨i.1, by omega⟩
   else if heq : i.1 - 2 = r.1 then ⟨0, by omega⟩
   else ⟨i.1 - 1, by omega⟩
 
-/-- **Universal Ordered-Index Elimination (`eliminateIdx`)**:
-given `P : MvPolynomial (Fin (2 + (k + 1))) ℚ` and `r : Fin (k + 1)`, sums out variable `2 + r`
-between its two neighbors (`0` or `i_{r-1} + 1` below, and `i_{r+1}` or `L` above), producing a
-polynomial in `MvPolynomial (Fin (2 + k)) ℚ`. -/
+/-- The sum of a polynomial `P` in `α`, `L`, `i_0, …, i_k` over all values of the index `i_r` between its two
+neighbours, `i_{r-1} < i_r < i_{r+1}`, as a polynomial in `α`, `L` and the other `k` indices. For the first index
+(`r = 0`) the lower bound is `0 ≤ i_0`, and for the last one (`r = k`) the upper bound is `i_k < L`. -/
 def eliminateIdx {k : ℕ} (r : Fin (k + 1)) (P : MvPolynomial (Fin (2 + (k + 1))) ℚ) :
     MvPolynomial (Fin (2 + k)) ℚ :=
   let x : Fin (2 + (k + 1)) := ⟨2 + r.1, by omega⟩
@@ -240,10 +271,9 @@ def eliminateIdx {k : ℕ} (r : Fin (k + 1)) (P : MvPolynomial (Fin (2 + (k + 1)
     if h : r.1 = k then MvPolynomial.X ⟨1, by omega⟩ else MvPolynomial.X ⟨2 + (r.1 + 1), by omega⟩
   MvPolynomial.rename (dropVar r) (sumVarIco x aPoly bPoly P)
 
-/-- **Exact Fiberwise Identity for `eliminateIdx`**:
-for every `g ∈ OrderedTuples k L`, `evalWeight (eliminateIdx r P) α g` equals the sum of
-`evalWeight P α f` over all strictly increasing extensions `f ∈ OrderedTuples (k + 1) L`
-satisfying `f ∘ r.succAbove = g`. -/
+/-- The value of the polynomial `eliminateIdx r P` at an increasing tuple `g` with `k` entries is the sum of the values
+of `P` at all increasing tuples with `k + 1` entries from which `g` results if the entry with the number `r` is
+removed. This holds for every rational number `α` and every natural number `L`. -/
 theorem evalWeight_eliminateIdx_fiber {k L : ℕ} (r : Fin (k + 1))
     (P : MvPolynomial (Fin (2 + (k + 1))) ℚ) (α : ℚ)
     {g : Fin k → Fin L} (hg : g ∈ OrderedTuples k L) :
@@ -440,7 +470,8 @@ theorem evalWeight_eliminateIdx_fiber {k L : ℕ} (r : Fin (k + 1))
             simp only [mkF, hlt, hne_r, ↓reduceDIte]
             exact congrArg (fun x : Fin k => ((g x).val : ℚ)) (Fin.ext (by dsimp only; omega))
 
-/-- Summing out variable `r` preserves the total ordered sum. -/
+/-- The sum of the values of `eliminateIdx r P` over all increasing tuples with `k` entries is the sum of the values of
+`P` over all increasing tuples with `k + 1` entries. -/
 theorem sum_evalWeight_eliminateIdx {k L : ℕ} (r : Fin (k + 1))
     (P : MvPolynomial (Fin (2 + (k + 1))) ℚ) (α : ℚ) :
     ∑ g ∈ OrderedTuples k L, evalWeight (eliminateIdx r P) α g =
@@ -454,13 +485,15 @@ theorem sum_evalWeight_eliminateIdx {k L : ℕ} (r : Fin (k + 1))
   exact Finset.sum_fiberwise_of_maps_to (fun f hf =>
     mem_OrderedTuples.mpr ((mem_OrderedTuples.mp hf).comp (Fin.strictMono_succAbove r))) _
 
-/-- Sum out all `k` ordered boson indices to obtain a bivariate polynomial in `(α, L)`. -/
+/-- The sum of a polynomial `P` in `α`, `L`, `i_0, …, i_{k-1}` over all `0 ≤ i_0 < ⋯ < i_{k-1} < L`, as a polynomial in
+`α` and `L`. The sums over the single indices are carried out one after the other (`eliminateIdx`). -/
 def sumAllOrdered : {k : ℕ} → MvPolynomial (Fin (2 + k)) ℚ → MvPolynomial (Fin 2) ℚ
   | 0, P => P
   | _ + 1, P => sumAllOrdered (eliminateIdx 0 P)
 
-/-- Exact evaluation of `sumAllOrdered`:
-`evalAL α L (sumAllOrdered P) = ∑ f ∈ OrderedTuples k L, evalWeight P α f`. -/
+/-- The value of the polynomial `sumAllOrdered P` at `(α, L)` is the sum of the values `P(α, L, i_0, …, i_{k-1})` over
+all `0 ≤ i_0 < ⋯ < i_{k-1} < L`. This holds for every rational number `α` and every natural number `L`, also if
+`L < k`, when there are no such tuples and the sum is zero. -/
 theorem evalAL_sumAllOrdered {k : ℕ} (P : MvPolynomial (Fin (2 + k)) ℚ) (α : ℚ) (L : ℕ) :
     evalAL α L (sumAllOrdered P) = ∑ f ∈ OrderedTuples k L, evalWeight P α f := by
   induction k with

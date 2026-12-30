@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistOneColumn
 
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -47,9 +45,10 @@ so it has the form `aΨ = b` with integers `a`, `b`; for irrational `Ψ` this gi
 (`free_letters_weyl`): the vectors `b · w m_j`, `b` in PBW order, form a basis for every order. For an order with the
 letters of the twist first, the words `b` in PBW order are the words `e^k b'` (`pbw_iff_rootWord_append`), so the
 classes `[b' w m_j]` are a basis of `A` over the polynomials in the `e_j`, and `T(A)` has the basis
-`e^{-(k+1)} [b' w m_j]` (`Twisting.twistTowerBasis`). The classes `[b' w m_j]` are eigenvectors of the energy and the
-charge of `A`, with the sums of the line weights and of the charges of the letters, plus `α(M - L)` for the charge, and
-`e^{-(k+1)}` adds `∑ (k_j + 1) P_j` to the energy and `-∑ (k_j + 1)` to the charge (`Twisting.towerOp_towerDiv`).
+`e^{-(k+1)} [b' w m_j]` (`ModeLocalization.twistTowerBasis`). The classes `[b' w m_j]` are eigenvectors of the energy
+and the charge of `A`, with the sums of the line weights and of the charges of the letters, plus `α(M - L)` for the
+charge, and `e^{-(k+1)}` adds `∑ (k_j + 1) P_j` to the energy and `-∑ (k_j + 1)` to the charge
+(`ModeLocalization.towerOp_towerDiv`).
 -/
 
 @[expose] public section
@@ -60,8 +59,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (jointEigen moduleWtSpace)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (moduleWtSpace)
 
 section Stress
 
@@ -102,7 +101,7 @@ theorem reductionStress_one (h0 : Ψ ≠ 0) : reductionStress p (0 : Fin 1) h0 =
 /-- **The conformal vector on a vector that is annihilated by the positive modes**: `2Ψ T₍₁₎ v` is the Casimir operator
 `∑_{r,s} (-1)^{|r|} E_sr(0) E_rs(0)` of the zero modes on `v`, on every module. -/
 theorem two_mul_act_one_reductionStress {M : Type*} [AddCommGroup M] [Module K M]
-    (S : Cohomology.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (h0 : Ψ ≠ 0) {v : M}
+    (S : VertexAlgebraTools.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (h0 : Ψ ≠ 0) {v : M}
     (hv : ∀ (x : Row 1 I × Row 1 I) (k : ℕ), S.act ((k : ℤ) + 1) (oneCurr p Ψ x) v = 0) :
     (2 * Ψ) • S.act 1 (reductionStress p (0 : Fin 1) h0) v = ∑ r : Row 1 I, ∑ s : Row 1 I,
       sgn K (rowParity p r) • S.act 0 (oneCurr p Ψ (s, r)) (S.act 0 (oneCurr p Ψ (r, s)) v) := by
@@ -171,7 +170,7 @@ variable {p}
 `casTerm` times `v`. For `r` before `s` the vector `E_rs(0) v` vanishes, and for `s` before `r` the operator
 `E_sr(0) E_rs(0)` is the bracket `E_ss ∓ E_rr` on `v`. -/
 theorem act_casimir_term {M : Type*} [AddCommGroup M] [Module K M]
-    (S : Cohomology.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) {o : List I} (ho : IsOrder o) {v : M}
+    (S : VertexAlgebraTools.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) {o : List I} (ho : IsOrder o) {v : M}
     {w : Row 1 I → K} (hw : ∀ x, S.act 0 (oneCurr p Ψ (x, x)) v = w x • v)
     (hup : ∀ x y, rowPos o x < rowPos o y → S.act 0 (oneCurr p Ψ (x, y)) v = 0) (r s : Row 1 I) :
     sgn K (rowParity p r) • S.act 0 (oneCurr p Ψ (s, r)) (S.act 0 (oneCurr p Ψ (r, s)) v) =
@@ -595,7 +594,7 @@ theorem exists_twistBasis_theta : ∃ (lt : Neg I (0 : Fin 1) × ℤ → Neg I (
     (∀ x ∈ W, ∀ y ∈ x.1, y.2 < 0 ∧ y ∉ borelLetters (0 : Fin 1)) ∧
     (oneOdd p α).Pairwise lt ∧
     (∀ y ∈ oneOdd p α, ∀ y', lt y' y → y' ∈ oneOdd p α ∨ y' ∈ Set.range (oneTwistLetter p Ψ α)) ∧
-    ∀ kb, B kb = Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
+    ∀ kb, B kb = ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
       (kb.1 + 1) (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2)) := by
   classical
   obtain ⟨lt, hlt, h1, h2, h3, h4⟩ := exists_thetaOrder (p := p) Ψ α
@@ -628,7 +627,7 @@ theorem exists_twistBasis_theta : ∃ (lt : Neg I (0 : Fin 1) × ℤ → Neg I (
     ((isFlowShape_one α).closedFlowClass_bijective (0 : Fin 1) Ψ ρ))
   let B2 := B1.reindex (Equiv.ofBijective ψ hψ).symm
   have hB2 : ∀ kb : (Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × (P' × W), B2 kb =
-      Twisting.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
+      ModeLocalization.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2)) := by
     rintro ⟨k, i⟩
     rw [towerPow_closedFlowClass]
@@ -642,27 +641,27 @@ theorem exists_twistBasis_theta : ∃ (lt : Neg I (0 : Fin 1) × ℤ → Neg I (
     rw [word_weylList, ← negWordOp_letterVec, List.append_assoc, negWordOp_append]
     rfl
   have hfam : (fun kb : (Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × (P' × W) =>
-      Twisting.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
+      ModeLocalization.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2))) = ⇑B2 :=
     funext fun kb => (hB2 kb).symm
   have hcomm : ∀ i j, Commute
-      (Twisting.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) i)
-      (Twisting.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) j) :=
+      (ModeLocalization.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) i)
+      (ModeLocalization.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) j) :=
     commute_towerE_twistData Ψ ρ rfl
   have hli2 : LinearIndependent K (fun kb : (Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × (P' × W) =>
-      Twisting.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
+      ModeLocalization.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2))) := by
     rw [hfam]
     exact B2.linearIndependent
   have hsp2 : Submodule.span K (Set.range fun kb : (Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) ×
-      (P' × W) => Twisting.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
+      (P' × W) => ModeLocalization.towerPow (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) kb.1
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2))) = ⊤ := by
     rw [hfam]
     exact B2.span_eq
   let b : P' × W → (flowBundled (0 : Fin 1) ![α] Ψ ρ).carrier := fun i =>
     closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (i.1.1 ++ i.2.1.1) i.2.1.2)
-  exact ⟨lt, hlt, W, Twisting.twistTowerBasis (b := b) hcomm hli2 hsp2, hW, h3, h4,
-    fun kb => Twisting.twistTowerBasis_apply (b := b) hcomm hli2 hsp2 kb⟩
+  exact ⟨lt, hlt, W, ModeLocalization.twistTowerBasis (b := b) hcomm hli2 hsp2, hW, h3, h4,
+    fun kb => ModeLocalization.twistTowerBasis_apply (b := b) hcomm hli2 hsp2 kb⟩
 
 omit [Finite J] in
 /-- The charge of a letter of the representation. -/
@@ -675,11 +674,11 @@ theorem chargeExt_letterVec (j : J) : chargeExt (0 : Fin 1) Ψ ρ (letterVec (ne
 /-- **The energy of the vectors `e^{-k} [w m_j]`**: the line weight of the word `w m_j` plus `∑_j k_j P_j`. -/
 theorem twistEnergy_towerDiv_wordClosed (k : Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ)
     (l : List (Neg I (0 : Fin 1) × ℤ)) (j : J) :
-    twistEnergy rfl Ψ ρ (isFlowShape_one α) (Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α])
+    twistEnergy rfl Ψ ρ (isFlowShape_one α) (ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α])
       (flowBundled (0 : Fin 1) ![α] Ψ ρ) k (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j))) =
     ((flowBlockWeight ![α] ρ j + (l.map fun y => flowLineDeg (0 : Fin 1) ![α] ρ (.inl y.1) y.2).sum +
       ∑ i, (k i : ℤ) * ((twistData p (0 : Fin 1) Ψ rfl ![α]).get i).P : ℤ) : K) •
-      Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
+      ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j)) := by
   have hx : flowEnergy Ψ ρ (isFlowShape_one α) (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j)) =
       ((flowBlockWeight ![α] ρ j + (l.map fun y => flowLineDeg (0 : Fin 1) ![α] ρ (.inl y.1) y.2).sum : ℤ) : K) •
@@ -696,11 +695,11 @@ omit [Finite J] in
 /-- **The charge of the vectors `e^{-k} [w m_j]`**: the charge of the word `w m_j`, plus `α(M - L)`, minus `∑_j k_j`. -/
 theorem twistCharge_towerDiv_wordClosed (k : Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ)
     (l : List (Neg I (0 : Fin 1) × ℤ)) (j : J) :
-    twistCharge (q := (0 : Fin 1)) (g := ![α]) rfl Ψ ρ (Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α])
+    twistCharge (q := (0 : Fin 1)) (g := ![α]) rfl Ψ ρ (ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α])
       (flowBundled (0 : Fin 1) ![α] Ψ ρ) k (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j))) =
     ((letterCharge K (0 : Fin 1) ρ (.inr j) + (l.map fun y => letterCharge K (0 : Fin 1) ρ (.inl y.1)).sum +
       (![α] (0 : Fin 1) : ℤ) * ∑ a, parSign (p a) - ∑ i, (k i : ℤ) : ℤ) : K) •
-      Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
+      ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j)) := by
   have hx : (flowModule (0 : Fin 1) ![α] Ψ ρ 0).act 0 (reductionCharge p (0 : Fin 1) Ψ)
       (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j)) =

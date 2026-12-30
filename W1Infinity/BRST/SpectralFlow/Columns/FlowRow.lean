@@ -2,11 +2,10 @@ module
 
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.SpectralFlow.Columns.RowFlow
-public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
 import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
-import W1Infinity.BRST.SpectralFlow.Modules.FlowHomTensor
+import VertexAlgebraTools.MultiplicitySpaces.HomTensorActions
 import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
 
 /-!
@@ -31,8 +30,8 @@ Weyl module of `ρ`, and `W_{1+∞}` acts on it by the modes with the flow.
   the matter algebra has no flow. For irrational `Ψ` the map `f` is injective on the Weyl module.
 
 *Proof.* Let `f₀` be the free field realization of the Weyl module without a flow (`exists_rowLift`). It commutes also
-with the modes with a flow, if the free fields act with the corresponding flow (`module_rowExtHom`). The flow of the
-fermions is removed with the map `Θ` of `exists_rowFlowEquiv`, so `f = Θ⁻¹f₀`.
+with the modes with a flow, if the free fields act with the corresponding flow (`module_rowExtHom_mixed`). The flow of
+the fermions is removed with the map `Θ` of `exists_rowFlowEquiv`, so `f = Θ⁻¹f₀`.
 
 Let `Φ` be a homomorphism from `σ ⊗ (-h str)` to the Weyl module of `ρ`. The zero modes of the currents `E_ab` of
 `𝔤𝔩(0|L)` act on the vectors `Φ_j` as `σ(E_ab) + h δ_ab`, because `str(E_aa) = -1`. With the flow the zero modes are
@@ -49,8 +48,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.VOA.CosetInvariants W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (VertexSuperModule tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I₀ J J₁ J₂ : Type*} [Fintype I] [DecidableEq I] [Fintype I₀]
@@ -82,10 +80,11 @@ theorem exists_rowFlowLift (hp : ∀ a, p a = Parity.odd) [Finite J₁] [Finite 
     hf₀ hJ hΨ v hv (Θ.symm.map_eq_zero_iff.mp hv')⟩
   -- the realization without a flow commutes also with the modes with a flow
   have h1 : f ((flowAct (0 : Fin 1) ![h] Ψ ρ).act n a v) = (rowFlowAct Ψ ρ₁ ρ₂ h h).act n (rowHom p p₀ Ψ a) (f v) := by
-    refine (Flow.map_module_act (F := negFlow p (0 : Fin 1) ![h] Ψ) (F' := negFlow p (0 : Fin 1) ![h] Ψ)
+    refine (LinearOPE.SpectralFlow.map_module_act (F := negFlow p (0 : Fin 1) ![h] Ψ)
+      (F' := negFlow p (0 : Fin 1) ![h] Ψ)
       (S' := VertexSuperModule.ofHom (rowExtHom Ψ ρ₁ ρ₂)) (f := VertexAlgHom.id _) (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) (fun x m v => hf _ m v) n a v).trans ?_
-    rw [module_rowExtHom Ψ ρ₁ ρ₂ hp]
+    rw [module_rowExtHom_mixed Ψ ρ₁ ρ₂ h]
     rfl
   change Θ.symm (f _) = _
   refine Θ.injective ?_
@@ -189,7 +188,7 @@ theorem exists_flowLineMap_row (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) {l
       (fun _ => matterIncl_mem_stab Ψ ρ₂ _) hr' (W1Inf.coprod 1 (-Ψ) ψ₁ ψ₂) R fun n a Φ j => ?_⟩
   · -- the elements of the coset commute with the total currents
     change prod (𝕜 := K) (n : ℤ) _ (prod (𝕜 := K) m ((matterIncl Ψ ρ₂).comp g₂ c) v) = prod (𝕜 := K) m _ _
-    rw [modes_comm ((matterExtCurrents Ψ ρ₂).par x) (proj_even_hom ((matterIncl Ψ ρ₂).comp g₂) c)
+    rw [super_modes_comm ((matterExtCurrents Ψ ρ₂).par x) (proj_even_hom ((matterIncl Ψ ρ₂).comp g₂) c)
       (matterIncl_commute ρ₂ φ₂ c x) n m v, Parity.koszulSign_even_right, one_smul]
     rfl
   · refine (hf (φ a).1 n (Φ.1 j)).trans ?_

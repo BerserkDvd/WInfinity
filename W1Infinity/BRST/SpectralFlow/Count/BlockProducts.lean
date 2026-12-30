@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Count.SourceSteps
-public import W1Infinity.BRST.Representations.GlPieriExists
+public import VertexAlgebraTools.Representations.PieriExistence
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -42,12 +42,18 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### Derivations and polynomials in operators -/
 
-namespace GlRep
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.GlRep
+
+open W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
 
 section Evaluation
 
@@ -115,7 +121,13 @@ theorem derivation_mul_evalOp {T : Module.End K ((Σ b, SymIndex q b) →₀ K)}
 
 end Evaluation
 
-end GlRep
+end VertexAlgebraTools.GlRep
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools GlRep LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
 
 /-! ### The multiplication by the letters of a block -/
 
@@ -378,22 +390,22 @@ def unassocPair : (((J × B) →₀ K) ⊗[K] F) ≃ₗ[K] (J →₀ K) ⊗[K] (
 
 /-- The value on a pure tensor. -/
 theorem unassocPair_pair (u : J →₀ K) (t : B →₀ K) (f : F) :
-    unassocPair K J B F (pair u t ⊗ₜ f) = u ⊗ₜ (t ⊗ₜ f) := by
-  simp only [unassocPair, pair, LinearEquiv.trans_apply, TensorProduct.congr_tmul, LinearEquiv.symm_apply_apply,
+    unassocPair K J B F (coordTensor u t ⊗ₜ f) = u ⊗ₜ (t ⊗ₜ f) := by
+  simp only [unassocPair, coordTensor, LinearEquiv.trans_apply, TensorProduct.congr_tmul, LinearEquiv.symm_apply_apply,
     LinearEquiv.refl_apply, TensorProduct.assoc_tmul]
 
 /-- **Induction over `(V ⊗ S) ⊗ F`**: a property that holds for `0`, for sums and for the vectors `(u ⊗ t) ⊗ f` holds
 for all vectors. -/
 theorem pair_tensor_induction {P : ((J × B) →₀ K) ⊗[K] F → Prop} (h0 : P 0) (hadd : ∀ x y, P x → P y → P (x + y))
-    (h : ∀ u t f, P (pair u t ⊗ₜ f)) (z : ((J × B) →₀ K) ⊗[K] F) : P z := by
+    (h : ∀ u t f, P (coordTensor u t ⊗ₜ f)) (z : ((J × B) →₀ K) ⊗[K] F) : P z := by
   induction z using TensorProduct.inductionOn with
   | tmul w f =>
     induction w using Finsupp.induction_linear with
     | zero => rw [TensorProduct.zero_tmul]; exact h0
     | add v w hv hw => rw [TensorProduct.add_tmul]; exact hadd _ _ hv hw
     | single x c =>
-      have h1 : Finsupp.single x c = pair (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
-        rw [pair_single, mul_one]
+      have h1 : Finsupp.single x c = coordTensor (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
+        rw [coordTensor_single, mul_one]
       rw [h1]
       exact h _ _ _
   | add x y hx hy => exact hadd _ _ hx hy
@@ -405,7 +417,7 @@ def unstepMap (M : (B →₀ K) ⊗[K] F →ₗ[K] F') : ((J × B) →₀ K) ⊗
 
 /-- The value on a pure tensor. -/
 theorem unstepMap_pair (M : (B →₀ K) ⊗[K] F →ₗ[K] F') (u : J →₀ K) (t : B →₀ K) (f : F) :
-    unstepMap M (pair u t ⊗ₜ f) = u ⊗ₜ M (t ⊗ₜ f) := by
+    unstepMap M (coordTensor u t ⊗ₜ f) = u ⊗ₜ M (t ⊗ₜ f) := by
   rw [unstepMap, LinearMap.comp_apply, LinearEquiv.coe_coe, unassocPair_pair, LinearMap.lTensor_tmul]
 
 /-- The components of the image of `M ⊗ 1`. -/
@@ -424,8 +436,8 @@ theorem unstepMap_mem {M : (B →₀ K) ⊗[K] F →ₗ[K] F'} {Q : Submodule K 
   | zero => rw [TensorProduct.zero_tmul, Submodule.mem_comap, map_zero]; exact zero_mem _
   | add v w hv hw => rw [TensorProduct.add_tmul]; exact add_mem hv hw
   | single x c =>
-    have h1 : Finsupp.single x c = pair (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
-      rw [pair_single, mul_one]
+    have h1 : Finsupp.single x c = coordTensor (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
+      rw [coordTensor_single, mul_one]
     rw [h1, Submodule.mem_comap, unstepMap_pair]
     exact tmul_mem_tensorIn _ (hM _ (tmul_mem_tensorIn _ hf))
 
@@ -441,8 +453,8 @@ theorem eq_zero_of_unstepMap {M : (B →₀ K) ⊗[K] F →ₗ[K] F'} {Q : Submo
     | zero => rw [TensorProduct.zero_tmul, Submodule.mem_comap, map_zero]; exact zero_mem _
     | add v w hv hw => rw [TensorProduct.add_tmul]; exact add_mem hv hw
     | single x c =>
-      have h2 : Finsupp.single x c = pair (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
-        rw [pair_single, mul_one]
+      have h2 : Finsupp.single x c = coordTensor (Finsupp.single x.1 c) (Finsupp.single x.2 (1 : K)) := by
+        rw [coordTensor_single, mul_one]
       rw [h2, Submodule.mem_comap, LinearEquiv.coe_coe, unassocPair_pair]
       exact tmul_mem_tensorIn _ (tmul_mem_tensorIn _ hf)
   have h3 : unassocPair K J B F z = 0 := eq_zero_of_tensorCoord fun j => by
@@ -478,9 +490,10 @@ theorem unstepMap_modeEnergy {δ : Fin n ⊕ (I ⊕ I) → ℤ → ℤ} {k : J �
   refine pair_tensor_induction (P := fun z => unstepMap M (modeEnergy n p δ (fun x : J × B => k x.1 + k' x.2) z) =
     modeEnergy n p δ k (unstepMap M z)) (by simp only [map_zero]) (fun y z hy hz => by simp only [map_add, hy, hz])
     (fun u t f => ?_) z
-  have h1 : wtOp K (fun x : J × B => k x.1 + k' x.2) (pair u t) = pair (wtOp K k u) t + pair u (wtOp K k' t) := by
+  have h1 : wtOp K (fun x : J × B => k x.1 + k' x.2) (coordTensor u t) = coordTensor (wtOp K k u) t +
+    coordTensor u (wtOp K k' t) := by
     ext ⟨j, s⟩
-    rw [wtOp_apply, pair_apply, Finsupp.add_apply, pair_apply, pair_apply, wtOp_apply, wtOp_apply]
+    rw [wtOp_apply, coordTensor_apply, Finsupp.add_apply, coordTensor_apply, coordTensor_apply, wtOp_apply, wtOp_apply]
     push_cast
     ring
   have h2 := hM (t ⊗ₜ f)

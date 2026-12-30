@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.BRST.Hook.ReductionCurrents
 public import W1Infinity.BRST.LineOperators.Spaces.HookData
+
+import W1Infinity.BRST.Hook.ReductionCurrents
 
 /-!
 # Closed vectors with a given leading term
@@ -41,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Components of eigenvectors -/
 
@@ -87,7 +88,8 @@ theorem exists_eigenvector_sub_mem [Finite ι] (hT : Submodule.span K T = ⊤) {
     have hEj : ∀ v ∈ E, D j v ∈ E := fun v hv => (hE _).mpr fun i hi => by
       rw [hcomm, (hE v).mp hv i hi, map_smul]
     have key : ∀ P : Submodule K V, (∀ v ∈ P, D j v ∈ P) → P ⊓ E ≤ ⨆ c, P ⊓ E ⊓ Module.End.eigenspace (D j) c :=
-      fun P hP => Cohomology.le_iSup_inf (D := fun _ : Unit => D j) (μ := fun c _ => c) (fun _ _ h => congrFun h ())
+      fun P hP =>
+        VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => D j) (μ := fun c _ => c) (fun _ _ h => congrFun h ())
         (fun _ _ hx _ => Module.End.mem_eigenspace_iff.mp hx) (htop j) fun _ v hv => ⟨hP v hv.1, hEj v hv.2⟩
     have hxE : x ∈ E := (hE x).mpr fun i _ => hx i
     have hZE : Z ∈ E := (hE Z).mpr hZs
@@ -112,7 +114,8 @@ end Eigen
 
 /-- **Closed vectors of a degree different from zero are exact, with ranks**: if the rank of the closed vector `v` is
 smaller than `k`, then `v = Qu`, where the rank of `u` is smaller than `k`. -/
-theorem LinearOPE.ExactnessData.exists_apply_eq_rankLT {K G : Type*} [Field K] [Algebra ℚ K] {D : LinearOPE K G}
+theorem _root_.VertexAlgebraTools.LinearOPE.ExactnessData.exists_apply_eq_rankLT {K G : Type*} [Field K] [Algebra ℚ K]
+    {D : LinearOPE K G}
     {Q₀ : Module.End K D.Voa} (X : ExactnessData D Q₀) {e : ℤ} (he : e ≠ 0) (k : ℕ) {v : D.Voa}
     (hk : v ∈ rankLT D X.r k) (hv : v ∈ degSpan D X.g e) (h0 : Q₀ v = 0) :
     ∃ u ∈ rankLT D X.r k, u ∈ degSpan D X.g (e - 1) ∧ Q₀ u = v :=
@@ -122,7 +125,7 @@ theorem LinearOPE.ExactnessData.exists_apply_eq_rankLT {K G : Type*} [Field K] [
 namespace Hook
 
 open CosetBound
-open Cohomology.GlSuper (diagWt)
+open GeneralLinear (diagWt)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} {Ψ : K}
@@ -195,8 +198,8 @@ private theorem gradingOp_word (i : Option I) (l : List (Neg I q × ℤ)) : ∃ 
     induction l with
     | nil => rw [Voa.word_nil, ← Voa.vac_eq, prod_vac_nonneg _ _ le_rfl]; simp
     | cons x l ih =>
-      rw [Voa.word_cons, ← Voa.prod_gen, Cohomology.even_deriv h0, ih, innerCurr_diag, map_smul, LinearMap.smul_apply,
-        map_smul, ← add_smul, List.map_cons, List.sum_cons, Int.cast_add]
+      rw [Voa.word_cons, ← Voa.prod_gen, VertexAlgebraTools.even_deriv h0, ih, innerCurr_diag, map_smul,
+        LinearMap.smul_apply, map_smul, ← add_smul, List.map_cons, List.sum_cons, Int.cast_add]
 
 /-- **Closed vectors with a given leading term, a given weight and given charges.** Let `x` be a vector of the affine
 algebra of `𝔭` of the conformal weight `w/2` that is an eigenvector of the zero modes of the currents `Ê_aa`, `a ∈ I`,

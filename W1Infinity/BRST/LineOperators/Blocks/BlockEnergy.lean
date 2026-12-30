@@ -1,10 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Blocks.BlockCasimir
 public import W1Infinity.BRST.LineOperators.Blocks.BlockLetters
-public import W1Infinity.BRST.TensorFamilies
 public import W1Infinity.BRST.LineOperators.Blocks.TwoCurrents
 
+import W1Infinity.BRST.LineOperators.Blocks.BlockCasimir
 import W1Infinity.BRST.LineOperators.Blocks.EnergyProjections
 import W1Infinity.BRST.LineOperators.Blocks.TensorGraded
 import Mathlib.Tactic.Abel
@@ -46,9 +45,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE MatterFields Restriction
-open Cohomology (Currents)
-open Cohomology.GlSuper (glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE MatterFields FreePairs W1Infinity.BRST.Restriction
+open GeneralLinear (glForm)
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -59,12 +57,12 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ J₁ J₂ : Type*} [
 /-! ### The image of the Casimir vector -/
 
 /-- **The total currents of the first block** in the tensor product of the two matter algebras with letters. -/
-def blockCurrents₁ : Currents (glForm K p₁ (Ψ - 1 - sdim K p₁) 1) (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :=
-  (matterExtCurrents Ψ ρ₁).map (CosetInvariants.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₂))
+def blockCurrents₁ : AffineCurrents (glForm K p₁ (Ψ - 1 - sdim K p₁) 1) (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :=
+  (matterExtCurrents Ψ ρ₁).map (VertexAlgebraTools.tensorInlHom (𝕜 := K) (W := MatterExt Ψ ρ₂))
 
 /-- **The total currents of the second block** in the tensor product of the two matter algebras with letters. -/
-def blockCurrents₂ : Currents (glForm K p₂ (Ψ - 1 - sdim K p₂) 1) (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :=
-  (matterExtCurrents Ψ ρ₂).map (CosetInvariants.tensorInrHom (𝕜 := K) (V := MatterExt Ψ ρ₁))
+def blockCurrents₂ : AffineCurrents (glForm K p₂ (Ψ - 1 - sdim K p₂) 1) (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂) :=
+  (matterExtCurrents Ψ ρ₂).map (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := MatterExt Ψ ρ₁))
 
 /-- The product `y¹_b x²_i` in the tensor product of the two matter algebras with letters. -/
 private def blockCross (i : I₂) (b : I₁) : MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂ :=
@@ -114,12 +112,12 @@ private theorem exists_sdim_eq (p : I → Parity) : ∃ d : ℤ, sdim K p = d :=
 
 /-- The diagonal currents are even. -/
 private theorem trace_even {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
-    {κ : Cohomology.Form (Cohomology.GlSuper.gl K p)} (X : Currents κ A) :
+    {κ : VertexAlgebraTools.InvariantForm (GeneralLinear.gl K p)} (X : AffineCurrents κ A) :
     proj (𝕜 := K) Parity.even (∑ i, X.X (i, i)) = ∑ i, X.X (i, i) := by
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := X.par (i, i)
-  rwa [show (Cohomology.GlSuper.gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
+  rwa [show (GeneralLinear.gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
 
 omit [Fintype I] [DecidableEq I] in
 /-- The mode `₍₁₎` of a vector `1 ⊗ w + 2c (s ⊗ 1) + 1 ⊗ ∂z`, where `w` and `z` are even and `2 s₍₁₎` is the operator
@@ -136,8 +134,8 @@ private theorem mode_split {V W : Type*} [AddCommGroup V] [Module K V] [VertexSu
     simp only [map_add]
     linear_combination (norm := module) hx + hy
   | tmul v u =>
-    rw [CosetInvariants.tensor_prod_vac_left_even_tmul 1 hw, CosetInvariants.tensor_prod_vac_right_tmul,
-      CosetInvariants.tensor_prod_vac_left_even_tmul 1 (by rw [proj_T, hz]), LinearMap.lTensor_tmul, tensorSum_tmul,
+    rw [VertexAlgebraTools.tensor_prod_vac_left_even_tmul 1 hw, VertexAlgebraTools.tensor_prod_vac_right_tmul,
+      VertexAlgebraTools.tensor_prod_vac_left_even_tmul 1 (by rw [proj_T, hz]), LinearMap.lTensor_tmul, tensorSum_tmul,
       LinearMap.zero_apply, TensorProduct.tmul_zero, add_zero, ← hs, prod_T_left, Int.cast_one, sub_self,
       LinearMap.sub_apply, TensorProduct.tmul_sub, neg_one_smul, TensorProduct.tmul_neg, ← TensorProduct.smul_tmul',
       smul_smul]
@@ -148,7 +146,7 @@ the two blocks, of `(Ψ-1) E_X`, where `E_X` is the energy for the weights one o
 operators `2 (-1)^{|i|+|b|} (a_ib y¹_b x²_i)₍₁₎`. -/
 private theorem blockCasimir_mode {d₁ d₂ : ℤ} (hd₁ : sdim K p₁ = d₁) (hd₂ : sdim K p₂ = d₂) (t : BlockExt Ψ ρ₁ ρ₂) :
     prod (𝕜 := K) 1 (blockExtHom Ψ ρ₁ ρ₂ e hp (casimirVector K p (totalCurrent p Ψ))) t =
-      (twoCasimir (blockCurrents₁ Ψ ρ₁ ρ₂) (blockCurrents₂ Ψ ρ₁ ρ₂) (-d₂) d₁).lTensor (Pairs K (pairPar p₁ p₂)) t +
+      (twoCasimir (blockCurrents₁ Ψ ρ₁ ρ₂) (blockCurrents₂ Ψ ρ₁ ρ₂) (-d₂) d₁).lTensor (FreePairs K (pairPar p₁ p₂)) t +
         (Ψ - 1) • tensorSum (pairWeightX K (pairPar p₁ p₂)).energy
           (0 : Module.End K (MatterExt Ψ ρ₁ ⊗[K] MatterExt Ψ ρ₂)) t +
         (2 : K) • ∑ i, ∑ b, (sg K p₂ i i * sg K p₁ b b) • prod (𝕜 := K) 1
@@ -211,15 +209,15 @@ vanish. Then the component of the energy `m` of `(a ⊗ w)₍₁₎t` vanishes. 
 private theorem energyProj_cross [CharZero K] (hm : ∀ k < m, energyProj h k t = 0) :
     energyProj h m (prod (𝕜 := K) 1 (a ⊗ₜ[K] w) t) = 0 := by
   have har' : proj (𝕜 := K) r (a ⊗ₜ[K] vac (𝕜 := K) (V := W)) = a ⊗ₜ[K] vac (𝕜 := K) := by
-    have h1 := VertexAlgHom.map_proj (CosetInvariants.tensorInlHom (𝕜 := K) (V := V) (W := W)) r a
+    have h1 := VertexAlgHom.map_proj (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := V) (W := W)) r a
     rw [har] at h1
     exact h1.symm
   have hw' : proj (𝕜 := K) r' (vac (𝕜 := K) (V := V) ⊗ₜ[K] w) = vac (𝕜 := K) ⊗ₜ[K] w := by
-    have h1 := VertexAlgHom.map_proj (CosetInvariants.tensorInrHom (𝕜 := K) (V := V) (W := W)) r' w
+    have h1 := VertexAlgHom.map_proj (VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := V) (W := W)) r' w
     rw [hw] at h1
     exact h1.symm
   have h1 : a ⊗ₜ[K] w = prod (𝕜 := K) (-1) (a ⊗ₜ[K] vac (𝕜 := K)) (vac (𝕜 := K) ⊗ₜ[K] w) := by
-    rw [CosetInvariants.tensor_prod_vac_right_tmul, prod_vac_neg_one]
+    rw [VertexAlgebraTools.tensor_prod_vac_right_tmul, prod_vac_neg_one]
   obtain ⟨N, hN⟩ := truncation_nat (𝕜 := K) (vac (𝕜 := K) (V := V) ⊗ₜ[K] w) t 1
   rw [h1, borcherds_normal_order (𝕜 := K) t 1 har' hw', map_finiteSum]
   · refine finiteSum_eq_zero fun j => ?_
@@ -242,9 +240,9 @@ variable {J U : Type*} [DecidableEq J] [Fintype J] {q : J → Parity} [AddCommGr
   [VertexSuperAlgebra K U]
   (h : ⨆ n : ℕ, eigenspace (tensorSum (pairWeightX K q).energy (0 : Module.End K U)) (n : K) = ⊤)
 
-/-- **The component of the energy zero.** If the modes `x_j₍ₙ₎`, `n ≥ 0`, annihilate `t ∈ Pairs ⊗ U`, then the component
-of `t` of the energy zero is `|0⟩ ⊗ π(t)`, where `π` is the projection along the pairs. -/
-private theorem energyProj_zero_eq [CharZero K] {t : Pairs K q ⊗[K] U} (ht : ∀ j (n : ℕ),
+/-- **The component of the energy zero.** If the modes `x_j₍ₙ₎`, `n ≥ 0`, annihilate `t ∈ FreePairs ⊗ U`, then the
+component of `t` of the energy zero is `|0⟩ ⊗ π(t)`, where `π` is the projection along the pairs. -/
+private theorem energyProj_zero_eq [CharZero K] {t : FreePairs K q ⊗[K] U} (ht : ∀ j (n : ℕ),
     prod (𝕜 := K) (n : ℤ) (Voa.gen (pairOPE K q) (.inl j) ⊗ₜ vac (𝕜 := K)) t = 0) :
     energyProj h 0 t = vac (𝕜 := K) ⊗ₜ killPairs q t := by
   have hE := (pairWeightX K q).isEnergy rfl
@@ -301,7 +299,8 @@ theorem eq_zero_of_killPairs (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) [Fin
       (pairWeightX_energy_inl K _ (i, b))
       (blockCross_homog Ψ ρ₁ ρ₂ i b) (ha (i, b)) hlt
   -- the component with the smallest energy is an eigenvector of the operator of the two blocks
-  have hD : (twoCasimir (blockCurrents₁ Ψ ρ₁ ρ₂) (blockCurrents₂ Ψ ρ₁ ρ₂) (-d₂) d₁).lTensor (Pairs K (pairPar p₁ p₂))
+  have hD :
+      (twoCasimir (blockCurrents₁ Ψ ρ₁ ρ₂) (blockCurrents₂ Ψ ρ₁ ρ₂) (-d₂) d₁).lTensor (FreePairs K (pairPar p₁ p₂))
       (energyProj h m t) = ((c : K) - m * (Ψ - 1)) • energyProj h m t := by
     have h1 := congrArg (energyProj h m) hc
     rw [blockCasimir_mode Ψ ρ₁ ρ₂ e hp hd₁ hd₂] at h1
@@ -320,9 +319,9 @@ theorem eq_zero_of_killPairs (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) [Fin
   rcases Nat.eq_zero_or_pos m with rfl | hm0
   · -- the component of the energy zero is determined by the projection along the pairs
     exact hm (by rw [energyProj_zero_eq h ha, h0, TensorProduct.tmul_zero])
-  · exact hξ (twoCasimir_eq_zero (sub_one_irrational hΨ) (Cohomology.GlSuper.isShift_glForm K p₁ (Ψ - 1))
-      (Cohomology.GlSuper.isShift_glForm K p₂ (Ψ - 1))
-      (fun a b n => CosetInvariants.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _) (gradedInl Ψ ρ₁ ρ₂)
+  · exact hξ (twoCasimir_eq_zero (sub_one_irrational hΨ) (GeneralLinear.isSugawaraForm_glForm K p₁ (Ψ - 1))
+      (GeneralLinear.isSugawaraForm_glForm K p₂ (Ψ - 1))
+      (fun a b n => VertexAlgebraTools.tensor_prod_left_right_nonneg (Int.natCast_nonneg n) _ _) (gradedInl Ψ ρ₁ ρ₂)
       (gradedInr Ψ ρ₁ ρ₂) (gradedInl_gr Ψ ρ₁ ρ₂) hm0 h1)
 
 end W1Infinity.BRST

@@ -1,8 +1,8 @@
 module
 
 public import W1Infinity.Boxes.CornerTriality
-public import W1Infinity.Scaling
 
+import W1Infinity.Scaling
 import W1Infinity.SymmetricForm
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
 

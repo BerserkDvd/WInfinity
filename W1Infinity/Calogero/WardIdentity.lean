@@ -1,11 +1,10 @@
 module
 
-public import W1Infinity.Calogero.Hamiltonian
+public import VertexAlgebraTools.DifferentialOperators.CalogeroHamiltonians
 public import W1Infinity.Correlators.AddBoson
-public import W1Infinity.Correlators.Rational
+public import VertexAlgebraTools.Correlators.Rationality
 
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
+import VertexAlgebraTools.Correlators.ModeInsertion
 import Mathlib.Tactic.Ring
 
 /-!
@@ -36,7 +35,7 @@ arXiv:2309.16929v3, Theorem 16, for the element `t_{2,0}` of the algebra of M2 b
 
 The zero mode of `X` annihilates the vacuum on both sides, so the sum of the correlators with `X₍₀₎` acting at one point
 vanishes. The kinetic terms are the commutators with `aᵢ ∂ᵢ²`. The fields `:∂ᵏJ t:` at the point `xᵢ` are contour
-integrals of `J` around `xᵢ`; the contours are moved to the other points `xⱼ` (`cor_insert_vac`), where the operator
+integrals of `J` around `xᵢ`; the contours are moved to the other points `xⱼ` (`cor_insert_mode`), where the operator
 product of `J` with `Mⱼ` gives the commutator with a function of `xᵢ - xⱼ` (`ward`). The terms for the pairs `(i, j)`
 and `(j, i)` add up to the commutator with the potential.
 -/
@@ -47,8 +46,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA VertexSuperAlgebra W1Infinity.Configuration Ser
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero VertexSuperAlgebra Ser
 open Finset (range)
 
 universe u v
@@ -123,33 +121,6 @@ theorem spin3_sum (s : ℕ) : P 0 X (t s) = (2 : R) • T (𝕜 := R) (t (s + 1)
 
 end IsMiura
 
-/-! ### The correlator as a function of the field at one point -/
-
-/-- The vacuum correlator as a function of the field at `xᵢ`. -/
-def slot (ω : V →ₗ[R] R) (B : Fin n → V) (i : Fin n) : V →+ Ser R n where
-  toFun y := cor ω (Function.update B i y) (vac (𝕜 := R))
-  map_zero' := by
-    have := cor_update_smul ω B i (0 : R) (0 : V) (vac (𝕜 := R))
-    rwa [zero_smul, map_zero, zero_mul] at this
-  map_add' y z := cor_update_add ω B i y z _
-
-/-- The correlator with the field `y` at `xᵢ`. -/
-theorem slot_apply (B : Fin n → V) (i : Fin n) (y : V) :
-    slot ω B i y = cor ω (Function.update B i y) (vac (𝕜 := R)) := rfl
-
-/-- The correlator is linear in the field at `xᵢ`. -/
-theorem slot_smul (B : Fin n → V) (i : Fin n) (r : R) (y : V) : slot ω B i (r • y) = const R n r * slot ω B i y :=
-  cor_update_smul ω B i r y _
-
-/-- A derivative of the field at `xᵢ` is a derivative of the correlator. -/
-theorem slot_T (B : Fin n → V) (i : Fin n) (y : V) : slot ω B i (T (𝕜 := R) y) = D i (slot ω B i y) :=
-  cor_T ω B i y _
-
-/-- The derivatives of a field `J` have the property `KillsCreation` if `J` has it. -/
-theorem _root_.W1Infinity.KillsCreation.iter_T {J : V} (hJ : KillsCreation ω J) (p : ℕ) :
-    KillsCreation ω ((T (𝕜 := R))^[p] J) := fun r v => by
-  rw [prod_iter_T_left, map_smul, show -1 - (r : ℤ) - p = -1 - ((r + p : ℕ) : ℤ) by push_cast; ring, hJ, smul_zero]
-
 /-! ### The insertion of a derivative of the current -/
 
 /-- The numbers in the products `(∂ᵖJ)₍ₚ₊B₎tₛ = insertCoeff • t_{s-B}` for `B ≤ s`. -/
@@ -161,47 +132,30 @@ section Families
 variable {J X : V} {a b lam : Fin n → R} {t : Fin n → ℕ → V} (ht : ∀ i, IsMiura J X (a i) (b i) (lam i) (t i))
 include ht
 
-/-- The products of the derivatives of the current with the fields of a Miura family. -/
-theorem iter_T_prod (j : Fin n) (s p q : ℕ) : P (q : ℤ) ((T (𝕜 := R))^[p] J) (t j s) =
-    if q < p ∨ p + s < q then 0 else insertCoeff (a j) (lam j) s p (q - p) • t j (s - (q - p)) := by
-  rw [prod_iter_T_left, Int.cast_natCast, genChoose_natCast]
-  by_cases hq : q < p
-  · rw [ite_eq_left (Or.inl hq), Nat.choose_eq_zero_of_lt hq, Nat.cast_zero, mul_zero, zero_smul]
-  · obtain ⟨B, rfl⟩ := Nat.exists_eq_add_of_le (not_lt.mp hq)
-    rw [show ((p + B : ℕ) : ℤ) - p = (B : ℕ) by push_cast; ring, (ht j).current_nat, smul_smul, Nat.add_sub_cancel_left]
-    by_cases hB : s < B
-    · rw [ite_eq_left (Or.inr hB), ite_eq_left (Or.inr (by omega)), mul_zero, zero_smul]
-    · rw [ite_eq_right (show ¬ (p + B < p ∨ p + s < p + B) by omega), insertCoeff]
-      congr 2
-      · ring
-      · by_cases h0 : B = 0 <;> simp [h0, hB]
-
 /-- The insertion of `:(∂ᵖJ) y:` at the point `xᵢ` in a correlator of Miura fields. -/
 theorem slot_insert (hJ : KillsCreation ω J) (s : Fin n → ℕ) (i : Fin n) (y : V) (p : ℕ) :
-    slot ω (fun j => t j (s j)) i (P (-1) ((T (𝕜 := R))^[p] J) y) = ∑ j, ∑ B ∈ range (s j + 1),
+    correlatorAt ω (fun j => t j (s j)) i (P (-1) ((T (𝕜 := R))^[p] J) y) = ∑ j, ∑ B ∈ range (s j + 1),
       const R n (insertCoeff (a j) (lam j) (s j) p B) * (dInv i j ^ (p + B + 1) *
         cor ω (Function.update (Function.update (fun j => t j (s j)) i y) j (t j (s j - B))) (vac (𝕜 := R))) := by
   have hle (j : Fin n) : s j ≤ ∑ k, s k := Finset.single_le_sum (fun k _ => Nat.zero_le (s k)) (Finset.mem_univ j)
-  rw [slot_apply, cor_insert_vac (hJ.iter_T p) y _ (Q := p + (∑ k, s k + 1)) fun j q hq => by
-    rw [iter_T_prod ht, ite_eq_left (Or.inr (by have := hle j; omega))]]
+  rw [prod_neg_one_iter_T, correlatorAt_smul, correlatorAt_apply,
+    cor_insert_mode hJ y (Q := ∑ k, s k + 1) _ i fun j _ q hq =>
+    (ht j).current_lt _ _ (by have := hle j; omega), Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have hz (k : ℕ) : cor ω (Function.update (Function.update (fun j => t j (s j)) i y) j (0 : V)) (vac (𝕜 := R)) = 0 :=
-    map_zero (slot ω (Function.update (fun j => t j (s j)) i y) j)
-  rw [Finset.sum_range_add, Finset.sum_eq_zero fun q hq => by
-    rw [iter_T_prod ht, ite_eq_left (Or.inl (Finset.mem_range.mp hq)), hz q, mul_zero], zero_add]
-  refine (Finset.sum_subset (Finset.range_subset_range.mpr (Nat.succ_le_succ (hle j))) fun B _ hB => ?_).symm.trans
-    (Finset.sum_congr rfl fun B hB => ?_)
-  · rw [Finset.mem_range, not_lt] at hB
-    rw [iter_T_prod ht, ite_eq_left (Or.inr (by omega)), hz B, mul_zero]
-  · rw [Finset.mem_range] at hB
-    rw [iter_T_prod ht, ite_eq_right (by omega), Nat.add_sub_cancel_left, cor_update_smul]
-    ring
+  rw [← Finset.sum_subset (Finset.range_subset_range.mpr (Nat.succ_le_succ (hle j))) fun B _ hB => by
+    rw [(ht j).current_lt _ _ (by simpa using hB), cor_eq_zero ω _ j (Function.update_self _ _ _), mul_zero],
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun B hB => ?_
+  have h : ¬ s j < B := by simpa using hB
+  rw [(ht j).current_nat, cor_update_smul, insertKernel, insertCoeff]
+  simp only [h, or_false, map_mul, map_pow, map_neg, map_one, map_natCast]
+  ring
 
 omit ht in
 /-- The correlator with the field `t⁽ⁱ⁾ₖ` at `xᵢ`. -/
 theorem slot_family (s : Fin n → ℕ) (i : Fin n) (k : ℕ) :
-    slot ω (fun j => t j (s j)) i (t i k) = corFam ω t (Function.update s i k) := by
-  rw [slot_apply, corFam]
+    correlatorAt ω (fun j => t j (s j)) i (t i k) = corFam ω t (Function.update s i k) := by
+  rw [correlatorAt_apply, corFam]
   refine congrArg (fun B => cor ω B (vac (𝕜 := R))) (funext fun j => ?_)
   by_cases h : j = i
   · subst h; rw [Function.update_self, Function.update_self]
@@ -222,11 +176,12 @@ theorem ward (hJ : KillsCreation ω J) (hX : ∀ v, ω (P 0 X v) = 0) (s : Fin n
             insertCoeff (a j) (lam j) (s j) (A + 1) B) *
               (dInv i j ^ (A + B + 2) *
                 corFam ω t (Function.update (Function.update s i (s i - A)) j (s j - B))) := by
-    rw [(ht i).spin3_sum, ← slot_apply, map_sub, map_add, slot_smul, slot_smul, slot_T, slot_T, slot_T, slot_family,
-      slot_family, Function.update_eq_self, map_ofNat, map_sum, Finset.sum_comm]
+    rw [(ht i).spin3_sum, ← correlatorAt_apply, map_sub, map_add, correlatorAt_smul, correlatorAt_smul, correlatorAt_T,
+      correlatorAt_T, correlatorAt_T, slot_family, slot_family, Function.update_eq_self, map_ofNat, map_sum,
+        Finset.sum_comm]
     congr 1
     refine Finset.sum_congr rfl fun A _ => ?_
-    rw [slot_smul, slot_insert ht hJ, Finset.mul_sum]
+    rw [correlatorAt_smul, slot_insert ht hJ, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun B _ => ?_
@@ -249,7 +204,7 @@ theorem ward (hJ : KillsCreation ω J) (hX : ∀ v, ω (P 0 X v) = 0) (s : Fin n
 
 /-- The correlator does not depend on `xᵢ` if `s i = 0`. -/
 theorem D_corFam {s : Fin n → ℕ} {i : Fin n} (hi : s i = 0) : D i (corFam ω t s) = 0 := by
-  have h := slot_T (ω := ω) (fun j => t j (s j)) i (t i 0)
+  have h := correlatorAt_T (ω := ω) (fun j => t j (s j)) i (t i 0)
   rw [(ht i).zero, T_vac, map_zero, ← (ht i).zero, slot_family, ← hi, Function.update_eq_self] at h
   exact h.symm
 

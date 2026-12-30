@@ -1,8 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Relabel.LineIndependence
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineNonvanishing
 public import W1Infinity.BRST.LineOperators.OddElement.OddLeading
+
+import W1Infinity.BRST.LineOperators.Relabel.LineIndependence
 
 /-!
 # Homomorphisms between line spaces for different numbers of indices
@@ -34,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 universe u
 

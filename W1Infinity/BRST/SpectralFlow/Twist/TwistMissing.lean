@@ -2,14 +2,9 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistHypotheses
 public import W1Infinity.Boxes.LowestPieceProjection
-public import W1Infinity.Boxes.LowestPieceSteps
 
-import W1Infinity.Boxes.FlowCuts
 import W1Infinity.BRST.LineOperators.LineFamily
-import W1Infinity.BRST.LineOperators.LineRepresentations
 import W1Infinity.BRST.LineOperators.LineTheorem
-import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import W1Infinity.BRST.SpectralFlow.FlowTheorem
 
 /-!
 # The modules with the twist for cuts with missing boxes
@@ -90,7 +85,7 @@ universe u
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsHom)
 open scoped TensorProduct
 
@@ -206,7 +201,7 @@ end Criterion
 
 namespace BRST
 
-open W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Infinity.Fock Hook
+open VertexSuperAlgebra LinearOPE W1Infinity.Fock Hook
 
 /-- **The flow of a Young diagram without its last number.** For the flow `g_0 ≤ ⋯ ≤ g_n` of a Young diagram `ν` with
 `n + 1` columns the last number `g_n` is the length of the first column, and `g_0, …, g_{n-1}` is the flow of `ν`

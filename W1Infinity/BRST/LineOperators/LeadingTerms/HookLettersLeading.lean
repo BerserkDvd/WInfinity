@@ -1,16 +1,15 @@
 module
 
-public import W1Infinity.BRST.Hook.HookHomotopy
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
-public import W1Infinity.BRST.LineOperators.LeadingTerms.RelabelGenerators
+public import VertexAlgebraTools.WeylModules.ReindexingRanks
 
 /-!
 # The leading part of the differential with letters
 
 Let `ρ` be a representation of `𝔤𝔩(M+n|L)` with a finite weight basis `m_j`. The affine algebra of `𝔭` with the letters
 `m_j` is contained in the algebra of the hatted currents, the ghosts `c` and the letters, with the differential
-`extExtDiff`. This file shows that one can apply the theorem on the leading parts of closed vectors (`ClosedLeading`) to
-it. Without letters this is done in `Hook/HookHomotopy`.
+`extExtDiff`. This file shows that one can apply the theorem on the leading parts of closed vectors
+(`VertexAlgebraTools.LeadingTerms.ClosedVectors`) to it. Without letters this is done in `Hook/HookHomotopy`.
 
 * `lettersKind`, `letters_blocks`: the blocks of the generators. The block `0` consists of the currents of `𝔤𝔩(M|L)`,
   the other blocks of hatted currents are those of `Hook/HookBlocks`, and the letters form one more block, which comes
@@ -33,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

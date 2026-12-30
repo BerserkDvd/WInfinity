@@ -3,6 +3,7 @@ module
 public import W1Infinity.Boxes.TensorSpectrum
 public import W1Infinity.Yangian.Levels
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -58,7 +59,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Polynomial
+open VertexAlgebraTools Polynomial
 open scoped TensorProduct
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -67,23 +68,15 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace Yangian
 
+open GeneratingFunctions
+
 section Numerator
 
 variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
 
 /-- `∑ⱼ qⱼ ∑ₖ C(j,k) a^{j-k} e_k = ∑ⱼ rⱼ e_j` for the polynomial `r(X) = q(X + a)`. -/
 theorem polyOp_shiftSeq (E : ℕ → Module.End K M) (a : K) (q : K[X]) :
-    polyOp (shiftSeq a E) q = polyOp E (q.comp (X + C a)) := by
-  induction q using Polynomial.induction_on' with
-  | add q r hq hr => rw [map_add, hq, hr, add_comp, map_add]
-  | monomial j c =>
-    rw [polyOp_monomial, monomial_comp, add_pow, Finset.mul_sum, map_sum, shiftSeq, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have h : C c * (X ^ k * C a ^ (j - k) * (j.choose k : K[X])) =
-        monomial k (c * ((j.choose k : K) * a ^ (j - k))) := by
-      rw [← C_mul_X_pow_eq_monomial, C_mul, C_mul, C_pow, C_eq_natCast]
-      ring
-    rw [h, polyOp_monomial, smul_smul]
+    polyOp (shiftSeq a E) q = polyOp E (q.comp (X + C a)) := lsum_shiftSeq a E q
 
 variable {p : ℕ → K} {σ : K} {A B : K[X]}
   (h : atInfinity B * (1 + HahnSeries.C σ * momentSeries p) = atInfinity A)
@@ -146,7 +139,7 @@ theorem mem_of_eigenvalue {K X ι : Type*} [Field K] [AddCommGroup X] [Module K 
 
 namespace TensorSpectrum
 
-open W1Inf
+open GeneratingFunctions W1Infinity.W1Inf
 open Finset (range)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
@@ -168,14 +161,14 @@ theorem yangianE_sub_mem_of_scalar {p q h : K} (hM : modeJ ε₁ ε₂ ψ M 0 = 
     (hL : ⨆ j : ℕ, Module.End.eigenspace (modeL ε₁ ε₂ χ N 0 - h • 1) (j : K) = ⊤) (n : ℕ) :
     yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n - (TensorProduct.map (yangianE ε₁ ε₂ ψ M n) 1 +
       leading (fun i => sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ ψ M i)
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) n) ∈
+        (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) n) ∈
     raising (tensorGE M (modeL ε₁ ε₂ χ N 0 - h • 1)) 2 := by
   -- the operators on `N` that change the energy by a fixed number
   have hJ : ∀ n : ℤ, modeJ ε₁ ε₂ χ N n ∈ raising (energyGE (modeL ε₁ ε₂ χ N 0 - h • 1)) (-n) := fun n =>
     mem_raising_of_lie hL (by
       have h := (currentModes ε₁ ε₂ χ N).LJ 0 n
       rwa [zero_add, ← Int.cast_neg, ← sub_smul_one_lie] at h)
-  have hE : ∀ n, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n ∈
+  have hE : ∀ n, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n ∈
       raising (energyGE (modeL ε₁ ε₂ χ N 0 - h • 1)) 1 := fun n =>
     Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (mem_raising_of_lie hL (by
       rw [sub_smul_one_lie, lie_modeL_zero_yangianE, Int.cast_one, one_smul]))
@@ -191,7 +184,7 @@ theorem yangianE_sub_mem_of_scalar {p q h : K} (hM : modeJ ε₁ ε₂ ψ M 0 = 
   refine sub_leading_mem (T := yangianT ε₁ ε₂ (ψ + χ) (M ⊗[K] N) - s • 1) (t := yangianT ε₁ ε₂ ψ M)
     (j := sigma₃ ε₁ ε₂ • modeJ ε₁ ε₂ ψ M 1) ?_ hT (fun _ => rfl) (fun n => ?_)
     (fun n => ?_) lie_shiftT_shiftE hE ?_ (fun n => (sub_smul_one_lie _ _ _).trans rfl) n
-  · rw [Yangian.shiftSeq_zero]
+  · rw [GeneratingFunctions.shiftSeq_zero]
     refine mem_raising_tensorGE fun k x z hz => ?_
     obtain ⟨a, ha⟩ := smooth_modeJ ε₁ ε₂ ψ M x
     obtain ⟨b, hb⟩ := smooth_modeJ ε₁ ε₂ χ N z
@@ -213,7 +206,7 @@ theorem yangianE_sub_mem_of_scalar {p q h : K} (hM : modeJ ε₁ ε₂ ψ M 0 = 
     have h1 : ⁅yangianE ε₁ ε₂ ψ M n, -modeJ ε₁ ε₂ ψ M 1⁆ = yangianPsi ε₁ ε₂ ψ M n := rfl
     rw [smul_lie, ← h1, lie_neg, lie_skew]
   · rw [lie_smul, lie_yangianT_yangianPsi, smul_zero]
-  · rw [Yangian.shiftSeq_zero]
+  · rw [GeneratingFunctions.shiftSeq_zero]
     exact TensorProduct.ext' fun x z => modeJ_tmul ε₁ ε₂ ψ χ x z (-1)
 
 end TensorSpectrum
@@ -222,7 +215,7 @@ end TensorSpectrum
 
 namespace W1Inf
 
-open TensorSpectrum
+open GeneratingFunctions TensorSpectrum
 open Finset (range)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ χ : K} {M N : Type*} [AddCommGroup M] [Module K M]
@@ -245,14 +238,14 @@ theorem IsHighestWeight.modeJ_zero_eq (hv : IsHighestWeight ε₁ ε₂ ψ M ω 
 
 /-- In an irreducible module `∑ⱼ qⱼ e_j v = 0` for every polynomial `q` for which `q(u) ∑ₙ pₙ u^{-n-1}` is a polynomial,
 where the `pₙ` are the eigenvalues of the `ψ_n` on `v`. The polynomials `q` with this property form the ideal
-`Yangian.hankelIdeal`. -/
+`GeneratingFunctions.hankelIdeal`. -/
 theorem IsHighestWeight.polyOp_eq_zero (hv : IsHighestWeight ε₁ ε₂ ψ M ω v) (hv0 : v ≠ 0)
     (hM : VertexModule.IsIrreducible K (W1Inf K ε₁ ε₂ ψ) M) {q : K[X]}
-    (hq : q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) : Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q v = 0 :=
+    (hq : q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω)) : Yangian.polyOp (yangianE ε₁ ε₂ ψ M) q v = 0 :=
   -- all `f_j` annihilate this vector of level one
   hv.eq_zero_of_yangianF hv0 hM 0 (Yangian.polyOp_mem_raised q (Submodule.mem_span_singleton_self v)) fun j => by
     rw [Yangian.f_polyOp (yangian_relations ε₁ ε₂ ψ M) hv.yangianF_apply hv.yangianPsi_apply,
-      Yangian.mem_hankelIdeal_iff_moment.mp hq, zero_smul, neg_zero]
+      GeneratingFunctions.mem_hankelIdeal_iff_moment.mp hq, zero_smul, neg_zero]
 
 variable (ε₁ ε₂ ψ χ v w) in
 /-- The part of `M ⊗ N` of the bidegree `(a, b)`: the span of the vectors `e_{i₁} ⋯ e_{iₐ} v ⊗ e_{j₁} ⋯ e_{j_b} w`. -/
@@ -286,7 +279,7 @@ theorem exists_bidegree_le_eigenspace : ∃ c : K, ∀ s : ℕ × ℕ,
     bidegree ε₁ ε₂ ψ χ v w s ≤ (modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0).eigenspace (c + (s.1 + s.2 : ℕ)) := by
   obtain ⟨h, hh⟩ := hv.exists_modeL_zero
   obtain ⟨h', hh'⟩ := hw.exists_modeL_zero
-  refine ⟨h + h' - half K * sigma₃ ε₁ ε₂ * ψ * ω' 0 + half K * sigma₃ ε₁ ε₂ * χ * ω 0, fun s =>
+  refine ⟨h + h' - ratHalf K * sigma₃ ε₁ ε₂ * ψ * ω' 0 + ratHalf K * sigma₃ ε₁ ε₂ * χ * ω 0, fun s =>
     Submodule.map₂_le.mpr fun x hx z hz => Module.End.mem_eigenspace_iff.mpr ?_⟩
   rw [TensorProduct.mk_apply, modeL_tmul, modeL_zero_of_mem_raised hh _ x hx, modeL_zero_of_mem_raised hh' _ z hz,
     hv.modeJ_zero_eq hM, hw.modeJ_zero_eq hN]
@@ -300,9 +293,9 @@ theorem exists_bidegree_le_eigenspace : ∃ c : K, ∀ s : ℕ × ℕ,
 theorem yangianE_tmul_sub_mem (n : ℕ) {a b : ℕ} {x : M} {z : N} (hx : x ∈ Yangian.raised (yangianE ε₁ ε₂ ψ M) v a)
     (hz : z ∈ Yangian.raised (yangianE ε₁ ε₂ χ N) w b) :
     yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n (x ⊗ₜ z) - (yangianE ε₁ ε₂ ψ M n x ⊗ₜ[K] z +
-      (x ⊗ₜ[K] Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n z + ∑ i ∈ range n,
+      (x ⊗ₜ[K] GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) n z + ∑ i ∈ range n,
         (sigma₃ ε₁ ε₂ • yangianPsi ε₁ ε₂ ψ M i x) ⊗ₜ[K]
-          Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) (n - 1 - i) z)) ∈
+          GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) (n - 1 - i) z)) ∈
       ⨆ s : {s : ℕ × ℕ // b + 2 ≤ s.2 ∧ s.1 + s.2 = a + b + 1}, bidegree ε₁ ε₂ ψ χ v w s := by
   have _ : CharZero K := algebraRat.charZero K
   obtain ⟨h', hh'⟩ := hw.exists_modeL_zero
@@ -330,9 +323,9 @@ theorem yangianE_tmul_sub_mem (n : ℕ) {a b : ℕ} {x : M} {z : N} (hx : x ∈ 
   simp only [leading, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.sum_apply, TensorProduct.map_tmul,
     one_apply_eq_self, LinearMap.smul_apply] at h1
   -- it is an eigenvector of `L₀`
-  have hg : ∀ m, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) m z ∈
+  have hg : ∀ m, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) m z ∈
       Yangian.raised (yangianE ε₁ ε₂ χ N) w (b + 1) := fun m => by
-    rw [Yangian.shiftSeq, LinearMap.sum_apply]
+    rw [GeneratingFunctions.shiftSeq, LinearMap.sum_apply]
     exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Yangian.apply_mem_raised k b hz)
   have hψ : ∀ i, yangianPsi ε₁ ε₂ ψ M i x ∈ Yangian.raised (yangianE ε₁ ε₂ ψ M) v a := fun i =>
     (yangian_relations ε₁ ε₂ ψ M).psi_mem_raisedFrom hv.yangianPsi_mem_span a i x hx
@@ -350,11 +343,11 @@ theorem yangianE_tmul_sub_mem (n : ℕ) {a b : ℕ} {x : M} {z : N} (hx : x ∈ 
 
 section Numerator
 
-variable {A B : K[X]} (hAB : Yangian.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
-    Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = Yangian.atInfinity A)
+variable {A B : K[X]} (hAB : GeneratingFunctions.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
+    GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = GeneratingFunctions.atInfinity A)
   (hBv : ∀ q, Yangian.polyOp (yangianE ε₁ ε₂ ψ M) (B * q) v = 0)
   (hG : ∀ z : N, ∃ G : K[X], IsCoprime A G ∧
-    ∀ q, Yangian.polyOp (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) (G * q) z = 0)
+    ∀ q, Yangian.polyOp (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) (G * q) z = 0)
 
 include hAB hBv hG
 
@@ -370,7 +363,7 @@ theorem bidegree_zero_succ_le {U : Submodule K (M ⊗[K] N)}
     rw [map_smul, LinearMap.smul_apply]
     exact U.smul_mem c (Yangian.raised_succ_le (N := U.comap (TensorProduct.mk K M N v)) h hz)
   intro n z hz
-  let g := Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)
+  let g := GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)
   -- the operators `Q_n` with `e_n (v ⊗ z) = e_n v ⊗ z + v ⊗ Q_n z`
   let Q : ℕ → Module.End K N := fun n =>
     g n + sigma₃ ε₁ ε₂ • ∑ i ∈ range n, highestPsi ε₁ ε₂ ψ ω i • g (n - 1 - i)
@@ -420,9 +413,9 @@ theorem bidegree_succ_le {U : Submodule K (M ⊗[K] N)}
   refine Yangian.raised_succ_le (N := U.comap ((TensorProduct.mk K M N).flip z)) (fun n x hx => ?_) hx
   -- `e_n x ⊗ z` in terms of `e_n (x ⊗ z)` and of vectors with a smaller degree in the first factor
   have h1 := yangianE_tmul_sub_mem hv hw hM hN n hx hz
-  have h2 : ∀ m, Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) m z ∈
+  have h2 : ∀ m, GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N) m z ∈
       Yangian.raised (yangianE ε₁ ε₂ χ N) w (b + 1) := fun m => by
-    rw [Yangian.shiftSeq, LinearMap.sum_apply]
+    rw [GeneratingFunctions.shiftSeq, LinearMap.sum_apply]
     exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Yangian.apply_mem_raised k b hz)
   have h3 : ∀ i, yangianPsi ε₁ ε₂ ψ M i x ∈ Yangian.raised (yangianE ε₁ ε₂ ψ M) v a := fun i =>
     (yangian_relations ε₁ ε₂ ψ M).psi_mem_raisedFrom hv.yangianPsi_mem_span a i x hx
@@ -439,11 +432,11 @@ vectors `v` and `w`. Let the function of `v` be `ψ_M(u) = A(u)/B(u)` with polyn
 `∑ₙ (Bq)ₙ e_n v = 0` for all polynomials `q`. For every vector `z` of `N` let there be a polynomial `G` without a common
 factor with `A` such that `∑ₙ (Gq)ₙ g_n z = 0` for all `q`, where `g_n = ∑ₖ C(n,k) (-σ₃ψ)^{n-k} e_k`. Then `v ⊗ w`
 generates the module `M ⊗ N`. -/
-theorem generated_tmul_eq_top {A B : K[X]} (hAB : Yangian.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
-      Yangian.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = Yangian.atInfinity A)
+theorem generated_tmul_eq_top {A B : K[X]} (hAB : GeneratingFunctions.atInfinity B * (1 + HahnSeries.C (sigma₃ ε₁ ε₂) *
+      GeneratingFunctions.momentSeries (highestPsi ε₁ ε₂ ψ ω)) = GeneratingFunctions.atInfinity A)
     (hBv : ∀ q, Yangian.polyOp (yangianE ε₁ ε₂ ψ M) (B * q) v = 0)
     (hG : ∀ z : N, ∃ G : K[X], IsCoprime A G ∧
-      ∀ q, Yangian.polyOp (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) (G * q) z = 0) :
+      ∀ q, Yangian.polyOp (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (yangianE ε₁ ε₂ χ N)) (G * q) z = 0) :
     VertexModule.generated K (W1Inf K ε₁ ε₂ (ψ + χ)) (v ⊗ₜ[K] w) = ⊤ := by
   set U := VertexModule.generated K (W1Inf K ε₁ ε₂ (ψ + χ)) (v ⊗ₜ[K] w)
   have hU : ∀ n, ∀ y ∈ U, yangianE ε₁ ε₂ (ψ + χ) (M ⊗[K] N) n y ∈ U := fun n y hy =>

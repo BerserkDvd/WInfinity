@@ -1,10 +1,11 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Columns.FlowMiura
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistComplexRange
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistMiura
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
+
+import W1Infinity.BRST.SpectralFlow.Columns.FlowMiura
 
 /-!
 # The lowest component of a closed vector outside the span of the letters of the twist
@@ -52,7 +53,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -101,7 +102,7 @@ theorem exists_finsupp_eigenspace_col {v : NegExt q Ψ ρ} (hv : v ∈ weyl (neg
     rw [hD, diagOp_apply]
     exact sum_mem fun r _ => Submodule.smul_mem _ _ (prod_mem_weyl _ _ 0 hx)
   have hGP : weyl (negRep q Ψ ρ) ≤ ⨆ i : ℤ, weyl (negRep q Ψ ρ) ⊓ eigenspace D (i : K) :=
-    Cohomology.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
+    VertexAlgebraTools.le_iSup_inf (D := fun _ : Unit => D) (μ := fun (i : ℤ) _ => (i : K))
       (fun i j h => Int.cast_injective (congrFun h ())) (fun i x hx _ => mem_eigenspace_iff.mp hx)
       iSup_eigenspace_col fun _ x hx => hG x hx
   exact (Submodule.mem_iSup_iff_exists_finsupp _ v).mp (hGP hv)
@@ -362,21 +363,21 @@ theorem complexFlowAct_toComplex_gen {x : Neg I q} (hx : x.1.1 ≠ x.1.2) (k : �
       prod (𝕜 := K) (k + (rowFlow I g x.1.1 - rowFlow I g x.1.2))
         (complexIncl q Ψ ρ (toComplex p q Ψ (Voa.gen (negOPE p q Ψ) x))) w := by
   have h1 : toComplex p q Ψ (Voa.gen _ x) = hookCurr p q Ψ x.1 + (hookGhosts p q Ψ).matrixCurrent
-      ((Cohomology.GlSuper.gl K (rowParity (n := n) p)).par x.1)
-        (Hatted.posMatrix (Cohomology.GlSuper.gl K (rowParity (n := n) p)) (deg q) x.1) :=
+      ((GeneralLinear.gl K (rowParity (n := n) p)).par x.1)
+        (DrinfeldSokolov.posMatrix (GeneralLinear.gl K (rowParity (n := n) p)) (deg q) x.1) :=
     (hat_hasOPE p q Ψ).lift_gen x
   -- the matrix of `ad E_x` has no diagonal entries, and the current has no constant
-  have h2 : ∀ i : Pos I q, Hatted.posMatrix (Cohomology.GlSuper.gl K (rowParity (n := n) p)) (deg q) x.1 i i = 0 :=
+  have h2 : ∀ i : Pos I q, DrinfeldSokolov.posMatrix (GeneralLinear.gl K (rowParity (n := n) p)) (deg q) x.1 i i = 0 :=
     fun i => by
       by_contra h2
       have h3 := Finsupp.mem_support_iff.mpr
-        ((Cohomology.GlSuper.glBracket_apply K (rowParity (n := n) p) x.1 i.1 i.1).trans_ne h2)
+        ((GeneralLinear.glBracket_apply K (rowParity (n := n) p) x.1 i.1 i.1).trans_ne h2)
       rcases mem_support_glBracket h3 with ⟨e, e1⟩ | ⟨e, e1⟩
       · exact hx ((congrArg Prod.fst e1).symm.trans e.symm)
       · exact hx (e.symm.trans (by simpa using congrArg Prod.snd e1))
   have h3 : (complexFlow p q g Ψ).const (.inl x.1) = 0 := ite_eq_right hx
   rw [h1, map_add, map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, complexFlowAct_curr,
-    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := Hatted.posMatrix (Cohomology.GlSuper.gl K (rowParity (n := n) p))
+    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := DrinfeldSokolov.posMatrix (GeneralLinear.gl K (rowParity (n := n) p))
       (deg q) x.1) (d := rowFlow I g x.1.1 - rowFlow I g x.1.2) (fun i j h => ghostShift_of_ne_zero g h), h3]
   simp only [h2, zero_mul, Finset.sum_const_zero, mul_zero, zero_smul, ite_self, add_zero, sub_zero]
 

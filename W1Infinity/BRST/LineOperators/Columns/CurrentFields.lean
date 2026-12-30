@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.Hook.ColumnTriples
 
 import W1Infinity.BRST.Hook.NeighbourIdentities
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 
@@ -31,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 open Finset (range)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {W : Type*} [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
@@ -49,7 +48,7 @@ private theorem join_zero_left (s χ : K) (t : Fin 3 → W) : join s 0 χ 0 t = 
 theorem LevelLimit.join_assoc (s ψ₁ ψ₂ ψ₃ : K) (t₁ t₂ t₃ : Fin 3 → W) :
     join s ψ₁ (ψ₂ + ψ₃) t₁ (join s ψ₂ ψ₃ t₂ t₃) = join s (ψ₁ + ψ₂) ψ₃ (join s ψ₁ ψ₂ t₁ t₂) t₃ := by
   have : CharZero K := algebraRat.charZero K
-  have h1 : oneHalf K = 1 / 2 := by rw [oneHalf, map_div₀, map_one, map_ofNat]
+  have h1 : ratHalf K = 1 / 2 := by rw [ratHalf, map_div₀, map_one, map_ofNat]
   have h2 : algebraMap ℚ K (1 / 12) = 1 / 12 := by rw [map_div₀, map_one, map_ofNat]
   funext i
   fin_cases i
@@ -76,7 +75,7 @@ the first triple, and `a'`, `b'` to those of the second triple, then the sum cha
 and by `b + b' + (s/2)(ψ ∂a' - χ ∂a)` in the third field. Here `ψ` and `χ` are the levels of the two triples. -/
 theorem LevelLimit.join_add_vec (s ψ χ : K) (t t' : Fin 3 → W) (a b a' b' : W) :
     join s ψ χ (t + ![0, a, b]) (t' + ![0, a', b']) = join s ψ χ t t' + ![0, a + a',
-      b + b' + (oneHalf K * s * ψ) • T (𝕜 := K) a' - (oneHalf K * s * χ) • T (𝕜 := K) a] := by
+      b + b' + (ratHalf K * s * ψ) • T (𝕜 := K) a' - (ratHalf K * s * χ) • T (𝕜 := K) a] := by
   funext i
   fin_cases i
   · simp [join]

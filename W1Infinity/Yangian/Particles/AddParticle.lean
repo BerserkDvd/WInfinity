@@ -38,7 +38,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Particles
 
-open Shifted
+open VertexAlgebraTools Shifted
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -169,7 +169,7 @@ include h hε
 /-- **The image of `t₁,_q`**: `t₁,_q + xᵠ∂ + q(1/2 + λ) xᵠ⁻¹` with `λ = -τψ`. -/
 theorem raise_one (q : ℕ) : raise R (addE ε τ E d S) (addJ ε' J x) 1 q =
     raise R E J 1 q + x ^ q * d + ((q : R) * (algebraMap ℚ R (1 / 2) - τ * ψ)) • x ^ (q - 1) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (q + 1)) (by omega) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2 * (q + 1)) (by omega) ?_
   rw [nat_smul_raise, raise_zero, smul_add, smul_add, nat_smul_raise, raise_zero]
   have hE : ⁅E, x ^ (q + 1)⁆ = 0 := by rw [Ring.lie_def, comm_pow h.E_x, sub_self]
   have hS : ⁅S 1, x ^ (q + 1)⁆ = 0 := by rw [Ring.lie_def, comm_pow (h.S_x 1), sub_self]
@@ -199,7 +199,7 @@ theorem lie_S_one_two : ⁅S 1, raise R E J 1 2⁆ = x * (x * S 2) + (4 : R) •
 /-- **The image of `t₂,₁`**. -/
 theorem raise_two : raise R (addE ε τ E d S) (addJ ε' J x) 2 1 = raise R E J 2 1 +
     ε • (x * (d * d) + (1 - τ * ψ) • d) + τ • ((2 : R) • (x * S 1) + S 0) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (1 + 1)) (by omega) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2 * (1 + 1)) (by omega) ?_
   rw [nat_smul_raise, h.raise_one hε, show 1 + 1 = 2 from rfl]
   have h1 : ⁅E, raise R E J 1 2⁆ = (4 : R) • raise R E J 2 1 := by
     rw [lie_raise (R := R) (E := E) (v := J) 1 1]
@@ -230,7 +230,7 @@ theorem raise_two : raise R (addE ε τ E d S) (addJ ε' J x) 2 1 = raise R E J 
 /-- **The image of `t₃,₀`**. -/
 theorem raise_three : raise R (addE ε τ E d S) (addJ ε' J x) 3 0 = raise R E J 3 0 + (ε ^ 2) • (d * (d * d)) +
     (3 * ε * τ) • (S 1 * d + algebraMap ℚ R (1 / 2) • S 2) - (algebraMap ℚ R (3 / 2) * τ) • ⁅E, S 0⁆ := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (0 + 1)) (by omega) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2 * (0 + 1)) (by omega) ?_
   rw [nat_smul_raise, h.raise_two hε, zero_add]
   have h1 : ⁅E, raise R E J 2 1⁆ = (2 : R) • raise R E J 3 0 := by
     rw [lie_raise (R := R) (E := E) (v := J) 2 0]
@@ -332,27 +332,14 @@ omit [Algebra ℚ R] in
 /-- `6 ∑_{m ≤ p} (m+1)(p+1-m) = (p+1)(p+2)(p+3)`. -/
 theorem six_mul_sum (p : ℕ) : 6 * ∑ m ∈ range (p + 1), ((m : R) + 1) * ((p : R) + 1 - m) =
     ((p : R) + 1) * (p + 2) * (p + 3) := by
-  have h1 : ∀ n : ℕ, 2 * ∑ m ∈ range n, ((m : R) + 1) = (n : R) * (n + 1) := fun n => by
+  -- the partial sums, with an arbitrary number in the place of `p + 1`
+  have h (q : R) (n : ℕ) : 6 * ∑ m ∈ range n, ((m : R) + 1) * (q - m) = n * (n + 1) * (3 * q + 2 - 2 * n) := by
     induction n with
     | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, mul_add, ih]
-      push_cast
-      ring
-  induction p with
-  | zero => norm_num
-  | succ p ih =>
-    have e : ∑ m ∈ range (p + 1 + 1), ((m : R) + 1) * (((p + 1 : ℕ) : R) + 1 - m) =
-        ∑ m ∈ range (p + 1), ((m : R) + 1) * ((p : R) + 1 - m) + ∑ m ∈ range (p + 1 + 1), ((m : R) + 1) := by
-      rw [Finset.sum_range_succ, Finset.sum_range_succ _ (p + 1), ← add_assoc, ← Finset.sum_add_distrib]
-      push_cast
-      congr 1
-      · exact Finset.sum_congr rfl fun m _ => by ring
-      · ring
-    have h2 := h1 (p + 1 + 1)
-    rw [e, mul_add, ih]
-    push_cast at h2 ⊢
-    linear_combination 3 * h2
+    | succ n ih => rw [Finset.sum_range_succ, mul_add, ih]; push_cast; ring
+  rw [h]
+  push_cast
+  ring
 
 end Sums
 

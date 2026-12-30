@@ -39,9 +39,9 @@ letters of an ordered word before a letter of the odd word are letters of the od
 `θ` maps the basis vector of `b` to the basis vector of the word with `θ` inserted, up to a sign, or to zero; the
 insertion is injective, and the coordinate at the inserted word of `θ z` is the coordinate of `z` at `b` up to the sign.
 The operators `e_j` commute, and `e_j e^{-(k+1)} y = e^{-(k+1-δ_j)} y`, which is zero if `k_j = 0`
-(`Twisting.towerDiv_add_single_towerE`, `Twisting.towerDiv_towerE`). The energy plus `α` times the charge of a letter is
-minus its mode (`flowLineDeg_add_letterCharge`), of a letter `m_j` it is `α` times its total charge, the flow adds
-`α²(M - L)`, and the twist adds `-∑ m` (`sum_neg_mode_eq`); comparing with the relation
+(`ModeLocalization.towerDiv_add_single_towerE`, `ModeLocalization.towerDiv_towerE`). The energy plus `α` times the
+charge of a letter is minus its mode (`flowLineDeg_add_letterCharge`), of a letter `m_j` it is `α` times its total
+charge, the flow adds `α²(M - L)`, and the twist adds `-∑ m` (`sum_neg_mode_eq`); comparing with the relation
 `d + αc = -α|l| + (M - L)α(α - 1)/2` of the singular vectors (`energy_add_charge_of_singular`), the letters other than
 the odd word have the modes summing to zero, but all modes are negative. The injectivity of `s ↦ e^{-1} [Θ s]` is the
 argument of `lowestClosed_mem_of_lowestTwist_eq_zero` for all closed vectors: `A` is free over the polynomials in the
@@ -59,7 +59,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Insertion of a letter in an ordered word -/
 
@@ -212,7 +212,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 variable {K V : Type*} [Field K] [Algebra ℚ K] [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
 
@@ -265,7 +265,7 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The vectors `e^{-1} [Θ s]` -/
 
@@ -289,7 +289,7 @@ variable [Finite J]
 
 /-- **The vectors `e^{-1} [Θ s]` of `T(A)`** for all vectors `s` of `ρ`; for a top vector `t` this is `w₀[t]`. -/
 def lowestTwistLin : (J →₀ K) →ₗ[K] (oneTwist Ψ α ρ).carrier :=
-  Twisting.towerDivLin (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) 1 ∘ₗ
+  ModeLocalization.towerDivLin (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) 1 ∘ₗ
     closedFlowClass (0 : Fin 1) ![α] Ψ ρ ∘ₗ lowestClosedLin Ψ α ρ
 
 omit [Finite J] in
@@ -305,13 +305,14 @@ theorem mem_twistLetterRange_of_twistVector_eq_zero (hΨ : ∀ r : ℚ, algebraM
   classical
   obtain ⟨ι, b, -, -, hb, hs, -⟩ := exists_flowBasis_towerPow rfl Ψ ρ (isFlowShape_one α) hΨ
   have hcomm : ∀ i j, Commute
-      (Twisting.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) i)
-      (Twisting.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) j) := fun i j => by
+      (ModeLocalization.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) i)
+      (ModeLocalization.towerE (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) j) := fun i j =>
+        by
     rw [towerE_twistData, towerE_twistData]
     exact commute_act_reductionRoot p Ψ rfl (flowModule (0 : Fin 1) ![α] Ψ ρ 0) (twistPair rfl Ψ i).1.2 _ _
   -- the basis `e^k b_i` of `A`, the basis `e^{-(k+1)} b_i` of `T(A)`, and closed representatives of the `e^k b_i`
   let Bx := Module.Basis.mk hb hs.ge
-  let TB := Twisting.twistTowerBasis hcomm hb hs
+  let TB := ModeLocalization.twistTowerBasis hcomm hb hs
   choose y hy using fun i => ((isFlowShape_one α).closedFlowClass_bijective (0 : Fin 1) Ψ ρ).2 (b i)
   let Θ : (Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × ι → closedFlow (0 : Fin 1) ![α] Ψ ρ := fun kb =>
     ⟨negWordOp (0 : Fin 1) Ψ ρ (rootWord rfl Ψ kb.1) (y kb.2).1, negWordOp_mem_closedFlow (0 : Fin 1) Ψ ρ rfl
@@ -320,18 +321,19 @@ theorem mem_twistLetterRange_of_twistVector_eq_zero (hΨ : ∀ r : ℚ, algebraM
         exact twistLetter_mem rfl Ψ j) (y kb.2).2⟩
   have hΘ : ∀ kb, closedFlowClass (0 : Fin 1) ![α] Ψ ρ (Θ kb) = Bx kb := fun kb => by
     rw [Module.Basis.mk_apply, ← hy, towerPow_closedFlowClass]
-  let τ := Twisting.towerDivLin (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) 1
+  let τ := ModeLocalization.towerDivLin (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) 1
   set c := Bx.repr (closedFlowClass (0 : Fin 1) ![α] Ψ ρ x) with hc
   -- `τ` maps `e^k b_i` to zero for `k ≠ 0` and to the basis vector `e^{-(1,…,1)} b_i` of `T(A)` for `k = 0`
   have hτ : ∀ kb, τ (Bx kb) = if kb.1 = 0 then TB kb else 0 := fun kb => by
     rw [Module.Basis.mk_apply]
     split_ifs with hk
-    · rw [Twisting.twistTowerBasis_apply, hk]
-      change Twisting.towerDiv _ _ 1 ((List.ofFn fun j => Twisting.towerE (twistData p (0 : Fin 1) Ψ rfl ![α])
+    · rw [ModeLocalization.twistTowerBasis_apply, hk]
+      change ModeLocalization.towerDiv _ _ 1
+        ((List.ofFn fun j => ModeLocalization.towerE (twistData p (0 : Fin 1) Ψ rfl ![α])
         (flowBundled (0 : Fin 1) ![α] Ψ ρ) j ^ (0 : Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) j).prod
           (b kb.2)) = _
       simp
-    · exact Twisting.towerDiv_one_towerPow_eq_zero _ _ hcomm kb.1 hk (b kb.2)
+    · exact ModeLocalization.towerDiv_one_towerPow_eq_zero _ _ hcomm kb.1 hk (b kb.2)
   -- so the coordinates of `x` at `k = 0` vanish
   have hc0 : ∀ i, c (0, i) = 0 := fun i => by
     have h1 : TB.coord (0, i) ∘ₗ τ = Bx.coord (0, i) := Bx.ext fun kb => by
@@ -372,7 +374,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The odd letters on the basis -/
 
@@ -437,11 +439,11 @@ commutes with the operators of the twist and adds the letter `Ê_{a,r₀}(m)` to
 theorem act_reductionRoot_towerDiv (a : I) (m : ℤ) (k : Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ)
     (l : List (Neg I (0 : Fin 1) × ℤ)) (j : J) :
     (oneTwist Ψ α ρ).mod.act ((α : ℤ) + m) (reductionRoot p (0 : Fin 1) Ψ rfl a)
-      (Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
+      (ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
         (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ l j))) =
-    Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
+    ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ) k
       (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ ((rootNeg (0 : Fin 1) a, m) :: l) j)) := by
-  refine (Twisting.twistTower_act_towerDiv_of_commute _ _ (fun j' => ?_) k _).trans ?_
+  refine (ModeLocalization.twistTower_act_towerDiv_of_commute _ _ (fun j' => ?_) k _).trans ?_
   · rw [towerE_twistData]
     exact commute_act_reductionRoot p Ψ rfl (flowModule (0 : Fin 1) ![α] Ψ ρ 0) (twistPair rfl Ψ j').1.2 _ _
   · congr 1
@@ -462,7 +464,7 @@ the words `b` that do not contain `θ`. The letter `θ` maps the basis vector of
 theorem repr_eq_zero_of_act_oddRoot {W : Set (List (Neg I (0 : Fin 1) × ℤ) × J)}
     (B : Module.Basis ((Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × (OtherWord p Ψ α lt × W)) K
       (oneTwist Ψ α ρ).carrier)
-    (hB : ∀ kb, B kb = Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
+    (hB : ∀ kb, B kb = ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
       (kb.1 + 1) (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2)))
     {c₀ : I} {d : ℤ} (hc : (rootNeg (0 : Fin 1) c₀, d) ∈ oneOdd p α) {z : (oneTwist Ψ α ρ).carrier}
     (hz : (oneTwist Ψ α ρ).mod.act ((α : ℤ) + d) (reductionRoot p (0 : Fin 1) Ψ rfl c₀) z = 0)
@@ -480,9 +482,9 @@ theorem repr_eq_zero_of_act_oddRoot {W : Set (List (Neg I (0 : Fin 1) × ℤ) ×
       rw [hθdef, hB, act_reductionRoot_towerDiv, wordClosed_cons_oddRoot horder hc kb'.2.1]
       split_ifs with h
       · rw [map_zero]
-        exact (Twisting.towerDivLin _ _ _).map_zero
+        exact (ModeLocalization.towerDivLin _ _ _).map_zero
       · rw [map_smul, hB]
-        exact Twisting.towerDiv_smul _ _ _ _ _
+        exact ModeLocalization.towerDiv_smul _ _ _ _ _
   -- the coordinate at the inserted word
   have key : (B.coord (kb.1, insOther Ψ α lt hc kb.2.1 hkb, kb.2.2)).comp θ =
       (insSign lt (rootNeg (0 : Fin 1) c₀, d) kb.2.1.1 : K) • B.coord kb := B.ext fun kb' => by
@@ -515,7 +517,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Uniqueness of the vectors annihilated by the raising operators -/
 
@@ -593,7 +595,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Top vectors, roots and the line weights of the letters -/
 
@@ -638,7 +640,7 @@ omit [Algebra ℚ K] in
 theorem flowLineDeg_add_letterCharge (y : Neg I (0 : Fin 1) × ℤ) :
     flowLineDeg (0 : Fin 1) ![α] ρ (.inl y.1) y.2 + α * letterCharge K (0 : Fin 1) ρ (.inl y.1) = -y.2 := by
   obtain ⟨⟨⟨r, s⟩, h⟩, m⟩ := y
-  simp only [flowLineDeg, letterCharge, genRowWt, Sum.elim_inl, Cohomology.GlSuper.diagWt]
+  simp only [flowLineDeg, letterCharge, genRowWt, Sum.elim_inl, GeneralLinear.diagWt]
   rcases r with i | a <;> rcases s with i' | b
   · simp [rowGap]
   · simp [rowGap]
@@ -664,7 +666,7 @@ theorem sum_letterCharge_oddRootWord :
       ((⟨((.inr a.1 : Row 1 I), (.inl (0 : Fin 1) : Row 1 I)), deg_root (0 : Fin 1) rfl a.1⟩ : Neg I (0 : Fin 1)),
         -((d + 1 : ℕ) : ℤ))).map fun y => letterCharge K (0 : Fin 1) ρ (.inl y.1)).sum = (α : ℤ) := fun a => by
     rw [List.map_map]
-    simp [Function.comp_def, letterCharge, genRowWt, Cohomology.GlSuper.diagWt, Finset.filter_eq']
+    simp [Function.comp_def, letterCharge, genRowWt, GeneralLinear.diagWt, Finset.filter_eq']
   rw [Finset.sum_congr rfl fun a _ => h1 a, Finset.sum_const, Finset.card_univ, Fintype.card_subtype, nsmul_eq_mul]
   push_cast
   rw [oddCount]
@@ -675,7 +677,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Eigenvalues on a basis -/
 
@@ -723,7 +725,7 @@ theorem act_reductionRoot_twistVector (a : I) (m : ℤ) (k : Fin (twistData p (0
           (closedFlow_one (0 : Fin 1) ![α] Ψ ρ).ge
             (op_mem_weyl _ _ _ ((closedFlow_one (0 : Fin 1) ![α] Ψ ρ).le x.2))⟩ :=
     by
-  refine (Twisting.twistTower_act_towerDiv_of_commute _ _ (fun j' => ?_) k _).trans ?_
+  refine (ModeLocalization.twistTower_act_towerDiv_of_commute _ _ (fun j' => ?_) k _).trans ?_
   · rw [towerE_twistData]
     exact commute_act_reductionRoot p Ψ rfl (flowModule (0 : Fin 1) ![α] Ψ ρ 0) (twistPair rfl Ψ j').1.2 _ _
   · congr 1
@@ -752,7 +754,7 @@ theorem exists_act_reductionRoot_lowestTwistLin (a : I) : ∃ ε : K, ε ≠ 0 �
   rw [add_zero] at e
   refine e.trans ?_
   change _ = ε • twistVector rfl Ψ ρ 1 (lowestClosedLin Ψ α ρ (ρ.op (.inr a, .inl 0) s))
-  refine Eq.trans ?_ (Twisting.towerDiv_smul _ _ _ ε _)
+  refine Eq.trans ?_ (ModeLocalization.towerDiv_smul _ _ _ ε _)
   refine congrArg _ ((congrArg _ ?_).trans (map_smul _ ε _))
   refine Subtype.ext ?_
   rw [Submodule.coe_smul]
@@ -766,7 +768,7 @@ end W1Infinity.BRST.Hook
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 section Arith
 
@@ -862,7 +864,7 @@ variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [Decida
   {W : Set (List (Neg I (0 : Fin 1) × ℤ) × J)}
   (B : Module.Basis ((Fin (twistData p (0 : Fin 1) Ψ rfl ![α]).length → ℕ) × (OtherWord p Ψ α lt × W)) K
     (oneTwist Ψ α ρ).carrier)
-  (hB : ∀ kb, B kb = Twisting.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
+  (hB : ∀ kb, B kb = ModeLocalization.towerDiv (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
     (kb.1 + 1) (closedFlowClass (0 : Fin 1) ![α] Ψ ρ (wordClosed Ψ α ρ (kb.2.1.1 ++ kb.2.2.1.1) kb.2.2.1.2)))
   {z : (oneTwist Ψ α ρ).carrier}
   (hroot : ∀ (a : I) (n : ℤ), 0 ≤ n → (oneTwist Ψ α ρ).mod.act n (reductionRoot p (0 : Fin 1) Ψ rfl a) z = 0)

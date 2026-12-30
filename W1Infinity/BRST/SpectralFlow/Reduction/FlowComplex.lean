@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.Cohomology.ModuleCohomology
+public import VertexAlgebraTools.BRST.ModuleCohomology
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowOperators
 
-import W1Infinity.BRST.GlLie
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -57,14 +56,11 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (ComplexModule VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 namespace Hook
 
-open Cohomology (inverseHom MatterCurrents GhostFields)
-open Cohomology.GlSuper (gl glBracket_apply f_diag diagWt)
+open GeneralLinear (gl glBracket_apply f_diag diagWt)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -93,7 +89,7 @@ variable (p) in
 /-- **The spectral flow of the generators of the complex**: the current `E_rs` and the ghost `b_{rs}` have the charge
 `f_r - f_s`, and the ghost `c^{rs}` has the charge `f_s - f_r`, where `f` is the flow of the rows. The constant of
 `E_rr` is `∑_s f_s (E_rr, E_ss)` with the form of the currents of `V^Ψ(𝔤𝔩(M+n|L))`. -/
-def complexFlow : (complexOPE p q Ψ).Flow where
+def complexFlow : (complexOPE p q Ψ).SpectralFlow where
   charge := Sum.elim (fun x => rowFlow I g x.1 - rowFlow I g x.2)
     (Sum.elim (fun a => ghostShift g a) fun a => -ghostShift g a)
   const := Sum.elim (fun x => if x.1 = x.2 then ∑ s : Row n I, (rowFlow I g s : K) *
@@ -155,7 +151,7 @@ private theorem complexFlowAct_gen (k : ℤ) (a) (v : ComplexExt q Ψ ρ) :
         if k = 0 then (complexFlow p q g Ψ).const a • v else 0 := by
   change ((complexFlow p q g Ψ).module _).act k (inverseHom _ _ (complexHom p q Ψ (Voa.gen _ a))) v =
     prod (𝕜 := K) _ (extendHom _ (inverseHom _ _ (complexHom p q Ψ (Voa.gen _ a)))) v + _
-  rw [Cohomology.inverseHom_apply, LinearOPE.Flow.module_gen]
+  rw [VertexAlgebraTools.inverseHom_apply, LinearOPE.SpectralFlow.module_gen]
   rfl
 
 /-- **The modes of the currents** for the module with a flow: `E_rs` acts by `E_rs₍ₖ₊f_r-f_s₎`, and for `k = 0` the
@@ -192,7 +188,7 @@ theorem complexFlowAct_mem_weyl (k : ℤ) (u : HookComplex p q Ψ) {v : ComplexE
   refine VertexSuperModule.act_mem_of_gen
     (S := (complexFlow p q g Ψ).module (VertexSuperModule.ofHom (extendHom (complexRep q Ψ ρ))))
     (N := weyl (complexRep q Ψ ρ)) (fun a n v hv => ?_) _ _ hv
-  rw [LinearOPE.Flow.module_gen]
+  rw [LinearOPE.SpectralFlow.module_gen]
   refine add_mem (prod_mem_weyl _ _ _ hv) ?_
   split_ifs
   · exact Submodule.smul_mem _ _ hv
@@ -201,7 +197,7 @@ theorem complexFlowAct_mem_weyl (k : ℤ) (u : HookComplex p q Ψ) {v : ComplexE
 /-- **Without a flow** the elements `u` of the BRST complex act by their modes `u₍ₖ₎` in the complex with letters. -/
 theorem complexFlowAct_zero (k : ℤ) (u : HookComplex p q Ψ) (v : ComplexExt q Ψ ρ) :
     (complexFlowAct q (fun _ => 0) Ψ ρ).act k u v = prod (𝕜 := K) k (complexIncl q Ψ ρ u) v := by
-  rw [complexFlowAct, LinearOPE.Flow.module_eq_self _ (fun a => ?_) fun a => ?_]
+  rw [complexFlowAct, LinearOPE.SpectralFlow.module_eq_self _ (fun a => ?_) fun a => ?_]
   · rfl
   · rcases a with x | a | a
     · exact (congrArg₂ _ (rowFlow_zero x.1) (rowFlow_zero x.2)).trans (sub_self 0)
@@ -395,7 +391,7 @@ theorem flowQ_flowQ (v : ComplexExt q Ψ ρ) : flowQ q g Ψ ρ (flowQ q g Ψ ρ 
 constant of the current `E_x` and of the constant of the ghost current in `Ê_x`. -/
 private theorem negFlow_const (x : Neg I q) : (negFlow p q g Ψ).const x = (complexFlow p q g Ψ).const (.inl x.1) -
     Parity.koszulSign K ((gl K (rowParity (n := n) p)).par x.1) ((gl K (rowParity (n := n) p)).par x.1) *
-      ∑ i : Pos I q, Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1 i i *
+      ∑ i : Pos I q, DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1 i i *
         ((posLie K p q).s i * ghostShift g i) := by
   obtain ⟨⟨r, s⟩, hx⟩ := x
   change (if r = s then _ else (0 : K)) = (if r = s then _ else (0 : K)) - _
@@ -417,7 +413,7 @@ private theorem negFlow_const (x : Neg I q) : (negFlow p q g Ψ).const x = (comp
       Parity.add_self _, Parity.koszulSign_even_left, one_mul]
     have h3 : ∑ s : Row n I, (rowFlow I g s : K) * ∑ i : Pos I q, (posLie K p q).s i *
         ((diagWt s i.1 : K) * (gl K (rowParity (n := n) p)).f (r, r) i.1 i.1) =
-          -∑ i : Pos I q, Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) (r, r) i i *
+          -∑ i : Pos I q, DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) (r, r) i i *
             ((posLie K p q).s i * ghostShift g i) := by
       simp only [Finset.mul_sum]
       rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
@@ -426,12 +422,13 @@ private theorem negFlow_const (x : Neg I q) : (negFlow p q g Ψ).const x = (comp
           ((diagWt s i.1 : K) * (gl K (rowParity (n := n) p)).f (r, r) i.1 i.1)) = (posLie K p q).s i *
             (gl K (rowParity (n := n) p)).f (r, r) i.1 i.1 * ((rowFlow I g s : K) * (diagWt s i.1 : K)) := fun s => by
         ring
-      rw [Finset.sum_congr rfl fun s _ => h4 s, ← Finset.mul_sum, h2, Hatted.posMatrix]
+      rw [Finset.sum_congr rfl fun s _ => h4 s, ← Finset.mul_sum, h2, DrinfeldSokolov.posMatrix]
       ring
     simp only [h1, mul_add, Finset.sum_add_distrib, h3]
     rw [← sub_eq_add_neg]
   · -- the matrix of `ad E_rs` has no diagonal entries for `r ≠ s`
-    have h1 : ∀ i : Pos I q, Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) (r, s) i i = 0 := fun i => by
+    have h1 : ∀ i : Pos I q, DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) (r, s) i i = 0 := fun i =>
+      by
       by_contra h1
       have h2 := Finsupp.mem_support_iff.mpr ((glBracket_apply K (rowParity (n := n) p) (r, s) i.1 i.1).trans_ne h1)
       rcases mem_support_glBracket h2 with ⟨e, e1⟩ | ⟨e, e1⟩
@@ -449,13 +446,13 @@ theorem toComplexExt_flowAct (k : ℤ) (c : NegAlgebra p q Ψ) (v : NegExt q Ψ 
     (S' := (complexFlowAct q g Ψ ρ).comap (toComplex p q Ψ)) (N := ⊤) (θ := (toComplexExt q Ψ ρ).toLinearMap)
     (fun _ _ _ _ => trivial) (fun x m v _ => ?_) c k trivial
   have h1 : toComplex p q Ψ (Voa.gen _ x) = hookCurr p q Ψ x.1 + (hookGhosts p q Ψ).matrixCurrent
-      ((gl K (rowParity (n := n) p)).par x.1) (Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1) :=
+      ((gl K (rowParity (n := n) p)).par x.1) (DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1) :=
     (hat_hasOPE p q Ψ).lift_gen x
   have h2 : (toComplexExt q Ψ ρ).toLinearMap ((flowAct q g Ψ ρ).act m (Voa.gen _ x) v) =
       prod (𝕜 := K) (m + (rowFlow I g x.1.1 - rowFlow I g x.1.2))
         (complexIncl q Ψ ρ (toComplex p q Ψ (Voa.gen _ x))) (toComplexExt q Ψ ρ v) +
           if m = 0 then (negFlow p q g Ψ).const x • toComplexExt q Ψ ρ v else 0 := by
-    rw [flowAct, LinearOPE.Flow.module_gen, map_add]
+    rw [flowAct, LinearOPE.SpectralFlow.module_gen, map_add]
     refine congrArg₂ _ ?_ ?_
     · exact ((toComplexExt q Ψ ρ).map_prod _ _ _).trans (congrArg
         (fun u => prod (𝕜 := K) (m + (rowFlow I g x.1.1 - rowFlow I g x.1.2)) u (toComplexExt q Ψ ρ v))
@@ -466,7 +463,7 @@ theorem toComplexExt_flowAct (k : ℤ) (c : NegAlgebra p q Ψ) (v : NegExt q Ψ 
   rw [h2]
   change _ = (complexFlowAct q g Ψ ρ).act m (toComplex p q Ψ (Voa.gen _ x)) (toComplexExt q Ψ ρ v)
   rw [h1, map_add, map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, complexFlowAct_curr,
-    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := Hatted.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1)
+    complexFlowAct_matrixCurrent q g Ψ ρ _ (R := DrinfeldSokolov.posMatrix (gl K (rowParity (n := n) p)) (deg q) x.1)
       (d := rowFlow I g x.1.1 - rowFlow I g x.1.2) (fun i j h => ghostShift_of_ne_zero g h), negFlow_const]
   split_ifs
   · rw [sub_smul]; abel

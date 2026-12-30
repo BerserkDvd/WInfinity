@@ -4,7 +4,7 @@ public import W1Infinity.BRST.LineCalculus
 public import W1Infinity.Boxes.BosonModules
 
 import W1Infinity.BRST.CoproductHom
-import W1Infinity.BRST.LineSystems
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -36,7 +36,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Line
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf IndexCalculus
+  IndexCalculus.Poly
 
 /-! ### The powers of `J` -/
 
@@ -85,7 +86,7 @@ private theorem square_zero (a : Unit ⊕ Unit) (v : W) :
   have h1 := hφ.inr.comm_of_eq_zero (a := a) (b := a) rfl (by cases a <;> rfl) rfl
   have h2 := hφ.inr.homog a
   rw [show (pairOPE K fun _ : Unit => Parity.odd).par a = Parity.odd by cases a <;> rfl] at h2
-  exact eq_zero_of_eq_neg (R := K) ((modes_comm h2 h2 h1 (-1) (-1) v).trans (by simp))
+  exact eq_zero_of_eq_neg (R := K) ((super_modes_comm h2 h2 h1 (-1) (-1) v).trans (by simp))
 
 private theorem square_zero_vac (a : Unit ⊕ Unit) : prod (𝕜 := K) (-1) (φ (.inr a)) (φ (.inr a)) = 0 := by
   have e := square_zero hφ a (vac (𝕜 := K))
@@ -93,25 +94,24 @@ private theorem square_zero_vac (a : Unit ⊕ Unit) : prod (𝕜 := K) (-1) (φ 
 
 /-- `T = JJ/(2ψ)` for one odd index, `ψ = -e`. -/
 theorem lineT_odd (ε₁ : K) {e : K} (he : e ≠ 0) : lineT .odd ε₁ ε₂ e 𝔥 𝔶 𝔵 =
-    (half K * (-e)⁻¹) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵) := by
+    (ratHalf K * (-e)⁻¹) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵) := by
   have _ : CharZero K := algebraRat.charZero K
   have h1 := lineVal_eq hφ jF_sq
   eval_line [square_zero_vac hφ, smul_zero, map_zero, add_zero] at h1
-  have c1 : oneHalf K = 1 / 2 := by simp [oneHalf]
-  have c2 : half K = 1 / 2 := by simp [half]
-  rw [lineJ_eq hφ, map_smul, map_smul, LinearMap.smul_apply, h1, lineT, sgn_odd, square_zero_vac hφ, c1, c2]
+  have c1 : ratHalf K = 1 / 2 := by simp [ratHalf]
+  rw [lineJ_eq hφ, map_smul, map_smul, LinearMap.smul_apply, h1, lineT, sgn_odd, square_zero_vac hφ, c1]
   simp only [map_zero]
   match_scalars <;> field_simp <;> ring
 
 /-- `V = JJJ/(3ψ²)` for one odd index, `ψ = -e`. -/
-theorem lineV_odd (ε₁ e : K) : lineV .odd ε₁ ε₂ e 𝔥 𝔶 𝔵 = (third K * (-e)⁻¹ ^ 2) •
+theorem lineV_odd (ε₁ e : K) : lineV .odd ε₁ ε₂ e 𝔥 𝔶 𝔵 = (ratThird K * (-e)⁻¹ ^ 2) •
     prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵)) := by
   have _ : CharZero K := algebraRat.charZero K
   have h1 := lineVal_eq hφ jF_cube
   eval_line [square_zero_vac hφ, square_zero hφ, smul_zero, map_zero, add_zero, sub_zero, map_sub] at h1
   have c1 : algebraMap ℚ K (1 / 6) = 1 / 6 := by simp
-  have c2 : oneHalf K = 1 / 2 := by simp [oneHalf]
-  have c3 : third K = 1 / 3 := by simp [third]
+  have c2 : ratHalf K = 1 / 2 := by simp [ratHalf]
+  have c3 : ratThird K = 1 / 3 := by simp [ratThird]
   rw [lineJ_eq hφ, lineV, sgn_odd, c1, c2, c3]
   simp only [map_smul, LinearMap.smul_apply, square_zero_vac hφ, square_zero hφ, map_zero, smul_zero, sub_zero,
     add_zero]
@@ -147,9 +147,9 @@ theorem exists_odd_hom {ε₁ ε₂ ε₃ e : K} (hs : ε₁ + ε₂ + ε₃ = 0
   have f1 : f (J ε₁ ε₂ (-e)) = ⟨_, lineJ_mem hφ e⟩ := by
     rw [hom_comp_apply, oneBoson_J, heisenbergHom_J]
   have f2 : f (stress ε₁ ε₂ (-e)) =
-      (half K * (-e)⁻¹) • prod (𝕜 := K) (-1) (f (J ε₁ ε₂ (-e))) (f (J ε₁ ε₂ (-e))) := by
+      (ratHalf K * (-e)⁻¹) • prod (𝕜 := K) (-1) (f (J ε₁ ε₂ (-e))) (f (J ε₁ ε₂ (-e))) := by
     rw [f1, hom_comp_apply, oneBoson_stress, map_smul, VertexAlgHom.map_prod, heisenbergHom_J]
-  have f3 : f (spin3 ε₁ ε₂ (-e)) = (third K * (-e)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (f (J ε₁ ε₂ (-e)))
+  have f3 : f (spin3 ε₁ ε₂ (-e)) = (ratThird K * (-e)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (f (J ε₁ ε₂ (-e)))
       (prod (𝕜 := K) (-1) (f (J ε₁ ε₂ (-e))) (f (J ε₁ ε₂ (-e)))) := by
     rw [f1, hom_comp_apply, oneBoson_spin3, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_prod, heisenbergHom_J]
   refine ⟨f, congrArg Subtype.val f1, ?_, ?_, fun hv hε => ?_⟩

@@ -2,10 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Count.BlockProducts
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
@@ -15,9 +12,9 @@ The upper bounds of `RowSteps` and `SourceSteps` bound the equivariant maps for 
 for the representations of the types of the summands of a Pieri or branching decomposition. This file contains the
 statements in the other direction: **a nonzero equivariant map for one summand gives a nonzero equivariant map for the
 representation of type `l`**. The summand exists by the existence halves of the Pieri and the branching rules
-(`GlPieriExists`, `GlBranchingExists`).
+(`VertexAlgebraTools.Representations.PieriExistence`, `VertexAlgebraTools.Representations.BranchingExistence`).
 
-* `untransposeMap`: **the inverse of the transposition** `transposeMap` of `SourceSteps`: a linear map
+* `untransposeMap`: **the inverse of the transposition** `transposeMap` of `EquivariantMaps`: a linear map
   `h : S^* ⊗ σ → τ ⊗ F` gives the linear map `σ → (τ ⊗ S) ⊗ F` whose component `s` at `u` is `h(s^* ⊗ u)`.
   `transposeMap_untransposeMap`: the transposition of this map is `h`. `untransposeMap_mem_srcWeightMaps`: if `h` is an
   equivariant map of the weight `w`, then so is the new map.
@@ -51,7 +48,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### The inverse of the transposition -/
@@ -69,7 +66,7 @@ def insertComponent (s : B) : (J →₀ K) ⊗[K] F →ₗ[K] ((J × B) →₀ K
 
 /-- The value on a pure tensor. -/
 theorem insertComponent_tmul (s : B) (v : J →₀ K) (f : F) :
-    insertComponent τ S s (v ⊗ₜ f) = pair (τ.signOp (S.par s) v) (Finsupp.single s 1) ⊗ₜ f := rfl
+    insertComponent τ S s (v ⊗ₜ f) = coordTensor (τ.signOp (S.par s) v) (Finsupp.single s 1) ⊗ₜ f := rfl
 
 /-- The component `s'` of the vector at the basis vector `s` is the vector itself if `s' = s`, and zero otherwise. -/
 theorem signComponent_insertComponent [DecidableEq B] (s s' : B) (z : (J →₀ K) ⊗[K] F) :
@@ -99,7 +96,7 @@ variable {τ S}
 
 /-- The components of the inverse of the transposition. -/
 theorem signComponent_untransposeMap [DecidableEq B] (h : ((B × J') →₀ K) →ₗ[K] (J →₀ K) ⊗[K] F) (s : B)
-    (u : J' →₀ K) : signComponent τ S s (untransposeMap τ S h u) = h (pair (Finsupp.single s 1) u) := by
+    (u : J' →₀ K) : signComponent τ S s (untransposeMap τ S h u) = h (coordTensor (Finsupp.single s 1) u) := by
   rw [untransposeMap, LinearMap.sum_apply, map_sum]
   simp only [LinearMap.comp_apply, signComponent_insertComponent]
   rw [Finset.sum_ite_eq' Finset.univ s, ite_eq_left (Finset.mem_univ s)]
@@ -110,8 +107,9 @@ theorem transposeMap_untransposeMap (h : ((B × J') →₀ K) →ₗ[K] (J →�
     transposeMap τ S (untransposeMap τ S h) = h := by
   classical
   refine Finsupp.lhom_ext fun x a => ?_
-  have h1 : Finsupp.single x a = pair (Finsupp.single x.1 a) (Finsupp.single x.2 1) := by rw [pair_single, mul_one]
-  rw [h1, transposeMap_pair, signComponent_untransposeMap, ← map_smul, ← pair_smul_left, Finsupp.smul_single_one]
+  have h1 : Finsupp.single x a = coordTensor (Finsupp.single x.1 a) (Finsupp.single x.2 1) := by
+    rw [coordTensor_single, mul_one]
+  rw [h1, transposeMap_pair, signComponent_untransposeMap, ← map_smul, ← coordTensor_smul_left, Finsupp.smul_single_one]
 
 /-- The inverse of the transposition of a nonzero map is not zero. -/
 theorem untransposeMap_ne_zero {h : ((B × J') →₀ K) →ₗ[K] (J →₀ K) ⊗[K] F} (h0 : h ≠ 0) :
@@ -145,40 +143,9 @@ theorem untransposeMap_op {h : ((B × J') →₀ K) →ₗ[K] (J →₀ K) ⊗[K
   refine sub_eq_zero.mp (eq_zero_of_signComponent τ S fun s => ?_)
   rw [map_sub, sub_eq_zero, signComponent_lineOp]
   simp only [signComponent_untransposeMap]
-  -- the matrix unit on `s^* ⊗ u`
-  have h2 : S.dual.op x (Finsupp.single s 1) =
-      ∑ i, Finsupp.single i (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s) := by
-    rw [op_single, one_smul]
-    ext i
-    rw [Finsupp.finsetSum_apply, Finset.sum_eq_single i (fun i' _ h => Finsupp.single_eq_of_ne (Ne.symm h))
-      (fun h => absurd (Finset.mem_univ i) h), Finsupp.single_eq_same]
-    rfl
-  have h3 : pair (∑ i, Finsupp.single i (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s)) u =
-      ∑ i, pair (Finsupp.single i (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s)) u := by
-    rw [pair, TensorProduct.sum_tmul, map_sum]
-    rfl
-  have h4 : S.dual.signOp (p x.1 + p x.2) (Finsupp.single s (1 : K)) =
-      Parity.koszulSign K (p x.1 + p x.2) (S.par s) • Finsupp.single s 1 := by
-    rw [signOp_single, mul_one, Finsupp.smul_single_one]
-    rfl
-  have h5 : ∀ (c : K) (i : B), h (pair (Finsupp.single i c) u) = c • h (pair (Finsupp.single i 1) u) := fun c i => by
-    rw [← map_smul, ← pair_smul_left, Finsupp.smul_single_one]
   -- the equivariance of `h` on `s^* ⊗ u`
-  have E1 := hh (pair (Finsupp.single s 1) u)
-  rw [tensor_op, h2, h4, pair_smul_left, map_add, map_smul, h3, map_sum,
-    Finset.sum_congr rfl fun i _ => h5 (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s) i] at E1
-  -- the terms with the other basis vectors of `S` cancel
-  have h6 : Parity.koszulSign K (p x.1 + p x.2) (S.par s) •
-      ∑ i, (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s) • h (pair (Finsupp.single i 1) u) +
-        ∑ i, S.act x i s • h (pair (Finsupp.single i 1) u) = 0 := by
-    rw [Finset.smul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    have h7 := Parity.koszulSign_mul_self K (p x.1 + p x.2) (S.par s)
-    have h8 : Parity.koszulSign K (p x.1 + p x.2) (S.par s) *
-        (-Parity.koszulSign K (p x.1 + p x.2) (S.par s) * S.act x i s) + S.act x i s = 0 := by
-      linear_combination -(S.act x i s) * h7
-    rw [smul_smul, ← add_smul, h8, zero_smul]
-  rw [← E1, smul_add, smul_smul, Parity.koszulSign_mul_self, one_smul, add_right_comm, h6, zero_add]
+  rw [← hh, dual_tensor_op, map_smul, smul_smul, Parity.koszulSign_mul_self, one_smul, map_sub, map_sum]
+  simp only [map_smul, sub_add_cancel]
 
 /-- **The inverse of the transposition preserves the weights.** If `h` maps `s^* ⊗ u_j` to a vector of the weight
 `w + κ j - κS s`, then the new map maps `u_j` to a vector of the weight `w + κ j`, where the basis vector `j ⊗ s` of
@@ -191,10 +158,10 @@ theorem untransposeMap_modeEnergy {δ : Fin n ⊕ (I ⊕ I) → ℤ → ℤ} {k 
       untransposeMap τ S h (wtOp K κ u) + (w : K) • untransposeMap τ S h u := by
   refine sub_eq_zero.mp (eq_zero_of_signComponent τ S fun s => ?_)
   -- the weight of `s^* ⊗ u`
-  have h1 : wtOp K (fun x : B × J' => κ x.2 - κS x.1) (pair (Finsupp.single s 1) u) =
-      pair (Finsupp.single s 1) (wtOp K κ u) - (κS s : K) • pair (Finsupp.single s 1) u := by
+  have h1 : wtOp K (fun x : B × J' => κ x.2 - κS x.1) (coordTensor (Finsupp.single s 1) u) =
+      coordTensor (Finsupp.single s 1) (wtOp K κ u) - (κS s : K) • coordTensor (Finsupp.single s 1) u := by
     ext ⟨s', j⟩
-    rw [wtOp_apply, Finsupp.sub_apply, Finsupp.smul_apply, pair_apply, pair_apply, wtOp_apply,
+    rw [wtOp_apply, Finsupp.sub_apply, Finsupp.smul_apply, coordTensor_apply, coordTensor_apply, wtOp_apply,
       Finsupp.single_apply, smul_eq_mul]
     split_ifs with h2
     · subst h2

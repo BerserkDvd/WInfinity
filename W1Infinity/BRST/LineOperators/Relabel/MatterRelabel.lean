@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.BRST.CosetQuotients
-public import W1Infinity.BRST.LineOperators.Relabel.GlReindexing
+public import VertexAlgebraTools.GeneralLinear.Reindexing
 public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
+public import VertexAlgebraTools.Representations.Reindexing
 
 /-!
 # The line spaces for `N = M` with other names for the indices
@@ -40,8 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE MatterFields W1Inf
-open Cohomology (tmulSpan tmul_mem_tmulSpan)
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE MatterFields GeneratingFunctions W1Infinity.W1Inf
 open scoped TensorProduct
 
 /-! ### Tensor products of subspaces -/
@@ -130,7 +130,7 @@ theorem matterRelabel_cosetV : matterRelabel e hp Ψ (cosetV p' Ψ) = cosetV p �
 /-- **The isomorphism of the cosets**, as a homomorphism: the restriction of the isomorphism of the matter algebras. It
 is bijective (`cosetRelabelHom_bijective`). -/
 def cosetRelabelHom : VertexAlgHom K (cornerCoset p' Ψ).carrier (cornerCoset p Ψ).carrier :=
-  Cohomology.subalgebraHom (matterRelabel e hp Ψ) fun _ => (matterRelabel_mem_iff e hp Ψ).mpr
+  VertexAlgebraTools.subalgebraHom (matterRelabel e hp Ψ) fun _ => (matterRelabel_mem_iff e hp Ψ).mpr
 
 /-- The homomorphism of the cosets is bijective. -/
 theorem cosetRelabelHom_bijective : Function.Bijective (cosetRelabelHom e hp Ψ) := by
@@ -182,9 +182,9 @@ the coset of `𝔤𝔩(I')`. Here `Ψ` is arbitrary. -/
 theorem IsCosetHom.exists_relabel (h : IsCosetHom φ) :
     ∃ φ' : VertexAlgHom K (W1Inf K 1 (-Ψ) ψ) (cornerCoset p' Ψ).carrier, IsCosetHom φ' := by
   have hb := cosetRelabelHom_bijective e hp Ψ
-  have h1 : ∀ v, cosetRelabelHom e hp Ψ (Cohomology.inverseHom (cosetRelabelHom e hp Ψ) hb v) = v :=
-    Cohomology.apply_inverseHom _ hb
-  refine ⟨(Cohomology.inverseHom (cosetRelabelHom e hp Ψ) hb).comp φ, hb.1 ?_, hb.1 ?_, hb.1 ?_⟩
+  have h1 : ∀ v, cosetRelabelHom e hp Ψ (VertexAlgebraTools.inverseHom (cosetRelabelHom e hp Ψ) hb v) = v :=
+    VertexAlgebraTools.apply_inverseHom _ hb
+  refine ⟨(VertexAlgebraTools.inverseHom (cosetRelabelHom e hp Ψ) hb).comp φ, hb.1 ?_, hb.1 ?_, hb.1 ?_⟩
   · exact (h1 _).trans (h.1.trans (Subtype.ext (matterRelabel_cosetJ e hp Ψ).symm))
   · exact (h1 _).trans (h.2.1.trans (Subtype.ext (matterRelabel_cosetT e hp Ψ).symm))
   · exact (h1 _).trans (h.2.2.trans (Subtype.ext (matterRelabel_cosetV e hp Ψ).symm))

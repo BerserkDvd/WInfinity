@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistSingularWords
 
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -34,7 +33,7 @@ their commutation relations are in `TwistOneColumn`, the Sugawara operator and a
   for the order `o`.
 
 *Proof of `exists_isTwistSingular_mem`.* `S` is the sum of its intersections with the joint eigenspaces of `(E_T, C_T)`
-(`Cohomology.le_iSup_inf`). Take a nonzero piece `W = S ∩ T(A)_{d,c}` with the least value of `2d - c`, which exists
+(`le_iSup_inf`). Take a nonzero piece `W = S ∩ T(A)_{d,c}` with the least value of `2d - c`, which exists
 because `2E - C` is bounded below. A positive mode `X₍ₖ₎` maps `W` into the piece `(d - k, c + c(X))`, where `2E - C`
 is smaller by `2k + c(X) ≥ 1`, so it annihilates `W`; the zero modes of `E_{a r₀}` lower `2E - C` by one. `W` is
 finite dimensional (`finiteDimensional_twistJointEigen`) and is the sum of its weight spaces
@@ -67,13 +66,13 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Singular vectors -/
 
 section Singular
 
-open Cohomology.GlSuper (jointEigen moduleWtSpace)
+open GeneralLinear (moduleWtSpace)
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] (p : I → Parity) (Ψ : K)
   (α : ℕ) (ρ : GlRep K (rowParity (n := 1) p) J)
@@ -166,7 +165,7 @@ private theorem exists_least_twistPiece (S : Submodule K (twistFlowModule (0 : F
   -- `S` is the sum of its pieces for the energy and the charge
   have hdec : S ≤ ⨆ dc : ℤ × ℤ, S ⊓ jointEigen (twistEnergy rfl Ψ ρ (isFlowShape_one α))
       (twistCharge (g := ![α]) rfl Ψ ρ) dc.1 dc.2 := by
-    refine Cohomology.le_iSup_inf (D := fun b : Bool => if b then twistEnergy rfl Ψ ρ (isFlowShape_one α) else
+    refine VertexAlgebraTools.le_iSup_inf (D := fun b : Bool => if b then twistEnergy rfl Ψ ρ (isFlowShape_one α) else
       twistCharge (g := ![α]) rfl Ψ ρ) (μ := fun dc b => if b then ((dc.1 : ℤ) : K) else ((dc.2 : ℤ) : K))
       (fun dc dc' h => ?_) (fun dc v hv b => ?_) ?_ (fun b v hv => ?_)
     · have h1 := congrFun h true
@@ -240,7 +239,7 @@ private theorem exists_twistWeightVector_greatest (n : I → ℤ)
     simpa [oneCharge] using h
   -- the weights: `W` is the sum of its weight spaces
   have hWdec : W ≤ ⨆ l : I → ℤ, W ⊓ moduleWtSpace (reductionCurrents p (0 : Fin 1) Ψ) (oneTwist Ψ α ρ).mod l :=
-    Cohomology.le_iSup_inf (D := fun a : I => (oneTwist Ψ α ρ).mod.act 0 (oneCurr p Ψ (.inr a, .inr a)))
+    VertexAlgebraTools.le_iSup_inf (D := fun a : I => (oneTwist Ψ α ρ).mod.act 0 (oneCurr p Ψ (.inr a, .inr a)))
       (μ := fun l a => ((l a : ℤ) : K)) (fun l l' h => funext fun a => Int.cast_injective (congrFun h a))
       (fun l v hv a => (mem_moduleWtSpace_oneTwist_iff l v).mp hv a)
       (iSup_moduleWtSpace_twistFlowModule (g := ![α]) rfl Ψ ρ) hWdiag

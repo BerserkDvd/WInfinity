@@ -21,7 +21,7 @@ is the number of all plane partitions with the legs `Λ` and `d` more boxes.
 
 namespace W1Infinity
 
-open W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 /-- **Bounded modules**: `U` is the sum of the eigenspaces of `L₀` for `h_Λ + d`, `d = 0, 1, 2, …`. These eigenspaces
 are finite dimensional, and their dimensions are at most the numbers of the plane partitions with the legs `Λ` that do

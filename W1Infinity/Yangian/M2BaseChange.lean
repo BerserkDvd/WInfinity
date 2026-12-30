@@ -18,7 +18,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexModule Yangian.Shifted
+open VertexAlgebraTools VertexModule Yangian.Shifted
 
 variable {R S : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S]
   (g : R →+* S) (ε₁ ε₂ ψ : R)

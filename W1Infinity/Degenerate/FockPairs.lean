@@ -3,7 +3,7 @@ module
 public import W1Infinity.Degenerate.FockFields
 public import W1Infinity.Degenerate.PairFields
 
-import W1Infinity.Foundation.FiniteSums
+import VertexAlgebraTools.Algebra.FiniteSums
 import Mathlib.Algebra.FiniteSupport.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
@@ -40,9 +40,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero FormalCalculus
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf Exponential
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero FormalCalculus
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf ExponentialFields
 open Finset (range)
 
 /-! ### Products of two exponentials -/
@@ -210,7 +209,7 @@ end Products
 section VertexOperators
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {h : V} {κ : R}
-  (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsNil R h N x)
+  (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsKilledByModes R h N x)
 
 include hh in
 /-- The exchange of the annihilation part of `φ(x)` with the creation part of `χ(x')`. -/
@@ -390,8 +389,8 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} (hψ : ψ �
 
 /-- The vertex operator of charge `-q` from the momentum `p + q` back to the momentum `p`. -/
 def fockFieldBack (q : K) (i : ℤ) : FockSpace hψ hc (p + q) →ₗ[K] FockSpace hψ hc p :=
-  (vertexOp (V := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (-(q * ψ⁻¹)) i :
-    MultiHeisenbergVOA K 1 ψ →ₗ[K] MultiHeisenbergVOA K 1 ψ)
+  (vertexOp (V := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (-(q * ψ⁻¹)) i :
+    FreeBosons K 1 ψ →ₗ[K] FreeBosons K 1 ψ)
 
 variable {ε : K} (hε : ε ≠ 0) (hk : ψ * ε * (ε - sigma₃ ε₁ ε₂ * ψ) = 1)
 
@@ -402,8 +401,8 @@ theorem isInsertion_fieldBack : IsInsertion ε₁ ε₂ ψ (leftEnd ε ε⁻¹ (
   have h := isInsertion_fieldLeft hψ hc (p + ε⁻¹) hε hk
   -- the momentum `p + 1/ε - 1/ε` is `p`
   let Φ : ∀ r : K, ℤ → FockSpace hψ hc (p + ε⁻¹) →ₗ[K] FockSpace hψ hc r := fun _ i =>
-    (vertexOp (V := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (-(ε⁻¹ * ψ⁻¹)) i :
-      MultiHeisenbergVOA K 1 ψ →ₗ[K] MultiHeisenbergVOA K 1 ψ)
+    (vertexOp (V := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (-(ε⁻¹ * ψ⁻¹)) i :
+      FreeBosons K 1 ψ →ₗ[K] FreeBosons K 1 ψ)
   have e : fockField hψ hc (p + ε⁻¹) (-ε⁻¹) = Φ (p + ε⁻¹ + -ε⁻¹) := funext fun i => by
     simp only [fockField, neg_mul, Φ]
     rfl
@@ -418,13 +417,13 @@ theorem isInsertion_fieldBack : IsInsertion ε₁ ε₂ ψ (leftEnd ε ε⁻¹ (
 theorem isVacuumChannel_fock {μ : K} (hμ : (ε⁻¹ * ψ⁻¹) ^ 2 * ψ = μ) :
     IsVacuumChannel (fockFieldBack hψ hc p ε⁻¹) (fockField hψ hc p ε⁻¹) μ := by
   subst hμ
-  exact isVacuumChannel_vertexOp (V := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil _
+  exact isVacuumChannel_vertexOp (V := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil _
 
 /-- The leading coefficient of the product of the two degenerate fields is one. -/
 theorem fusion_fock_zero {μ : K} (hμ : (ε⁻¹ * ψ⁻¹) ^ 2 * ψ = μ) (s : K) (i : ℤ) :
     fusion (isVacuumChannel_fock hψ hc p hμ) s (i, 0) = if i = 0 then LinearMap.id else 0 := by
   subst hμ
-  exact fusion_vertexOp_zero (V := MultiHeisenbergVOA K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil _ s i
+  exact fusion_vertexOp_zero (V := FreeBosons K 1 ψ) (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil _ s i
 
 end Fock
 
@@ -461,14 +460,14 @@ theorem fusion_fock_eq_miuraField {K : Type*} [Field K] [Algebra ℚ K] {ε : Fi
 
 /-- The Fock module with the momentum zero is the vertex algebra of the boson, as a module over itself. -/
 theorem act_fock_zero {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} (hψ : ψ ≠ 0)
-    (hc : centralCharge ε₁ ε₂ ψ = 1) (n : ℤ) (a : W1Inf K ε₁ ε₂ ψ) (v : MultiHeisenbergVOA K 1 ψ) :
+    (hc : centralCharge ε₁ ε₂ ψ = 1) (n : ℤ) (a : W1Inf K ε₁ ε₂ ψ) (v : FreeBosons K 1 ψ) :
     VertexModule.act (R := K) (M := FockSpace hψ hc 0) n a v = prod (𝕜 := K) n (oneBoson hψ hc a) v := by
-  let := VertexModule.adjoint K (MultiHeisenbergVOA K 1 ψ)
-  have z (m : ℤ) : prod (𝕜 := K) m ((0 * ψ⁻¹ : K) • MultiHeisenbergVOA.J (κ := ψ) (0 : Fin 1)) (oneBoson hψ hc a) =
+  let := VertexModule.adjoint K (FreeBosons K 1 ψ)
+  have z (m : ℤ) : prod (𝕜 := K) m ((0 * ψ⁻¹ : K) • FreeBosons.J (κ := ψ) (0 : Fin 1)) (oneBoson hψ hc a) =
       0 := by rw [zero_mul, zero_smul, map_zero, LinearMap.zero_apply]
-  refine (VertexModule.shift_act_of_linear (M := MultiHeisenbergVOA K 1 ψ)
+  refine (VertexModule.shift_act_of_linear (M := FreeBosons K 1 ψ)
     (ModuleShift.isCurrent_smul (0 * ψ⁻¹) (boson_isCurrent (ψ := ψ))) (ModuleShift.prod_zero_smul (0 * ψ⁻¹) boson_zero)
-    (ModuleShift.exists_isNil_smul (0 * ψ⁻¹) boson_isNil) (a := oneBoson hψ hc a) (c := 0)
+    (ModuleShift.exists_isKilledByModes_smul (0 * ψ⁻¹) boson_isNil) (a := oneBoson hψ hc a) (c := 0)
     ((z 1).trans (zero_smul K _).symm) (fun m _ => z m) n v).trans ?_
   rw [ite_self, zero_smul, add_zero]
   rfl

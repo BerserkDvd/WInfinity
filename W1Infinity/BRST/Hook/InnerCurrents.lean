@@ -27,8 +27,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (glForm glCurrents diagWt Graded)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm glCurrents diagWt Graded)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -81,7 +81,7 @@ theorem innerCurr_mem (x : I × I) : innerCurr p q Ψ x ∈ (hookClosed p q Ψ).
 /-! ### The grading -/
 
 /-- The currents of `𝔤𝔩(M|L)` in the affine algebra of `𝔭`, for the BRST complex. Their level is `Ψ - 1`. -/
-def innerCurrents : Cohomology.Currents (glForm K p (Ψ - 1 - sdim K p) 1) (NegAlgebra p q Ψ) :=
+def innerCurrents : VertexAlgebraTools.AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (NegAlgebra p q Ψ) :=
   glCurrents (innerCurr_hasOPE p q Ψ)
 
 /-- The zero mode of the current `Ê_aa` of `𝔤𝔩(M|L)` multiplies the generator `Ê_rs` by `δ_ar - δ_as`. -/

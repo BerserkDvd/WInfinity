@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HomWeights
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 
@@ -48,9 +47,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents Form IsShift stab)
-open Cohomology.GlSuper (gl glForm Graded)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glForm Graded)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [DecidableEq I] {p : I → Parity} {J J' : Type*} {n : ℕ}
@@ -210,8 +208,8 @@ end Weights
 
 section Lift
 
-variable [Fintype I] {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)}
-  {X : Currents κ A} {N : Submodule K A} {T : Type*} [AddCommGroup T] [Module K T] {O : I × I → Module.End K T}
+variable [Fintype I] {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)}
+  {X : AffineCurrents κ A} {N : Submodule K A} {T : Type*} [AddCommGroup T] [Module K T] {O : I × I → Module.End K T}
 
 /-- **Homomorphisms with given leading terms.** Let `N` be a subspace that is stable under the modes of the currents of
 `𝔤𝔩(M|L)`, and let `θ` be a linear map from `N` to a space `T` with operators `O_x` for the matrix units. Suppose that
@@ -244,8 +242,8 @@ end Lift
 
 section Leading
 
-variable [Fintype I] {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)}
-  {X : Currents κ A} {N : Submodule K A} {E : Module.End K A} {τ : GlRep K p J} {k : J → ℤ}
+variable [Fintype I] {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)}
+  {X : AffineCurrents κ A} {N : Submodule K A} {E : Module.End K A} {τ : GlRep K p J} {k : J → ℤ}
   {θ : A →ₗ[K] (J →₀ K) ⊗[K] LineFree K n p} (h : IsLeadingMap X N E τ k θ) (σ : GlRep K p J')
 include h
 
@@ -337,7 +335,8 @@ the modes of the currents, let `E` be a weight operator on `N` in the sense of `
 *Proof.* The projection to the singular vectors gives an injective map in the other direction, so the two spaces have
 the same finite dimension. -/
 theorem IsLeadingMap.homLeading_bijective [Finite J] [Finite J'] {Ψ : K} (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ)
-    (hs : IsShift κ (glForm K p (2 * Ψ) 0)) (G : Graded X) (hN : ∀ x, X.X x ∈ stab N) (hE : IsWeightOperator X N E)
+    (hs : IsSugawaraForm κ (glForm K p (2 * Ψ) 0)) (G : Graded X) (hN : ∀ x, X.X x ∈ stab N)
+      (hE : IsWeightOperator X N E)
     {ι : (J →₀ K) ⊗[K] LineFree K n p →ₗ[K] A} (h1 : ∀ z, ι z ∈ N)
     (h2 : ∀ x z, prod (𝕜 := K) 0 (X.X x) (ι z) = ι (lineOp n τ x z)) (h3 : ∀ z, E (ι z) = ι (lineEnergy n p k z))
     (h4 : ∀ z, ι z ∈ creationImage X → z = 0) (w : ℤ) : Function.Bijective (h.homLeading σ w) := by

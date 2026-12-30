@@ -1,12 +1,9 @@
 module
 
-public import W1Infinity.BRST.Representations.BlockTypes
-public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
+public import VertexAlgebraTools.Representations.BlockTypes
 public import W1Infinity.BRST.LineOperators.Blocks.MatterModules
 public import W1Infinity.BRST.LineOperators.Blocks.RowFields
 
-import W1Infinity.BRST.Weyl.LettersElimination
-import W1Infinity.BRST.LineOperators.Spaces.LineCohomology
 import Mathlib.Tactic.Abel
 
 /-!
@@ -44,8 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE OneCalc
-open Cohomology (tmulSpan tmul_mem_tmulSpan stab tmul_mem_stab)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE OneCalc
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -252,8 +248,8 @@ theorem rowTop_mem (u : J₁ × J₂ →₀ K) : rowTop Ψ ρ₁ ρ₂ u ∈ row
   | zero => rw [map_zero]; exact zero_mem _
   | add u v hu hv => rw [map_add]; exact add_mem hu hv
   | single j c =>
-    rw [show Finsupp.single j c = pair (Finsupp.single j.1 c) (Finsupp.single j.2 1) by rw [pair_single, mul_one],
-      rowTop, tmulMap_pair]
+    rw [show Finsupp.single j c = coordTensor (Finsupp.single j.1 c) (Finsupp.single j.2 1) by rw [coordTensor_single,
+      mul_one], rowTop, tmulMap_coordTensor]
     refine mem_rowLowest.mpr ⟨tmul_mem_tmulSpan (letterMap_mem_weyl _ _) (matterLetter_mem _ _ _), ?_⟩
     rw [rowEnergy, tensorSum_tmul, matterEnergy_matterLetter, TensorProduct.tmul_zero, add_zero]
     exact (congrArg (· ⊗ₜ[K] _) (energy_letterMap _ _ _ _)).trans (TensorProduct.zero_tmul _ _)
@@ -280,7 +276,8 @@ private theorem rowPair_rowTop (a : I ⊕ I) (n : ℕ) (u : J₁ × J₂ →₀ 
   have hb : proj (𝕜 := K) ((pairOPE K p).par a) (matterIncl Ψ ρ₂ (matterPair p Ψ a)) =
       matterIncl Ψ ρ₂ (matterPair p Ψ a) := by
     rw [← VertexAlgHom.map_proj]
-    exact congrArg _ (((CosetInvariants.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := Pairs K p)).map_proj _ _).symm.trans
+    exact congrArg _
+      (((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := FreePairs K p)).map_proj _ _).symm.trans
       (congrArg _ ((gen_hasOPE (pairOPE K p)).homog a)))
   rw [rowIncl_pair]
   refine (prod_tmulMap_inr (ρ₁ := ρ₁) letterMap_homog hb (A := 0) (fun u => ?_) u).trans ?_
@@ -324,11 +321,11 @@ theorem rowTop_levi (x : (Row 1 I₀ × Row 1 I₀) ⊕ (I × I)) (u : J₁ × J
         rw [neg_eq_gen p₀ (0 : Fin 1) Ψ (deg_one_column (.inl 0, .inl 0)).le, extendHom_gen, Voa.prod_gen,
           op_letterMap_zero]
         rfl
-    have hp := (((matter_hasOPE p Ψ).inr.map (CosetInvariants.tensorInrHom (𝕜 := K)
+    have hp := (((matter_hasOPE p Ψ).inr.map (VertexAlgebraTools.tensorInrHom (𝕜 := K)
       (V := NegAlgebra p₀ (0 : Fin 1) Ψ))).map (rowIncl Ψ ρ₁ ρ₂)).homog
     have h2 : ∀ b, prod (𝕜 := K) 0 (prod (𝕜 := K) (-1) (rowIncl Ψ ρ₁ ρ₂ (vac (𝕜 := K) ⊗ₜ matterPair p Ψ (.inr b)))
         (rowIncl Ψ ρ₁ ρ₂ (vac (𝕜 := K) ⊗ₜ matterPair p Ψ (.inl b)))) (rowTop Ψ ρ₁ ρ₂ u) = 0 := fun b =>
-      Cohomology.normal_of_killed (hp (.inr b)) (hp (.inl b)) (fun n => rowPair_rowTop _ n u)
+      VertexAlgebraTools.normal_of_killed (hp (.inr b)) (hp (.inl b)) (fun n => rowPair_rowTop _ n u)
         (fun n => rowPair_rowTop _ n u) 0
     rw [hr r, hr s]
     change prod (𝕜 := K) 0 (rowExtHom Ψ ρ₁ ρ₂ (neg p (0 : Fin 1) Ψ ((rowSplit I I₀).symm (.inl (.inl 0)))
@@ -354,7 +351,7 @@ theorem rowTop_lower (a : I) (r : Row 1 I₀) (u : J₁ × J₂ →₀ K) :
   exact rowPair_rowTop (.inr a) 0 u
 
 /-- The lowest vectors are stable under the zero modes of the currents. -/
-theorem rowLowest_invariant : Invariant (fun x : Row 1 I × Row 1 I => prod (𝕜 := K) 0
+theorem rowLowest_invariant : IsInvariantUnder (fun x : Row 1 I × Row 1 I => prod (𝕜 := K) 0
     (rowExtHom Ψ ρ₁ ρ₂ (neg p (0 : Fin 1) Ψ x.1 x.2))) (rowLowest Ψ ρ₁ ρ₂) := fun x t ht => by
   refine mem_rowLowest.mpr ⟨rowExtHom_mem_stab Ψ ρ₁ ρ₂ _ 0 t (mem_rowLowest.mp ht).1, ?_⟩
   have h := (isEnergy_rowEnergy Ψ ρ₁ ρ₂).prod_eq (a := 2) (b := 0) (by
@@ -365,12 +362,12 @@ theorem rowLowest_invariant : Invariant (fun x : Row 1 I × Row 1 I => prod (�
 
 omit [Fintype I] in
 /-- A vector of `V ⊗ Sb` without letters `x`, `y` has the energy zero for all weights of the letters. -/
-private theorem ghost_energy_eq_zero {V : Type*} [AddCommGroup V] [Module K V] {t : V ⊗[K] Pairs K p}
+private theorem ghost_energy_eq_zero {V : Type*} [AddCommGroup V] [Module K V] {t : V ⊗[K] FreePairs K p}
     (ht : tensorSum (0 : Module.End K V) (pairWeight p).energy t = 0) :
     tensorSum (0 : Module.End K V) (ghostWeight p).energy t = 0 := by
   have : CharZero K := algebraRat.charZero K
   have h := (hasEnergies_top iSup_eigenspace_zero).mem_tmulSpan_zero hasEnergies_pairWeight
-    (by rw [Cohomology.tmulSpan_top]; exact Submodule.mem_top) ht
+    (by rw [VertexAlgebraTools.tmulSpan_top]; exact Submodule.mem_top) ht
   rw [top_inf_eq, top_inf_eq, ker_pairWeight_energy] at h
   refine (Submodule.span_le (p := LinearMap.ker (tensorSum (0 : Module.End K V) (ghostWeight p).energy))).mpr ?_ h
   rintro _ ⟨v, -, w, hw, rfl⟩
@@ -383,7 +380,7 @@ private theorem ghost_energy_eq_zero {V : Type*} [AddCommGroup V] [Module K V] {
 modes of the currents `E_ao` act on the lowest vectors, up to a sign, as derivatives with respect to the letters
 `x_a₍₋₁₎`. -/
 theorem exists_rowTop_mem {S : Submodule K (RowExt Ψ ρ₁ ρ₂)} (hS : S ≤ rowLowest Ψ ρ₁ ρ₂)
-    (hinv : Invariant (fun x : Row 1 I × Row 1 I => prod (𝕜 := K) 0
+    (hinv : IsInvariantUnder (fun x : Row 1 I × Row 1 I => prod (𝕜 := K) 0
       (rowExtHom Ψ ρ₁ ρ₂ (neg p (0 : Fin 1) Ψ x.1 x.2))) S)
     (h0 : S ≠ ⊥) : ∃ u, u ≠ 0 ∧ rowTop Ψ ρ₁ ρ₂ u ∈ S := by
   have : CharZero K := algebraRat.charZero K
@@ -391,8 +388,8 @@ theorem exists_rowTop_mem {S : Submodule K (RowExt Ψ ρ₁ ρ₂)} (hS : S ≤ 
   have hψ : ∀ a, rowIncl Ψ ρ₁ ρ₂ (vac (𝕜 := K) ⊗ₜ matterPair p Ψ a) = ψ a := fun a => by
     rw [rowIncl_pair, matterIncl_pair]
   have h₂ : HasOPE (pairOPE K p) fun a => vac (𝕜 := K) (V := ρ₂.Ext (Ψ - sdim K p) 1) ⊗ₜ[K] Voa.gen (pairOPE K p) a :=
-    (gen_hasOPE (pairOPE K p)).map (CosetInvariants.tensorInrHom (𝕜 := K))
-  have h : HasOPE (pairOPE K p) ψ := h₂.map (CosetInvariants.tensorInrHom (𝕜 := K))
+    (gen_hasOPE (pairOPE K p)).map (VertexAlgebraTools.tensorInrHom (𝕜 := K))
+  have h : HasOPE (pairOPE K p) ψ := h₂.map (VertexAlgebraTools.tensorInrHom (𝕜 := K))
   -- the energy of the pairs
   have hE : pairEnergy K p ψ = tensorSum (0 : Module.End K (NegExt (0 : Fin 1) Ψ ρ₁))
       (tensorSum (0 : Module.End K (ρ₂.Ext (Ψ - sdim K p) 1)) (pairWeight p).energy) := by
@@ -420,7 +417,7 @@ theorem exists_rowTop_mem {S : Submodule K (RowExt Ψ ρ₁ ρ₂)} (hS : S ≤ 
       (tensorSum (0 : Module.End K (ρ₂.Ext (Ψ - sdim K p) 1)) (ghostWeight p).energy) t = 0 := by
     have h4 := (hasEnergies_top iSup_eigenspace_zero).mem_tmulSpan_zero (hasEnergies_top (iSup_eigenspace_tensorSum
       iSup_eigenspace_zero (pairWeight (R := K) p).iSup_wtSpace)) (by
-        rw [Cohomology.tmulSpan_top]; exact Submodule.mem_top) h2
+        rw [VertexAlgebraTools.tmulSpan_top]; exact Submodule.mem_top) h2
     refine (Submodule.span_le (p := LinearMap.ker (tensorSum (0 : Module.End K (NegExt (0 : Fin 1) Ψ ρ₁))
       (tensorSum (0 : Module.End K (ρ₂.Ext (Ψ - sdim K p) 1)) (ghostWeight p).energy)))).mpr ?_ h4
     rintro _ ⟨v, -, w, hw, rfl⟩

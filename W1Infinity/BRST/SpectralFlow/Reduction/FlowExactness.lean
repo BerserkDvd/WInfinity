@@ -1,10 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowRanks
 
-import W1Infinity.BRST.Weyl.LeadingOperators
-import W1Infinity.BRST.Weyl.PerturbedElimination
+import VertexAlgebraTools.WeylModules.ShiftedExactness
+import VertexAlgebraTools.WeylModules.PerturbedElimination
 
 /-!
 # Exactness for the Drinfeld–Sokolov reduction with a flow
@@ -51,7 +50,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

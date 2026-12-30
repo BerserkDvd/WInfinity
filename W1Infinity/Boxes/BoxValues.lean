@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.ZeroModes
 
 import Mathlib.Tactic.Ring
@@ -42,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ : K} (hε : LinearIndependent ℚ ![ε₁, ε₂]) (ψ : K) (ω : ℕ → K)
 

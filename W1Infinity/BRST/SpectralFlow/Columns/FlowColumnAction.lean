@@ -1,8 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
 public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnSplit
-public import W1Infinity.BRST.SpectralFlow.Modules.FlowTensor
+public import VertexAlgebraTools.Modules.SpectralFlowTensorProducts
+
+import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
 
 /-!
 # The projection to two groups of columns and the modules with a flow
@@ -18,19 +19,19 @@ to a projection `ρ → ρ₁ ⊗ ρ₂`.
   of `𝔭₁` and `𝔭₂`, without letters. The projection `f` extends it (`ColumnSplit.splitNeg_negIncl`).
 * `ColumnSplit.splitNeg_flowAct`: **`f` is linear for the modules with the flows**: `f(x₍ₘ₎v) = π(x)₍ₘ₎f(v)` for all
   elements `x` of the affine algebra of `𝔭`, where `π = splitAlg`. On the right side `π(x)` acts on the tensor product
-  of the two modules with the flows `g₁` and `g₂` (`Flow.tensorModule`).
+  of the two modules with the flows `g₁` and `g₂` (`SpectralFlow.tensorModule`).
 * `ColumnSplit.splitNeg_flowCosetAct`: **the action of `W_{1+∞}`.** Let `W_{1+∞}` act by homomorphisms to the cosets
   that map `J`, `T`, `V` to the fields `hookField`. Then `f(c₍ₘ₎v) = Δ(c)₍ₘ₎f(v)` for the coproduct `Δ`, where `Δ(c)`
   acts on the tensor product of the two modules with flows by `(a ⊗ b)₍ₘ₎(v ⊗ w) = ∑ᵢ a₍ᵢ₎v ⊗ b₍ₘ₋ᵢ₋₁₎w`.
 
 *Proof.* For the second statement it is enough to consider the hatted currents `x = Ê_rs`
-(`Flow.map_module_tensorModule`). If `r` and `s` belong to the same group, then `π(Ê_rs)` is the hatted current of this
-group. Its charge is the same number `f_r - f_s`, and its constant is the same number `∑_t f_t (Ê_rr, Ê_tt)`, because
-the form of the hatted currents vanishes for two rows in different columns, and for two rows in the same column it
-depends only on this column. If `r` and `s` belong to different groups, then `π(Ê_rs) = 0`, and the constant of `Ê_rs`
-is zero because `r ≠ s`. For the third statement one needs in addition that `π` maps the image of `c` in the coset to
-the image of `Δ(c)`. This is known for the algebras with letters (`splitNeg_coset`), which contain the affine algebras
-of `𝔭₁` and `𝔭₂`.
+(`SpectralFlow.map_module_tensorModule`). If `r` and `s` belong to the same group, then `π(Ê_rs)` is the hatted current
+of this group. Its charge is the same number `f_r - f_s`, and its constant is the same number `∑_t f_t (Ê_rr, Ê_tt)`,
+because the form of the hatted currents vanishes for two rows in different columns, and for two rows in the same column
+it depends only on this column. If `r` and `s` belong to different groups, then `π(Ê_rs) = 0`, and the constant of
+`Ê_rs` is zero because `r ≠ s`. For the third statement one needs in addition that `π` maps the image of `c` in the
+coset to the image of `Δ(c)`. This is known for the algebras with letters (`splitNeg_coset`), which contain the affine
+algebras of `𝔭₁` and `𝔭₂`.
 -/
 
 @[expose] public section
@@ -39,8 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.ColumnSplit
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
-open W1Infinity.VOA.CosetInvariants
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I I₁ I₂ J J₁ J₂ : Type*} [Fintype I] [DecidableEq I] [Fintype I₁]
@@ -164,7 +164,8 @@ projection without letters, and `π(x)` acts on the tensor product of the two mo
 theorem splitNeg_flowAct (m : ℤ) (x : NegAlgebra p q Ψ) (v : NegExt q Ψ ρ) :
     splitNeg Ψ h ((flowAct q g Ψ ρ).act m x v) = ((negFlow p₁ q₁ g₁ Ψ).tensorModule (negFlow p₂ q₂ g₂ Ψ)
       (negIncl q₁ Ψ ρ₁) (negIncl q₂ Ψ ρ₂)).act m (S.splitAlg Ψ x) (splitNeg Ψ h v) := by
-  refine Flow.map_module_tensorModule (negFlow p₁ q₁ g₁ Ψ) (negFlow p₂ q₂ g₂ Ψ) (negIncl q₁ Ψ ρ₁) (negIncl q₂ Ψ ρ₂)
+  refine LinearOPE.SpectralFlow.map_module_tensorModule (negFlow p₁ q₁ g₁ Ψ) (negFlow p₂ q₂ g₂ Ψ) (negIncl q₁ Ψ ρ₁)
+    (negIncl q₂ Ψ ρ₂)
     (negFlow p q g Ψ) (negIncl q Ψ ρ) (S.splitAlg Ψ) (splitNeg Ψ h) (fun _ => splitNeg_negIncl Ψ h _) (fun x => ?_)
     m x v
   obtain ⟨a, hx⟩ | ⟨b, hx⟩ | hx := S.neg_cases x
@@ -220,7 +221,8 @@ theorem splitNeg_flowCosetAct (m : ℤ) (c : W1Inf K 1 (-Ψ) (ψ₁ + ψ₂)) (v
       (W1Inf K 1 (-Ψ) ψ₁ ⊗[K] W1Inf K 1 (-Ψ) ψ₂) (NegExt q₁ Ψ ρ₁ ⊗[K] NegExt q₂ Ψ ρ₂)).act m
         (coprod 1 (-Ψ) ψ₁ ψ₂ c) (splitNeg Ψ h v) := by
   rw [splitNeg_flowAct Ψ h hg, splitAlg_coset h h0 h1 hψ₁ hψ₂ hφ hφ₁ hφ₂]
-  exact Flow.tensorModule_superTensorHom (negFlow p₁ q₁ g₁ Ψ) (negFlow p₂ q₂ g₂ Ψ) (negIncl q₁ Ψ ρ₁) (negIncl q₂ Ψ ρ₂)
+  exact LinearOPE.SpectralFlow.tensorModule_superTensorHom (negFlow p₁ q₁ g₁ Ψ) (negFlow p₂ q₂ g₂ Ψ) (negIncl q₁ Ψ ρ₁)
+    (negIncl q₂ Ψ ρ₂)
     _ _ m _ _
 
 end W1Infinity.BRST.Hook.ColumnSplit

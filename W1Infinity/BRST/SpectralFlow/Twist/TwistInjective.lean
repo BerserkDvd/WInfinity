@@ -1,9 +1,6 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLastInjective
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistMiura
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
 
 import Mathlib.Tactic.Ring
 
@@ -45,7 +42,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I I₀ J J₀ J₁ J₂ J' : Type} [Fintype I] [DecidableEq I] [Fintype I₀]

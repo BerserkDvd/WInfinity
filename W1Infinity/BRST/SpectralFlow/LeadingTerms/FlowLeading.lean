@@ -39,7 +39,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -295,7 +295,7 @@ irrational. -/
 theorem eq_zero_of_flowLeading (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) {v : NegExt q Ψ ρ}
     (hv : v ∈ closedFlow q g Ψ ρ) (hs : v ∈ singularVectors (hookExtCurrents q Ψ ρ)) (h0 : flowLeading q g Ψ ρ v = 0) :
     v = 0 :=
-  eq_zero_of_singular (sub_one_irrational hΨ) (Cohomology.GlSuper.isShift_glForm K p (Ψ - 1))
+  eq_zero_of_singular (sub_one_irrational hΨ) (GeneralLinear.isSugawaraForm_glForm K p (Ψ - 1))
     (nonempty_hookExtGraded q Ψ ρ).some (mem_singularVectors.mp hs)
       (mem_creationImage_of_flowLeading q Ψ ρ hg hv h0)
 

@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Representations.CasimirType
+public import VertexAlgebraTools.Representations.CasimirValues
 public import W1Infinity.Boxes.FlowLegs
 
 import W1Infinity.BRST.LineOperators.Weights.LineLegs
@@ -41,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf BRST
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 
 /-- The arithmetic series `2 ∑_{i < N} (a + ib) = N(2a + (N - 1)b)`. -/
 private theorem two_mul_sum_range_add {K : Type*} [Field K] (a b : K) (N : ℕ) :

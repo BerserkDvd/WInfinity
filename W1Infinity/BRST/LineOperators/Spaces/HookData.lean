@@ -1,18 +1,16 @@
 module
 
-public import W1Infinity.BRST.Hook.Elimination
 public import W1Infinity.BRST.Hook.Vanishing
-public import W1Infinity.BRST.Weyl.LettersVanishing
-
-import W1Infinity.BRST.Cohomology.Quotient
+public import VertexAlgebraTools.WeylModules.Vanishing
 
 /-!
 # The data of the Drinfeld–Sokolov complex for Weyl modules
 
-The theorems on complexes of Weyl modules (`LettersElimination`, `LettersVanishing`) are stated for vertex
-superalgebras `Voa D` with a differential that satisfies certain hypotheses. This file shows that the BRST complex of
-the Drinfeld–Sokolov reduction satisfies them, for every level `Ψ`. The complex is realized as the algebra
-`Voa (complexOPE p q Ψ)` of its generators, the currents `E_x` and the ghosts `c^a`, `b_a`.
+The theorems on complexes of Weyl modules (`VertexAlgebraTools.WeylModules.Elimination`,
+`VertexAlgebraTools.WeylModules.Vanishing`) are stated for vertex superalgebras `Voa D` with a differential that
+satisfies certain hypotheses. This file shows that the BRST complex of the Drinfeld–Sokolov reduction satisfies them,
+for every level `Ψ`. The complex is realized as the algebra `Voa (complexOPE p q Ψ)` of its generators, the currents
+`E_x` and the ghosts `c^a`, `b_a`.
 
 * `hookGenQ`: the BRST operator on this algebra.
 * `extToComplexGen`: the homomorphism from the algebra `ExtAlgebra p q Ψ` of the hatted currents and the ghosts `c`.
@@ -28,8 +26,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
-open Cohomology (inverseHom apply_inverseHom)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)

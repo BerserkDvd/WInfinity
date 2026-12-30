@@ -1,8 +1,8 @@
 module
 
 public import W1Infinity.Boxes.BosonModules
-public import W1Infinity.Character
-public import W1Infinity.Truncation
+
+import W1Infinity.Truncation
 
 /-!
 # MacMahon's formulas for plane partitions
@@ -23,8 +23,8 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Inf
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
+open GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### Counting -/
 

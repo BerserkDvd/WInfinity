@@ -3,6 +3,7 @@ module
 public import W1Infinity.Calogero.PairCorrelators
 public import W1Infinity.Degenerate.MiuraPairs
 
+import VertexAlgebraTools.Modules.ModesOfProducts
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -35,9 +36,8 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open Calogero
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero
+open W1Infinity.Fock VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε' s s' : R} {M N : Type*} [AddCommGroup M] [Module R M]
   [AddCommGroup N]
@@ -62,16 +62,6 @@ theorem fusion_eq_pairField (ε : Fin 3 → R) (hε : ∑ i, ε i = 0) (ψ : R) 
     have e2 : Ring.inverse (-ε k) ^ d * (-ε k) ^ d = 1 := by rw [← mul_pow, Ring.inverse_mul_cancel _ hu, one_pow]
     linear_combination e1 + Ring.inverse (descPoch (exponent ε ψ k) d) * descPoch (exponent ε ψ k) d * e2
   rw [pairField, miuraCoeff, smul_smul, map_smul, ← h3, smul_smul, h4, one_smul]
-
-/-- A homomorphism from a vertex algebra to a module maps products of modes to products of modes. -/
-private theorem map_modes {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] [VertexModule R V M]
-    {g : V →ₗ[R] M} (hg : ∀ (m : ℤ) (a b : V), g (prod (𝕜 := R) m a b) = VertexModule.act (R := R) m a (g b)) :
-    ∀ {n : ℕ} (b : Fin n → V) (m : Fin n → ℤ) (v : V), g (modes (R := R) b m v) =
-      Fin.foldl n (fun w i => VertexModule.act (R := R) (m i) (b i) w) (g v)
-  | 0, _, _, _ => rfl
-  | n + 1, b, m, v => by
-    rw [modes, map_modes hg, hg, Fin.foldl_succ]
-    rfl
 
 /-- **The correlators of products of two degenerate fields.** For `i = 0, …, n-1` let `φᵢ⁻(x) φᵢ⁺(x')` be a product of
 two degenerate fields of the kind `kᵢ`, as in `fusion_eq_pairField`, that acts on a module `M`. Let `g` be a

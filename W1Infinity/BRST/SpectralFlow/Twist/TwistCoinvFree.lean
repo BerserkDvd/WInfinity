@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistWords
-public import W1Infinity.BRST.Twisting.CoinvBasis
+public import VertexAlgebraTools.ModeLocalization.Coinvariants
 
 /-!
 # The coinvariants of the module with the twist: the hypotheses for a free module
@@ -10,8 +10,9 @@ Let `q = 0`, `g` a flow with `IsFlowShape q g`, `α = g q`, and `ρ` finite dime
 the flow (`flowBundled`) and `T(A)` its twist at the modes `e_{u,m} = Ê_{u,r₀}(-m)`, `u ∈ I` even, `1 ≤ m ≤ α`. Let
 `v_ω`, `ω ∈ Ω`, be closed vectors such that for every strict linear order of the letters the vectors `b · v_ω`, `b` a
 word in PBW order in the letters of `𝔟 = 𝔤̂₋ ⋉ 𝔞`, form a basis of the closed vectors
-(`exists_closedFlow_basis_eigen`). The reduction satisfies the hypotheses `IsCoinvFree` of `CoinvBasis` for the twist
-data, so the classes of the vectors `e^{-(K+1)} [a · v_ω]` form a basis of the coinvariants `T(A)/𝔤̂T(A)`.
+(`exists_closedFlow_basis_eigen`). The reduction satisfies the hypotheses `IsCoinvFree` of
+`VertexAlgebraTools.ModeLocalization.Coinvariants` for the twist data, so the classes of the vectors
+`e^{-(K+1)} [a · v_ω]` form a basis of the coinvariants `T(A)/𝔤̂T(A)`.
 
 * `Twisting.towerMap_towerOp`: the map of two towers intertwines the extensions of two operators that the map of the
   modules intertwines.
@@ -49,7 +50,7 @@ universe u
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {V W : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
   [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] (R : V → W → Prop)
@@ -78,7 +79,7 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n}
@@ -160,14 +161,14 @@ variable {g : Fin n → ℕ} (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J) [F
 vectors: `[x] ↦ x` maps `u · [x]` to `u · x`. -/
 theorem closedFlowIncl_wordOp_glWord {u : List (Neg I q × ℤ)} (hu : ∀ y ∈ u, y ∈ glLetters q)
     (v : flowCohomology q g Ψ ρ 0) :
-    closedFlowIncl Ψ ρ hg (Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u) v) =
+    closedFlowIncl Ψ ρ hg (ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u) v) =
       negWordOp q Ψ ρ u (closedFlowIncl Ψ ρ hg v) := by
   induction u with
   | nil => rfl
   | cons y u ih =>
     obtain ⟨hy, hu'⟩ := List.forall_mem_cons.mp hu
     obtain ⟨hy0, a, b, hab⟩ := hy
-    rw [glWord, List.map_cons, Twisting.wordOp_cons, mul_apply_eq_comp, ← glWord, glCurr_of_eq hab,
+    rw [glWord, List.map_cons, ModeLocalization.wordOp_cons, mul_apply_eq_comp, ← glWord, glCurr_of_eq hab,
       reductionCurr, closedFlowIncl_act Ψ ρ hg ⟨_, rfl, rfl⟩, ih hu', flowAct_innerCurr, hookExtCurrents_prod,
       ite_eq_right fun h => hy0.ne h.1, add_zero, negWordOp_cons_eq_mul, mul_apply_eq_comp]
     congr 2
@@ -180,8 +181,8 @@ of a set `S`, then the same holds for the operators of the classes of the curren
 theorem wordOp_glWord_mem_span {l : List (Neg I q × ℤ)} (hl : ∀ y ∈ l, y ∈ glLetters q)
     {S : Set (List (Neg I q × ℤ))} (h : negWordOp q Ψ ρ l ∈ Submodule.span K (negWordOp q Ψ ρ '' S))
     (hS : ∀ b ∈ S, ∀ y ∈ b, y ∈ glLetters q) :
-    Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ l) ∈
-      Submodule.span K ((fun b => Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ b)) '' S) := by
+    ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ l) ∈
+      Submodule.span K ((fun b => ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ b)) '' S) := by
   obtain ⟨c, hc, hcl⟩ := (Finsupp.mem_span_image_iff_linearCombination K).mp h
   refine (Finsupp.mem_span_image_iff_linearCombination K).mpr
     ⟨c, hc, LinearMap.ext fun v => closedFlowIncl_injective Ψ ρ hg ?_⟩
@@ -227,7 +228,7 @@ def coinvVec (i : CoinvIdx p q Ψ g Ω lt) : flowCohomology q g Ψ ρ 0 :=
 /-- **The span of the classes `e^k [a · v_ω]`** in the reduction. -/
 def coinvNa : Submodule K (flowCohomology q g Ψ ρ 0) :=
   Submodule.span K (Set.range fun x : (Fin (twistData p q Ψ hq g).length → ℕ) × CoinvIdx p q Ψ g Ω lt =>
-    Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.1 (coinvVec hq Ω v hvc lt x.2))
+    ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.1 (coinvVec hq Ω v hvc lt x.2))
 
 /-- **The span of the vectors `e^k a · v_ω`** of the affine algebra of `𝔭`, the representatives of `coinvNa`. -/
 def coinvNaRep : Submodule K (NegExt q Ψ ρ) :=
@@ -238,7 +239,7 @@ variable [Finite J] (hg : IsFlowShape q g)
 
 /-- The representative of the class `e^k [a · v_ω]` is `e^k a · v_ω`. -/
 theorem closedFlowIncl_towerPow_coinvVec (k : Fin (twistData p q Ψ hq g).length → ℕ) (i : CoinvIdx p q Ψ g Ω lt) :
-    closedFlowIncl Ψ ρ hg (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k
+    closedFlowIncl Ψ ρ hg (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k
       (coinvVec hq Ω v hvc lt i)) = negWordOp q Ψ ρ (rootWord hq Ψ k ++ i.1.1) (v i.2) := by
   rw [coinvVec, towerPow_closedFlowClass, closedFlowIncl_closedFlowClass, negWordOp_append]
 
@@ -309,7 +310,7 @@ theorem op_mem_coinvNaRep [IsStrictTotalOrder (Neg I q × ℤ) lt] {e : Neg I q 
 
 /-- The representative of `e_j w` is `Ê_{u,r₀}(-m) x` for the representative `x` of `w`. -/
 theorem closedFlowIncl_towerE (j : Fin (twistData p q Ψ hq g).length) (w : flowCohomology q g Ψ ρ 0) :
-    closedFlowIncl Ψ ρ hg (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j w) =
+    closedFlowIncl Ψ ρ hg (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j w) =
       Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl (twistLetter hq Ψ j).1) (twistLetter hq Ψ j).2
         (closedFlowIncl Ψ ρ hg w) := by
   obtain ⟨x, rfl⟩ := (closedFlowEquiv Ψ ρ hg).surjective w
@@ -321,7 +322,8 @@ letters, if it has at most `s` letters: it is a combination of words in PBW orde
 theorem wordOp_glWord_mem_wordFiltration {u : List (Neg I q × ℤ)} (hu : ∀ y ∈ u, y ∈ glLetters q) {s : ℕ}
     (hs : u.length ≤ s) [IsStrictTotalOrder (Neg I q × ℤ) lt] {z : flowCohomology q g Ψ ρ 0}
     (hz : z ∈ coinvNa hq Ω v hvc lt) :
-    Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u) z ∈ Twisting.wordFiltration (flowModule q g Ψ ρ 0)
+    ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u) z ∈ ModeLocalization.wordFiltration
+      (flowModule q g Ψ ρ 0)
       (fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1) (coinvNa hq Ω v hvc lt) s := by
   have h := Submodule.mem_map_of_mem (f := LinearMap.applyₗ (R := K) z) (wordOp_glWord_mem_span Ψ ρ hg hu
     (negWordOp_mem_span_pbw_of q Ψ ρ (isLetterSubalgebra_glLetters (p := p) (Ψ := Ψ)) glLetters_subset lt hu)
@@ -345,19 +347,19 @@ include hg in
 (stated for the representatives). -/
 theorem towerE_wordOp_sub_mem [IsStrictTotalOrder (Neg I q × ℤ) lt] (j : Fin (twistData p q Ψ hq g).length)
     (u : GlPBWWord p q Ψ lt) {w : flowCohomology q g Ψ ρ 0} (hw : w ∈ coinvNa hq Ω v hvc lt) :
-    ∃ w' ∈ Twisting.wordFiltration (flowModule q g Ψ ρ 0) (fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1)
+    ∃ w' ∈ ModeLocalization.wordFiltration (flowModule q g Ψ ρ 0) (fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1)
         (coinvNa hq Ω v hvc lt) ((glWord p q Ψ u.1).length - 1),
-      closedFlowIncl Ψ ρ hg (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j
-          (Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u.1) w)) -
-        closedFlowIncl Ψ ρ hg (Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u.1)
-          (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j w)) = closedFlowIncl Ψ ρ hg w' := by
+      closedFlowIncl Ψ ρ hg (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j
+          (ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u.1) w)) -
+        closedFlowIncl Ψ ρ hg (ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u.1)
+          (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j w)) = closedFlowIncl Ψ ρ hg w' := by
   have hx := (mem_coinvNa_iff hq Ω v hvc lt hg).mp hw
   -- the commutator of the even letter `e_j` with the word, on the affine algebra of `𝔭`
   have hR := negWordOp_cons_sub_mem q Ψ ρ u.1 u.2.1 (twistLetter_mem_rootLetters hq Ψ g j)
   rw [wordSign_of_even (par_twistLetter hq Ψ j), one_smul] at hR
   -- every element of `rootLowerSpan` maps the representative of `w` to the representative of an element of the
   -- filtration
-  have key : ∀ R ∈ rootLowerSpan q Ψ ρ u.1.length, ∃ w' ∈ Twisting.wordFiltration (flowModule q g Ψ ρ 0)
+  have key : ∀ R ∈ rootLowerSpan q Ψ ρ u.1.length, ∃ w' ∈ ModeLocalization.wordFiltration (flowModule q g Ψ ρ 0)
       (fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1) (coinvNa hq Ω v hvc lt) ((glWord p q Ψ u.1).length - 1),
         R (closedFlowIncl Ψ ρ hg w) = closedFlowIncl Ψ ρ hg w' := by
     intro R hR'
@@ -365,7 +367,7 @@ theorem towerE_wordOp_sub_mem [IsStrictTotalOrder (Neg I q × ℤ) lt] (j : Fin 
     | mem R hR' =>
       obtain ⟨u', a, hu', hs, ha, rfl⟩ := hR'
       have hax := op_mem_coinvNaRep hq Ω v lt ha hx
-      refine ⟨Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u')
+      refine ⟨ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ u')
         (closedFlowClass q g Ψ ρ ⟨_, coinvNaRep_le_closedFlow hq Ω v hvc lt hax⟩),
         wordOp_glWord_mem_wordFiltration hq Ω v hvc lt hg hu' (by simp [glWord]; omega)
           ((mem_coinvNa_iff hq Ω v hvc lt hg).mpr ?_), ?_⟩
@@ -385,7 +387,8 @@ theorem towerE_wordOp_sub_mem [IsStrictTotalOrder (Neg I q × ℤ) lt] (j : Fin 
   obtain ⟨w', hw', e'⟩ := key _ hR
   refine ⟨w', hw', ?_⟩
   rw [← e', closedFlowIncl_towerE, closedFlowIncl_wordOp_glWord Ψ ρ hg u.2.1,
-    closedFlowIncl_wordOp_glWord Ψ ρ hg u.2.1 (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j w),
+    closedFlowIncl_wordOp_glWord Ψ ρ hg u.2.1 (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j
+      w),
     closedFlowIncl_towerE, LinearMap.sub_apply, negWordOp_cons_eq_mul, negWordOp_append, mul_apply_eq_comp,
     negWordOp_cons_eq_mul, mul_apply_eq_comp]
   rfl
@@ -395,8 +398,8 @@ include hg in
 nonempty words in PBW order with at most one more letter. -/
 theorem wordOp_cons_glWord_mem_span [IsStrictTotalOrder (Neg I q × ℤ) lt] {c : HookReduction p q Ψ × ℤ}
     (hc : c ∈ glCreation p q Ψ) (u : GlPBWWord p q Ψ lt) :
-    Twisting.wordOp (flowModule q g Ψ ρ 0) (c :: glWord p q Ψ u.1) ∈
-      Submodule.span K (Twisting.wordOp (flowModule q g Ψ ρ 0) ''
+    ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (c :: glWord p q Ψ u.1) ∈
+      Submodule.span K (ModeLocalization.wordOp (flowModule q g Ψ ρ 0) ''
         ((fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1) ''
           {u' | u' ≠ glPBWNil lt ∧ (glWord p q Ψ u'.1).length ≤ (glWord p q Ψ u.1).length + 1})) := by
   obtain ⟨x, m, hm, rfl⟩ := hc
@@ -448,12 +451,13 @@ include hg in
 /-- **The vectors `u · e^k [a · v_ω]` are the classes of the vectors `u e^k a · v_ω`.** -/
 theorem wordOp_towerPow_coinvVec (x : GlPBWWord p q Ψ lt × (Fin (twistData p q Ψ hq g).length → ℕ) ×
       CoinvIdx p q Ψ g Ω lt) :
-    Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
-        (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2)) =
+    ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2)) =
       closedFlowClass q g Ψ ρ ⟨negWordOp q Ψ ρ (coinvWordMap hq Ω lt x).1.1 (v (coinvWordMap hq Ω lt x).2),
         negWordOp_mem_closedFlow q Ψ ρ hq (coinvWordMap hq Ω lt x).1.2.1 (hvc _)⟩ := by
   refine closedFlowIncl_injective Ψ ρ hg ?_
-  rw [closedFlowIncl_wordOp_glWord Ψ ρ hg x.1.2.1 (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
+  rw [closedFlowIncl_wordOp_glWord Ψ ρ hg x.1.2.1
+    (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
     x.2.1 (coinvVec hq Ω v hvc lt x.2.2)), closedFlowIncl_towerPow_coinvVec hq Ω v hvc lt hg,
     closedFlowIncl_closedFlowClass, ← negWordOp_append]
   simp only [coinvWordMap, List.append_assoc]
@@ -469,8 +473,9 @@ theorem linearIndependent_wordOp_towerPow
           IsPBWWord (negOPE p q Ψ) lt' l} × Ω => negWordOp q Ψ ρ bω.1.1 (v bω.2)) = closedFlow q g Ψ ρ) :
     LinearIndependent K fun x : GlPBWWord p q Ψ lt × (Fin (twistData p q Ψ hq g).length → ℕ) ×
         CoinvIdx p q Ψ g Ω lt =>
-      Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
-        (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2)) := by
+      ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2)) :=
+          by
   have := isStrictTotalOrder_coinvLt (p := p) hq Ψ g lt
   obtain ⟨hli, -⟩ := hb (coinvLt (p := p) hq Ψ g lt)
   -- the basis vectors as closed vectors
@@ -494,8 +499,8 @@ theorem span_wordOp_towerPow
           IsPBWWord (negOPE p q Ψ) lt' l} × Ω => negWordOp q Ψ ρ bω.1.1 (v bω.2)) = closedFlow q g Ψ ρ) :
     Submodule.span K (Set.range fun x : GlPBWWord p q Ψ lt × (Fin (twistData p q Ψ hq g).length → ℕ) ×
         CoinvIdx p q Ψ g Ω lt =>
-      Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
-        (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2))) =
+      ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2))) =
       ⊤ := by
   have := isStrictTotalOrder_coinvLt (p := p) hq Ψ g lt
   obtain ⟨-, hsp⟩ := hb (coinvLt (p := p) hq Ψ g lt)
@@ -509,8 +514,8 @@ theorem span_wordOp_towerPow
     exact hsp
   have h2 : (Set.range fun x : GlPBWWord p q Ψ lt × (Fin (twistData p q Ψ hq g).length → ℕ) ×
         CoinvIdx p q Ψ g Ω lt =>
-      Twisting.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
-        (Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2))) =
+      ModeLocalization.wordOp (flowModule q g Ψ ρ 0) (glWord p q Ψ x.1.1)
+        (ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) x.2.1 (coinvVec hq Ω v hvc lt x.2.2))) =
       Set.range (closedFlowClass q g Ψ ρ ∘ F) := by
     rw [← (coinvWordMap_surjective (p := p) (Ψ := Ψ) (g := g) hq Ω lt).range_comp]
     congr 1
@@ -528,7 +533,7 @@ theorem isCoinvFree_flowBundled
           IsPBWWord (negOPE p q Ψ) lt' l} × Ω => negWordOp q Ψ ρ bω.1.1 (v bω.2)) ∧
         Submodule.span K (Set.range fun bω : {l : List (Neg I q × ℤ) // (∀ y ∈ l, y ∈ borelLetters q) ∧
           IsPBWWord (negOPE p q Ψ) lt' l} × Ω => negWordOp q Ψ ρ bω.1.1 (v bω.2)) = closedFlow q g Ψ ρ) :
-    Twisting.IsCoinvFree (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (glCreation p q Ψ) (coinvNa hq Ω v hvc lt)
+    ModeLocalization.IsCoinvFree (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (glCreation p q Ψ) (coinvNa hq Ω v hvc lt)
       (fun u : GlPBWWord p q Ψ lt => glWord p q Ψ u.1) (glPBWNil lt) (coinvVec hq Ω v hvc lt) where
   letters u c hc := by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hc
@@ -542,10 +547,10 @@ theorem isCoinvFree_flowBundled
     rw [closedFlowIncl_towerE hq hg j w]
     exact op_mem_coinvNaRep hq Ω v lt (twistLetter_mem_rootLetters hq Ψ g j) ((mem_coinvNa_iff hq Ω v hvc lt hg).mp hw))
   mem i := by
-    have h : Twisting.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 0 (coinvVec hq Ω v hvc lt i) ∈
+    have h : ModeLocalization.towerPow (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 0 (coinvVec hq Ω v hvc lt i) ∈
         coinvNa hq Ω v hvc lt := Submodule.subset_span ⟨(0, i), rfl⟩
     convert h using 1
-    rw [Twisting.towerPow_zero]
+    rw [ModeLocalization.towerPow_zero]
     rfl
   span_na := rfl
   li := linearIndependent_wordOp_towerPow hq Ω v hvc lt hg hb
@@ -567,12 +572,12 @@ theorem twistCoinv_towerCreationSpan
         Submodule.span K (Set.range fun bω : {l : List (Neg I q × ℤ) // (∀ y ∈ l, y ∈ borelLetters q) ∧
           IsPBWWord (negOPE p q Ψ) lt' l} × Ω => negWordOp q Ψ ρ bω.1.1 (v bω.2)) = closedFlow q g Ψ ρ) :
     LinearIndependent K (fun i : TwistIndex (p := p) g hq Ψ lt Ω =>
-      Submodule.Quotient.mk (p := Twisting.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
+      Submodule.Quotient.mk (p := ModeLocalization.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
         (glCreation p q Ψ)) (twistVector hq Ψ ρ (i.1 + 1) ⟨negWordOp q Ψ ρ i.2.1.1 (v i.2.2),
           negWordOp_mem_closedFlow q Ψ ρ hq (fun y hy => otherRootLetters_subset q g (i.2.1.2.1 y hy))
             (hvc i.2.2)⟩)) ∧
     Submodule.span K (Set.range fun i : TwistIndex (p := p) g hq Ψ lt Ω =>
-      Submodule.Quotient.mk (p := Twisting.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
+      Submodule.Quotient.mk (p := ModeLocalization.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
         (glCreation p q Ψ)) (twistVector hq Ψ ρ (i.1 + 1) ⟨negWordOp q Ψ ρ i.2.1.1 (v i.2.2),
           negWordOp_mem_closedFlow q Ψ ρ hq (fun y hy => otherRootLetters_subset q g (i.2.1.2.1 y hy))
             (hvc i.2.2)⟩)) = ⊤ :=

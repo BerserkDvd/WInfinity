@@ -4,7 +4,6 @@ public import W1Infinity.BRST.LineOperators.Weights.HookWeylStress
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -41,8 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -92,7 +90,8 @@ theorem flowAct_one_columnCasimir (v : NegExt q Ψ ρ) : (flowAct q g Ψ ρ).act
         show ∀ x y : K, x * y ^ 2 + y ^ 2 = (x + 1) * y ^ 2 from fun x y => by ring]
       rfl
   rw [columnCasimir_eq_sum, map_sum, LinearMap.sum_apply, Finset.sum_congr rfl fun i _ => h1 i, map_sum,
-    Cohomology.prod_sum_left, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.sum_smul,
+    VertexAlgebraTools.prod_sum_left, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.smul_sum,
+      ← Finset.sum_smul,
     ← Finset.mul_sum]
   congr 3
   rw [diagOp_apply, Finset.sum_congr rfl fun i _ => sum_column q i fun r =>

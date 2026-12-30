@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.WInftyContent
 public import W1Infinity.Spin3Norm
-public import W1Infinity.VertexAlgebra.SymbolIdentity
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -31,8 +30,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 open MvPolynomial (X C pderiv psum)
 
@@ -164,7 +162,7 @@ theorem wSymbol_wT : wSymbol a b N hN (wT (a : ℚ) b (Units.mk0 _ hN)) =
     algebraMap ℚ _ (-(a * b / 2 : ℚ)) * powSum (centred N) 2 := by
   obtain ⟨h1, h2, -⟩ := symbol_JTV a b N
   have h : wSymbol a b N hN (wT (a : ℚ) b (Units.mk0 _ hN)) =
-      symbol (toFock a b N (stress (a : ℚ) b _)) - (half ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val) •
+      symbol (toFock a b N (stress (a : ℚ) b _)) - (ratHalf ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val) •
         (symbol (toFock a b N (J (a : ℚ) b _)) * symbol (toFock a b N (J (a : ℚ) b _))) := by
     rw [← symbol_mul, ← VertexAlgHom.map_prod, ← map_smul, ← map_smul, ← map_sub, ← map_sub]
     rfl
@@ -183,13 +181,13 @@ theorem wSymbol_wW : wSymbol a b N hN (wW (a : ℚ) b (Units.mk0 _ hN)) =
       symbol (toFock a b N (spin3 (a : ℚ) b _)) - (2 * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val) •
         (symbol (toFock a b N (J (a : ℚ) b _)) *
           wSymbol a b N hN (wT (a : ℚ) b (Units.mk0 _ hN))) -
-        (third ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val ^ 2) •
+        (ratThird ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val ^ 2) •
           (symbol (toFock a b N (J (a : ℚ) b _)) * (symbol (toFock a b N (J (a : ℚ) b _)) *
             symbol (toFock a b N (J (a : ℚ) b _)))) := by
     let τ : W1Inf ℚ (a : ℚ) b (N * level₃ a b) := (wT (a : ℚ) b (Units.mk0 _ hN)).1
     refine Eq.trans (show _ = symbol (toFock a b N (spin3 (a : ℚ) b _ -
       (2 * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val) • prod (𝕜 := ℚ) (-1) (J (a : ℚ) b _) τ -
-      (third ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val ^ 2) • prod (𝕜 := ℚ) (-1) (J (a : ℚ) b _)
+      (ratThird ℚ * ((Units.mk0 _ hN)⁻¹ : ℚˣ).val ^ 2) • prod (𝕜 := ℚ) (-1) (J (a : ℚ) b _)
         (prod (𝕜 := ℚ) (-1) (J (a : ℚ) b _) (J (a : ℚ) b _)))) from rfl) ?_
     rw [map_sub, map_sub, map_sub, map_sub, map_smul, map_smul, map_smul, map_smul,
       VertexAlgHom.map_prod, VertexAlgHom.map_prod, VertexAlgHom.map_prod, symbol_mul, symbol_mul,

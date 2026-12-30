@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.BRST.LineOperators.OddElement.OddDerivation
-public import W1Infinity.BRST.LineOperators.OddElement.OddMatrices
 
 import Mathlib.Tactic.Module
+import W1Infinity.BRST.LineOperators.OddElement.OddMatrices
 
 /-!
 # The odd derivation and the differential of the Drinfeld–Sokolov reduction
@@ -35,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I T : Type*} [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
   {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
@@ -65,7 +65,7 @@ private theorem extE_matrixReduces : MatrixReduces (extOPE_isSublist (T := T) p 
     (negToExt _ q Ψ (oddCurr T p q Ψ)) p .even .even (extE (pairsParity p) q Ψ) (extE p q Ψ) where
   par := extE_homog (pairsParity p) q Ψ
   zeroMode := oddCurr_extE p q Ψ
-  reduces r s := extAlgebra_hom_extE (T := T) p q Ψ r s ▸ Reduces.of_hom _
+  reduces r s := extAlgebra_hom_extE (T := T) p q Ψ r s ▸ ReducesModExact.of_hom _
 
 /-- **The matrix of the ghosts**: the entries are the ghosts `c^{sr}` with a sign. The order of the indices is reversed,
 because the ghosts transform in the dual representation. -/
@@ -103,7 +103,7 @@ private theorem ghostMatrix_matrixReduces : MatrixReduces (extOPE_isSublist (T :
   reduces r s := by
     unfold ghostMatrix
     rw [rowParity_oldRow, rowParity_oldRow, ← extAlgebra_hom_extC]
-    exact (Reduces.of_hom _).smul _
+    exact (ReducesModExact.of_hom _).smul _
 
 /-! ### The differentials of the generators -/
 
@@ -157,20 +157,20 @@ private theorem sign_add (t : T) :
 /-- **The differential of a hatted current with two old rows** reduces to the differential of the hatted current for the
 smaller index set. -/
 private theorem reduces_extDiff_extE {r s : Row n I} (h : deg q (r, s) ≤ 0) :
-    Reduces (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
+    ReducesModExact (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
       (extDiff (pairsParity p) q Ψ (extE (pairsParity p) q Ψ (oldRow r) (oldRow s)))
         (extDiff p q Ψ (extE p q Ψ r s)) := by
   have h0 := (extAlgebra_isReduction (T := T) p q Ψ).toIsOddCharge
   have hE := extE_matrixReduces (T := T) p q Ψ
   have hC := ghostMatrix_matrixReduces (T := T) p q Ψ
-  have hc : ∀ r s : Row n I, Reduces (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
+  have hc : ∀ r s : Row n I, ReducesModExact (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
       (extC (pairsParity p) q Ψ (oldRow r) (oldRow s)) (extC p q Ψ r s) := fun r s =>
-    extAlgebra_hom_extC (T := T) p q Ψ r s ▸ Reduces.of_hom _
+    extAlgebra_hom_extC (T := T) p q Ψ r s ▸ ReducesModExact.of_hom _
   have hs : ∀ a : Row n I, Parity.koszulSign K .odd (rowParity (pairsParity p) (oldRow (T := T) a)) =
       Parity.koszulSign K .odd (rowParity p a) := fun a => by rw [rowParity_oldRow]
   rw [extDiff_extE _ q Ψ ((deg_oldRow q r s).trans_le h), extDiff_extE p q Ψ h, sum_extC_extE, sum_extC_extE,
     sum_extC_extE', sum_extC_extE', rowParity_oldRow, rowParity_oldRow]
-  refine ((((Reduces.smul _ ?_).sub (Reduces.smul _ ?_)).add ?_).add (Reduces.smul _ ?_)).sub ?_
+  refine ((((ReducesModExact.smul _ ?_).sub (ReducesModExact.smul _ ?_)).add ?_).add (ReducesModExact.smul _ ?_)).sub ?_
   -- the two matrix products of ghosts and hatted currents
   · have h1 := (hC.loop h0 hE (c := fun a => Parity.koszulSign K .odd (rowParity (pairsParity p) a)) (sign_add p)
       (-1)).reduces r s
@@ -193,7 +193,7 @@ private theorem reduces_extDiff_extE {r s : Row n I} (h : deg q (r, s) ≤ 0) :
     exact (hc s r).T.smul _
   -- the terms with the character, which vanishes on the matrix units with an additional row
   · rw [sum_rows, Finset.sum_eq_zero (s := (Finset.univ : Finset T)) fun t _ => ?_, add_zero]
-    · refine Reduces.sum _ fun t _ => ?_
+    · refine ReducesModExact.sum _ fun t _ => ?_
       rw [show character K ((oldRow r : Row n (WithPairs I T)), oldRow t) = character K (r, t) by
         rcases r with r | r <;> rcases t with t | t <;> rfl]
       exact (hc s t).smul _
@@ -201,7 +201,7 @@ private theorem reduces_extDiff_extE {r s : Row n I} (h : deg q (r, s) ≤ 0) :
         rcases r with r | r <;> rfl
       rw [h2, h2, zero_smul, zero_smul, add_zero]
   · rw [sum_rows, Finset.sum_eq_zero (s := (Finset.univ : Finset T)) fun t _ => ?_, add_zero]
-    · refine Reduces.sum _ fun t _ => ?_
+    · refine ReducesModExact.sum _ fun t _ => ?_
       rw [show character K ((oldRow t : Row n (WithPairs I T)), oldRow s) = character K (t, s) by
         rcases s with s | s <;> rcases t with t | t <;> rfl]
       exact (hc t r).smul _
@@ -211,7 +211,7 @@ private theorem reduces_extDiff_extE {r s : Row n I} (h : deg q (r, s) ≤ 0) :
 
 /-- **The differential of a ghost with two old rows** reduces to the differential of the ghost for the smaller index
 set. -/
-private theorem reduces_extDiff_extC (r u : Row n I) : Reduces (extOPE_isSublist (T := T) p q Ψ).hom
+private theorem reduces_extDiff_extC (r u : Row n I) : ReducesModExact (extOPE_isSublist (T := T) p q Ψ).hom
     (negToExt _ q Ψ (oddCurr T p q Ψ)) (extDiff (pairsParity p) q Ψ (extC (pairsParity p) q Ψ (oldRow r) (oldRow u)))
       (extDiff p q Ψ (extC p q Ψ r u)) := by
   have h0 := (extAlgebra_isReduction (T := T) p q Ψ).toIsOddCharge
@@ -219,7 +219,7 @@ private theorem reduces_extDiff_extC (r u : Row n I) : Reduces (extOPE_isSublist
   have h1 := (hC.oppLoop h0 hC (c := fun a => Parity.koszulSign K .odd (rowParity (pairsParity p) a)) (sign_add p)
     (-1)).reduces u r
   rw [extDiff_extC, extDiff_extC, sum_extC_extC, sum_extC_extC, rowParity_oldRow]
-  refine (Reduces.smul _ ?_).neg
+  refine (ReducesModExact.smul _ ?_).neg
   simpa only [rowParity_oldRow] using h1
 
 end Generators
@@ -277,7 +277,7 @@ private theorem letter_matrixReduces (ρ : GlRep K (rowParity (n := n) (pairsPar
   reduces r s := by
     have h1 := (extExt_isSublist p q Ψ ρ).hom_letterMap ((hookZeroPart ρ).act (r, s) j)
     rw [ρ.mapDomain_zeroPart_act (rowEquiv I T n) (rowParity_oldRow p) (r, s) j] at h1
-    exact h1 ▸ Reduces.of_hom _
+    exact h1 ▸ ReducesModExact.of_hom _
 
 /-- The differential of a letter as a trace of a matrix product. -/
 private theorem extExtDiff_letterVec_eq {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} [Finite J]
@@ -308,7 +308,8 @@ include hw
 
 /-- **The differential of a letter of the zero part** reduces to the differential of the letter for the smaller index
 set. -/
-private theorem reduces_extExtDiff_letterVec (j : {j // ρ.IsZeroAt (rowEquiv I T n) j}) : Reduces (extExtIncl q Ψ ρ)
+private theorem reduces_extExtDiff_letterVec (j : {j // ρ.IsZeroAt (rowEquiv I T n) j}) :
+    ReducesModExact (extExtIncl q Ψ ρ)
     (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ))) (extExtDiff q Ψ ρ (letterVec (extRep q Ψ ρ) j))
       (extExtDiff q Ψ (hookZeroPart ρ) (letterVec (extRep q Ψ (hookZeroPart ρ)) j)) := by
   have h0 := (extExt_isReduction p q Ψ hw).toIsOddCharge
@@ -324,18 +325,19 @@ private theorem reduces_extExtDiff_letterVec (j : {j // ρ.IsZeroAt (rowEquiv I 
 hatted currents, the ghosts `c` and the letters for the index set `I` the differential of `f(u)` reduces to `du`, that
 is `d f(u) = f(du) + Dy` for some `y`. Here `f` is the inclusion in the algebra for the larger index set, and `D` is the
 zero mode of the odd current. -/
-theorem reduces_extExtDiff (u : ExtExt q Ψ (hookZeroPart ρ)) : Reduces (extExtIncl q Ψ ρ)
+theorem reduces_extExtDiff (u : ExtExt q Ψ (hookZeroPart ρ)) : ReducesModExact (extExtIncl q Ψ ρ)
     (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ))) (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ u))
       (extExtDiff q Ψ (hookZeroPart ρ) u) := by
   have h0 := (extExt_isReduction p q Ψ hw).toIsOddCharge
   have hd := (isLetterDifferential_extExtDiff q Ψ ρ).isDerivation
   have hd' := (isLetterDifferential_extExtDiff q Ψ (hookZeroPart ρ)).isDerivation
   -- the generators
-  have hg : ∀ a, Reduces (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
+  have hg : ∀ a, ReducesModExact (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
       (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (Voa.gen _ a))) (extExtDiff q Ψ (hookZeroPart ρ) (Voa.gen _ a)) := by
-    have key : ∀ u : ExtAlgebra p q Ψ, Reduces (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
+    have key : ∀ u :
+        ExtAlgebra p q Ψ, ReducesModExact (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ))
         (extDiff (pairsParity p) q Ψ ((extOPE_isSublist (T := T) p q Ψ).hom u)) (extDiff p q Ψ u) →
-          Reduces (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
+          ReducesModExact (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
             (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (extendHom (extRep q Ψ (hookZeroPart ρ)) u)))
               (extExtDiff q Ψ (hookZeroPart ρ) (extendHom (extRep q Ψ (hookZeroPart ρ)) u)) := fun u h => by
       rw [← extExtIncl_extendHom, extExtDiff_extendHom, extExtDiff_extendHom]
@@ -352,33 +354,33 @@ theorem reduces_extExtDiff (u : ExtExt q Ψ (hookZeroPart ρ)) : Reduces (extExt
     · exact (extExt_isSublist p q Ψ ρ).hom_letterVec j ▸ reduces_extExtDiff_letterVec q Ψ hw j
   -- the statement is linear, and it is compatible with the modes of the generators
   let S : Submodule K (ExtExt q Ψ (hookZeroPart ρ)) :=
-    { carrier := {u | Reduces (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
+    { carrier := {u | ReducesModExact (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ)))
         (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ u)) (extExtDiff q Ψ (hookZeroPart ρ) u)}
       add_mem' := fun {u v} hu hv => by
-        change Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (u + v))) _
+        change ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (u + v))) _
         rw [map_add, map_add, map_add]
-        exact Reduces.add hu hv
+        exact ReducesModExact.add hu hv
       zero_mem' := by
-        change Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ 0)) _
+        change ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ 0)) _
         rw [map_zero, map_zero, map_zero]
-        exact Reduces.zero
+        exact ReducesModExact.zero
       smul_mem' := fun c u hu => by
-        change Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (c • u))) _
+        change ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (c • u))) _
         rw [map_smul, map_smul, map_smul]
-        exact Reduces.smul c hu }
+        exact ReducesModExact.smul c hu }
   have hS : S = ⊤ := by
     refine Voa.eq_top_of_mem _ ?_ fun a m v hv => ?_
-    · change Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (vac (𝕜 := K)))) (extExtDiff q Ψ _ (Voa.vac _))
+    · change ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (vac (𝕜 := K)))) (extExtDiff q Ψ _ (Voa.vac _))
       rw [VertexAlgHom.map_vac, hd'.vac, show extExtDiff q Ψ ρ (vac (𝕜 := K)) = 0 from hd.vac]
-      exact Reduces.zero
-    · have hv' : Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ v)) (extExtDiff q Ψ (hookZeroPart ρ) v) := hv
-      change Reduces _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (Voa.op _ a m v))) _
+      exact ReducesModExact.zero
+    · have hv' : ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ v)) (extExtDiff q Ψ (hookZeroPart ρ) v) := hv
+      change ReducesModExact _ _ (extExtDiff q Ψ ρ (extExtIncl q Ψ ρ (Voa.op _ a m v))) _
       have h1 : proj (𝕜 := K) (((extOPE p q Ψ).extend (extRep q Ψ (hookZeroPart ρ))).par a)
           (extExtIncl q Ψ ρ (Voa.gen _ a)) = extExtIncl q Ψ ρ (Voa.gen _ a) := by
         rw [← VertexAlgHom.map_proj, Voa.gen_homog]
       rw [hd'.op, ← Voa.prod_gen, VertexAlgHom.map_prod, extExtDiff_prod q Ψ ρ h1, ← Voa.prod_gen]
-      exact (h0.reduces_prod (hg a) (Reduces.of_hom v) m).add
-        ((h0.reduces_prod (Reduces.of_hom _) hv' m).smul _)
+      exact (h0.reduces_prod (hg a) (ReducesModExact.of_hom v) m).add
+        ((h0.reduces_prod (ReducesModExact.of_hom _) hv' m).smul _)
   exact (hS ▸ Submodule.mem_top : u ∈ S)
 
 /-! ### Closed vectors of the Weyl module -/
@@ -403,7 +405,7 @@ private theorem negToExtExt_negExtIncl (u : NegExt q Ψ (hookZeroPart ρ)) :
 omit [Finite J] hw in
 /-- A reduction in the affine algebra of `𝔭` with letters is a reduction in the algebra with the ghosts `c`. -/
 theorem reduces_negToExtExt {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)}
-    (h : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) : Reduces (extExtIncl q Ψ ρ)
+    (h : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) : ReducesModExact (extExtIncl q Ψ ρ)
       (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ))) (negToExtExt q Ψ ρ v)
         (negToExtExt q Ψ (hookZeroPart ρ) u) := by
   rw [← negToExtExt_negIncl]
@@ -413,7 +415,7 @@ theorem reduces_negToExtExt {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart 
 `≤ 0`, and let `v = f(u) + Dy` be a closed vector of the Weyl module of `ρ`. Then `u` is a closed vector of the Weyl
 module of the zero part of `ρ`. -/
 theorem mem_closedWeyl_of_reduces {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)} (hv : v ∈ closedWeyl q Ψ ρ)
-    (hu : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) :
+    (hu : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) v u) :
     u ∈ closedWeyl q Ψ (hookZeroPart ρ) := by
   rw [mem_closedWeyl_iff_extExtDiff] at hv ⊢
   refine ⟨(negExt_isReduction p q Ψ hw).mem_weyl hv.1 hu, ?_⟩
@@ -427,7 +429,7 @@ theorem mem_closedWeyl_of_reduces {v : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZer
       zero_add, Parity.koszulSign_odd_odd, neg_one_smul, map_neg]
   have h2 := hv.2
   rw [hy, map_add, h1, map_neg, add_neg_eq_zero] at h2
-  exact h0.unique (h2 ▸ reduces_extExtDiff q Ψ hw _) (Reduces.of_exact _)
+  exact h0.unique (h2 ▸ reduces_extExtDiff q Ψ hw _) (ReducesModExact.of_exact _)
 
 end Letters
 

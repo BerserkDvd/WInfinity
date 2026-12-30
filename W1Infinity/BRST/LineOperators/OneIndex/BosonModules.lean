@@ -1,15 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
-public import W1Infinity.BRST.LineOperators.Weights.LineLevels
-public import W1Infinity.BRST.LineOperators.OneIndex.LowestVectors
-public import W1Infinity.BRST.LineOperators.OneIndex.OneIndexLegs
 public import W1Infinity.BRST.LineOperators.OneIndex.OneIndexModules
-public import W1Infinity.BRST.LineOperators.Weights.TopModes
 
 import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.Blocks.RowFields
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Module
@@ -42,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf BoxSet
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
 
@@ -53,7 +48,7 @@ theorem closedWeyl_one (q : Fin 1) (Ψ : K) (ρ : GlRep K (rowParity (n := 1) p)
     closedWeyl q Ψ ρ = weyl (negRep q Ψ ρ) := by
   have := isEmpty_pos_one_column (I := I) q
   have h : complexExtQ q Ψ ρ = 0 := by
-    rw [complexExtQ, Cohomology.MatterCurrents.q, Finset.sum_of_isEmpty, smul_zero, map_zero, map_zero]
+    rw [complexExtQ, MatterCurrents.q, Finset.sum_of_isEmpty, smul_zero, map_zero, map_zero]
   rw [closedWeyl, h, LinearMap.zero_comp, LinearMap.ker_zero, inf_top_eq]
 
 /-! ### One free boson -/
@@ -84,8 +79,8 @@ theorem hookField_one_of_isEmpty (h1 : Ψ ≠ 1) : hookField p q Ψ 1 =
   have h3 : liftT p q Ψ = 0 := by
     rw [liftT, Finset.sum_range_one, entC, dite_eq_right (by omega), smul_zero]
   have h4 : sdim K p = 0 := Finset.sum_of_isEmpty _
-  change (tripleOf p q Ψ (neg p q Ψ) 0 1 + 0 + (oneHalf K * -(Ψ * (Ψ - 1)) * _) • T (𝕜 := K) 0 -
-    (oneHalf K * -(Ψ * (Ψ - 1)) * ∑ i ∈ Finset.range 0, _) • T (𝕜 := K) _) + liftT p q Ψ = _
+  change (tripleOf p q Ψ (neg p q Ψ) 0 1 + 0 + (ratHalf K * -(Ψ * (Ψ - 1)) * _) • T (𝕜 := K) 0 -
+    (ratHalf K * -(Ψ * (Ψ - 1)) * ∑ i ∈ Finset.range 0, _) • T (𝕜 := K) _) + liftT p q Ψ = _
   rw [h3, map_zero, Finset.sum_range_zero, mul_zero, zero_smul, smul_zero, sub_zero, add_zero, add_zero, add_zero,
     tripleOf, ite_eq_left hq]
   change (2 * (Ψ * (Ψ - 1)))⁻¹ • oneT' K p Ψ _ = _
@@ -161,16 +156,16 @@ private theorem exists_lowest_boson {ψ : K} (φ : VertexAlgHom K (W1Inf K 1 (-�
     rw [ite_eq_left rfl, smul_smul]
     exact congrArg (fun c : K => c • u) (by ring)
   · -- the zero mode of the square of the current is the square of the zero mode
-    have ha : IsTopLetter (Submodule.span K (Set.range fun _ : Unit => u))
+    have ha : HasOnlyZeroMode (Submodule.span K (Set.range fun _ : Unit => u))
         (negIncl q Ψ ρ (neg p q Ψ (.inl q) (.inl q))) 1
         (prod (𝕜 := K) (((1 : ℕ) : ℤ) - 1) (negIncl q Ψ ρ (neg p q Ψ (.inl q) (.inl q)))) := by
-      refine IsTopLetter.of_span ?_ (fun _ n hn => ?_) fun _ => ?_
+      refine HasOnlyZeroMode.of_span ?_ (fun _ n hn => ?_) fun _ => ?_
       · rw [← VertexAlgHom.map_proj]
         exact congrArg _ (neg_homog p q Ψ (.inl q) (.inl q))
       · exact (hu n).trans (ite_eq_right (by omega))
       · rw [show (((1 : ℕ) : ℤ) - 1) = ((0 : ℕ) : ℤ) by norm_num, hu 0, ite_eq_left rfl]
         exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(), rfl⟩)
-    have h2 := (ha.mul ha.isTop).top u (Submodule.subset_span ⟨(), rfl⟩)
+    have h2 := (ha.mul ha.hasZeroMode).top u (Submodule.subset_span ⟨(), rfl⟩)
     rw [ite_eq_right one_ne_zero, mul_apply_eq_comp, show (((1 : ℕ) : ℤ) - 1) = ((0 : ℕ) : ℤ) by norm_num, hu 0,
       ite_eq_left rfl, map_smul, hu 0, ite_eq_left rfl, smul_smul] at h2
     refine Subtype.ext (funext fun i => (congrArg ((2 : K) • ·)

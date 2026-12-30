@@ -58,7 +58,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
-open W1Infinity.Yangian.AffineYangian
+open VertexAlgebraTools W1Infinity.Yangian.AffineYangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -164,7 +164,7 @@ private theorem e_one_lie_m2Mode_one (m : ℕ) :
     nat_smul_raise (R := R) (E := 𝐄) (v := 𝐯) 0 (m + 2)
   have h2 : ((2 * (m + 1 + 1) : ℕ) : R) • m2Mode σ₂ σ₃ 1 (m + 1) = ⁅𝐄, 𝐯 (m + 2)⁆ :=
     nat_smul_raise (R := R) (E := 𝐄) (v := 𝐯) 0 (m + 1)
-  refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 2 + 1)) (by omega) ?_
+  refine eq_of_natCast_smul (R := R) (n := 2 * (m + 2 + 1)) (by omega) ?_
   rw [← lie_smul, h1, leibniz_lie, hE, zero_lie, zero_add, e_one_lie_vertical, lie_smul, ← h2, smul_smul,
     smul_smul]
   congr 1
@@ -593,7 +593,7 @@ theorem cubic_of_vertical (hT : ShiftVertical σ₂ σ₃) (hΨ : PsiFourVertica
     (by unfold ku; push_cast; ring)
   have hH := smul_eq_of (tr2_e_one_y2 hT hΨ d (tr2_e_two_y1 hT hΨ (d + 1) gX)) (-3) (-ku R d)
     (by unfold ku; push_cast; ring)
-  refine eq_of_natCast_smul_eq (R := R) (n := 4 * (144 * (d + 1) ^ 2 * (d + 2) ^ 2 * (d + 3) * (d + 4) * (d + 5)))
+  refine eq_of_natCast_smul (R := R) (n := 4 * (144 * (d + 1) ^ 2 * (d + 2) ^ 2 * (d + 3) * (d + 4) * (d + 5)))
     (by positivity) ?_
   rw [show (((4 * (144 * (d + 1) ^ 2 * (d + 2) ^ 2 * (d + 3) * (d + 4) * (d + 5))) : ℕ) : R) = 4 * kk R d by
     unfold kk; push_cast; ring]

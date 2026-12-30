@@ -7,7 +7,6 @@ public import W1Infinity.BRST.LineOperators.OneIndex.OneIndexVectors
 
 import W1Infinity.BRST.CornerQuotient
 import W1Infinity.Boxes.LowestVectors
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -47,8 +46,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE W1Inf BoxSet
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf BoxSet
 open scoped TensorProduct
 
 /-! ### Young diagrams with one row or one column -/
@@ -56,13 +54,13 @@ open scoped TensorProduct
 /-- A Young diagram with at most one row has as many cells as the first row. -/
 theorem card_of_one_row {l : YoungDiagram} (hl : (1, 0) ∉ l) : l.rowLen 0 = l.card := by
   have h := firstLen_add_card .even l
-  rwa [show strip .even l = ⊥ from innerPart_eq_bot_iff.mpr hl, show (⊥ : YoungDiagram).card = 0 from rfl,
+  rwa [show diagramStrip .even l = ⊥ from innerPart_eq_bot_iff.mpr hl, show (⊥ : YoungDiagram).card = 0 from rfl,
     add_zero] at h
 
 /-- A Young diagram with at most one column has as many cells as the first column. -/
 theorem card_of_one_col {l : YoungDiagram} (hl : (0, 1) ∉ l) : l.colLen 0 = l.card := by
   have h := firstLen_add_card .odd l
-  rwa [show strip .odd l = ⊥ from innerPart_eq_bot_iff.mpr hl, show (⊥ : YoungDiagram).card = 0 from rfl,
+  rwa [show diagramStrip .odd l = ⊥ from innerPart_eq_bot_iff.mpr hl, show (⊥ : YoungDiagram).card = 0 from rfl,
     add_zero] at h
 
 /-! ### Two identities -/
@@ -128,13 +126,13 @@ private theorem cosetBox_unique :
 
 omit [Algebra ℚ K] in
 /-- The weight of a representation of contravariant type `l` for one index is `-|l|`. -/
-theorem GlRep.IsContravariant.wt_unique [CharZero K] (hρ : ρ.IsContravariant l) (j : J) :
+theorem _root_.VertexAlgebraTools.GlRep.IsContravariant.wt_unique [CharZero K] (hρ : ρ.IsContravariant l) (j : J) :
     ρ.wt j default = -l.card := by
   have h := hρ.sum_wt j
   rwa [Fintype.sum_unique] at h
 
 /-- The value of the Casimir operator for one index: `(M - L)|l| + 2 cont(l) = ±|l|²`. -/
-theorem GlRep.IsContravariant.casimir_unique (hρ : ρ.IsContravariant l) :
+theorem _root_.VertexAlgebraTools.GlRep.IsContravariant.casimir_unique (hρ : ρ.IsContravariant l) :
     sdim K p * l.card + 2 * contentSum l = sgn K (p default) * (l.card : K) ^ 2 := by
   have : CharZero K := algebraRat.charZero K
   obtain ⟨j⟩ := hρ.1.1
@@ -151,7 +149,7 @@ let `w` be a vector in the free pairs of the charge `|l| - |m|` and of the energ
 `u` of `ρ`, is an element of the line space, and it is an eigenvector of `J₀` and of `L₀`. -/
 private theorem exists_lowest (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) (hJ : φ (W1Inf.J 1 (-Ψ) ψ) = ⟨_, cosetJ_mem p⟩)
     (hT : φ (stress 1 (-Ψ) ψ) = ⟨_, cosetT_mem p⟩) (hρ : ρ.IsContravariant l) (hσ : σ.IsContravariant m) (j : J)
-    {w : Pairs K p} {g : ℤ} (hw : IsChargeVector p default w (l.card - m.card) g) :
+    {w : FreePairs K p} {g : ℤ} (hw : IsChargeVector p default w (l.card - m.card) g) :
     letI := matterLineAct ρ σ φ
     ∃ Φ : matterLine Ψ ρ σ, Φ ≠ 0 ∧ (∀ j', Φ.1 j' = ρ.top Ψ (Finsupp.single j 1) ⊗ₜ w) ∧
       modeJ 1 (-Ψ) ψ (matterLine Ψ ρ σ) 0 Φ =

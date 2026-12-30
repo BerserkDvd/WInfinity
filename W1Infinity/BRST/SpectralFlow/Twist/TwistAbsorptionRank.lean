@@ -36,7 +36,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} {n : ℕ} {p : I → Parity} {q : Fin n}

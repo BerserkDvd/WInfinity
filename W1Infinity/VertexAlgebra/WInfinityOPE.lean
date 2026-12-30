@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.Graph
+public import VertexAlgebraTools.Constructions.DirectProducts
 public import W1Infinity.VertexAlgebra.SpinClosure
 
 import Mathlib.Tactic.LinearCombination
@@ -34,8 +34,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
   [VertexAlgebra R V]

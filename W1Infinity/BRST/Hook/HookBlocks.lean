@@ -22,7 +22,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.CosetBound
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
 

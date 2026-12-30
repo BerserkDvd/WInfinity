@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowCohomology
-public import W1Infinity.BRST.LineOperators.Spaces.ModuleHoms
+public import VertexAlgebraTools.MultiplicitySpaces.ModuleHoms
 
 /-!
 # The line space with a flow as a space of homomorphisms to the reduction
@@ -34,9 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 namespace Hook
 

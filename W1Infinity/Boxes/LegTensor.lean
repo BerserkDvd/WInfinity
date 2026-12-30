@@ -2,9 +2,9 @@ module
 
 public import W1Infinity.Boxes.LegSizes
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import W1Infinity.Boxes.LegZeros
 import W1Infinity.Boxes.TensorSingular
 
 /-!
@@ -45,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsIrreducible)
 open scoped TensorProduct
 
@@ -65,7 +65,7 @@ and of the inner legs, at a level `χ`, is the conformal weight of the legs `Λ`
 theorem modeL_zero_tmul_legs : modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] P) 0 (v ⊗ₜ w) =
     (legsWeight ε₁ ε₂ (ψ + χ) Λ - (missingBoxes Λ a).size) • (v ⊗ₜ[K] w) := by
   have hσ := sigma₃_ne_zero_of_independent hε
-  have h2 : half K = 1 / 2 := by simp [half]
+  have h2 : ratHalf K = 1 / 2 := by simp [ratHalf]
   rw [modeL_tmul, modeL_zero_legs hσ hv hω, modeL_zero_legs hσ hw hω', modeJ_zero_legs hσ hv hω,
     modeJ_zero_legs hσ hw hω', legsWeight_cut hε Λ hψ χ, h2, Int.cast_zero, TensorProduct.tmul_smul,
     TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', ← TensorProduct.smul_tmul']
@@ -84,9 +84,9 @@ legs at the level `χ` with `σ₃χ = -h_{a'}`. Every highest weight vector `Ω
 `v ⊗ w` (`modeL_zero_tmul_legs`) plus the number of the boxes of `T`. Every box `b` of `T` is a missing box, or `b ≤ c`
 for a box `c = a + a' - k(1,1,1)`, `k ≥ 1`, of `T`. -/
 theorem exists_extension_of_highest_tensor : ∃ T : SkewStates (legs (outerLegs Λ a)) ε₁ ε₂ ψ,
-    highestPsi ε₁ ε₂ (ψ + χ) ωΩ = Yangian.mulSeq (sigma₃ ε₁ ε₂)
+    highestPsi ε₁ ε₂ (ψ + χ) ωΩ = GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂)
       (Yangian.boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ ψ (outerLegs Λ a)) (T.1.weights ε₁ ε₂))
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) ∧
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (legsSeq ε₁ ε₂ χ (innerLegs Λ a))) ∧
     modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] P) 0 Ω =
       (legsWeight ε₁ ε₂ (ψ + χ) Λ - (missingBoxes Λ a).size + T.1.size) • Ω ∧
     ∀ b ∈ T.1.added, b ∈ (missingBoxes Λ a).added ∨

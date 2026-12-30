@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Spaces.InducedMaps
-public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
 public import W1Infinity.BRST.LineOperators.Weights.MatterWeights
 public import W1Infinity.BRST.LineOperators.Blocks.PairVacuum
-public import W1Infinity.BRST.Weyl.TensorLetters
+public import VertexAlgebraTools.MultiplicitySpaces.TensorMaps
 
-import W1Infinity.BRST.Weyl.LettersElimination
 import Mathlib.Tactic.Ring
 
 /-!
@@ -45,8 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE MatterFields
-open Cohomology (tmulSpan tmul_mem_tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE MatterFields
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -128,7 +125,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [Decida
 
 /-- **The embedding of the representation in the matter module**, `m_j ↦ m_j ⊗ |0⟩`. -/
 def matterLetter : (J →₀ K) →ₗ[K] MatterExt Ψ ρ :=
-  (TensorProduct.mk K (ρ.Ext (Ψ - sdim K p) 1) (Pairs K p)).flip (vac (𝕜 := K)) ∘ₗ ρ.top Ψ
+  (TensorProduct.mk K (ρ.Ext (Ψ - sdim K p) 1) (FreePairs K p)).flip (vac (𝕜 := K)) ∘ₗ ρ.top Ψ
 
 /-- The value of the embedding on `u` is `u ⊗ |0⟩`, where `u` is regarded as a combination of the letters. -/
 theorem matterLetter_apply (u : J →₀ K) : matterLetter Ψ ρ u = ρ.top Ψ u ⊗ₜ vac (𝕜 := K) := rfl
@@ -147,18 +144,18 @@ theorem matterLetter_homog (j : J) : proj (𝕜 := K) (ρ.par j) (matterLetter �
   have h1 : proj (𝕜 := K) (ρ.par j) (letterVec (ρ.letters (Ψ - sdim K p) 1) j) =
       letterVec (ρ.letters (Ψ - sdim K p) 1) j :=
     Voa.gen_homog ((glOPE p (Ψ - sdim K p) 1).extend (ρ.letters (Ψ - sdim K p) 1)) (.inr j)
-  have h2 := VertexAlgHom.map_proj (CosetInvariants.tensorInlHom (𝕜 := K) (V := ρ.Ext (Ψ - sdim K p) 1)
-    (W := Pairs K p)) (ρ.par j) (letterVec (ρ.letters (Ψ - sdim K p) 1) j)
+  have h2 := VertexAlgHom.map_proj (VertexAlgebraTools.tensorInlHom (𝕜 := K) (V := ρ.Ext (Ψ - sdim K p) 1)
+    (W := FreePairs K p)) (ρ.par j) (letterVec (ρ.letters (Ψ - sdim K p) 1) j)
   rw [h1] at h2
   rw [matterLetter_apply, GlRep.top, letterMap_single]
   exact h2.symm
 
 /-- The modes of the currents on `v ⊗ w`. -/
-theorem matterCurr_prod (x : I × I) (n : ℤ) (v : ρ.Ext (Ψ - sdim K p) 1) (w : Pairs K p) :
+theorem matterCurr_prod (x : I × I) (n : ℤ) (v : ρ.Ext (Ψ - sdim K p) 1) (w : FreePairs K p) :
     prod (𝕜 := K) n (matterIncl Ψ ρ (matterCurr p Ψ x)) (v ⊗ₜ w) =
       prod (𝕜 := K) n ((ρ.currents (Ψ - sdim K p) 1).X x) v ⊗ₜ[K] w := by
   change prod (𝕜 := K) n (extendHom _ (Voa.gen _ x) ⊗ₜ[K] vac (𝕜 := K)) (v ⊗ₜ w) = _
-  rw [extendHom_gen, CosetInvariants.tensor_prod_vac_right_tmul]
+  rw [extendHom_gen, VertexAlgebraTools.tensor_prod_vac_right_tmul]
   rfl
 
 /-- The fields `x_a`, `y_a` in the matter algebra with letters. -/
@@ -183,7 +180,7 @@ theorem matterCurr_pos_matterLetter (x : I × I) (n : ℕ) (u : J →₀ K) :
 theorem matterPair_matterLetter (a : I ⊕ I) (n : ℕ) (u : J →₀ K) :
     prod (𝕜 := K) (n : ℤ) (matterIncl Ψ ρ (matterPair p Ψ a)) (matterLetter Ψ ρ u) = 0 := by
   rw [matterLetter_apply, matterIncl_pair]
-  exact Cohomology.prod_inr_inl ((gen_hasOPE (pairOPE K p)).homog a) _ n
+  exact VertexAlgebraTools.prod_inr_inl ((gen_hasOPE (pairOPE K p)).homog a) _ n
 
 /-- The nonnegative modes of the bilinears `y_a x_b` annihilate a vector that is annihilated by the nonnegative modes of
 the pairs. So the nonnegative modes of the total currents act on such a vector as those of the currents. -/
@@ -194,11 +191,12 @@ theorem total_of_killed {v : MatterExt Ψ ρ} (hv : ∀ a (n : ℕ),
   have h : ∀ a, proj (𝕜 := K) ((pairOPE K p).par a) (matterIncl Ψ ρ (matterPair p Ψ a)) =
       matterIncl Ψ ρ (matterPair p Ψ a) := fun a => by
     rw [← VertexAlgHom.map_proj]
-    exact congrArg _ (((CosetInvariants.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := Pairs K p)).map_proj _ _).symm.trans
+    exact congrArg _
+      (((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := FreePairs K p)).map_proj _ _).symm.trans
       (congrArg _ ((gen_hasOPE (pairOPE K p)).homog a)))
   change prod (𝕜 := K) (n : ℤ) (matterIncl Ψ ρ (totalCurrent p Ψ x)) v = _
   rw [totalCurrent_eq, map_add, map_add, LinearMap.add_apply, VertexAlgHom.map_prod,
-    Cohomology.normal_of_killed (h _) (h _) (hv _) (hv _), add_zero]
+    VertexAlgebraTools.normal_of_killed (h _) (h _) (hv _) (hv _), add_zero]
 
 /-- **The zero modes of the total currents act on the letters by the representation.** -/
 theorem total_matterLetter (x : I × I) (u : J →₀ K) :
@@ -228,7 +226,8 @@ theorem exists_matterLift {B : Type*} [AddCommGroup B] [Module K B] [VertexSuper
 /-- **The matter module of an irreducible representation with a finite basis is irreducible** for irrational `Ψ`: a
 nonzero subspace of the matter module that is stable under the modes of the elements of the matter algebra is the whole
 matter module. -/
-theorem GlRep.IsIrreducible.eq_matterModule [Finite J] (hρ : ρ.IsIrreducible) (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ)
+theorem _root_.VertexAlgebraTools.GlRep.IsIrreducible.eq_matterModule [Finite J] (hρ : ρ.IsIrreducible) (hΨ : ∀ q : ℚ,
+    algebraMap ℚ K q ≠ Ψ)
     {N : Submodule K (MatterExt Ψ ρ)} (hN : N ≤ matterModule Ψ ρ) (h0 : N ≠ ⊥) (hs : ∀ (a : Matter p Ψ) (n : ℤ),
       ∀ v ∈ N, prod (𝕜 := K) n (matterIncl Ψ ρ a) v ∈ N) : N = matterModule Ψ ρ := by
   -- the vectors `v` with `v ⊗ |0⟩ ∈ N`
@@ -242,12 +241,13 @@ theorem GlRep.IsIrreducible.eq_matterModule [Finite J] (hρ : ρ.IsIrreducible) 
     ((Submodule.ne_bot_iff _).mpr ⟨v, ⟨hvW, hv⟩, hv0⟩) fun x n u hu => ⟨ρ.currents_mem_weylModule Ψ x n hu.1, by
       have h := hs (matterCurr p Ψ x) n _ hu.2
       rwa [LinearMap.flip_apply, TensorProduct.mk_apply, matterCurr_prod] at h⟩
-  refine le_antisymm hN (Cohomology.tmulSpan_le (fun q v hv => ρ.proj_mem_weylModule Ψ q hv) fun q v hv hq w _ => ?_)
+  refine le_antisymm hN (VertexAlgebraTools.tmulSpan_le (fun q v hv => ρ.proj_mem_weylModule Ψ q hv) fun q v hv hq w
+    _ => ?_)
   -- `v ⊗ w` is the product of `1 ⊗ w` and `v ⊗ |0⟩`, up to a sign
   have h1 : v ⊗ₜ vac (𝕜 := K) ∈ N := (hP.ge hv).2
   have h2 : ∀ r, v ⊗ₜ[K] proj (𝕜 := K) r w ∈ N := fun r => by
     have h3 := N.smul_mem (Parity.koszulSign K r q) (hs (vac (𝕜 := K) ⊗ₜ proj (𝕜 := K) r w) (-1) _ h1)
-    rw [matterIncl_tmul, VertexAlgHom.map_vac, CosetInvariants.tensor_prod_vac_left_homog_tmul _ (proj_self _ _) hq,
+    rw [matterIncl_tmul, VertexAlgHom.map_vac, VertexAlgebraTools.tensor_prod_vac_left_homog_tmul _ (proj_self _ _) hq,
       smul_smul, Parity.koszulSign_mul_self, one_smul, prod_vac_neg_one] at h3
     exact h3
   rw [← proj_add (𝕜 := K) w, TensorProduct.tmul_add]

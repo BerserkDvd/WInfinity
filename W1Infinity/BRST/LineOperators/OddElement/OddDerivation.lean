@@ -1,8 +1,8 @@
 module
 
-public import W1Infinity.BRST.LineOperators.OddElement.GlZeroPart
+public import VertexAlgebraTools.Representations.ZeroWeightPart
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
-public import W1Infinity.BRST.LineOperators.OddElement.LettersSublist
+public import VertexAlgebraTools.BRST.OddChargeElimination
 public import W1Infinity.BRST.LineOperators.OddElement.OddGenerators
 
 import Mathlib.Tactic.Module
@@ -32,7 +32,7 @@ The statements hold for every level `Ψ`.
 
 *Proof.* On the generators `D` is given by a linear map. The homotopies `negPosHomotopy` for the hatted currents and the
 ghosts and `GlRep.pairHomotopy` for the letters show that all generators with an additional row and all letters outside
-of the zero part can be eliminated (`AddHomotopy.isReduction`).
+of the zero part can be eliminated (`AddHomotopy.isZeroModeCohomology`).
 -/
 
 @[expose] public section
@@ -41,8 +41,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I T : Type*} [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
   {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
@@ -146,9 +146,9 @@ private theorem extE_zero_extC {I : Type*} [Fintype I] [DecidableEq I] (p : I �
           if i = (k, u) then (if j = r then Parity.koszulSign K (rowParity p j + rowParity p k)
             (rowParity p r + rowParity p u) • extC p q Ψ k u else 0) else 0 := by
       rintro ⟨a, b⟩
-      change (-(glSign K (rowParity p) (j, k) (r, u) * (Cohomology.GlSuper.m K (j, k) (a, b) (r, u) -
-        glSign K (rowParity p) (j, k) (a, b) * Cohomology.GlSuper.m K (a, b) (j, k) (r, u)))) • _ = _
-      unfold Cohomology.GlSuper.m glSign
+      change (-(glSign K (rowParity p) (j, k) (r, u) * (GeneralLinear.matrixUnitMul K (j, k) (a, b) (r, u) -
+        glSign K (rowParity p) (j, k) (a, b) * GeneralLinear.matrixUnitMul K (a, b) (j, k) (r, u)))) • _ = _
+      unfold GeneralLinear.matrixUnitMul glSign
       dsimp only
       have e1 : ((a, b) = (r, j)) = (b = j ∧ a = r) := by rw [Prod.mk.injEq, and_comm]
       have e2 : ((a, b) = (k, u)) = (k = a ∧ b = u) := by rw [Prod.mk.injEq, eq_comm (a := a)]
@@ -280,8 +280,8 @@ private theorem oddCurr_gen (x : Neg (WithPairs I T) q) : prod (𝕜 := K) 0 (od
 
 /-- **The cohomology of the odd derivation on the affine algebra of `𝔭`** is the affine algebra for the index set
 `I`. -/
-theorem negAlgebra_isReduction : IsReduction (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) :=
-  (negHomotopy p q Ψ).isReduction (negOPE_isLie _ q Ψ) (negOPE_isLie p q Ψ) (negOPE_isSublist p q Ψ)
+theorem negAlgebra_isReduction : IsZeroModeCohomology (negOPE_isSublist (T := T) p q Ψ).hom (oddCurr T p q Ψ) :=
+  (negHomotopy p q Ψ).isZeroModeCohomology (negOPE_isLie _ q Ψ) (negOPE_isLie p q Ψ) (negOPE_isSublist p q Ψ)
     (negMap_injective q) (fun _ => Iff.rfl) (oddCurr_par p q Ψ) (oddCurr_oddCurr p q Ψ) (oddCurr_gen p q Ψ)
     (negHomotopy_d_negMap p q Ψ)
 
@@ -334,8 +334,8 @@ include hw
 
 /-- **The cohomology of the odd derivation on the affine algebra of `𝔭` with letters** is the affine algebra for the
 index set `I` with the letters of the zero part. The weights of `ρ` have to be `≤ 0`. -/
-theorem negExt_isReduction : IsReduction (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) := by
-  refine (negHomotopy p q Ψ).isReduction_extend (GlRep.pairHomotopy (rowParity_even p) (rowParity_odd p) hw)
+theorem negExt_isReduction : IsZeroModeCohomology (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) := by
+  refine (negHomotopy p q Ψ).isZeroModeCohomology_extend (GlRep.pairHomotopy (rowParity_even p) (rowParity_odd p) hw)
     (negOPE_isLie _ q Ψ) (negOPE_isLie p q Ψ) (negExt_isSublist p q Ψ ρ) (negMap_injective q) Subtype.val_injective
     (fun _ => Iff.rfl) (notMem_range_val p ρ) (oddCurr_par p q Ψ) (oddCurr_oddCurr p q Ψ) (oddCurr_gen p q Ψ)
     (negHomotopy_d_negMap p q Ψ) (fun j => ?_) fun j => ?_
@@ -362,8 +362,8 @@ private theorem oddCurr_gen_ext (x : Neg (WithPairs I T) q ⊕ Pos (WithPairs I 
 /-- **The cohomology of the odd derivation on the algebra of the hatted currents and the ghosts `c`** is the algebra of
 the same kind for the index set `I`. -/
 theorem extAlgebra_isReduction :
-    IsReduction (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ)) :=
-  (negPosHomotopy T p q Ψ).isReduction (extOPE_isLie _ q Ψ) (extOPE_isLie p q Ψ) (extOPE_isSublist p q Ψ)
+    IsZeroModeCohomology (extOPE_isSublist (T := T) p q Ψ).hom (negToExt _ q Ψ (oddCurr T p q Ψ)) :=
+  (negPosHomotopy T p q Ψ).isZeroModeCohomology (extOPE_isLie _ q Ψ) (extOPE_isLie p q Ψ) (extOPE_isSublist p q Ψ)
     ((negMap_injective q).sumMap (posMap_injective q)) (fun _ => Iff.rfl)
     (by rw [← VertexAlgHom.map_proj, oddCurr_par]) (by rw [← VertexAlgHom.map_prod, oddCurr_oddCurr, map_zero])
     (oddCurr_gen_ext p q Ψ) (negPosHomotopy_d_map p q Ψ)
@@ -372,8 +372,8 @@ include hw in
 /-- **The cohomology of the odd derivation on the algebra of the hatted currents, the ghosts `c` and the letters** is
 the algebra of the same kind for the index set `I` and the zero part. The weights of `ρ` have to be `≤ 0`. -/
 theorem extExt_isReduction :
-    IsReduction (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ))) := by
-  refine (negPosHomotopy T p q Ψ).isReduction_extend
+    IsZeroModeCohomology (extExtIncl q Ψ ρ) (extendHom (extRep q Ψ ρ) (negToExt _ q Ψ (oddCurr T p q Ψ))) := by
+  refine (negPosHomotopy T p q Ψ).isZeroModeCohomology_extend
     (GlRep.pairHomotopy (rowParity_even p) (rowParity_odd p) hw) (extOPE_isLie _ q Ψ) (extOPE_isLie p q Ψ)
     (extExt_isSublist p q Ψ ρ) ((negMap_injective q).sumMap (posMap_injective q)) Subtype.val_injective
     (fun _ => Iff.rfl) (notMem_range_val p ρ) (by rw [← VertexAlgHom.map_proj, oddCurr_par])

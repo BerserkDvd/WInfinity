@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 
 /-!
@@ -25,12 +24,12 @@ level `Ψ`.
   `𝔭` on `closedWeyl q Ψ ρ` (`closedWeylClass_act`).
 * `eq_zero_of_toComplexExt_eq`: an element of the Weyl module of `𝔭` whose image in the complex is exact is zero.
 
-*Proof.* These are applications of the general theorems on complexes of Weyl modules (`LettersVanishing`). In a first
-step the ghosts `b_a` and the currents `E_a`, `a ∈ 𝔪`, are eliminated. There remains the algebra `ExtExt q Ψ ρ` of the
-hatted currents, the ghosts `c^a` and the letters (`HookDifferential`). In a second step one shows that its closed
-vectors of a nonzero ghost number are exact. The hypotheses of the two theorems are collected in `hookWeylComplex`. The
-elements of the Weyl module of `ExtExt q Ψ ρ` without ghosts are the elements of the Weyl module of `𝔭`
-(`exists_negToExtExt_eq`).
+*Proof.* These are applications of the general theorems on complexes of Weyl modules
+(`VertexAlgebraTools.WeylModules.Vanishing`). In a first step the ghosts `b_a` and the currents `E_a`, `a ∈ 𝔪`, are
+eliminated. There remains the algebra `ExtExt q Ψ ρ` of the hatted currents, the ghosts `c^a` and the letters
+(`HookDifferential`). In a second step one shows that its closed vectors of a nonzero ghost number are exact. The
+hypotheses of the two theorems are collected in `hookWeylComplex`. The elements of the Weyl module of `ExtExt q Ψ ρ`
+without ghosts are the elements of the Weyl module of `𝔭` (`exists_negToExtExt_eq`).
 -/
 
 @[expose] public section
@@ -39,8 +38,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (GhostFields SuperLie)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Degrees and ghost numbers -/
 
@@ -49,7 +47,8 @@ section Degree
 /-- **Words of a given degree in a Weyl module.** Let the degrees of the generators be compatible with the operator
 products. An element of the Weyl module of the degree `e` is a combination of words `a₁₍ₘ₁₎ ⋯ aᵣ₍ₘᵣ₎ m_j` of the degree
 `e` in creation operators. -/
-theorem LinearOPE.mem_span_of_mem_weyl {K G J : Type*} [Field K] [Algebra ℚ K] {D : LinearOPE K G} {ρ : LetterRep D J}
+theorem _root_.VertexAlgebraTools.LinearOPE.mem_span_of_mem_weyl {K G J : Type*} [Field K] [Algebra ℚ K]
+    {D : LinearOPE K G} {ρ : LetterRep D J}
     {g : G ⊕ J → ℤ} (hg : ModeAlg.IsDegree K (D.extend ρ) fun a _ => ((g a : ℤ) : K)) {e : ℤ} {v : (D.extend ρ).Voa}
     (hv : v ∈ weyl ρ) (he : v ∈ degSpan (D.extend ρ) g e) :
     v ∈ Submodule.span K {v | ∃ (l : List (G × ℤ)) (j : J), (∀ x ∈ l, x.2 < 0) ∧
@@ -66,7 +65,7 @@ theorem LinearOPE.mem_span_of_mem_weyl {K G J : Type*} [Field K] [Algebra ℚ K]
     · obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx; exact hl y hy
     · rw [List.mem_singleton.mp hx]; exact neg_one_lt_zero
   have h2 : weyl ρ ≤ ⨆ e, S e := by
-    conv_lhs => rw [weyl]
+    conv_lhs => rw [weyl, letterWords]
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨l, j, hl, rfl⟩
     exact Submodule.mem_iSup_of_mem _ (Submodule.subset_span ⟨l, j, hl, rfl, rfl⟩)
@@ -75,7 +74,8 @@ theorem LinearOPE.mem_span_of_mem_weyl {K G J : Type*} [Field K] [Algebra ℚ K]
 /-- **The ghost number as a degree.** Let the vertex superalgebra `Voa D` contain ghosts, and let the generators `a` be
 eigenvectors of the operator of the ghost number with the eigenvalues `g(a)`. Then the vectors of the degree `m` are the
 vectors with the ghost number `m`. -/
-theorem Cohomology.GhostFields.mem_degSpan_iff {K G A : Type*} [Field K] [Algebra ℚ K] [Fintype A] [DecidableEq A]
+theorem _root_.VertexAlgebraTools.GhostFields.mem_degSpan_iff {K G A : Type*} [Field K] [Algebra ℚ K] [Fintype A]
+    [DecidableEq A]
     {D : LinearOPE K G} {𝔤 : SuperLie A K} (F : GhostFields 𝔤 D.Voa) {g : G → ℤ}
     (hg : ModeAlg.IsDegree K D fun a _ => ((g a : ℤ) : K)) (h : ∀ a, F.num (Voa.gen D a) = (g a : K) • Voa.gen D a)
     {m : ℤ} {v : D.Voa} : v ∈ degSpan D g m ↔ F.num v = (m : K) • v := by
@@ -89,7 +89,6 @@ end Degree
 
 namespace Hook
 
-open Cohomology (MatterCurrents inverseHom apply_inverseHom VertexSuperModule stab)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -148,7 +147,7 @@ private theorem num_gen (a : (Row n I × Row n I) ⊕ (Pos I q ⊕ Pos I q)) :
 theorem mem_degSpan_complexGen {m : ℤ} {v : (complexOPE p q Ψ).Voa} : v ∈ degSpan (complexOPE p q Ψ) (complexDeg q) m ↔
     (hookGhosts p q Ψ).num (complexHom p q Ψ v) = (m : K) • complexHom p q Ψ v := by
   let f := inverseHom (complexHom p q Ψ) (complexHom_bijective p q Ψ)
-  have hf : ∀ v, f (complexHom p q Ψ v) = v := Cohomology.inverseHom_apply _ (complexHom_bijective p q Ψ)
+  have hf : ∀ v, f (complexHom p q Ψ v) = v := VertexAlgebraTools.inverseHom_apply _ (complexHom_bijective p q Ψ)
   have hn : ∀ v, ((hookGhosts p q Ψ).map f).num v = f ((hookGhosts p q Ψ).num (complexHom p q Ψ v)) := fun v => by
     rw [((hookMatter p q Ψ).isComplexHom_map f).map_num, hf]
   rw [((hookGhosts p q Ψ).map f).mem_degSpan_iff (complexDeg_isDegree q Ψ) fun a => by
@@ -175,7 +174,7 @@ theorem mem_degSpan_complexExt {m : ℤ} {v : ComplexExt q Ψ ρ} :
   · have h : Voa.gen ((complexOPE p q Ψ).extend (complexRep q Ψ ρ)) (.inl a) =
         complexIncl q Ψ ρ (complexHom p q Ψ (Voa.gen _ a)) := by
       rw [← extendHom_gen]
-      exact congrArg _ (Cohomology.inverseHom_apply _ (complexHom_bijective p q Ψ) _).symm
+      exact congrArg _ (VertexAlgebraTools.inverseHom_apply _ (complexHom_bijective p q Ψ) _).symm
     rw [h]
     refine (((hookMatter p q Ψ).isComplexHom_map (complexIncl q Ψ ρ)).map_num _).symm.trans ?_
     rw [num_gen, map_smul]

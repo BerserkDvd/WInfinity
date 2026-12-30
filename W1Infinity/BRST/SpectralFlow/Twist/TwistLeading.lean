@@ -1,15 +1,7 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistBasis
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistCoinvFree
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistNeg
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistIntegrable
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLineCohomology
-public import W1Infinity.BRST.SpectralFlow.Count.BiCount
-public import W1Infinity.BRST.Representations.LocalDuality
-public import W1Infinity.BRST.Cohomology.SquareZero
-public import W1Infinity.BRST.Twisting.CoinvBasis
-public import W1Infinity.BRST.LineOperators.LeadingTerms.SingularIntegrable
 
 /-!
 # The leading terms of the modules with the twist
@@ -33,7 +25,7 @@ no rank induction (the rank of `e^{-K} w` is not bounded below), so the leading 
   algebra `V` of `𝔭` with the letters. It commutes with the modes of the currents of `𝔤𝔩(M|L)` and with the energies,
   and maps `e^{-k} [x]` to `e^{-k} x`.
 * `twistCreationSpan_eq_towerCreationSpan`: `𝔤̂T(A)` is the span of the images of the creation modes of the currents
-  (`Twisting.towerCreationSpan`).
+  (`ModeLocalization.towerCreationSpan`).
 * `twistCoinv_basis`: **the coinvariants of `T(A)` for a basis of the closed vectors**: the classes of the vectors
   `e^{-(K+1)} [a · v_ω]` form a basis of `T(A)/𝔤̂T(A)`, where `a` runs over the words in the letters of `𝔞` that are
   not inverted.
@@ -57,15 +49,16 @@ isomorphism on the singular vectors, a complement of `𝔤̂T(A)`.
 `exists_twistInclusion`: the map `[x] ↦ x` from the reduction to `V` (`closedFlowIncl`) intertwines the modes of
 the class `[c]` of a closed vector `c` of the affine algebra of `𝔭` with the modes of `c` (`closedFlowIncl_act`); in
 particular those of `reductionCurr x = [innerCurr x]` and of the data `[Ê_{u,r₀}]` and `Ê_{u,r₀}` of the two twists,
-which correspond (`forall₂_classRel_twistData`). Its map of the towers is `τ` (`Twisting.towerMap` in `TowerMaps`); it
-intertwines the modes (`towerMap_act`) and maps `e^{-k} [x]` to `e^{-k} x` (`towerMap_towerDiv`).
+which correspond (`forall₂_classRel_twistData`). Its map of the towers is `τ` (`ModeLocalization.towerMap` in
+`TowerMaps`); it intertwines the modes (`towerMap_act`) and maps `e^{-k} [x]` to `e^{-k} x` (`towerMap_towerDiv`).
 The two energies are the extensions along the towers of `flowEnergy` and of `flowLineEnergy`, which `[x] ↦ x`
 intertwines (`closedFlowIncl_comp_flowEnergy`), so `τ` intertwines their extensions (`Twisting.towerMap_towerOp`).
 
-`twistCoinv_basis`: the reduction satisfies the hypotheses `IsCoinvFree` of `CoinvBasis` for the twist data, with the
-creation modes of the currents, the words in their letters in PBW order, and the classes `[a · v_ω]`
-(`isCoinvFree_flowBundled` in `TwistCoinvFree`). The classes form a basis by `IsCoinvFree.linearIndependent_coinv` and
-`IsCoinvFree.span_coinv`, since `towerCreationSpan` is `𝔤̂T(A)`.
+`twistCoinv_basis`: the reduction satisfies the hypotheses `IsCoinvFree` of
+`VertexAlgebraTools.ModeLocalization.Coinvariants` for the twist data, with the creation modes of the currents, the
+words in their letters in PBW order, and the classes `[a · v_ω]` (`isCoinvFree_flowBundled` in `TwistCoinvFree`). The
+classes form a basis by `IsCoinvFree.linearIndependent_coinv` and `IsCoinvFree.span_coinv`, since `towerCreationSpan` is
+`𝔤̂T(A)`.
 -/
 
 @[expose] public section
@@ -76,8 +69,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (SquareZero integrableSquareZero)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -138,7 +130,7 @@ private theorem mem_singularVectors_singInr {x : (twistFlowModule q hq Ψ g ρ).
 omit [Finite J] in
 /-- The subspace `0 × T(A)` is stable under the modes of the currents. -/
 private theorem stab_range_singInr (a : I × I) :
-    (singExtCurrents hq g ρ hΨ).X a ∈ Cohomology.stab (LinearMap.range (singInr hq g ρ hΨ)) := by
+    (singExtCurrents hq g ρ hΨ).X a ∈ VertexAlgebraTools.stab (LinearMap.range (singInr hq g ρ hΨ)) := by
   rintro m _ ⟨x, rfl⟩
   exact ⟨_, (prod_singInr hq g ρ hΨ a m x).symm⟩
 
@@ -162,7 +154,7 @@ include hΨ hg
 /-- **The singular decomposition**: `T(A)` is the direct sum of its singular vectors and of the span of the
 vectors `X₍ₘ₎v`, `m < 0`. -/
 theorem isCompl_twistSingular : IsCompl (twistSingular hq Ψ g ρ) (twistCreationSpan hq Ψ g ρ) := by
-  have hs := Cohomology.GlSuper.isShift_glForm K p (Ψ - 1)
+  have hs := GeneralLinear.isSugawaraForm_glForm K p (Ψ - 1)
   -- the currents act integrably on the square-zero extension
   have hI := integrableSquareZero (reductionCurrents p q Ψ) (twistFlowModule q hq Ψ g ρ).sign
     (twistTranslation hq hΨ ρ) (twistTranslation_comm hq hΨ ρ) _ ((reductionGraded p q Ψ).integrable _)
@@ -217,8 +209,8 @@ theorem exists_twistCoinvBasis : ∃ (ι : Type u) (f : ι → (twistFlowModule 
   set E := twistEnergy hq Ψ ρ hg
   set C := twistCharge hq Ψ ρ
   -- the singular vectors are the sum of their intersections with the joint eigenspaces
-  have hle : S ≤ ⨆ l : ℤ × ℤ, S ⊓ Cohomology.GlSuper.jointEigen E C l.1 l.2 :=
-    Cohomology.le_iSup_inf (D := fun b : Bool => if b then E else C)
+  have hle : S ≤ ⨆ l : ℤ × ℤ, S ⊓ VertexAlgebraTools.jointEigen E C l.1 l.2 :=
+    VertexAlgebraTools.le_iSup_inf (D := fun b : Bool => if b then E else C)
       (μ := fun (l : ℤ × ℤ) (b : Bool) => if b then ((l.1 : ℤ) : K) else ((l.2 : ℤ) : K))
       (fun l l' h => Prod.ext (Int.cast_injective (congrFun h true)) (Int.cast_injective (congrFun h false)))
       (fun l x hx b => by
@@ -316,9 +308,9 @@ omit hΨ hg [Finite J] in
 /-- **The twist data of the reduction and of the affine algebra of `𝔭` correspond**: `([Ê_{u,r₀}], g q - m)` and
 `(Ê_{u,r₀}, g q - m)`. -/
 theorem forall₂_classRel_twistData :
-    List.Forall₂ (Twisting.DatumRel (ClassRel p q Ψ)) (twistData p q Ψ hq g) (negTwistData q Ψ g) := by
+    List.Forall₂ (ModeLocalization.DatumRel (ClassRel p q Ψ)) (twistData p q Ψ hq g) (negTwistData q Ψ g) := by
   rw [twistData, negTwistData]
-  refine Twisting.forall₂_flatMap _ fun u _ => ?_
+  refine ModeLocalization.forall₂_flatMap _ fun u _ => ?_
   rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact List.forall₂_same.mpr fun i _ => ⟨⟨⟨rootCurr p q Ψ u.1, rootCurr_mem p q Ψ hq u.1⟩, rfl, rfl⟩, rfl⟩
 
@@ -341,25 +333,25 @@ linear map `τ` from `T(A)` to the twist `T(V)` of the affine algebra of `𝔭` 
 * transforms the energy `E_T` of `T(A)` into the energy `E_T` of `T(V)`;
 * maps the vector `e^{-k} [x]` of a closed vector `x` to the vector `e^{-k} x` of `T(V)`.
 
-It is the map of the towers (`Twisting.towerMap`) of the map `[x] ↦ x` (`closedFlowIncl`). -/
+It is the map of the towers (`ModeLocalization.towerMap`) of the map `[x] ↦ x` (`closedFlowIncl`). -/
 theorem exists_twistInclusion :
     ∃ τ : (twistFlowModule q hq Ψ g ρ).carrier →ₗ[K] (twistNegModule q g Ψ ρ).carrier,
       (∀ (x : I × I) (m : ℤ) v, τ ((twistFlowModule q hq Ψ g ρ).mod.act m (reductionCurr p q Ψ x) v) =
         (twistNegModule q g Ψ ρ).mod.act m (innerCurr p q Ψ x) (τ v)) ∧
       (∀ v, τ (twistEnergy hq Ψ ρ hg v) = twistNegEnergy g Ψ ρ hq (τ v)) ∧
       ∀ (k : Fin (twistData p q Ψ hq g).length → ℕ) (x : closedFlow q g Ψ ρ),
-        τ (twistVector hq Ψ ρ k x) = Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+        τ (twistVector hq Ψ ρ k x) = ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
           (k ∘ Fin.cast (length_negTwistData q Ψ hq g)) x.1 := by
-  refine ⟨Twisting.towerMap (ClassRel p q Ψ) (twistData p q Ψ hq g) (negTwistData q Ψ g) (flowBundled q g Ψ ρ)
+  refine ⟨ModeLocalization.towerMap (ClassRel p q Ψ) (twistData p q Ψ hq g) (negTwistData q Ψ g) (flowBundled q g Ψ ρ)
     (negBundled q g Ψ ρ) (closedFlowIncl Ψ ρ hg) (fun _ _ hab m v => closedFlowIncl_act Ψ ρ hg hab m v)
     (forall₂_classRel_twistData hq), fun x m v => ?_, fun v => ?_, fun k x => ?_⟩
   · -- the currents are pairs `([Ê_ab], Ê_ab)`
-    exact Twisting.towerMap_act _ _ _ _ _ _ _ _ _ _ ⟨⟨innerCurr p q Ψ x, innerCurr_mem p q Ψ x⟩, rfl, rfl⟩ m v
+    exact ModeLocalization.towerMap_act _ _ _ _ _ _ _ _ _ _ ⟨⟨innerCurr p q Ψ x, innerCurr_mem p q Ψ x⟩, rfl, rfl⟩ m v
   · -- both energies are extensions along the towers of energies that `[x] ↦ x` intertwines
     exact Twisting.towerMap_towerOp _ _ _ _ _ _ _ _ _ _ _ _ _ _ (closedFlowIncl_comp_flowEnergy ρ hg) v
-  · refine (Twisting.towerMap_towerDiv _ _ _ (flowBundled q g Ψ ρ) (negBundled q g Ψ ρ) _ _ _ k
+  · refine (ModeLocalization.towerMap_towerDiv _ _ _ (flowBundled q g Ψ ρ) (negBundled q g Ψ ρ) _ _ _ k
       (closedFlowClass q g Ψ ρ x)).trans ?_
-    exact congrArg (Twisting.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
+    exact congrArg (ModeLocalization.towerDiv (negTwistData q Ψ g) (negBundled q g Ψ ρ)
       (k ∘ Fin.cast (length_negTwistData q Ψ hq g))) (closedFlowIncl_closedFlowClass Ψ ρ hg x)
 
 end Inclusion
@@ -368,14 +360,14 @@ end Inclusion
 
 omit hΨ hg [Finite J] in
 /-- **The span `𝔤̂T(A)` is the span of the images of the creation modes of the currents of `𝔤𝔩(M|L)`**
-(`Twisting.towerCreationSpan` for the modes of `glCreation`). -/
+(`ModeLocalization.towerCreationSpan` for the modes of `glCreation`). -/
 theorem twistCreationSpan_eq_towerCreationSpan :
     twistCreationSpan hq Ψ g ρ =
-      Twisting.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (glCreation p q Ψ) := by
+      ModeLocalization.towerCreationSpan (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (glCreation p q Ψ) := by
   -- the two generating sets agree
-  show Submodule.span K {v : (Twisting.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).carrier |
-      ∃ (a : I × I) (m : ℤ) (u : (Twisting.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).carrier),
-        m < 0 ∧ v = (Twisting.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).mod.act m
+  show Submodule.span K {v : (ModeLocalization.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).carrier |
+      ∃ (a : I × I) (m : ℤ) (u : (ModeLocalization.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).carrier),
+        m < 0 ∧ v = (ModeLocalization.twistTower (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)).mod.act m
           (reductionCurr p q Ψ a) u} = Submodule.span K _
   congr 1
   ext w

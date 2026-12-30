@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.Correlators.FaithfulExpansion
 public import W1Infinity.Correlators.Miura
+
+import VertexAlgebraTools.Series.FaithfulExpansion
 
 /-!
 # Uniqueness of the rational sphere correlator
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Configuration VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {n : ℕ}
 

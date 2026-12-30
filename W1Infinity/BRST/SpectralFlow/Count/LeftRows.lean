@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Boxes.BiChains
 public import W1Infinity.BRST.SpectralFlow.Count.RowCount
 
 import W1Infinity.BRST.SpectralFlow.Count.SourceMaps
@@ -49,7 +48,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 section Modes

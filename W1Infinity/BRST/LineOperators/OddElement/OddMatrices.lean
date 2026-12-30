@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.LineOperators.OddElement.OddCohomology
+public import VertexAlgebraTools.BRST.OddCharge
 public import W1Infinity.BRST.LineOperators.OddElement.OddRows
 
 import Mathlib.Tactic.Abel
@@ -46,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {K V V' : Type*} [CommRing K] [Algebra ℚ K] [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
   [AddCommGroup V'] [Module K V'] [VertexSuperAlgebra K V'] {I T : Type*} {n : ℕ}
@@ -65,7 +65,7 @@ structure MatrixReduces (f : VertexAlgHom K V' V) (d : V) (p : I → Parity) (π
     Parity.koszulSign K .odd (σ + (rowParity (pairsParity p) r + rowParity (pairsParity p) s)) •
       (rowShift.down s).elim 0 fun s' => B r s'
   /-- The entries with two old rows reduce to the entries of `B'`. -/
-  reduces : ∀ r s, Reduces f d (B (oldRow r) (oldRow s)) (B' r s)
+  reduces : ∀ r s, ReducesModExact f d (B (oldRow r) (oldRow s)) (B' r s)
 
 omit [Algebra ℚ K] in
 /-- The signs for two factors with a common index. -/
@@ -121,7 +121,7 @@ protected theorem T (hB : MatrixReduces f d p π σ B B') :
       VertexSuperAlgebra.T (𝕜 := K) (B' r s) where
   par r s := isHomog_T (hB.par r s)
   zeroMode r s := by
-    rw [Cohomology.prod_T_right, Int.cast_zero, zero_smul, add_zero, hB.zeroMode, map_sub, map_smul]
+    rw [prod_T_right, Int.cast_zero, zero_smul, add_zero, hB.zeroMode, map_sub, map_smul]
     rcases rowShift.up r with _ | r' <;> rcases rowShift.down s with _ | s' <;> simp
   reduces r s := (hB.reduces r s).T
 
@@ -200,9 +200,9 @@ theorem loop (hB : MatrixReduces f d p π π B B') (hC : MatrixReduces f d p π'
         rw [smul_smul (Parity.koszulSign K _ _) (Parity.koszulSign K _ _), sign_mul, smul_comm]
   reduces r s := by
     rw [sum_rows]
-    have h1 : Reduces f d (∑ a : Row n I, c (oldRow a) • prod (𝕜 := K) m (B (oldRow r) (oldRow a))
+    have h1 : ReducesModExact f d (∑ a : Row n I, c (oldRow a) • prod (𝕜 := K) m (B (oldRow r) (oldRow a))
         (C (oldRow a) (oldRow s))) (∑ a : Row n I, c (oldRow a) • prod (𝕜 := K) m (B' r a) (C' a s)) :=
-      Reduces.sum _ fun a _ => (h.reduces_prod (hB.reduces r a) (hC.reduces a s) m).smul _
+      ReducesModExact.sum _ fun a _ => (h.reduces_prod (hB.reduces r a) (hC.reduces a s) m).smul _
     -- the additional terms are exact
     have h2 : ∑ t : T, (c (evenRow t) • prod (𝕜 := K) m (B (oldRow r) (evenRow t)) (C (evenRow t) (oldRow s)) +
         c (oddRow t) • prod (𝕜 := K) m (B (oldRow r) (oddRow t)) (C (oddRow t) (oldRow s))) =
@@ -286,17 +286,17 @@ theorem oppLoop (hB : MatrixReduces f d p π π B B') (hC : MatrixReduces f d p 
         exact oppSign_right _ _ _ _ _
   reduces r s := by
     rw [sum_rows]
-    have h1 : Reduces f d (∑ a : Row n I, (c (oldRow a) * Parity.koszulSign K (π + (rowParity (pairsParity p)
+    have h1 : ReducesModExact f d (∑ a : Row n I, (c (oldRow a) * Parity.koszulSign K (π + (rowParity (pairsParity p)
         (oldRow (T := T) r) + rowParity (pairsParity p) (oldRow (T := T) a))) (π' + (rowParity (pairsParity p)
           (oldRow (T := T) a) + rowParity (pairsParity p) (oldRow (T := T) s)))) •
             prod (𝕜 := K) m (C (oldRow a) (oldRow s)) (B (oldRow r) (oldRow a)))
         (∑ a : Row n I, (c (oldRow a) * Parity.koszulSign K (π + (rowParity p r + rowParity p a))
           (π' + (rowParity p a + rowParity p s))) • prod (𝕜 := K) m (C' a s) (B' r a)) :=
-      Reduces.sum _ fun a _ => by
+      ReducesModExact.sum _ fun a _ => by
         rw [rowParity_oldRow, rowParity_oldRow, rowParity_oldRow]
         exact (h.reduces_prod (hC.reduces a s) (hB.reduces r a) m).smul _
     -- the additional terms are exact
-    refine Eq.subst (motive := fun x => Reduces f d x _) ?_ (h1.add_exact (∑ t : T, (c (evenRow t) *
+    refine Eq.subst (motive := fun x => ReducesModExact f d x _) ?_ (h1.add_exact (∑ t : T, (c (evenRow t) *
       Parity.koszulSign K (π + (rowParity (pairsParity p) (oldRow (T := T) r) + Parity.even))
         (π' + (Parity.even + rowParity (pairsParity p) (oldRow (T := T) s)))) •
           prod (𝕜 := K) m (C (oddRow t) (oldRow s)) (B (oldRow r) (evenRow t))))
@@ -319,11 +319,11 @@ omit h in
 larger index set reduces to the sum `∑_a c(a) B'_aa` over the rows of the smaller one. -/
 theorem trace (hB : MatrixReduces f d p π σ B B') {c : Row n (WithPairs I T) → K}
     (hc : ∀ t, c (oddRow t) = Parity.koszulSign K .odd σ * c (evenRow t)) :
-    Reduces f d (∑ a, c a • B a a) (∑ a : Row n I, c (oldRow a) • B' a a) := by
+    ReducesModExact f d (∑ a, c a • B a a) (∑ a : Row n I, c (oldRow a) • B' a a) := by
   rw [sum_rows]
-  have h1 : Reduces f d (∑ a : Row n I, c (oldRow a) • B (oldRow a) (oldRow a))
-      (∑ a : Row n I, c (oldRow a) • B' a a) := Reduces.sum _ fun a _ => (hB.reduces a a).smul _
-  refine Eq.subst (motive := fun x => Reduces f d x _) ?_
+  have h1 : ReducesModExact f d (∑ a : Row n I, c (oldRow a) • B (oldRow a) (oldRow a))
+      (∑ a : Row n I, c (oldRow a) • B' a a) := ReducesModExact.sum _ fun a _ => (hB.reduces a a).smul _
+  refine Eq.subst (motive := fun x => ReducesModExact f d x _) ?_
     (h1.add_exact (∑ t : T, c (evenRow t) • B (oddRow t) (evenRow t)))
   congr 1
   rw [map_sum]

@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Modules.Flows
+public import VertexAlgebraTools.Modules.SpectralFlow
 public import W1Infinity.BRST.StressFormulas
 
 import Mathlib.Algebra.CharP.Algebra
@@ -41,14 +41,19 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {V M : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
   [AddCommGroup M] [Module K M]
 
-namespace Cohomology.VertexSuperModule
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.VertexSuperModule
+
+open W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
+
+variable {K : Type*} [Field K] [Algebra ℚ K] {V M : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
+  [AddCommGroup M] [Module K M]
 
 variable {S S' : VertexSuperModule K V M} {x y : V}
 
@@ -62,7 +67,7 @@ private theorem act_one_normal_of_shifted {q r : Parity} (hx : proj (𝕜 := K) 
     S'.act 1 (prod (𝕜 := K) (-1) x y) v = S.act 1 (prod (𝕜 := K) (-1) x y) v +
       (k : K) • S.act 0 (prod (𝕜 := K) 0 x y) v + ((k : K) * (k - 1) / 2) • S.act (-1) (prod (𝕜 := K) 1 x y) v := by
   have h3 : genChoose (k : K) 2 = (k : K) * (k - 1) / 2 := by
-    rw [genChoose_two, half, map_div₀, map_one, map_ofNat]
+    rw [genChoose_two, ratHalf, map_div₀, map_one, map_ofNat]
     ring
   rw [act_prod_of_shifted hx hy hx' hy', finiteSum_eq_sum_range (N := 3) fun j hj => by
     rw [show (-1 : ℤ) + j = ((j - 1 : ℕ) : ℤ) by omega, h2 _ (by omega), map_zero, LinearMap.zero_apply, smul_zero]]
@@ -81,7 +86,14 @@ theorem act_one_normal_of_singular {q r : Parity} (hx : proj (𝕜 := K) q x = x
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
     rw [add_comm (1 : ℤ), h2, Nat.cast_succ, h1, map_zero, map_zero, smul_zero, add_zero]
 
-end Cohomology.VertexSuperModule
+end VertexAlgebraTools.VertexSuperModule
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools LinearOPE VertexSuperAlgebra
+
+variable {K : Type*} [Field K] [Algebra ℚ K] {V M : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
+  [AddCommGroup M] [Module K M]
 
 /-! ### The Casimir vector -/
 
@@ -107,7 +119,7 @@ private theorem act_one_currents (κ : R → K) (h : ∀ n x v, S'.act n (X x) v
     have h1 : ∀ n v, S'.act n (X (a, a)) v = S.act (n + 0) (X (a, a)) v + if n = 0 then κ a • v else 0 := fun n v => by
       rw [h, sub_self, ite_eq_left rfl]
     -- without a shift only the zero modes of the two factors contribute
-    rw [Cohomology.VertexSuperModule.act_normal_of_shifted he he (by simp) (by simp) h1 h1,
+    rw [VertexSuperModule.act_normal_of_shifted he he (by simp) (by simp) h1 h1,
       finiteSum_eq_single 0 fun j hj => by
         obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
         rw [Int.cast_zero, genChoose_zero_succ, zero_smul], ite_eq_left rfl, ite_eq_left rfl]
@@ -117,7 +129,7 @@ private theorem act_one_currents (κ : R → K) (h : ∀ n x v, S'.act n (X x) v
       rw [h, ite_eq_right hab, ite_self, add_zero]
     have h2 : ∀ n v, S'.act n (X (b, a)) v = S.act (n + -(f a - f b)) (X (b, a)) v := fun n v => by
       rw [h, ite_eq_right (Ne.symm hab), ite_self, add_zero, neg_sub]
-    rw [Cohomology.VertexSuperModule.act_one_normal_of_shifted (hpar (a, b)) (hpar (b, a)) h1 h2
+    rw [VertexSuperModule.act_one_normal_of_shifted (hpar (a, b)) (hpar (b, a)) h1 h2
       fun j hj => hX.ge_two _ _ _ (by omega), hX.one, hX.zero, ite_eq_right hab, add_zero]
     have h3 : Finsupp.linearCombination K X ((glOPE p α 1).lin (a, b) (b, a)) =
         X (a, a) - (sgn K (p a) * sgn K (p b)) • X (b, b) := by

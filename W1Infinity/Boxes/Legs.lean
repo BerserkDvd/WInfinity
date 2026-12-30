@@ -1,13 +1,7 @@
 module
 
-public import Mathlib.Combinatorics.Young.YoungDiagram
 public import W1Infinity.Boxes.Asymptotics
 public import W1Infinity.Boxes.SkewModel
-
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Sets of boxes with three asymptotic Young diagrams
@@ -52,9 +46,11 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 section Divisor
 
-open BoxSet Yangian
+open BoxSet GeneratingFunctions W1Infinity.Yangian
 open PowerSeries (C X)
 
 variable {K : Type*} [Field K]
@@ -64,23 +60,12 @@ and only if their zeros and poles agree up to common elements of `Z` and `P`. -/
 theorem divisorSeq_eq_iff {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) {Z P Z' P' : Multiset K}
     (hc : Multiset.card P = Multiset.card Z + 1) (hc' : Multiset.card P' = Multiset.card Z' + 1) :
     divisorSeq ε₁ ε₂ ψ Z P = divisorSeq ε₁ ε₂ ψ Z' P' ↔ P + Z' = P' + Z := by
-  let F : Multiset K → PowerSeries K := fun M => (M.map fun a => 1 - C a * X).prod
-  let G : Multiset K → PowerSeries K := fun M => (M.map invOneSub).prod
-  have hF : ∀ M N, F (M + N) = F M * F N := fun M N => by simp [F]
-  have h1 : F P * G P = 1 := prod_one_sub_mul_prod_invOneSub P
-  have h2 : F P' * G P' = 1 := prod_one_sub_mul_prod_invOneSub P'
-  -- both sides say that `∏_Z (1 - zy)/∏_P (1 - py) = ∏_Z' (1 - zy)/∏_P' (1 - py)`
-  have h3 : P + Z' = P' + Z ↔ F Z * G P = F Z' * G P' := by
-    refine ⟨fun h => ?_, fun h => eq_of_prod_one_sub_eq (by simp [hc, hc']; ring) ?_⟩
-    · have h4 : F P * F Z' = F P' * F Z := by rw [← hF, h, hF]
-      linear_combination F Z' * G P' * h1 - F Z * G P * h2 - G P * G P' * h4
-    · refine (hF _ _).trans (Eq.trans ?_ (hF _ _).symm)
-      linear_combination F Z * F P' * h1 - F Z' * F P * h2 - F P * F P' * h
-  rw [h3]
-  refine ⟨fun h => ?_, fun h => funext fun n => by rw [divisorSeq, divisorSeq]; exact congrArg _ (by rw [h])⟩
-  have h4 := congrArg (psiSeries (sigma₃ ε₁ ε₂)) h
-  rw [psiSeries_divisorSeq hσ, psiSeries_divisorSeq hσ] at h4
-  exact mul_left_cancel₀ (fun h0 => by simpa using congrArg PowerSeries.constantCoeff h0) h4
+  have h := hasDivisor_divisorSeq hσ ψ hc
+  have h' := hasDivisor_divisorSeq hσ ψ hc'
+  -- the function determines the zeros and the poles up to common elements, and both have the zero `-σ₃ψ`
+  rw [add_comm P, add_comm P', eq_comm (a := Z' + P), ← Multiset.cons_inj_right (-(sigma₃ ε₁ ε₂ * ψ)),
+    ← Multiset.cons_add, ← Multiset.cons_add, ← h.iff_add_eq_add]
+  exact ⟨fun e => e ▸ h', fun h1 => h1.unique hσ h'⟩
 
 variable [Algebra ℚ K] {ε₁ ε₂ : K} (hε : LinearIndependent ℚ ![ε₁, ε₂])
 

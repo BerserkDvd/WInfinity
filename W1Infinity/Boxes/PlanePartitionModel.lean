@@ -28,7 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Yangian
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Yangian
 
 namespace PlanePartition
 

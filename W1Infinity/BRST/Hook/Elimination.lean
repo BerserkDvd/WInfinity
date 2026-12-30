@@ -3,8 +3,9 @@ module
 public import W1Infinity.BRST.Hook.ComplexRank
 public import W1Infinity.BRST.Hook.ExtAlgebra
 public import W1Infinity.BRST.Hook.GhostEnergy
+public import VertexAlgebraTools.LeadingTerms.Homotopies
 
-import W1Infinity.BRST.Cohomology.Quotient
+import VertexAlgebraTools.LeadingTerms.LinearComplexes
 
 /-!
 # Elimination of the ghosts `b`
@@ -37,9 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (gl)
-open Cohomology (inverseHom apply_inverseHom)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)

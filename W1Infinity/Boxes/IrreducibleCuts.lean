@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.Boxes.LegTensor
 import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.TensorHighestVectors
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Tensor products of irreducible modules for tight boxes
@@ -56,7 +54,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 open scoped TensorProduct
 

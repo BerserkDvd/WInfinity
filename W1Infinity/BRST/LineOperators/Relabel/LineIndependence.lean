@@ -3,8 +3,9 @@ module
 public import W1Infinity.BRST.LineOperators.Relabel.HookLineRelabel
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.LineOperators.Relabel.RepresentationChange
-public import W1Infinity.BRST.LineOperators.Spaces.HomChange
-public import W1Infinity.BRST.Representations.GlContravariant
+public import VertexAlgebraTools.MultiplicitySpaces.HomSpaceMaps
+
+import VertexAlgebraTools.Representations.ContravariantTypes
 
 /-!
 # The line spaces depend only on the numbers of the indices and on the Young diagrams
@@ -34,10 +35,10 @@ The isomorphisms exist for every number `Ψ`. The existence of the homomorphisms
 `Hook.exists_hookHom`. (For `Ψ = 0, 1` the formulas for the explicit fields contain a division by zero.)
 
 *Proof.* The isomorphism is the composition of the isomorphisms for a change of the first representation
-(`RepresentationChange`), of the second representation (`HomChange`), and of the set of indices (`MatterRelabel`,
-`HookLineRelabel`). Two representations of the same contravariant type are isomorphic up to a change of the parities
-(`GlRep.IsContravariant.exists_equivalent`), and the type does not depend on the names of the indices
-(`GlRep.isContravariant_relabel`).
+(`RepresentationChange`), of the second representation (`VertexAlgebraTools.MultiplicitySpaces.HomSpaceMaps`), and of
+the set of indices (`MatterRelabel`, `HookLineRelabel`). Two representations of the same contravariant type are
+isomorphic up to a change of the parities (`GlRep.IsContravariant.exists_equivalent`), and the type does not depend on
+the names of the indices (`GlRep.isContravariant_relabel`).
 -/
 
 @[expose] public section
@@ -46,7 +47,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### The case `N = M` -/
 

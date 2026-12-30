@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Calculus.Images
+public import VertexAlgebraTools.IndexCalculus.Images
 public import W1Infinity.BRST.MatterFields
 public import W1Infinity.BRST.OneFields
 
@@ -30,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.OneCalc
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly MatterFields
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly MatterFields
 
 /-! ### The free fields -/
 

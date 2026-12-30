@@ -17,7 +17,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
-open AffineYangian
+open VertexAlgebraTools AffineYangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

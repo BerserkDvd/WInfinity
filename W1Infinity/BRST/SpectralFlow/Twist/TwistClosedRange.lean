@@ -1,7 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistLeading
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
+
+import W1Infinity.BRST.SpectralFlow.Twist.TwistLeading
 
 /-!
 # The closed vectors in the span of the letters of the twist
@@ -44,7 +45,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -362,13 +363,14 @@ theorem closedFlowClass_mem_of_mem_iSup_map {y : NegExt q Ψ ρ}
     (hy : y ∈ ⨆ j : Fin (twistData p q Ψ hq g).length, (closedFlow q g Ψ ρ).map
       (Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl (twistLetter hq Ψ j).1) (twistLetter hq Ψ j).2)) :
     y ∈ closedFlow q g Ψ ρ ∧ ∀ hy' : y ∈ closedFlow q g Ψ ρ, closedFlowClass q g Ψ ρ ⟨y, hy'⟩ ∈
-      ⨆ j, LinearMap.range (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
+      ⨆ j, LinearMap.range (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
   refine Submodule.iSup_induction _ (motive := fun y => y ∈ closedFlow q g Ψ ρ ∧ ∀ hy : y ∈ closedFlow q g Ψ ρ,
-    closedFlowClass q g Ψ ρ ⟨y, hy⟩ ∈ ⨆ j, LinearMap.range (Twisting.towerE (twistData p q Ψ hq g)
+    closedFlowClass q g Ψ ρ ⟨y, hy⟩ ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE (twistData p q Ψ hq g)
       (flowBundled q g Ψ ρ) j)) hy ?_ ?_ ?_
   · rintro j _ ⟨y', hy', rfl⟩
     refine ⟨op_mem_closedFlow hq Ψ ρ (twistLetter_mem hq Ψ j) hy', fun hy => ?_⟩
-    exact (le_iSup (fun j => LinearMap.range (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j)) j)
+    exact (le_iSup (fun j => LinearMap.range (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j))
+      j)
       (LinearMap.mem_range.mpr ⟨_, towerE_closedFlowClass hq Ψ ρ j ⟨y', hy'⟩⟩)
   · exact ⟨zero_mem _, fun hy => by
       rw [show (⟨0, hy⟩ : closedFlow q g Ψ ρ) = 0 from rfl, map_zero]
@@ -384,7 +386,7 @@ then its class `[v]` lies in the span of the images of the operators `e_{u,m}` o
 theorem closedFlowClass_mem_iSup_towerE (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) (hg : IsFlowShape q g)
     {v : NegExt q Ψ ρ} (hv : v ∈ closedFlow q g Ψ ρ) (hR : v ∈ twistLetterRange hq Ψ (g := g) ρ) :
     closedFlowClass q g Ψ ρ ⟨v, hv⟩ ∈
-      ⨆ j, LinearMap.range (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
+      ⨆ j, LinearMap.range (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
   classical
   obtain ⟨lt, hlt, hsplit⟩ := exists_twistOrder hq Ψ (p := p) (g := g)
   obtain ⟨g', c, -, -, γ, _, g₀, hg₀, w, hw1, -, -, hw2, hbasis⟩ := exists_closedFlow_basis_freeWords hq ρ hΨ hg

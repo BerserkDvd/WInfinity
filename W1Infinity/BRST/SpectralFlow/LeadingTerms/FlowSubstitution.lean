@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowFreeModes
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LetterOperators
-public import W1Infinity.BRST.LineOperators.LeadingTerms.LineSubstitution
 
 import Mathlib.Tactic.Abel
 
@@ -37,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 /-! ### The operators of the free letters -/

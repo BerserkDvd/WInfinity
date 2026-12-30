@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.MultiHeisenberg
+public import VertexAlgebraTools.FreeBosons.Definition
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
@@ -10,6 +10,32 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Miura coefficients and their coproduct
+
+Let `J₀, …, J_{L-1}` be free bosons of level `α + 1`, that is, `Jᵢ(z)Jⱼ(w) ~ δᵢⱼ (α+1)/(z-w)²`, where `α` is an element
+of a commutative `ℚ`-algebra. The *Miura fields* `U_s` of these bosons (`miuraU α L s`) are the coefficients in the
+expansion
+
+`(α∂ - J₀)(α∂ - J₁) ⋯ (α∂ - J_{L-1}) = ∑ₛ (-1)^s U_s (α∂)^{L-s}`,
+
+where the coefficients stand on the left of the derivatives. (Gaiotto, Rapčák and Zhou, arXiv:2309.16929, (3.4), write
+them on the right.) The file defines them by the recursion that this expansion satisfies (`miuraU_succ_succ`):
+`U_{s+1} = U'_{s+1} + J₀₍₋₁₎U'_s - α T U'_s`. Here the `U'_s` are formed with the bosons `J₁, …, J_{L-1}`, and `T` is
+the translation operator, the derivative of fields. The recursion also defines the `U_s` at `α = 0`, where only `U_L` is
+left in the expansion. The differential operators themselves are not defined here.
+
+* `U₀ = |0⟩`, and `U_s = 0` for `s > L` (`miuraU_eq_zero_of_lt`).
+* For two bosons `U₁ = J₀ + J₁` and `U₂ = J₀₍₋₁₎J₁ - α T J₁` (`miuraU_two_one`, `miuraU_two_two`).
+* At `α = 0` the state `U_s` is the elementary symmetric polynomial `e_s` in the creation modes `J₀₍₋₁₎, …, J_{L-1}₍₋₁₎`
+  (`miuraU_zero_alpha_val`).
+* `miuraU_coproduct_eq`: divide `L₁ + L₂` bosons into the first `L₁` and the last `L₂`. Then for all `s` and `α`
+
+  `U_s = ∑_{a+b+r=s} (-1)^r C(L₁-a, r) α^r U_a ⊗ Tʳ U_b`,
+
+  where `U_a` is formed with the first `L₁` bosons and `U_b` with the last `L₂`.
+
+The binomial coefficients come from the Leibniz rule: the product of the first `L₁` factors contains `(α∂)^{L₁-a}`, and
+this operator acts on the coefficients `U_b` of the other factors. The proof is an induction on `L₁` with the recursion
+and Pascal's rule. No condition on `α` is needed, and the level `α + 1` can be zero.
 -/
 
 @[expose] public section
@@ -18,25 +44,35 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section MultiBosonVOA
 
-namespace MultiHeisenbergVOA
+end MultiBosonVOA
+
+end W1Infinity.Fock
+
+namespace VertexAlgebraTools.FreeBosons
+
+open scoped TensorProduct
 
 variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] {L : ℕ} {κ : 𝕜}
 
-/-- **Quantum Miura Generators $U^{(s)}_L \in \mathcal{H}_{\alpha+1}^{\otimes L}$**: the coefficients on the left in
-$$\mathcal{L}^L_1(x) = \prod_{i=0}^{L-1} (\alpha \partial_x - J^{[i]}(x)) =
-  \sum_{s=0}^L (-1)^s U^{(s)}_L(x) (\alpha \partial_x)^{L-s}.$$
-In Gaiotto, Rapčák and Zhou, arXiv:2309.16929, (3.4), the coefficients $(-1)^s W^{(s)}$ stand on the right, so that
-$U^{(s)} = \sum_j (-1)^j \binom{L-s+j}{j} \alpha^j \partial^j W^{(s-j)}$. The definition is by recursion in $L$:
-- $U^{(0)}_L = |0\rangle$,
-- $U^{(s)}_0 = 0$ for $s \ge 1$,
-- $U^{(s)}_{L+1} = \tilde U^{(s)}_L + J^{[0]}_{(-1)} \tilde U^{(s-1)}_L - \alpha \, T \tilde U^{(s-1)}_L$ for $s \ge 1$,
-  where $\tilde U = \mathrm{embedSucc}(U)$ has $J^{[i+1]}$ in the place of $J^{[i]}$. -/
-def miuraU (α : 𝕜) : (L : ℕ) → ℕ → MultiHeisenbergVOA 𝕜 L (α + 1)
+/-- The Miura field `U_s` of `L` free bosons `J₀, …, J_{L-1}` of level `α + 1`, where `α` is an element of a commutative
+`ℚ`-algebra. The fields are the coefficients, on the left of the derivatives, in the expansion
+
+`(α∂ - J₀)(α∂ - J₁) ⋯ (α∂ - J_{L-1}) = ∑ₛ (-1)^s U_s (α∂)^{L-s}`.
+
+They are defined by recursion in the number of bosons: `U₀` is the vacuum, without bosons `U_s = 0` for `s ≥ 1`, and
+
+`U_{s+1} = U'_{s+1} + J₀₍₋₁₎U'_s - α T U'_s`,
+
+where the `U'_s` are formed with the bosons `J₁, …, J_{L-1}`. In Gaiotto, Rapčák and Zhou, arXiv:2309.16929, (3.4),
+the coefficients `(-1)^s W_s` stand on the right of the derivatives, so that
+`U_s = ∑ⱼ (-1)^j C(L-s+j, j) α^j ∂^j W_{s-j}`. -/
+def miuraU (α : 𝕜) : (L : ℕ) → ℕ → FreeBosons 𝕜 L (α + 1)
   | _, 0 => vac
   | 0, _ + 1 => 0
   | L + 1, s + 1 =>
@@ -44,18 +80,26 @@ def miuraU (α : 𝕜) : (L : ℕ) → ℕ → MultiHeisenbergVOA 𝕜 L (α + 1
       VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1) (J 0) (embedSucc (miuraU α L s)) -
       α • T (embedSucc (miuraU α L s))
 
+/-- The Miura field `U₀` is the vacuum, for every number of bosons. -/
 @[simp] theorem miuraU_zero_spin (α : 𝕜) (L : ℕ) : miuraU α L 0 = vac := by
   cases L <;> rfl
 
+/-- Without bosons all Miura fields `U_s` with `s ≥ 1` are zero. -/
 @[simp] theorem miuraU_zero_rank (α : 𝕜) (s : ℕ) : miuraU α 0 (s + 1) = 0 := rfl
 
+/-- The recursion of the Miura fields in the number of bosons: for `L + 1` bosons `J₀, …, J_L` and all `s ≥ 0`
+
+`U_{s+1} = U'_{s+1} + J₀₍₋₁₎U'_s - α T U'_s`,
+
+where the `U'_s` are the Miura fields of the `L` bosons `J₁, …, J_L`. In Lean they are written with the map
+`embedSucc`, which takes the current `Jᵢ` to `Jᵢ₊₁`. -/
 theorem miuraU_succ_succ (α : 𝕜) (L s : ℕ) :
     miuraU α (L + 1) (s + 1) =
       embedSucc (miuraU α L (s + 1)) +
         VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1) (J 0) (embedSucc (miuraU α L s)) -
         α • T (embedSucc (miuraU α L s)) := rfl
 
-/-- Vanishing above rank: $U^{(s)}_L = 0$ for all $s > L$. -/
+/-- The Miura fields of `L` bosons have spin at most `L`: `U_s = 0` for all `s > L`. -/
 theorem miuraU_eq_zero_of_lt (α : 𝕜) : ∀ (L s : ℕ), L < s → miuraU α L s = 0
   | 0, s + 1, _ => rfl
   | L + 1, s + 1, h => by
@@ -63,42 +107,42 @@ theorem miuraU_eq_zero_of_lt (α : 𝕜) : ∀ (L s : ℕ), L < s → miuraU α 
     by_cases hs : L < s
     · rw [miuraU_eq_zero_of_lt α L s hs]; simp
     · have hL : s = L := by omega
-      -- `s = L` means `s + 1 = L + 1`, contradicting `L + 1 < s + 1`.
+      -- This case is impossible, because `L + 1 < s + 1`.
       omega
 
-/-- Explicit $L = 1$ Miura generator: $U^{(1)}_1 = J^{[0]}$. -/
+/-- The first Miura field of one boson is the current: `U₁ = J₀`. -/
 theorem miuraU_one_one (α : 𝕜) : miuraU α 1 1 = J 0 := by
   rw [miuraU_succ_succ, miuraU_zero_rank, miuraU_zero_spin]
-  have hemb0 : embedSucc (κ := α + 1) (0 : MultiHeisenbergVOA 𝕜 0 (α + 1)) = 0 := by
+  have hemb0 : embedSucc (κ := α + 1) (0 : FreeBosons 𝕜 0 (α + 1)) = 0 := by
     rw [embedSucc_apply, map_zero]
-  have hembv : embedSucc (κ := α + 1) (vac : MultiHeisenbergVOA 𝕜 0 (α + 1)) = vac :=
+  have hembv : embedSucc (κ := α + 1) (vac : FreeBosons 𝕜 0 (α + 1)) = vac :=
     renameBosons_vac _
   rw [hemb0, hembv, zero_add (VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1) (J 0) vac),
     T_vac, smul_zero, sub_zero, prod_J]
   rfl
 
-/-- Explicit $L = 2$ spin-1 Miura generator: $U^{(1)}_2 = J^{[0]} + J^{[1]}$. -/
+/-- The first Miura field of two bosons is `U₁ = J₀ + J₁`. -/
 theorem miuraU_two_one (α : 𝕜) : miuraU α 2 1 = J 0 + J 1 := by
   rw [miuraU_succ_succ, miuraU_one_one, miuraU_zero_spin]
   have hemb1 : embedSucc (κ := α + 1) (J (0 : Fin 1)) = J (1 : Fin 2) := renameBosons_J _ _
-  have hembv : embedSucc (κ := α + 1) (vac : MultiHeisenbergVOA 𝕜 1 (α + 1)) = vac :=
+  have hembv : embedSucc (κ := α + 1) (vac : FreeBosons 𝕜 1 (α + 1)) = vac :=
     renameBosons_vac _
   rw [hemb1, hembv, T_vac, smul_zero, sub_zero, prod_J]
   change J 1 + J 0 = J 0 + J 1
   exact add_comm _ _
 
-/-- Explicit $L = 2$ spin-2 Miura generator: $U^{(2)}_2 = J^{[0]}_{(-1)} J^{[1]} - \alpha T J^{[1]}$. -/
+/-- The second Miura field of two bosons is `U₂ = J₀₍₋₁₎J₁ - α T J₁`. -/
 theorem miuraU_two_two (α : 𝕜) :
     miuraU α 2 2 =
       VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1) (J 0) (J 1) - α • T (J 1) := by
   rw [miuraU_succ_succ, miuraU_eq_zero_of_lt α 1 2 (by omega), miuraU_one_one]
-  have hemb0 : embedSucc (κ := α + 1) (0 : MultiHeisenbergVOA 𝕜 1 (α + 1)) = 0 := by
+  have hemb0 : embedSucc (κ := α + 1) (0 : FreeBosons 𝕜 1 (α + 1)) = 0 := by
     rw [embedSucc_apply, map_zero]
   have hemb1 : embedSucc (κ := α + 1) (J (0 : Fin 1)) = J (1 : Fin 2) := renameBosons_J _ _
   rw [hemb0, hemb1, zero_add]
 
-/-- Explicit value of `miuraU α L s` at $\alpha = 0$: it is literally the elementary symmetric
-polynomial $e_s(X_{(0,0)}, \dots, X_{(L-1,0)})$. -/
+/-- At `α = 0`, where the bosons have the level `1`, the Miura field `U_s` of `L` bosons is the elementary symmetric
+polynomial `e_s(x_{0,0}, …, x_{L-1,0})` in the creation modes `x_{i,0} = Jᵢ₍₋₁₎`. -/
 theorem miuraU_zero_alpha_val (L s : ℕ) :
     (miuraU (𝕜 := 𝕜) 0 L s).val =
       MvPolynomial.rename (fun i : Fin L => (i, 0)) (MvPolynomial.esymm (Fin L) 𝕜 s) := by
@@ -120,16 +164,16 @@ theorem miuraU_zero_alpha_val (L s : ℕ) :
         show (-1 : ℤ) = -1 - ((0 : ℕ) : ℤ) by omega, aMode_neg_val,
         embedSucc_apply, embedSucc_apply, renameBosons_val, renameBosons_val, ih (s + 1), ih s]
       simp only [MvPolynomial.rename_rename]
-      -- Elementary symmetric polynomial recursion on `Fin (L + 1)`:
-      -- `esymm (Fin (L + 1)) (s + 1) = rename Fin.succ (esymm (Fin L) (s +
-      -- 1)) + X 0 * rename Fin.succ (esymm (Fin L) s)`.
+      -- The recursion of the elementary symmetric polynomials in the variables
+      -- `x₀, …, x_L`: a product of `s + 1` different variables contains `x₀` or not,
+      -- so that `e_{s+1}(x₀, …, x_L) = e_{s+1}(x₁, …, x_L) + x₀ e_s(x₁, …, x_L)`.
       have hesymm :
           MvPolynomial.esymm (Fin (L + 1)) 𝕜 (s + 1) =
             MvPolynomial.rename Fin.succ (MvPolynomial.esymm (Fin L) 𝕜 (s + 1)) +
               MvPolynomial.X 0 * MvPolynomial.rename Fin.succ (MvPolynomial.esymm (Fin L) 𝕜 s) := by
         rw [MvPolynomial.esymm, MvPolynomial.esymm, MvPolynomial.esymm, map_sum, map_sum,
           Finset.mul_sum]
-        -- Partition `powersetCard (s + 1) (univ : Finset (Fin (L + 1)))` by whether `0 ∈ t`.
+        -- Divide the subsets `t` of `{0, …, L}` with `s + 1` elements into those without `0` and those with `0`.
         let P := Finset.powersetCard (s + 1) (Finset.univ : Finset (Fin (L + 1)))
         rw [← Finset.sum_filter_add_sum_filter_not P (fun t => (0 : Fin (L + 1)) ∉ t)]
         congr 1
@@ -218,25 +262,29 @@ theorem miuraU_zero_alpha_val (L s : ℕ) :
         MvPolynomial.rename_rename]
       rfl
 
-/-- **Miura Coproduct Formula** in $\mathcal{H}_{\alpha+1}^{\otimes (L_1 + L_2)}$: for all $L_1, L_2, s$ and $\alpha$,
-$$U^{(s)}_{L_1 + L_2} = \sum_{a + b + r = s} (-1)^r \binom{L_1 - a}{r} \alpha^r \,
-  \mathrm{join}\bigl(U^{(a)}_{L_1} \otimes T^r U^{(b)}_{L_2}\bigr),$$
-where $\mathrm{join}$ puts the two sets of bosons side by side. This is the coproduct of Procházka, arXiv:1411.7697,
-§3.8, with $-J$ for $J$. If the coefficients stand on the right of the derivatives, as in Gaiotto, Rapčák and Zhou,
-arXiv:2309.16929, (3.16), the terms are $\binom{L_2 - b}{r} \alpha^r \, T^r W^{(a)}_{L_1} \otimes W^{(b)}_{L_2}$. -/
+/-- **The coproduct of the Miura fields.** Divide `L₁ + L₂` free bosons of level `α + 1` into the first `L₁` and the
+last `L₂`, where `α` is an element of a commutative `ℚ`-algebra. For all `s ≥ 0` the Miura field `U_s` of all bosons
+is
+
+`U_s = ∑_{a+b+r=s} (-1)^r C(L₁-a, r) α^r U_a ⊗ Tʳ U_b`,
+
+where `U_a` is formed with the first `L₁` bosons and `U_b` with the last `L₂`. The tensor `u ⊗ v` stands for the
+product of the two states, regarded as polynomials in the modes of all bosons (`joinLinear L₁ L₂`). This is the
+coproduct of Procházka, arXiv:1411.7697, §3.8, with `-J` for `J`. If the coefficients stand on the right of the
+derivatives, as in Gaiotto, Rapčák and Zhou, arXiv:2309.16929, (3.16), the terms are `C(L₂-b, r) α^r Tʳ W_a ⊗ W_b`. -/
 theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
     miuraU α (L₁ + L₂) s =
       ∑ a ∈ Finset.range (s + 1), ∑ r ∈ Finset.range (s - a + 1),
         ((-1 : 𝕜) ^ r * genChoose ((L₁ : 𝕜) - (a : 𝕜)) r * α ^ r) •
           joinLinear (κ := α + 1) L₁ L₂
             (miuraU α L₁ a ⊗ₜ[𝕜] ((T (L := L₂) (κ := α + 1))^[r]) (miuraU α L₂ (s - a - r))) := by
-  -- Prove by induction on `L₁` using `Fin.add_comm` / `L₁ + 1 + L₂ = (L₁ + L₂) + 1`.
+  -- The proof is an induction on the number `L₁` of the bosons in the first group.
   induction L₁ generalizing s with
   | zero =>
-    -- At `L₁ = 0`, `miuraU α 0 a = 0` for `a ≥ 1`, and `genChoose 0 r = 0` for `r ≥ 1`.
+    -- Without bosons in the first group only the term with `a = 0` and `r = 0` is different from zero.
     rw [Finset.sum_eq_single 0]
     · rw [Nat.sub_zero, Finset.sum_eq_single 0]
-      · apply MultiHeisenbergVOA.ext
+      · apply FreeBosons.ext
         simp only [pow_zero, Nat.cast_zero, sub_zero, genChoose_zero_right, mul_one, one_smul,
           Function.iterate_zero_apply, Nat.sub_zero, miuraU_zero_spin, joinLinear_tmul,
           renameBosons_vac, vac_val, one_mul, renameBosons_val]
@@ -264,19 +312,19 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
         rw [miuraU_zero_rank, TensorProduct.zero_tmul, map_zero, smul_zero]
     · intro h0; exact absurd (Finset.mem_range.mpr (Nat.zero_lt_succ s)) h0
   | succ L₁ ih =>
-    -- Rewrite `(L₁ + 1) + L₂ = (L₁ + L₂) + 1` via `Nat.succ_add`.
+    -- The step from `L₁` to `L₁ + 1`. For the spin `0` both sides are the vacuum.
     cases s with
     | zero =>
       simp only [Nat.zero_add, Finset.range_one, Finset.sum_singleton, Nat.sub_zero, pow_zero,
         Nat.cast_zero, sub_zero, genChoose_zero_right, mul_one, one_smul,
         Function.iterate_zero_apply, miuraU_zero_spin]
-      apply MultiHeisenbergVOA.ext
+      apply FreeBosons.ext
       simp only [joinLinear_tmul, renameBosons_vac, vac_val, mul_one]
     | succ s =>
-      -- Step-by-step comparison in `MvPolynomial (Fin ((L₁ + 1) + L₂) × ℕ) 𝕜`.
-      -- The equality `(L₁ + 1) + L₂ = (L₁ + L₂) + 1` (`Nat.succ_add`) does not hold by definition,
-      -- so the indices of the bosons are renamed through `Fin.cast`.
-      apply MultiHeisenbergVOA.ext
+      -- Compare both sides as polynomials in the modes. The numbers `(L₁ + 1) + L₂` and
+      -- `(L₁ + L₂) + 1` are equal, but not by definition. So the recursion for the Miura fields of
+      -- all bosons, which is proved first, is written with the renaming `Fin.cast` of the bosons.
+      apply FreeBosons.ext
       have hLHS :
           (miuraU α (L₁ + 1 + L₂) (s + 1)).val =
             MvPolynomial.rename (fun p : Fin (L₁ + L₂) × ℕ =>
@@ -290,7 +338,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
               (MvPolynomial.rename (fun p : Fin (L₁ + L₂) × ℕ =>
                 (Fin.cast (Nat.succ_add L₁ L₂).symm (Fin.succ p.1), p.2))
                   (miuraU α (L₁ + L₂) s).val) := by
-        -- Transport `miuraU_succ_succ` across `Nat.succ_add L₁ L₂ : (L₁ + 1) + L₂ = (L₁ + L₂) + 1`.
+        -- If `n = m`, the Miura fields of `n` and of `m` bosons agree up to the renaming `Fin.cast` of the bosons.
         have hcast : ∀ (n m : ℕ) (h : n = m) (k : ℕ),
             (miuraU α n k).val =
               MvPolynomial.rename (fun p : Fin m × ℕ => (Fin.cast h.symm p.1, p.2))
@@ -306,21 +354,21 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
           MvPolynomial.rename_X, MvPolynomial.rename_rename]
         congr 1
         congr 1
-        -- Show `rename (cast h.symm) (T_poly _ q) = T_poly _ (rename (cast h.symm) q)`.
-        have hT := congrArg MultiHeisenbergVOA.val
+        -- The translation operator commutes with the renaming of the bosons.
+        have hT := congrArg FreeBosons.val
           (renameBosons_T (κ := α + 1) (f := Fin.cast (Nat.succ_add L₁ L₂).symm)
             (embedSucc (miuraU α (L₁ + L₂) s)))
         simpa only [renameBosons_val, T_val, embedSucc_apply, MvPolynomial.rename_rename,
           Nat.succ_eq_add_one, Function.comp_def] using hT
-      -- Now substitute the induction hypothesis `ih (s + 1)` and `ih s` into `hLHS`.
+      -- Insert the induction hypothesis for the spins `s + 1` and `s`.
       rw [hLHS, ih (s + 1), ih s]
-      -- Define shorthand maps for `u ⊗ v` pushed into `MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜`.
-      let embL (u : MultiHeisenbergVOA 𝕜 L₁ (α + 1)) : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜 :=
+      -- States `u` of the bosons `1, …, L₁` and `v` of the last `L₂` bosons, as polynomials in the modes of all bosons.
+      let embL (u : FreeBosons 𝕜 L₁ (α + 1)) : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜 :=
         MvPolynomial.rename (fun p : Fin L₁ × ℕ =>
           (Fin.castAdd L₂ (Fin.succ p.1), p.2)) u.val
-      let embR (v : MultiHeisenbergVOA 𝕜 L₂ (α + 1)) : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜 :=
+      let embR (v : FreeBosons 𝕜 L₂ (α + 1)) : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜 :=
         MvPolynomial.rename (fun p : Fin L₂ × ℕ => (Fin.natAdd (L₁ + 1) p.1, p.2)) v.val
-      have hjoin_push : ∀ (u : MultiHeisenbergVOA 𝕜 L₁ (α + 1)) (v : MultiHeisenbergVOA 𝕜 L₂ (α + 1)),
+      have hjoin_push : ∀ (u : FreeBosons 𝕜 L₁ (α + 1)) (v : FreeBosons 𝕜 L₂ (α + 1)),
           MvPolynomial.rename (fun p : Fin (L₁ + L₂) × ℕ =>
               (Fin.cast (Nat.succ_add L₁ L₂).symm (Fin.succ p.1), p.2))
             (joinLinear (κ := α + 1) L₁ L₂ (u ⊗ₜ[𝕜] v)).val = embL u * embR v := by
@@ -335,36 +383,36 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
       have hX0 : Fin.cast (Nat.succ_add L₁ L₂).symm (0 : Fin ((L₁ + L₂) + 1)) =
           Fin.castAdd L₂ (0 : Fin (L₁ + 1)) := Fin.ext (by simp)
       rw [hX0]
-      -- Simplify `val` of finite sums.
-      have hsum_val : ∀ (t : Finset ℕ) (f : ℕ → MultiHeisenbergVOA 𝕜 (L₁ + L₂) (α + 1)),
+      -- The polynomial of a finite sum of states is the sum of the polynomials.
+      have hsum_val : ∀ (t : Finset ℕ) (f : ℕ → FreeBosons 𝕜 (L₁ + L₂) (α + 1)),
           (∑ x ∈ t, f x).val = ∑ x ∈ t, (f x).val := fun t f =>
         map_sum (toPolyEquiv (L := L₁ + L₂) (κ := α + 1)) f t
-      have hsum_val' : ∀ (t : Finset ℕ) (f : ℕ → MultiHeisenbergVOA 𝕜 (L₁ + 1 + L₂) (α + 1)),
+      have hsum_val' : ∀ (t : Finset ℕ) (f : ℕ → FreeBosons 𝕜 (L₁ + 1 + L₂) (α + 1)),
           (∑ x ∈ t, f x).val = ∑ x ∈ t, (f x).val := fun t f =>
         map_sum (toPolyEquiv (L := L₁ + 1 + L₂) (κ := α + 1)) f t
       simp_rw [hsum_val, hsum_val', smul_val, map_sum, map_smul, hjoin_push]
-      -- Compute `T_poly` on `embL u * embR v` using Leibniz rule.
-      have hT_prod : ∀ (u : MultiHeisenbergVOA 𝕜 L₁ (α + 1)) (v : MultiHeisenbergVOA 𝕜 L₂ (α + 1)),
+      -- The Leibniz rule `T(uv) = (Tu)v + u(Tv)` for two such states `u` and `v`.
+      have hT_prod : ∀ (u : FreeBosons 𝕜 L₁ (α + 1)) (v : FreeBosons 𝕜 L₂ (α + 1)),
           T_poly (L₁ + 1 + L₂) (embL u * embR v) = embL (T u) * embR v + embL u * embR (T v) := by
         intro u v
         rw [T_poly_mul]
-        have hTL := congrArg MultiHeisenbergVOA.val
+        have hTL := congrArg FreeBosons.val
           (renameBosons_T (κ := α + 1) (f := fun i : Fin L₁ => Fin.castAdd L₂ (Fin.succ i)) u)
-        have hTR := congrArg MultiHeisenbergVOA.val
+        have hTR := congrArg FreeBosons.val
           (renameBosons_T (κ := α + 1) (f := Fin.natAdd (L₁ + 1)) v)
         simp only [renameBosons_val, T_val] at hTL hTR
         rw [← hTL, ← hTR]
         rfl
       simp_rw [hT_prod, Finset.mul_sum, Finset.smul_sum, smul_add, Finset.sum_add_distrib,
         mul_smul_comm, smul_smul]
-      -- Now expand the RHS `miuraU α (L₁ + 1) a` using `miuraU_succ_succ` for `a ≥ 1`.
+      -- The right side: the terms with `a = 0`, and three sums from the recursion of the `U_a` with `a = b + 1`.
       have hRHS_expand :
           (∑ a ∈ Finset.range (s + 1 + 1), ∑ r ∈ Finset.range (s + 1 - a + 1),
             ((-1 : 𝕜) ^ r * genChoose (((L₁ + 1 : ℕ) : 𝕜) - (a : 𝕜)) r * α ^ r) •
               (joinLinear (κ := α + 1) (L₁ + 1) L₂
                 (miuraU α (L₁ + 1) a ⊗ₜ[𝕜]
                   ((T (L := L₂) (κ := α + 1))^[r]) (miuraU α L₂ (s + 1 - a - r)))).val) =
-          -- Split `a = 0` and `a = b + 1`:
+          -- The terms with `a = 0`, and the three sums for `a = b + 1`:
           (∑ r ∈ Finset.range (s + 1 + 1),
             ((-1 : 𝕜) ^ r * genChoose (((L₁ + 1 : ℕ) : 𝕜)) r * α ^ r) •
               embR (((T (L := L₂) (κ := α + 1))^[r]) (miuraU α L₂ (s + 1 - r)))) +
@@ -414,7 +462,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
             show (-1 : ℤ) = -1 - ((0 : ℕ) : ℤ) by omega, aMode_neg_val, T_val]
           simp_rw [embedSucc_apply, renameBosons_val, map_sub, map_add, map_mul, map_smul,
             MvPolynomial.rename_X, MvPolynomial.rename_rename]
-          have hTemb := congrArg MultiHeisenbergVOA.val
+          have hTemb := congrArg FreeBosons.val
             (renameBosons_T (κ := α + 1) (f := Fin.succ) (miuraU α L₁ b))
           simp only [renameBosons_val, T_val] at hTemb
           rw [← hTemb, MvPolynomial.rename_rename]
@@ -446,7 +494,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
         rw [hsplit]
         abel
       rw [hRHS_expand]
-      -- Now match the 4 blocks on LHS and RHS.
+      -- Pascal's rule `C(x, r+1) + C(x, r) = C(x+1, r+1)`.
       have hpascal : ∀ (x : 𝕜) (r : ℕ),
           genChoose x (r + 1) + genChoose x r = genChoose (x + 1) (r + 1) := fun x r => by
         have h := genChoose_add (𝕜 := 𝕜) x 1 (r + 1)
@@ -460,7 +508,8 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
         simp only [Nat.add_sub_cancel_left, Nat.sub_self, genChoose_one_right,
           genChoose_zero_right, mul_one] at h
         rw [add_comm, ← h]
-      -- Unified Pascal identity for any fixed `a ≤ s + 1`:
+      -- For every `a ≤ s + 1` the difference of the two sums with the field `U_a` is the first of them, with the
+      -- coefficients `C(L₁-a+1, r)` in the place of `C(L₁-a, r)`.
       have hlayer : ∀ (a : ℕ), a ≤ s + 1 →
           (∑ r ∈ Finset.range (s + 1 - a + 1),
             ((-1 : 𝕜) ^ r * genChoose ((L₁ : 𝕜) - (a : 𝕜)) r * α ^ r) •
@@ -503,7 +552,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
           subst heq
           simp only [has, ↓reduceIte, sub_zero, Nat.sub_self, Nat.zero_add, Finset.range_one,
             Finset.sum_singleton, pow_zero, genChoose_zero_right, mul_one, one_smul]
-      -- Split the `a`-sum on LHS using `hlayer`.
+      -- The same identity after the summation over `a`.
       have hLHS_collapse :
           (∑ a ∈ Finset.range (s + 1 + 1), ∑ r ∈ Finset.range (s + 1 - a + 1),
             ((-1 : 𝕜) ^ r * genChoose ((L₁ : 𝕜) - (a : 𝕜)) r * α ^ r) •
@@ -536,7 +585,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
         rw [hext, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun a ha =>
           hlayer a (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha))
-      -- Split `a = 0` and `a = b + 1` in the collapsed sum.
+      -- In the result separate the terms with `a = 0` from those with `a = b + 1`, as on the right side.
       have hsplit_col :
           (∑ a ∈ Finset.range (s + 1 + 1), ∑ r ∈ Finset.range (s + 1 - a + 1),
             ((-1 : 𝕜) ^ r * genChoose ((L₁ : 𝕜) - (a : 𝕜) + 1) r * α ^ r) •
@@ -563,7 +612,7 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
           simp only [Nat.add_sub_add_right]
           refine Finset.sum_congr rfl fun r _ => ?_
           rw [show (L₁ : 𝕜) - ((b + 1 : ℕ) : 𝕜) + 1 = (L₁ : 𝕜) - (b : 𝕜) by push_cast; ring]
-      -- Assemble all four blocks.
+      -- What remains is an identity between the four sums on the left side and the four sums on the right side.
       have hrearr :
           ∀ A B C D : MvPolynomial (Fin (L₁ + 1 + L₂) × ℕ) 𝕜,
             A + B - (C + D) = (A - D) + B - C := fun _ _ _ _ => by abel
@@ -603,7 +652,15 @@ theorem miuraU_coproduct_eq (α : 𝕜) (L₁ L₂ s : ℕ) :
       simp_rw [← mul_assoc (MvPolynomial.X (Fin.castAdd L₂ (0 : Fin (L₁ + 1)), 0))]
       exact hgoal
 
-end MultiHeisenbergVOA
+end VertexAlgebraTools.FreeBosons
+
+namespace W1Infinity.Fock
+
+open VertexAlgebraTools
+
+open scoped TensorProduct
+
+section MultiBosonVOA
 
 end MultiBosonVOA
 

@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.BosonOPE
-public import W1Infinity.VertexAlgebra.Current
 
+import VertexAlgebraTools.Constructions.GeneratedImages
+import VertexAlgebraTools.Conformal.Modes
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -27,17 +28,16 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 variable {p q φ : R}
 
-local notation "F" => MultiHeisenbergVOA R
+local notation "F" => FreeBosons R
 local notation "u" => miura p q φ
-local notation "e" => MultiHeisenbergVOA.embedSucc
-local notation "h₂" => half R
+local notation "e" => FreeBosons.embedSucc
+local notation "h₂" => ratHalf R
 
 variable (p q φ) in
 /-- The stress tensor of `N` free bosons with background charge. -/
@@ -50,20 +50,20 @@ include hp
 
 theorem bosonStress_succ (N : ℕ) :
     bosonStress p q φ (N + 1) = e (bosonStress p q φ N) -
-      (h₂ * p) • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) +
-      (h₂ * q * N) • T (𝕜 := R) (MultiHeisenbergVOA.J 0) -
+      (h₂ * p) • prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0) +
+      (h₂ * q * N) • T (𝕜 := R) (FreeBosons.J 0) -
       (h₂ * q) • T (𝕜 := R) (e (u N 1)) := by
   unfold bosonStress
-  have hc : prod (𝕜 := R) (-1) (e (u N 1)) (MultiHeisenbergVOA.J (0 : Fin (N + 1))) =
-      prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (e (u N 1)) := by
+  have hc : prod (𝕜 := R) (-1) (e (u N 1)) (FreeBosons.J (0 : Fin (N + 1))) =
+      prod (𝕜 := R) (-1) (FreeBosons.J 0) (e (u N 1)) := by
     have h := embed_creation (R := R) (φ := φ) (-1) (u N 1) (-1) (vac (𝕜 := R))
     rwa [prod_vac_neg_one, prod_vac_neg_one] at h
   have hs := miura_succ_succ p q φ N 1
   rw [hs, miura_one_succ hp]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, embed_prod, hc, ← embed_T]
-  have h2 := two_mul_half (R := R)
-  have e1 : p • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J (0 : Fin (N + 1))) (e (u N 1)) =
-      (h₂ * p + h₂ * p) • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (e (u N 1)) := by
+  have h2 := two_mul_ratHalf (R := R)
+  have e1 : p • prod (𝕜 := R) (-1) (FreeBosons.J (0 : Fin (N + 1))) (e (u N 1)) =
+      (h₂ * p + h₂ * p) • prod (𝕜 := R) (-1) (FreeBosons.J 0) (e (u N 1)) := by
     congr 1; linear_combination (-p) * h2
   have e2 : q • T (𝕜 := R) (e (u N 1)) = (h₂ * q + h₂ * q) • T (𝕜 := R) (e (u N 1)) := by
     congr 1; linear_combination (-q) * h2
@@ -76,7 +76,7 @@ theorem bosonStress_embed (N : ℕ) {k : ℤ} (hk : 0 ≤ k) (w : F N φ) :
     prod (𝕜 := R) k (bosonStress p q φ (N + 1)) (e w) =
       e (prod (𝕜 := R) k (bosonStress p q φ N) w) +
         (h₂ * q * k) • e (prod (𝕜 := R) (k - 1) (u N 1) w) := by
-  have h1 : (k : R) • prod (𝕜 := R) (k - 1) (MultiHeisenbergVOA.J (0 : Fin (N + 1))) (e w) = 0 := by
+  have h1 : (k : R) • prod (𝕜 := R) (k - 1) (FreeBosons.J (0 : Fin (N + 1))) (e w) = 0 := by
     rcases hk.eq_or_lt with rfl | hk
     · rw [Int.cast_zero, zero_smul]
     · rw [J₀_embed (by omega), smul_zero]
@@ -88,19 +88,19 @@ theorem bosonStress_embed (N : ℕ) {k : ℤ} (hk : 0 ≤ k) (w : F N φ) :
 
 /-- Nonnegative modes of `ω_{N+1}` on the new boson. -/
 theorem bosonStress_J₀ (N : ℕ) {k : ℤ} (hk : 0 ≤ k) :
-    prod (𝕜 := R) k (bosonStress p q φ (N + 1)) (MultiHeisenbergVOA.J 0) =
-      prod (𝕜 := R) (k - 2) (MultiHeisenbergVOA.J 0) (vac (𝕜 := R)) -
+    prod (𝕜 := R) k (bosonStress p q φ (N + 1)) (FreeBosons.J 0) =
+      prod (𝕜 := R) (k - 2) (FreeBosons.J 0) (vac (𝕜 := R)) -
         (if k = 2 then q * N * φ else 0) • vac (𝕜 := R) := by
-  have h2 := two_mul_half (R := R)
-  have h1 : (k : R) • prod (𝕜 := R) (k - 1) (MultiHeisenbergVOA.J (0 : Fin (N + 1)))
-      (MultiHeisenbergVOA.J (κ := φ) 0) = (if k = 2 then 2 * φ else 0) • vac (𝕜 := R) := by
+  have h2 := two_mul_ratHalf (R := R)
+  have h1 : (k : R) • prod (𝕜 := R) (k - 1) (FreeBosons.J (0 : Fin (N + 1)))
+      (FreeBosons.J (κ := φ) 0) = (if k = 2 then 2 * φ else 0) • vac (𝕜 := R) := by
     rcases hk.eq_or_lt with rfl | hk
     · rw [Int.cast_zero, zero_smul, ite_eq_right (by omega), zero_smul]
     · rw [J₀_mode_J₀ (by omega)]
       by_cases h : k = 2
       · subst h; rw [ite_eq_left (by omega), ite_eq_left rfl, smul_smul]; push_cast; rfl
       · rw [ite_eq_right (by omega), ite_eq_right h, zero_smul, smul_zero]
-  have h3 : (k : R) • prod (𝕜 := R) (k - 1) (e (u N 1)) (MultiHeisenbergVOA.J (κ := φ) 0) = 0 := by
+  have h3 : (k : R) • prod (𝕜 := R) (k - 1) (e (u N 1)) (FreeBosons.J (κ := φ) 0) = 0 := by
     rcases hk.eq_or_lt with rfl | hk
     · rw [Int.cast_zero, zero_smul]
     · rw [embed_J₀ (by omega), smul_zero]
@@ -130,8 +130,8 @@ theorem bosonStress_zero (N : ℕ) (v : F N φ) :
     refine Fin.cases ?_ (fun i => ?_) i
     · rw [bosonStress_J₀ hp N (le_refl 0), ite_eq_right (by omega), zero_smul, sub_zero, zero_sub,
         prod_neg_two_vac]
-    · have h1 : MultiHeisenbergVOA.J (𝕜 := R) (κ := φ) i.succ = e (MultiHeisenbergVOA.J i) :=
-        (MultiHeisenbergVOA.renameBosons_J _ _).symm
+    · have h1 : FreeBosons.J (𝕜 := R) (κ := φ) i.succ = e (FreeBosons.J i) :=
+        (FreeBosons.renameBosons_J _ _).symm
       rw [h1, bosonStress_embed hp N (le_refl 0), Int.cast_zero, mul_zero, zero_smul, add_zero,
         ih, embed_T]
 
@@ -154,8 +154,8 @@ theorem bosonStress_one (N s : ℕ) :
         intro w
         rw [bosonStress_embed hp N (by omega), sub_self, miura_one_zero hp, map_zero, smul_zero,
           add_zero]
-      have h1 : prod (𝕜 := R) 1 (bosonStress p q φ (N + 1)) (MultiHeisenbergVOA.J 0) =
-          (1 : R) • MultiHeisenbergVOA.J 0 := by
+      have h1 : prod (𝕜 := R) 1 (bosonStress p q φ (N + 1)) (FreeBosons.J 0) =
+          (1 : R) • FreeBosons.J 0 := by
         rw [bosonStress_J₀ hp N (by omega), ite_eq_right (by omega), zero_smul, sub_zero, one_smul]
         exact prod_vac_neg_one _
       have hz := bosonStress_zero (q := q) hp (N + 1)
@@ -200,7 +200,7 @@ theorem bosonStress_current (N : ℕ) {k : ℤ} (hk : 2 ≤ k) :
       rw [e1, miura_one_one hp, ite_eq_left rfl, map_smul, embed_vac, smul_smul, ← neg_smul,
         ← add_smul]
       have e2 : h₂ * q * ((2 : ℤ) : R) * (N * φ) + -(q * N * φ) = 0 := by
-        have h2 := two_mul_half (R := R)
+        have h2 := two_mul_ratHalf (R := R)
         push_cast
         linear_combination (q * N * φ) * h2
       rw [e2, zero_smul]
@@ -226,12 +226,12 @@ theorem current_bosonStress_two (N : ℕ) :
       vac_prod_ne _ _ (by omega), smul_zero, smul_zero, map_zero, LinearMap.zero_apply, smul_zero]
     simp
   unfold bosonStress
-  rw [map_add, map_sub, map_smul, map_smul, hc', hq, smul_zero, sub_zero, prod_T_right,
+  rw [map_add, map_sub, map_smul, map_smul, hc', hq, smul_zero, sub_zero, VertexAlgebraTools.prod_T_right,
     miura_one_ge_two hp N (le_refl 2), map_zero, zero_add]
   have e1 : (2 : ℤ) - 1 = 1 := by ring
   rw [e1, miura_one_one hp, smul_smul, smul_smul, smul_neg, smul_smul, ← neg_smul, ← add_smul]
   convert zero_smul R (vac (𝕜 := R) (V := F N φ)) using 2
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   push_cast
   linear_combination (q * ((N : R) - 1) * (N * φ)) * h2
 
@@ -239,7 +239,7 @@ theorem current_bosonStress_two (N : ℕ) :
 theorem bosonStress_three (N : ℕ) :
     prod (𝕜 := R) 3 (bosonStress p q φ N) (bosonStress p q φ N) =
       (h₂ * ((N : R) - q ^ 2 * φ * ((N : R) ^ 3 - N))) • vac (𝕜 := R) := by
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   induction N with
   | zero =>
     have h0 : bosonStress p q φ 0 = 0 := by
@@ -255,14 +255,14 @@ theorem bosonStress_three (N : ℕ) :
       have e1 : (3 : ℤ) - 1 = 2 := by ring
       rw [e1, current_bosonStress_two hp, map_zero, smul_zero, add_zero]
     have a2 : prod (𝕜 := R) 3 (bosonStress p q φ (N + 1))
-        (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) =
+        (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) =
         φ • vac (𝕜 := R) := by
-      have h := comm_formula_nat (R := R) (bosonStress p q φ (N + 1)) (MultiHeisenbergVOA.J 0)
-        (MultiHeisenbergVOA.J 0) 3 (-1)
+      have h := comm_formula_nat (R := R) (bosonStress p q φ (N + 1)) (FreeBosons.J 0)
+        (FreeBosons.J 0) 3 (-1)
       rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_one] at h
       have h' : prod (𝕜 := R) 3 (bosonStress p q φ (N + 1))
-        (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) = _ := h
+        (prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) = _ := h
       rw [h']
       simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
       rw [ω₀ (by omega : (0 : ℤ) ≤ 3), ω₀ (le_refl 0), ω₀ (by omega : (0 : ℤ) ≤ 1),
@@ -287,12 +287,12 @@ theorem bosonStress_three (N : ℕ) :
         J₀_mode_J₀ (by omega : (0 : ℤ) ≤ 1), ite_eq_left rfl]
       push_cast
       module
-    have a3 : prod (𝕜 := R) 3 (bosonStress p q φ (N + 1)) (T (𝕜 := R) (MultiHeisenbergVOA.J 0)) =
+    have a3 : prod (𝕜 := R) 3 (bosonStress p q φ (N + 1)) (T (𝕜 := R) (FreeBosons.J 0)) =
         (-(3 * (q * N * φ))) • vac (𝕜 := R) := by
       have e1 : (3 : ℤ) - 1 = 2 := by ring
       have d1 : (3 : ℤ) - 2 = 1 := by ring
       have d5 : (2 : ℤ) - 2 = 0 := by ring
-      rw [prod_T_right, e1, ω₀ (by omega : (0 : ℤ) ≤ 3), ω₀ (by omega : (0 : ℤ) ≤ 2),
+      rw [VertexAlgebraTools.prod_T_right, e1, ω₀ (by omega : (0 : ℤ) ≤ 3), ω₀ (by omega : (0 : ℤ) ≤ 2),
         ite_eq_right (by omega), ite_eq_left rfl, d1, d5,
         prod_vac_nonneg _ _ (by omega : (0 : ℤ) ≤ 1), prod_vac_nonneg _ _ (le_refl (0 : ℤ)),
         zero_smul, sub_zero, map_zero, zero_add, zero_sub, smul_neg, smul_smul, neg_smul]
@@ -301,7 +301,7 @@ theorem bosonStress_three (N : ℕ) :
         (3 * (q * N * φ)) • vac (𝕜 := R) := by
       have e1 : (3 : ℤ) - 1 = 2 := by ring
       have e2 : (2 : ℤ) - 1 = 1 := by ring
-      rw [prod_T_right, e1, bosonStress_embed hp N (by omega), bosonStress_embed hp N (by omega),
+      rw [VertexAlgebraTools.prod_T_right, e1, bosonStress_embed hp N (by omega), bosonStress_embed hp N (by omega),
         bosonStress_current hp N (by omega), bosonStress_current hp N (by omega), e1, e2,
         miura_one_ge_two hp N (le_refl 2), miura_one_one hp]
       simp only [map_zero, smul_zero, zero_add, map_smul, embed_vac, smul_smul]
@@ -311,8 +311,8 @@ theorem bosonStress_three (N : ℕ) :
     conv_lhs => rw [bosonStress_succ hp N, ← bosonStress_succ (q := q) hp N]
     have key : prod (𝕜 := R) 3 (bosonStress p q φ (N + 1)) (bosonStress p q φ (N + 1)) =
         prod (𝕜 := R) 3 (bosonStress p q φ (N + 1)) (e (bosonStress p q φ N) -
-          (h₂ * p) • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) +
-          (h₂ * q * N) • T (𝕜 := R) (MultiHeisenbergVOA.J 0) -
+          (h₂ * p) • prod (𝕜 := R) (-1) (FreeBosons.J 0) (FreeBosons.J 0) +
+          (h₂ * q * N) • T (𝕜 := R) (FreeBosons.J 0) -
           (h₂ * q) • T (𝕜 := R) (e (u N 1))) := by
       rw [← bosonStress_succ hp N]
     rw [key, map_sub, map_add, map_sub, map_smul, map_smul, map_smul, a1, a2, a3, a4]

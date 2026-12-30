@@ -1,9 +1,8 @@
 module
 
 public import W1Infinity.Yangian.Basic
-public import W1Infinity.Yangian.Substitution
+public import VertexAlgebraTools.Series.VariableShift
 public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.LinearAlgebra.Finsupp.LSum
 
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NoncommRing
@@ -51,7 +50,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
+open VertexAlgebraTools GeneratingFunctions
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -634,7 +633,7 @@ structure LaxData (a b lam : R) (J : ℤ → Module.End R M) (t : Module.End R M
   /-- The Lax equation: `[t, ρ k i j]` is `(j-i) ρ (k+1) i j - (aλ(j-i) + (a/2)(j(j-1) - i(i-1))) ρ k i j
   - b ∑_{m ≥ 1} m (J₋ₘ ρ k (i+m) j - ρ k i (j+m) Jₘ)`. -/
   lax : ∀ (k i j : ℕ) (v : M), ⁅t, ρ k i j⁆ v = ((j : R) - i) • ρ (k + 1) i j v -
-    (a * lam * (j - i) + half R * a * (j * (j - 1) - i * (i - 1))) • ρ k i j v -
+    (a * lam * (j - i) + ratHalf R * a * (j * (j - 1) - i * (i - 1))) • ρ k i j v -
       b • finiteSum fun m : ℕ => ((m : R) + 1) • (J (-((m : ℤ) + 1)) (ρ k (i + (m + 1)) j v) -
         ρ k i (j + (m + 1)) (J (m + 1) v))
   /-- `ρ_{i+1,j+1} = (1 - aλx) ρ_{ij}'`. -/
@@ -652,7 +651,7 @@ section Operators
 variable {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M]
 
 /-- The diagonal terms `aλj + (a/2)j(j-1)` of the Lax equation. -/
-def Lax.weight (a lam : R) (j : ℕ) : R := a * lam * j + half R * a * (j * (j - 1))
+def Lax.weight (a lam : R) (j : ℕ) : R := a * lam * j + ratHalf R * a * (j * (j - 1))
 
 /-- The weight of the degree `0` is zero. -/
 theorem Lax.weight_zero (a lam : R) : weight a lam 0 = 0 := by

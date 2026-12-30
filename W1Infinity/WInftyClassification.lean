@@ -25,7 +25,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 
 section Ring
 

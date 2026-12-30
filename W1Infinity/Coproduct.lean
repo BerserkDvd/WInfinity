@@ -1,19 +1,15 @@
 module
 
 public import W1Infinity.BosonCoproduct
-public import W1Infinity.LowSpin
-public import W1Infinity.Presentation
-public import W1Infinity.VertexAlgebra.BosonTensor
-public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import Mathlib.RingTheory.Flat.Basic
 
 import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import W1Infinity.LowSpin
 
 /-!
 # The coproduct of `W_{1+∞}`
@@ -39,8 +35,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 /-! ### Four parameters -/
@@ -196,12 +191,12 @@ variable (ε₁ ε₂ : Rˣ) (N₁ N₂ : ℕ)
 /-- The realization of a tensor product in `N₁ + N₂` free bosons. -/
 def fockPair : VertexAlgHom R
     (W1Inf R ε₁ ε₂ (N₁ * level₃ ε₁ ε₂) ⊗[R] W1Inf R ε₁ ε₂ (N₂ * level₃ ε₁ ε₂))
-    (MultiHeisenbergVOA R (N₁ + N₂) (level₃ ε₁ ε₂)) :=
+    (FreeBosons R (N₁ + N₂) (level₃ ε₁ ε₂)) :=
   (bosonJoin N₁ N₂ (level₃ ε₁ ε₂)).comp (tensorHom (toFock ε₁ ε₂ N₁) (toFock ε₁ ε₂ N₂))
 
 theorem fockPair_tmul (x : W1Inf R ε₁ ε₂ (N₁ * level₃ ε₁ ε₂))
     (y : W1Inf R ε₁ ε₂ (N₂ * level₃ ε₁ ε₂)) :
-    fockPair ε₁ ε₂ N₁ N₂ (x ⊗ₜ y) = MultiHeisenbergVOA.joinLinear N₁ N₂
+    fockPair ε₁ ε₂ N₁ N₂ (x ⊗ₜ y) = FreeBosons.joinLinear N₁ N₂
       (toFock ε₁ ε₂ N₁ x ⊗ₜ toFock ε₁ ε₂ N₂ y) := rfl
 
 /-- In free bosons the coproduct of `u_{s+1}` is the Miura field of `N₁ + N₂` bosons. -/
@@ -331,12 +326,12 @@ theorem deltaGen_satisfiesOPE_univ : SatisfiesOPE Par4.e₁ Par4.e₂ (Par4.ψ +
   -- the realization of `W1Inf` at level `ψ + χ`
   let φ : W1Inf Par4 Par4.e₁ Par4.e₂ (Par4.ψ + Par4.χ)
       →ₛₗ[par4Hom (a : ℚ) b (N₁ * level₃ a b) (N₂ * level₃ a b)]
-      MultiHeisenbergVOA ℚ (N₁ + N₂) (level₃ a b) :=
+      FreeBosons ℚ (N₁ + N₂) (level₃ a b) :=
     (toFock a b (N₁ + N₂)).toLinearMap ∘ₛₗ map _ (Par4.hom_e₁ _ _ _ _) (Par4.hom_e₂ _ _ _ _) hlev
   have hφ : IsVertexHom φ := (isVertexHom_of_hom _).comp (map_isVertexHom _ _ _ _)
   let Θ : W1Inf Par4 Par4.e₁ Par4.e₂ Par4.ψ ⊗[Par4] W1Inf Par4 Par4.e₁ Par4.e₂ Par4.χ
       →ₛₗ[par4Hom (a : ℚ) b (N₁ * level₃ a b) (N₂ * level₃ a b)]
-      MultiHeisenbergVOA ℚ (N₁ + N₂) (level₃ a b) :=
+      FreeBosons ℚ (N₁ + N₂) (level₃ a b) :=
     (fockPair a b N₁ N₂).toLinearMap ∘ₛₗ specPair _ _ _ _
   have hΘ : IsVertexHom Θ := (isVertexHom_of_hom _).comp (specPair_isVertexHom _ _ _ _)
   refine ope_image hΘ hφ (fun s => ?_) s t n

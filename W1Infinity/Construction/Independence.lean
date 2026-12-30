@@ -10,7 +10,29 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
 /-!
-# PBW independence over the rationals
+# Linear independence of the Miura monomials over the rational numbers
+
+The Miura monomials `U_m` (`evalMiuraPBW`, `W1Infinity.Construction.Monomials`) are the ordered products of the
+derivatives `Tʳ U_{s+1}` of the Miura fields of `L` free bosons, with the multiplicities `m(s, r)`. They are monomials
+of Poincaré–Birkhoff–Witt (PBW) type. This file proves over `ℚ` that the `U_m` with `m(s, r) = 0` for all `s ≥ L` are
+linearly independent.
+
+* `classicalPBW_linearIndependent`: the products `∏ (Tʳ e_{s+1})^{m(s, r)}`, where `e_s` is the elementary symmetric
+  polynomial in the `L` currents, are linearly independent over `ℚ` for the different `m` with this property.
+* `evalMiuraPBW_linearIndependent`: for every rational number `α` and every `L`, the Miura monomials `U_m` for the same
+  `m` are linearly independent over `ℚ`. The level of the bosons is `α + 1`.
+
+The first statement follows from the algebraic independence of the jets `Tʳ e_s` (`jet_esymm_algIndep`,
+`W1Infinity.Construction.JetIndependence`), because the products are different monomials in the jets
+(`jetEsymmHom_monomial_wMonToFin`). For the second statement count the creation modes of the currents: `U_m` has the
+degree `∑ m(s, r) (s + 1)`, and its component of this degree is the corresponding product of the first statement
+(`evalMiuraPBW_top_deg`, `W1Infinity.Construction.Symbols`). Suppose that a combination of the `U_m` with nonzero
+coefficients is zero. To the component of the largest degree only the `U_m` of this degree contribute, and the first
+statement shows that their coefficients vanish. This is a contradiction.
+
+The proof uses only the terms of the largest degree. In particular it does not use that the span of the `U_m` is closed
+under products. The same statement for every element `α` of a commutative `ℚ`-algebra is
+`evalMiuraPBW_linearIndependent_general` in `W1Infinity.Construction.FixedRank`.
 -/
 
 @[expose] public section
@@ -19,22 +41,26 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section PBWLinearIndepAndGram
 
-/-- Embed `Fin L × ℕ` into `ℕ × ℕ` via `(s, r) ↦ (s.val, r)`. -/
+/-- The inclusion of the pairs `(s, r)` of natural numbers with `s < L` into all pairs of natural numbers. -/
 def finNatEmbed (L : ℕ) : Fin L × ℕ → ℕ × ℕ := fun p => (p.1.1, p.2)
 
 theorem finNatEmbed_injective (L : ℕ) : Function.Injective (finNatEmbed L) := by
   rintro ⟨s₁, r₁⟩ ⟨s₂, r₂⟩ h
   exact Prod.ext (Fin.ext (Prod.mk.inj h).1) (Prod.mk.inj h).2
 
-/-- Pull back a filtered PBW monomial `m` (`inFilt L m`) to `(Fin L × ℕ) →₀ ℕ`. -/
+/-- The multiplicities `m(s, r)` with `s < L` of a monomial `m`. If all letters `(s, r)` of `m` have `s < L`
+(`inFilt L m`), they determine `m` (`wMonToFin_injective_on_filt`). -/
 def wMonToFin (L : ℕ) (m : WMonomial) : (Fin L × ℕ) →₀ ℕ :=
   Finsupp.comapDomain (finNatEmbed L) m (finNatEmbed_injective L).injOn
 
+/-- Two monomials whose letters `(s, r)` all have `s < L` are equal if they have the same multiplicities `m(s, r)` for
+`s < L`. -/
 theorem wMonToFin_injective_on_filt (L : ℕ) {m₁ m₂ : WMonomial}
     (h₁ : inFilt L m₁) (h₂ : inFilt L m₂) (heq : wMonToFin L m₁ = wMonToFin L m₂) :
     m₁ = m₂ := by
@@ -46,6 +72,9 @@ theorem wMonToFin_injective_on_filt (L : ℕ) {m₁ m₂ : WMonomial}
     have h2 : (s, r) ∉ m₂.support := fun hp => hs (h₂ (s, r) hp)
     rw [Finsupp.notMem_support_iff.mp h1, Finsupp.notMem_support_iff.mp h2]
 
+/-- Let `m` be a monomial whose letters `(s, r)` all have `s < L`. The homomorphism `jetEsymmHom L` with
+`x_{s,r} ↦ Tʳ e_{s+1}` takes the product `∏ x_{s,r}^{m(s, r)}` of the variables to the classical monomial
+`∏ (Tʳ e_{s+1})^{m(s, r)}` (`classicalPBW L m`). -/
 theorem jetEsymmHom_monomial_wMonToFin (L : ℕ) {m : WMonomial} (hm : inFilt L m) :
     jetEsymmHom L (MvPolynomial.monomial (wMonToFin L m) (1 : ℚ)) =
       classicalPBW (𝕜 := ℚ) L m := by
@@ -64,7 +93,9 @@ theorem jetEsymmHom_monomial_wMonToFin (L : ℕ) {m : WMonomial} (hm : inFilt L 
   · intro ⟨s, r⟩ _
     simp [jetEsymmHom, wMonToFin, finNatEmbed]
 
-/-- **Linear Independence of Classical PBW Monomials** `{ classicalPBW L m | inFilt L m }` over `ℚ`. -/
+/-- The classical monomials `∏ (Tʳ e_{s+1})^{m(s, r)}` (`classicalPBW L m`), polynomials in the variables `x_{i,r}`,
+`0 ≤ i < L`, `r ≥ 0`, are linearly independent over `ℚ`. Here `m` runs over all monomials whose letters `(s, r)`
+have `s < L` (`inFilt L m`). -/
 theorem classicalPBW_linearIndependent (L : ℕ) :
     LinearIndependent ℚ (fun m : { m : WMonomial // inFilt L m } =>
       classicalPBW (𝕜 := ℚ) L m.1) := by
@@ -93,8 +124,8 @@ theorem classicalPBW_linearIndependent (L : ℕ) :
     exact hxm (Subtype.ext (wMonToFin_injective_on_filt L x.2 m.2 heq))
   · intro hnot; exact absurd hm hnot
 
-/-- The filtered Miura PBW monomials are linearly independent for every rational
-parameter `α` and every rank `L`. -/
+/-- The Miura monomials `evalMiuraPBW α L m` of `L` free bosons of level `α + 1` that contain only fields of spin at
+most `L` (`inFilt L m`) are linearly independent over `ℚ`, for every `L` and every rational number `α`. -/
 theorem evalMiuraPBW_linearIndependent (α : ℚ) (L : ℕ) :
     LinearIndependent ℚ (fun m : { m : WMonomial // inFilt L m } =>
       evalMiuraPBW α L m.1) := by
@@ -114,14 +145,14 @@ theorem evalMiuraPBW_linearIndependent (α : ℚ) (L : ℕ) :
         by_contra h
         exact hnot (Finset.mem_filter.mpr ⟨hx, h⟩)
       rw [h0, zero_smul]
-    have hval := congrArg MultiHeisenbergVOA.val (hsub.trans hsum)
+    have hval := congrArg FreeBosons.val (hsub.trans hsum)
     have hmap : (∑ x ∈ s', g x • evalMiuraPBW α L x.1).val =
         ∑ x ∈ s', g x • (evalMiuraPBW α L x.1).val := by
-      change MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := α + 1)
+      change FreeBosons.toPolyEquiv (L := L) (κ := α + 1)
         (∑ x ∈ s', g x • evalMiuraPBW α L x.1) = _
       rw [map_sum]
       refine Finset.sum_congr rfl fun x _ => rfl
-    rw [MultiHeisenbergVOA.zero_val, hmap] at hval
+    rw [FreeBosons.zero_val, hmap] at hval
     exact hval
   have hhomog := congrArg (homogPart D) hsum_val
   rw [homogPart_sum, show homogPart D (0 : MvPolynomial (Fin L × ℕ) ℚ) = 0 by

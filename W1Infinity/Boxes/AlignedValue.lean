@@ -3,12 +3,14 @@ module
 public import Mathlib.Algebra.Polynomial.Derivation
 public import W1Infinity.Boxes.Evaluation
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import W1Infinity.Boxes.Asymptotics
 
 /-!
 # The values of the states of plane partitions at aligned constant fields
@@ -75,7 +77,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.Fock VertexSuperAlgebra
 open Polynomial (X C)
 open scoped Polynomial TensorProduct
 
@@ -415,7 +417,7 @@ omit [Algebra ℚ K] in
 theorem AlignedValue.map_cornerValue {B B' : Type*} [CommRing B] [Algebra K B] [CommRing B'] [Algebra K B']
     (f : B →ₐ[K] B') (y₁ : Fin N₁ → B) (y₂ : Fin N₂ → B) (y₃ : Fin N₃ → B) (v) :
     f (cornerValue ε₁ ε₂ ε₃ y₁ y₂ y₃ v) = cornerValue ε₁ ε₂ ε₃ (f ∘ y₁) (f ∘ y₂) (f ∘ y₃) v := by
-  have h1 : ∀ {N : ℕ} {κ : K} (c : K) (y : Fin N → B) (v : MultiHeisenbergVOA K N κ),
+  have h1 : ∀ {N : ℕ} {κ : K} (c : K) (y : Fin N → B) (v : FreeBosons K N κ),
       f (constantValue (fun i => c • y i) v) = constantValue (fun i => c • (f ∘ y) i) v := fun c y v => by
     refine (MvPolynomial.comp_aeval_apply _ f (symbol v)).trans ?_
     simp only [map_smul]
@@ -547,8 +549,8 @@ theorem alignedValue_yangianE_two (h₁ : ε₁ ≠ 0) (h₂ : ε₂ ≠ 0) (h�
     | succ m => exact hΩ.map_prod_of_le (by omega) _ _
   have hq : alignedValue ε₁ ε₂ ψ (Yangian.quadSum (modeJ ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ)) (smooth_modeJ ε₁ ε₂ ψ _)
       (fun m => 2 * (m : K) + 1) (-1) 0 x) = 0 := by
-    obtain ⟨N, hN⟩ := (smooth_modeJ ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ)).locFin_quad (fun m => 2 * (m : K) + 1) (-1) 0 x
-    rw [Yangian.quadSum, Yangian.locSum_eq_sum _ _ hN, map_sum]
+    obtain ⟨N, hN⟩ := (smooth_modeJ ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ)).isLocallyFinite_quad (fun m => 2 * (m : K) + 1) (-1) 0 x
+    rw [Yangian.quadSum, VertexAlgebraTools.locSum_eq_sum _ _ hN, map_sum]
     refine Finset.sum_eq_zero fun m _ => ?_
     rw [LinearMap.smul_apply, map_smul]
     exact (congrArg _ (hJ m)).trans (smul_zero _)
@@ -695,16 +697,12 @@ namespace AlignedValue
 variable {i : Fin 3} {m q l : ℕ} {b c : Box}
 
 /-- The order of the boxes in coordinates that start with the coordinate `i`. -/
-theorem box_le_iff (i : Fin 3) : b ≤ c ↔ b i ≤ c i ∧ b (i + 1) ≤ c (i + 1) ∧ b (i + 2) ≤ c (i + 2) := by
-  have key : ∀ i x : Fin 3, x = i ∨ x = i + 1 ∨ x = i + 2 := by decide
-  refine ⟨fun h => ⟨h _, h _, h _⟩, fun ⟨h0, h1, h2⟩ x => ?_⟩
-  rcases key i x with rfl | rfl | rfl
-  exacts [h0, h1, h2]
+theorem box_le_iff (i : Fin 3) : b ≤ c ↔ b i ≤ c i ∧ b (i + 1) ≤ c (i + 1) ∧ b (i + 2) ≤ c (i + 2) :=
+  BoxSet.forall_fin_three i
 
 /-- The equality of boxes in coordinates that start with the coordinate `i`. -/
-theorem box_eq_iff (i : Fin 3) : b = c ↔ b i = c i ∧ b (i + 1) = c (i + 1) ∧ b (i + 2) = c (i + 2) := by
-  rw [le_antisymm_iff, box_le_iff i, box_le_iff i]
-  omega
+theorem box_eq_iff (i : Fin 3) : b = c ↔ b i = c i ∧ b (i + 1) = c (i + 1) ∧ b (i + 2) = c (i + 2) :=
+  funext_iff.trans (BoxSet.forall_fin_three i)
 
 /-- The plane partition in the plane `bᵢ = 0` that consists of `q` rows of `m + 1` boxes in the direction `eᵢ₊₁` and of
 `l` boxes in the next row: the boxes `peᵢ₊₁ + reᵢ₊₂` with `p ≤ m`, `r < q`, and those with `p ≤ m`, `p < l`, `r = q`. -/

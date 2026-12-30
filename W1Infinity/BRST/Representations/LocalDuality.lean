@@ -49,9 +49,9 @@ noncomputable section
 
 universe u
 
-namespace W1Infinity.BRST.GlRep
+namespace VertexAlgebraTools.GlRep
 
-open W1Infinity.VOA LinearOPE
+open W1Infinity W1Infinity.BRST LinearOPE
 
 /-! ### Diagonal maps -/
 
@@ -806,4 +806,4 @@ theorem exists_dualLettersEquiv : ∃ f : (SymIndex p b →₀ K) ≃ₗ[K] (Sym
     fun e => ?_⟩
   rw [LinearEquiv.ofBijective_apply, Finsupp.linearCombination_single, one_smul]
 
-end W1Infinity.BRST.GlRep
+end VertexAlgebraTools.GlRep

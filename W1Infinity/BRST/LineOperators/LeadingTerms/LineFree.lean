@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.BRST.CreationOperators
-public import W1Infinity.BRST.Grading
-public import W1Infinity.BRST.Representations.GlMorphisms
-public import Mathlib.LinearAlgebra.DirectSum.Finsupp
+public import VertexAlgebraTools.LeadingTerms.CreationOperators
+public import VertexAlgebraTools.OperatorProducts.ConformalWeights
+public import VertexAlgebraTools.Representations.Morphisms
+public import VertexAlgebraTools.Algebra.TensorCoordinates
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
@@ -18,7 +18,7 @@ The upper bound for the line spaces compares homomorphisms with equivariant maps
 
 * `LineFree K n p`: **the free supercommutative algebra `F`** with the generators `t_k₍₋ᵢ₎`, `x_a₍₋ᵢ₎`, `y_a₍₋ᵢ₎`, where
   `0 ≤ k < n`, `a ∈ I` and `i ≥ 1`. The letters `t_k` are even, and `x_a`, `y_a` have the parity of `a`. This is the
-  algebra of the polynomials of `SymbolsAlgebra` for these letters.
+  algebra of the polynomials of `VertexAlgebraTools.LeadingTerms.SymbolAlgebra` for these letters.
 * `lineDer x`: the action of the matrix unit `x` of `𝔤𝔩(M|L)` on `F` by a derivation. The `y_a` transform like the basis
   of the defining representation, the `x_a` like the dual basis, and the `t_k` are invariant (`lineAct`).
 * `lineWeight`: the weights `k + i` of `t_k₍₋ᵢ₎`, `i` of `x_a₍₋ᵢ₎`, and `n - 1 + i` of `y_a₍₋ᵢ₎`. The corresponding
@@ -51,7 +51,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### The algebra of the letters `t_k`, `x_a`, `y_a` -/
@@ -189,41 +189,6 @@ private theorem energy'_eq (v : LineFree K n p) : (lineWeight' K n p).energy v =
 end Letters
 
 /-! ### Tensor products with a representation -/
-
-section Tensor
-
-variable {K : Type*} [Field K] {J F : Type*} [AddCommGroup F] [Module K F]
-
-/-- The component of a tensor in `(J →₀ K) ⊗ F` that belongs to the basis vector `i`. -/
-def tensorCoord (i : J) : (J →₀ K) ⊗[K] F →ₗ[K] F :=
-  (TensorProduct.lid K F).toLinearMap ∘ₗ (Finsupp.lapply i).rTensor F
-
-/-- The components of a pure tensor. -/
-theorem tensorCoord_tmul (i : J) (u : J →₀ K) (f : F) : tensorCoord i (u ⊗ₜ[K] f) = u i • f := rfl
-
-/-- The operator that multiplies the basis vector `j` by the integer `k j`. -/
-def wtOp (K : Type*) [Field K] (k : J → ℤ) : Module.End K (J →₀ K) :=
-  Finsupp.linearCombination K fun j => Finsupp.single j (k j : K)
-
-/-- The diagonal operator multiplies the coordinates by the integers `k j`. -/
-theorem wtOp_apply (k : J → ℤ) (u : J →₀ K) (i : J) : wtOp K k u i = k i * u i := by
-  induction u using Finsupp.induction_linear with
-  | zero => simp
-  | add u v hu hv => rw [map_add, Finsupp.add_apply, hu, hv, Finsupp.add_apply, mul_add]
-  | single j c =>
-    rw [wtOp, Finsupp.linearCombination_single, Finsupp.smul_apply]
-    by_cases h : j = i
-    · subst h; simp [mul_comm]
-    · rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_eq_of_ne (Ne.symm h), smul_zero, mul_zero]
-
-/-- A tensor is zero if all its components vanish. -/
-theorem eq_zero_of_tensorCoord {z : (J →₀ K) ⊗[K] F} (h : ∀ i, tensorCoord i z = 0) : z = 0 := by
-  classical
-  refine (TensorProduct.finsuppScalarLeft K F J).map_eq_zero_iff.mp (Finsupp.ext fun i => ?_)
-  rw [TensorProduct.finsuppScalarLeft_apply]
-  exact h i
-
-end Tensor
 
 section Operators
 

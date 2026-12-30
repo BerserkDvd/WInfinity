@@ -2,14 +2,13 @@ module
 
 public import W1Infinity.BRST.Hook.ColumnTriples
 public import W1Infinity.BRST.Hook.NeighbourRealization
-public import W1Infinity.BRST.OneFields
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
+import W1Infinity.BRST.OneFields
 
 /-!
 # Two neighbouring columns: the action of the ghost on `T` and `V`
@@ -45,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Neighbour
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly OneCalc LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly OneCalc LevelLimit
 
 /-! ### The formulas in the calculus -/
 
@@ -199,8 +198,8 @@ private theorem val_block : (blockFormula b).val (neighbourReal H) env = blockTe
 /-! ### The action of the ghost -/
 
 private theorem scalars [CharZero K] :
-    oneHalf K = 1 / 2 ∧ algebraMap ℚ K (1 / 3) = 1 / 3 ∧ algebraMap ℚ K (1 / 12) = 1 / 12 := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp [oneHalf]
+    ratHalf K = 1 / 2 ∧ algebraMap ℚ K (1 / 3) = 1 / 3 ∧ algebraMap ℚ K (1 / 12) = 1 / 12 := by
+  refine ⟨?_, ?_, ?_⟩ <;> simp [ratHalf]
 
 private theorem val_pairT (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) :
     (pairTFormula b).val (neighbourReal H) env = (2 * (Ψ * (Ψ - 1))) • pairTriple b p Ψ F h 1 := by

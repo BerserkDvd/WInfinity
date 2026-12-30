@@ -23,7 +23,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] {I J : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {Ψ : K}
 
@@ -35,8 +35,8 @@ theorem closedFlow_one [Algebra ℚ K] (q : Fin 1) (g : Fin 1 → ℕ) (Ψ : K) 
     closedFlow q g Ψ ρ = weyl (negRep q Ψ ρ) := by
   have := isEmpty_pos_one_column (I := I) q
   have h : flowQ q g Ψ ρ = 0 := by
-    rw [flowQ, flowCharacterQ, Finset.sum_of_isEmpty, add_zero, plainQ, Cohomology.MatterCurrents.Q,
-      Cohomology.MatterCurrents.q, Finset.sum_of_isEmpty, smul_zero, map_zero]
+    rw [flowQ, flowCharacterQ, Finset.sum_of_isEmpty, add_zero, plainQ, MatterCurrents.Q,
+      MatterCurrents.q, Finset.sum_of_isEmpty, smul_zero, map_zero]
   rw [closedFlow, h, LinearMap.zero_comp, LinearMap.ker_zero, inf_top_eq]
 
 /-! ### The constants of the flow -/

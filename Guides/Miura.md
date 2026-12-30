@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 2 of 7
+[WInfinity](../README.md) / 2 of 9
 
 # The Miura construction and recognition
 
@@ -96,7 +96,7 @@ coefficient vanishes in the quotient.
 ```lean
 import W1Infinity.Truncation
 
-open W1Infinity W1Inf
+open VertexAlgebraTools W1Infinity W1Inf
 
 example {R : Type*} [CommRing R] [Algebra ℚ R] (a b : Rˣ) :
     toFock a b 2 (gen (a : R) b _ 2) = 0 :=

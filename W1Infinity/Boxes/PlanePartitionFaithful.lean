@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Boxes.PlanePartitionModules
 
-import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import W1Infinity.Boxes.AddBox
 import W1Infinity.Boxes.CornerVacuum
@@ -10,7 +9,6 @@ import W1Infinity.Boxes.LegTypeCuts
 import W1Infinity.Boxes.LegTypeTensor
 import W1Infinity.Boxes.QuotientAnnihilator
 import W1Infinity.Boxes.TensorSingular
-import W1Infinity.VertexAlgebra.Quotient
 
 /-!
 # The annihilator of a module of plane partitions
@@ -58,7 +56,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf BoxSet
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf BoxSet
 open Yangian (boxPsi)
 open VertexModule (IsHom annihilator)
 open scoped TensorProduct
@@ -137,11 +135,7 @@ private theorem exists_injective_tensor_aux (hU : IsPlanePartitionModule ε₁ �
       hw1 hw0 (by rw [hw2]; exact (RationalModules.hasZerosPoles_ite _ χ).hasDivisor) hΩ0 hΩ
     have h2 : boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ (ψ + χ) Λ) (T.weights ε₁ ε₂) =
         boxPsi ε₁ ε₂ (legsSeq ε₁ ε₂ (ψ + χ) Λ) (T'.1.weights ε₁ ε₂) := by
-      have h3 := Yangian.mulSeq_boxPsi hσ (legsSeq ε₁ ε₂ ψ Λ)
-        (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (Yangian.vacSeq χ)) (T'.1.weights ε₁ ε₂) 0
-      rw [Yangian.boxPsi_zero hσ, add_zero, legsSeq, mulSeq_divisorSeq_vacSeq hσ] at h3
-      rw [← hΩψ, h1, hv2, shiftedPsi, hw2]
-      exact h3
+      rw [← hΩψ, h1, hv2, shiftedPsi, hw2, Yangian.mulSeq_boxPsi_left hσ, legsSeq, mulSeq_divisorSeq_vacSeq hσ, legsSeq]
     have h3 : T = T'.1 := boxPsi_weights_injective hε Λ _ h2
     exact T'.2 N (h3 ▸ mem_boxExtension.mpr ⟨le_add_of_nonneg_right zero_le, hU.notMem⟩) rfl
   have hk : LinearMap.ker f = legsSpan hε (ψ + χ) Λ (N + b) := by

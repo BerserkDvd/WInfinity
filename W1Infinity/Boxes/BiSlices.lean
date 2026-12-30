@@ -53,6 +53,8 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 variable {ν l m : YoungDiagram}
 
 namespace SkewPartition

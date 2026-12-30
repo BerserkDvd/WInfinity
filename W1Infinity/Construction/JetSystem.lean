@@ -9,6 +9,31 @@ import Mathlib.Tactic.Ring
 
 /-!
 # The linear system for the highest jets of an adjacent pair
+
+The notation is that of `W1Infinity.Construction.PairJets`: `T` is the derivation `T x_{i,r} = (r+1) x_{i,r+1}` on the
+polynomials over `ℚ`, `x_i` is `x_{i,0}`, the jets of `q` are the polynomials `Tʳ q`, and `B_k` is the algebra generated
+by the jets of `s₁ = x_k + x_{k+1}` and `s₂ = x_k x_{k+1}` and by the variables `x_{j,r}` with `j ≠ k, k + 1`. This file
+expresses the generators `T^R s₁`, `T^R s₂` and `x_{j,R}` by the jets `T^R e_1, …, T^R e_L` of the elementary symmetric
+polynomials.
+
+* `T_poly_mem_adjPairJetSubalg`: `B_k` is closed under `T`.
+* `adjPair_solve_top_jet`: let `k + 1 < L` and `R ≥ 1`, and let `j`, `a`, `b` run over the indices different from `k`
+  and `k + 1` in the product
+
+  `D_k = ∏_j (x_j - x_k)(x_j - x_{k+1}) ∏_{a<b} (x_b - x_a)`.
+
+  Put `g_k = T^R s₁`, `g_{k+1} = T^R s₂`, and `g_i = x_{i,R}` for the other `i`. Then there are elements `N_{i,s}` and
+  `M_s` of `B_k`, `1 ≤ s ≤ L`, which contain only variables `x_{i,r}` with `r < R`, such that
+  `D_k g_i = ∑_s N_{i,s} (T^R e_s - M_s)` for all `i`.
+
+The element `D_k` lies in `B_k`, because it is a polynomial in `s₁`, `s₂` and the `x_j`. This is the reason to solve for
+the generators `g_i` and not for the variables `x_{i,R}`: the determinant of the second system has the additional factor
+`x_{k+1} - x_k`, which does not lie in `B_k`.
+
+In the proof `T^R e_s` is written as a linear combination of the `g_i` plus terms with variables `x_{i,r}`, `r < R`,
+only. The matrix of this system has an inverse up to the factor `D_k`. It is constructed by interpolation at the points
+`z = -x_j` and by division by the monic polynomial `∏_j (z + x_j)`, so that its entries lie in `B_k`
+(`mem_of_monic_mul_mem`, `VertexAlgebraTools.Algebra.MonicDivision`).
 -/
 
 @[expose] public section
@@ -17,35 +42,37 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section JetSpaceChevalley
 
-/-- Leibniz rule for `T_poly^r (p * q)` over `ℚ`. -/
+/-- The Leibniz rule for the powers of the derivation `T` of polynomials over `ℚ`:
+`Tʳ(p q) = ∑ⱼ C(r,j) (Tʲp)(T^{r-j}q)`, where the sum is over `0 ≤ j ≤ r`. -/
 private theorem iter_T_poly_mul_Q {L : ℕ} (r : ℕ) (p q : MvPolynomial (Fin L × ℕ) ℚ) :
-    ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r]) (p * q) =
+    ((FreeBosons.T_poly (𝕜 := ℚ) L)^[r]) (p * q) =
       ∑ j ∈ Finset.range (r + 1),
         ((Nat.choose r j : ℕ) : ℚ) •
-          ((((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[j]) p) *
-            (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r - j]) q)) := by
+          ((((FreeBosons.T_poly (𝕜 := ℚ) L)^[j]) p) *
+            (((FreeBosons.T_poly (𝕜 := ℚ) L)^[r - j]) q)) := by
   induction r with
   | zero => simp
   | succ r ih =>
     rw [Function.iterate_succ_apply', ih, map_sum]
-    simp_rw [map_smul, MultiHeisenbergVOA.T_poly_mul, smul_add, Finset.sum_add_distrib]
+    simp_rw [map_smul, FreeBosons.T_poly_mul, smul_add, Finset.sum_add_distrib]
     let term (k : ℕ) : MvPolynomial (Fin L × ℕ) ℚ :=
-      (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[k]) p) *
-        (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r + 1 - k]) q)
+      (((FreeBosons.T_poly (𝕜 := ℚ) L)^[k]) p) *
+        (((FreeBosons.T_poly (𝕜 := ℚ) L)^[r + 1 - k]) q)
     have hL1 : ∑ j ∈ Finset.range (r + 1), ((Nat.choose r j : ℕ) : ℚ) •
-          (MultiHeisenbergVOA.T_poly L (((MultiHeisenbergVOA.T_poly L)^[j]) p) *
-            ((MultiHeisenbergVOA.T_poly L)^[r - j]) q) =
+          (FreeBosons.T_poly L (((FreeBosons.T_poly L)^[j]) p) *
+            ((FreeBosons.T_poly L)^[r - j]) q) =
         ∑ j ∈ Finset.range (r + 1), ((Nat.choose r j : ℕ) : ℚ) • term (j + 1) :=
       Finset.sum_congr rfl fun j _ => by
         simp only [term, Function.iterate_succ_apply', Nat.add_sub_add_right]
     have hL2 : ∑ j ∈ Finset.range (r + 1), ((Nat.choose r j : ℕ) : ℚ) •
-          (((MultiHeisenbergVOA.T_poly L)^[j]) p *
-            MultiHeisenbergVOA.T_poly L (((MultiHeisenbergVOA.T_poly L)^[r - j]) q)) =
+          (((FreeBosons.T_poly L)^[j]) p *
+            FreeBosons.T_poly L (((FreeBosons.T_poly L)^[r - j]) q)) =
         ∑ j ∈ Finset.range (r + 1), ((Nat.choose r j : ℕ) : ℚ) • term j :=
       Finset.sum_congr rfl fun j hj => by
         have hle : j ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -68,16 +95,16 @@ private theorem iter_T_poly_mul_Q {L : ℕ} (r : ℕ) (p q : MvPolynomial (Fin L
     simp only [Nat.choose_self, Nat.choose_zero_right]
     abel
 
-/-- `T_poly` preserves `adjPairJetSubalg L k hk`. -/
+/-- The algebra `B_k` (`adjPairJetSubalg L k hk`) is closed under the derivation `T`. -/
 theorem T_poly_mem_adjPairJetSubalg {L k : ℕ} (hk : k + 1 < L)
     {F : MvPolynomial (Fin L × ℕ) ℚ} (hF : F ∈ adjPairJetSubalg L k hk) :
-    MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L F ∈ adjPairJetSubalg L k hk := by
+    FreeBosons.T_poly (𝕜 := ℚ) L F ∈ adjPairJetSubalg L k hk := by
   let S : Subalgebra ℚ (MvPolynomial (Fin L × ℕ) ℚ) :=
     { carrier := { G | G ∈ adjPairJetSubalg L k hk ∧
-        MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L G ∈ adjPairJetSubalg L k hk }
+        FreeBosons.T_poly (𝕜 := ℚ) L G ∈ adjPairJetSubalg L k hk }
       mul_mem' := fun {G₁ G₂} h₁ h₂ =>
         ⟨(adjPairJetSubalg L k hk).mul_mem h₁.1 h₂.1, by
-          rw [MultiHeisenbergVOA.T_poly_mul]
+          rw [FreeBosons.T_poly_mul]
           exact (adjPairJetSubalg L k hk).add_mem
             ((adjPairJetSubalg L k hk).mul_mem h₁.2 h₂.1)
             ((adjPairJetSubalg L k hk).mul_mem h₁.1 h₂.2)⟩
@@ -86,7 +113,7 @@ theorem T_poly_mem_adjPairJetSubalg {L k : ℕ} (hk : k + 1 < L)
           rw [map_add]; exact (adjPairJetSubalg L k hk).add_mem h₁.2 h₂.2⟩
       algebraMap_mem' := fun c =>
         ⟨(adjPairJetSubalg L k hk).algebraMap_mem c, by
-          rw [MvPolynomial.algebraMap_eq, MultiHeisenbergVOA.T_poly_C]
+          rw [MvPolynomial.algebraMap_eq, FreeBosons.T_poly_C]
           exact (adjPairJetSubalg L k hk).zero_mem⟩ }
   rcases hF with ⟨P, rfl⟩
   have hmem : adjPairJetHom L k hk P ∈ S := by
@@ -105,21 +132,22 @@ theorem T_poly_mem_adjPairJetSubalg {L k : ℕ} (hk : k + 1 < L)
       · refine ⟨MvPolynomial.X (i, r + 1), ?_⟩
         simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, adjPairJetHom, MvPolynomial.aeval_X,
           ite_eq_right h1, ite_eq_left h2, Function.iterate_succ_apply']
-      · rw [MultiHeisenbergVOA.T_poly_X]
+      · rw [FreeBosons.T_poly_X]
         refine (adjPairJetSubalg L k hk).smul_mem ⟨MvPolynomial.X (i, r + 1), ?_⟩ _
         simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, adjPairJetHom, MvPolynomial.aeval_X,
           ite_eq_right h1, ite_eq_right h2]
   exact hmem.2
 
+/-- The algebra `B_k` (`adjPairJetSubalg L k hk`) is closed under all powers of the derivation `T`. -/
 theorem T_poly_iter_mem_adjPairJetSubalg {L k : ℕ} (hk : k + 1 < L) (r : ℕ)
     {F : MvPolynomial (Fin L × ℕ) ℚ} (hF : F ∈ adjPairJetSubalg L k hk) :
-    ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r]) F ∈ adjPairJetSubalg L k hk := by
+    ((FreeBosons.T_poly (𝕜 := ℚ) L)^[r]) F ∈ adjPairJetSubalg L k hk := by
   induction r with
   | zero => exact hF
   | succ r ih => rw [Function.iterate_succ_apply']; exact T_poly_mem_adjPairJetSubalg hk ih
 
-/-- Elementary symmetric polynomial on a subset `S : Finset (Fin L)`:
-`esymmOn S r = ∑ t ∈ S.powersetCard r, ∏ j ∈ t, X j`. -/
+/-- The elementary symmetric polynomial of degree `r` in the variables `x_j` with an index `j` in the set `S`: the sum
+of all products of `r` different variables among them. -/
 private def esymmOn {L : ℕ} (S : Finset (Fin L)) (r : ℕ) : MvPolynomial (Fin L) ℚ :=
   ∑ t ∈ S.powersetCard r, ∏ j ∈ t, MvPolynomial.X j
 
@@ -171,9 +199,12 @@ private theorem esymmOn_insert {L : ℕ} {S : Finset (Fin L)} {a : Fin L} (ha : 
       rw [Finset.mem_powersetCard] at ht
       rw [Finset.prod_insert (fun h => ha (ht.1 h))]
 
-/-- Splitting `esymm (Fin L) ℚ (s + 1)` with respect to an adjacent pair `{k0, k1}`:
-$$e_{s+1} = \tilde{e}_{s+1} + (x_{k_0} + x_{k_1}) \tilde{e}_s + (x_{k_0} x_{k_1}) \tilde{e}_{s-1}$$
-(where the last term is `0` when `s = 0`). -/
+/-- The elementary symmetric polynomials `e_s` in `x_0, …, x_{L-1}`, expressed by the elementary symmetric polynomials
+`e'_s` in the variables different from `x_k` and `x_{k+1}`:
+
+`e_{s+1} = e'_{s+1} + (x_k + x_{k+1}) e'_s + x_k x_{k+1} e'_{s-1}`,
+
+where the last term is zero for `s = 0`. -/
 private theorem esymm_split_pair {L k : ℕ} (hk : k + 1 < L) (s : ℕ) :
     let k0 : Fin L := ⟨k, by omega⟩
     let k1 : Fin L := ⟨k + 1, hk⟩
@@ -207,8 +238,8 @@ private theorem esymm_split_pair {L k : ℕ} (hk : k + 1 < L) (s : ℕ) :
     simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
     ring
 
-/-- Helper: every `p : MvPolynomial (Fin L) ℚ` without the variables `k` and `k + 1` has
-`rename (·, 0) p ∈ adjPairJetSubalg L k hk`. -/
+/-- A polynomial in the variables `x_j = x_{j,0}` that contains neither `x_k` nor `x_{k+1}` lies in the algebra `B_k`
+(`adjPairJetSubalg L k hk`). -/
 private theorem mem_adjPairJetSubalg_of_vars_subset {L k : ℕ} (hk : k + 1 < L)
     {p : MvPolynomial (Fin L) ℚ}
     (hp : ∀ j ∈ p.vars, j.1 ≠ k ∧ j.1 ≠ k + 1) :
@@ -246,13 +277,19 @@ private theorem vars_esymmOn_subset {L : ℕ} (S : Finset (Fin L)) (r : ℕ) :
       · exact Finset.mem_insert_of_mem (ih h2)
   exact (Finset.mem_powersetCard.mp ht).1 (hsub hvt)
 
-/-- For `q.vars ⊆ Sk`, `R ≥ 1`: `T_poly^R q = R! ∑ⱼ (∂ⱼq) X (j, R) + g`, `JetLt R g`, `g ∈ adjPairJetSubalg L k hk`. -/
+/-- The variables of the highest order in the jets of a polynomial `q` in the variables `x_j = x_{j,0}` that contains
+neither `x_k` nor `x_{k+1}`: for `R ≥ 1`
+
+`T^R q = R! ∑ⱼ (∂q/∂x_j) x_{j,R} + g`,
+
+where the sum is over all `j ≠ k, k + 1`. The polynomial `g` lies in the algebra `B_k` and contains only variables
+`x_{i,r}` with `r < R`. -/
 private theorem T_poly_iter_rename_zero_top_Sk {L k : ℕ} (hk : k + 1 < L)
     (q : MvPolynomial (Fin L) ℚ) (hq : ∀ j ∈ q.vars, j.1 ≠ k ∧ j.1 ≠ k + 1)
     {R : ℕ} (hR : 1 ≤ R) :
     ∃ g : MvPolynomial (Fin L × ℕ) ℚ,
       JetLt R g ∧ g ∈ adjPairJetSubalg L k hk ∧
-      ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) =
+      ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) =
         (R.factorial : ℚ) • (∑ j ∈ (Finset.univ.erase (⟨k, by omega⟩ : Fin L)).erase ⟨k + 1, hk⟩,
           MvPolynomial.rename (fun i : Fin L => (i, 0)) (MvPolynomial.pderiv j q) *
             MvPolynomial.X (j, R)) + g := by
@@ -273,7 +310,7 @@ private theorem T_poly_iter_rename_zero_top_Sk {L k : ℕ} (hk : k + 1 < L)
     rw [MvPolynomial.pderiv_eq_zero_of_notMem_vars hj_not, map_zero, zero_mul]
   rw [hsum_Sk] at hg_eq
   have hg_mem : g ∈ adjPairJetSubalg L k hk := by
-    have hLHS : ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R])
+    have hLHS : ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R])
         (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) ∈ adjPairJetSubalg L k hk :=
       T_poly_iter_mem_adjPairJetSubalg hk R (mem_adjPairJetSubalg_of_vars_subset hk hq)
     have hRHS_lead : (R.factorial : ℚ) • (∑ j ∈ Sk,
@@ -294,7 +331,7 @@ private theorem T_poly_iter_rename_zero_top_Sk {L k : ℕ} (hk : k + 1 < L)
       rw [Finsupp.mem_support_iff, Finsupp.add_apply]
       have hpos := Finsupp.mem_support_iff.mp hwm
       omega
-    have hgeq : g = ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R])
+    have hgeq : g = ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R])
         (MvPolynomial.rename (fun i : Fin L => (i, 0)) q) -
         (R.factorial : ℚ) • (∑ j ∈ Sk,
           MvPolynomial.rename (fun i : Fin L => (i, 0)) (MvPolynomial.pderiv j q) *
@@ -303,16 +340,21 @@ private theorem T_poly_iter_rename_zero_top_Sk {L k : ℕ} (hk : k + 1 < L)
     exact (adjPairJetSubalg L k hk).sub_mem hLHS hRHS_lead
   exact ⟨g, hg_jet, hg_mem, hg_eq⟩
 
-/-- **Explicit $B_k$-Polynomial Linear System & Inverse (`adjPair_solve_top_jet`):**
-For $L \ge 2$, $k + 1 < L$, and $R \ge 1$, let $S_k = \mathrm{Fin}\,L \setminus \{k, k+1\}$ and
-$$D_{k0} := \Bigl(\prod_{j \in S_k} \bigl(x_j^2 - (x_k + x_{k+1}) x_j + x_k x_{k+1}\bigr)\Bigr) \cdot
-  \Bigl(\prod_{\substack{a, b \in S_k \\ a < b}} (x_b - x_a)\Bigr)
-    \in \mathrm{MvPolynomial}\,(\mathrm{Fin}\,L)\,\mathbb{Q}.$$
-Then with $D_k := \mathrm{rename}(\cdot, 0)\,D_{k0}$, for every `a : Fin L` there exist
-`N a s ∈ adjPairJetSubalg L k hk` (`JetLt R`) and `L_s ∈ adjPairJetSubalg L k hk` (`JetLt R`)
-such that:
-$$D_k \cdot \mathrm{adjPairJetHom}\,L\,k\,hk\,(X_{(a, R)}) =
-  \sum_{s : \mathrm{Fin}\,L} N_{a, s} \cdot \bigl(T_{\mathrm{poly}}^R e_{s+1} - L_s\bigr).$$ -/
+/-- **The linear system for the jets of the highest order.** Let `k + 1 < L` and `R ≥ 1`. Put `s₁ = x_k + x_{k+1}` and
+`s₂ = x_k x_{k+1}`, where `x_i` is `x_{i,0}`, and
+
+`D_k = ∏_j (x_j² - s₁ x_j + s₂) ∏_{a<b} (x_b - x_a)`,
+
+where `j`, `a` and `b` run over the indices different from `k` and `k + 1`. The generators of order `R` of the
+algebra `B_k` (`adjPairJetSubalg L k hk`) are `g_k = T^R s₁`, `g_{k+1} = T^R s₂`, and `g_i = x_{i,R}` for the other
+`i`. In Lean `g_i` is the image of `x_{i,R}` under `adjPairJetHom L k hk`. There are elements `N_{i,s}` and `M_s` of
+`B_k` (`N i s` and `Lrem s` in Lean, with `s` counted from zero), which contain only variables of order less than
+`R`, such that
+
+`D_k g_i = ∑_s N_{i,s} (T^R e_s - M_s)`
+
+for every `i`. The sum is over `1 ≤ s ≤ L`, and the `e_s` are the elementary symmetric polynomials in
+`x_0, …, x_{L-1}`. -/
 theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤ R) :
     let k0 : Fin L := ⟨k, by omega⟩
     let k1 : Fin L := ⟨k + 1, hk⟩
@@ -328,7 +370,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       (∀ a : Fin L,
         MvPolynomial.rename (fun i : Fin L => (i, 0)) D0 * adjPairJetHom L k hk (MvPolynomial.X (a, R)) =
           ∑ s : Fin L, N a s *
-            (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R])
+            (((FreeBosons.T_poly (𝕜 := ℚ) L)^[R])
               (MvPolynomial.rename (fun i : Fin L => (i, 0)) (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1))) -
               Lrem s)) := by
   intro k0 k1 Sk s1 s2 D0
@@ -342,7 +384,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
     have h2 : k1 ∈ (Finset.univ.erase k0 : Finset (Fin L)) :=
       Finset.mem_erase.mpr ⟨hk01.symm, Finset.mem_univ k1⟩
     rw [Finset.card_erase_of_mem h2, h1]; omega
-  -- Base subalgebra `B0 ⊆ MvPolynomial (Fin L) ℚ` whose `rename (·, 0)` lies in `adjPairJetSubalg L k hk`:
+  -- `B0` consists of the polynomials in the variables `x_i` that lie in `B_k` if `x_i` is read as `x_{i,0}`.
   let ren0 : MvPolynomial (Fin L) ℚ →ₐ[ℚ] MvPolynomial (Fin L × ℕ) ℚ :=
     MvPolynomial.rename (fun i : Fin L => (i, 0))
   let B0 : Subalgebra ℚ (MvPolynomial (Fin L) ℚ) :=
@@ -369,7 +411,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       have hlt : p.1 < p.2 := (Finset.mem_filter.mp hp).2
       intro h0
       exact ne_of_lt hlt (MvPolynomial.X_injective (sub_eq_zero.mp h0)).symm
-  -- Step 1: Build the `L × L` matrix `Mk` and column polynomials `colPoly a : Polynomial (MvPolynomial (Fin L) ℚ)`.
+  -- The matrix `Mk` of the linear system. Its column `a` consists of the coefficients of the polynomial `colPoly a`.
   let R0 := MvPolynomial (Fin L) ℚ
   let Ptilde : Polynomial R0 := ∏ j ∈ Sk, (Polynomial.X + Polynomial.C (MvPolynomial.X j))
   have hPtilde_mon : Ptilde.Monic :=
@@ -466,7 +508,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
         have hc := coeff_prod_X_add_C (Finset.univ.erase a) (fun j => (MvPolynomial.X j : R0)) s.1 (by omega)
         rw [hcard] at hc
         rw [hc, pderiv_esymm_eq a s.1]
-  -- Step 2: Explicit polynomial right inverse `Nk` over `B0` via `Polynomial.divByMonic`.
+  -- A matrix `Nk` over `B0` with `Mk * Nk = D0`. Its rows for `j ≠ k, k + 1` come from interpolation at `-x_j`.
   let qj (j : Fin L) : R0 :=
     (∏ m ∈ Sk.erase j, (MvPolynomial.X m ^ 2 - s1 * MvPolynomial.X m + s2)) *
       (∏ p ∈ ((Sk.erase j) ×ˢ (Sk.erase j)).filter (fun p => p.1 < p.2),
@@ -494,13 +536,13 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       · ring
       · exact Finset.prod_congr rfl fun m _ => by ring
     rw [heval_col]
-    -- Factor `∏ m ∈ Sk, (X m^2 - s1 X m + s2)`:
+    -- The first product in `D0`, with the factor for `m = j` separated.
     have hquad : (∏ m ∈ Sk.erase j, (MvPolynomial.X m ^ 2 - s1 * MvPolynomial.X m + s2)) *
         (MvPolynomial.X j ^ 2 - s1 * MvPolynomial.X j + s2) =
         ∏ m ∈ Sk, (MvPolynomial.X m ^ 2 - s1 * MvPolynomial.X m + s2) := by
       rw [mul_comm, Finset.mul_prod_erase Sk
         (fun m => MvPolynomial.X m ^ 2 - s1 * MvPolynomial.X m + s2) hj]
-    -- Factor `∏_{a < b ∈ Sk} (X b - X a)`:
+    -- The second product in `D0`: the pairs `a < b` without `j`, those with `a = j`, and those with `b = j`.
     let P_all := (Sk ×ˢ Sk).filter (fun p => p.1 < p.2)
     let P_no := ((Sk.erase j) ×ˢ (Sk.erase j)).filter (fun p => p.1 < p.2)
     let P_hi := (Sk.filter (fun m => j < m)).image (fun m => (j, m))
@@ -585,7 +627,8 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
             (((-1 : ℚ) ^ (Sk.filter (fun a => a < j)).card) • (1 : R0)) *
             (∏ m ∈ Sk.erase j, (MvPolynomial.X m - MvPolynomial.X j))) := by ring
       _ = _ := by rw [hquad, hvand]
-  -- For each `m : Fin L`, build `Gm`, show `Ptilde ∣ Gm`, and let `Hm := Gm /ₘ Ptilde`.
+  -- The polynomial `Gm m` vanishes at the points `-x_j` with `j ≠ k, k + 1`. So it is divisible by `Ptilde`, with the
+  -- quotient `Hm m`.
   let Gm (m : Fin L) : Polynomial R0 :=
     Polynomial.C D0 * Polynomial.X ^ (L - 1 - m.1) -
       ∑ j ∈ Sk, Polynomial.C (qj j * (-MvPolynomial.X j) ^ (L - 1 - m.1)) * colPoly j
@@ -775,7 +818,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
     by_cases hsm : s = m
     · rw [ite_eq_left hsm, ite_eq_left (hiff.mpr hsm), mul_one, smul_eq_mul, mul_one]
     · rw [ite_eq_right hsm, ite_eq_right (fun h => hsm (hiff.mp h)), mul_zero, smul_zero]
-  -- Deduce `Nk * Mk = D0 • 1` via `mul_eq_one_comm` over `FractionRing R0`.
+  -- Also `Nk * Mk = D0`: over a field a right inverse of a square matrix is a left inverse.
   have hNM : Nk * Mk = D0 • (1 : Matrix (Fin L) (Fin L) R0) := by
     let K := FractionRing R0
     let ι : R0 →+* K := algebraMap R0 K
@@ -800,14 +843,14 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
     by_cases hab : a = b
     · subst hab; simp
     · simp [hab]
-  -- Step 3: Exact `B_k`-expansion of `T_poly^R (ren0 (esymm (s + 1)))` keeping `W k0, W k1` intact.
+  -- The linear system: `T^R e_{s+1}` is the sum of the products `Mk s a * W a` and of a remainder `Lr` of lower order.
   let W (a : Fin L) : MvPolynomial (Fin L × ℕ) ℚ :=
-    if a = k0 then ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (ren0 s1)
-    else if a = k1 then ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (ren0 s2)
+    if a = k0 then ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (ren0 s1)
+    else if a = k1 then ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (ren0 s2)
     else (R.factorial : ℚ) • MvPolynomial.X (a, R)
   have hexp : ∀ s : Fin L, ∃ Lr : MvPolynomial (Fin L × ℕ) ℚ,
       Lr ∈ adjPairJetSubalg L k hk ∧ JetLt R Lr ∧
-      ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (ren0 (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1))) =
+      ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (ren0 (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1))) =
         (∑ a : Fin L, ren0 (Mk s a) * W a) + Lr := by
     intro s
     have hvars_Sk : ∀ r : ℕ, ∀ j ∈ (esymmOn Sk r).vars, j.1 ≠ k ∧ j.1 ≠ k + 1 :=
@@ -820,19 +863,19 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       · simp at hj
       · exact hvars_Sk _ j hj
     obtain ⟨g2, hg2_jet, hg2_mem, hg2_eq⟩ := T_poly_iter_rename_zero_top_Sk hk ePrev hvars_ePrev hR
-    -- Split Leibniz sum `∑_{j=0}^R binom(R, j) T^j A * T^{R-j} B = (T^R A)*B + A*(T^R B) + mid`:
+    -- The Leibniz rule for `T^R(A * B)`. The terms in which both factors are differentiated have lower order (`mid`).
     have hleib : ∀ (A B : MvPolynomial (Fin L × ℕ) ℚ),
         JetLt 1 A → JetLt 1 B → A ∈ adjPairJetSubalg L k hk → B ∈ adjPairJetSubalg L k hk →
         ∃ mid : MvPolynomial (Fin L × ℕ) ℚ,
           mid ∈ adjPairJetSubalg L k hk ∧ JetLt R mid ∧
-          ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (A * B) =
-            B * ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) A +
-            A * ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) B + mid := by
+          ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (A * B) =
+            B * ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) A +
+            A * ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) B + mid := by
       intro A B hAj hBj hAm hBm
       let mid := ∑ j ∈ (Finset.range R).erase 0,
         ((Nat.choose R j : ℕ) : ℚ) •
-          ((((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[j]) A) *
-            (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R - j]) B))
+          ((((FreeBosons.T_poly (𝕜 := ℚ) L)^[j]) A) *
+            (((FreeBosons.T_poly (𝕜 := ℚ) L)^[R - j]) B))
       refine ⟨mid, ?_, ?_, ?_⟩
       · exact (adjPairJetSubalg L k hk).sum_mem fun j _ =>
           (adjPairJetSubalg L k hk).smul_mem ((adjPairJetSubalg L k hk).mul_mem
@@ -869,13 +912,13 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
         (JetLt_mul (JetLt_mono (by omega) (JetLt_rename_zero _)) hg1_jet)) hm1_jet)
         (JetLt_mul (JetLt_mono (by omega) (JetLt_rename_zero _)) hg2_jet)) hm2_jet
     · have hT_add : ∀ A B : MvPolynomial (Fin L × ℕ) ℚ,
-          ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) (A + B) =
-            ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) A +
-            ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R]) B := by
+          ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) (A + B) =
+            ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) A +
+            ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R]) B := by
         intro A B
-        have h : ∀ t, ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[t]) (A + B) =
-            ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[t]) A +
-            ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[t]) B := fun t => by
+        have h : ∀ t, ((FreeBosons.T_poly (𝕜 := ℚ) L)^[t]) (A + B) =
+            ((FreeBosons.T_poly (𝕜 := ℚ) L)^[t]) A +
+            ((FreeBosons.T_poly (𝕜 := ℚ) L)^[t]) B := fun t => by
           induction t with
           | zero => rfl
           | succ t iht => rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
@@ -884,7 +927,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       have hsplit := esymm_split_pair hk s.1
       rw [hsplit, map_add, map_add, map_mul, map_mul, hT_add, hT_add,
         hg0_eq, hm1_eq, hm2_eq, hg1_eq, hg2_eq]
-      -- Combine the `Sk` sum coefficients via `pderiv j` of `esymm_split_pair`:
+      -- The derivatives of `e_{s+1}` with respect to the variables `x_j` with `j ≠ k, k + 1`.
       have hpderiv_split : ∀ j ∈ Sk,
           MvPolynomial.pderiv j (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1)) =
             MvPolynomial.pderiv j (esymmOn Sk (s.1 + 1)) +
@@ -928,7 +971,7 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
       dsimp only [Lr, ePrev, ren0, Sk, k0, k1]
       ring
   choose Lrem hLrem_mem hLrem_jet hLrem_eq using hexp
-  -- Step 4: Multiply `hLrem_eq` on the left by `Nk` and rescale rows `a ∈ Sk` by `(R!)⁻¹`.
+  -- Multiply the system by `Nk`, and divide the rows for `a ≠ k, k + 1` by `R!`.
   let N (a s : Fin L) : MvPolynomial (Fin L × ℕ) ℚ :=
     if a = k0 ∨ a = k1 then ren0 (Nk a s)
     else ((R.factorial : ℚ)⁻¹) • ren0 (Nk a s)
@@ -941,11 +984,11 @@ theorem adjPair_solve_top_jet {L k : ℕ} (hk : k + 1 < L) {R : ℕ} (hR : 1 ≤
         JetLt_smul _ (JetLt_mono (by omega) (JetLt_rename_zero _))⟩
   · intro a
     have hsum : ∑ s : Fin L, ren0 (Nk a s) *
-          (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R])
+          (((FreeBosons.T_poly (𝕜 := ℚ) L)^[R])
             (ren0 (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1))) - Lrem s) =
         ren0 D0 * W a := by
       have hsub : ∀ s : Fin L,
-          ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[R])
+          ((FreeBosons.T_poly (𝕜 := ℚ) L)^[R])
             (ren0 (MvPolynomial.esymm (Fin L) ℚ (s.1 + 1))) - Lrem s =
           ∑ b : Fin L, ren0 (Mk s b) * W b := fun s => (eq_sub_of_add_eq (hLrem_eq s).symm).symm
       simp_rw [hsub, Finset.mul_sum]

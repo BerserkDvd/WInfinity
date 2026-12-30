@@ -1,13 +1,11 @@
 module
 
 public import W1Infinity.BRST.Hook.HookCosetStress
-public import W1Infinity.BRST.Representations.CasimirType
+public import VertexAlgebraTools.Representations.CasimirValues
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
-public import W1Infinity.BRST.LineOperators.Weights.LineEnergy
-public import W1Infinity.Yangian.ModuleModes
 
 import W1Infinity.BRST.Hook.ColumnStress
-import Mathlib.Algebra.CharP.Algebra
+import W1Infinity.BRST.LineOperators.Weights.LineEnergy
 import Mathlib.Tactic.Module
 
 /-!
@@ -39,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (Currents)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
 
@@ -71,7 +68,7 @@ theorem two_hookField_one (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) {E : Module.End K (Neg
   -- the charge of `Φ_j`
   have h2 : prod (𝕜 := K) 0 (negIncl q Ψ ρ (∑ a, innerCurr p q Ψ (a, a))) (Φ j) = (-(m.card : K)) • Φ j := by
     have h3 := sum_homSpace_zero hΦ (s := -m.card) hσ.sum_wt j
-    rw [map_sum, Cohomology.prod_sum_left]
+    rw [map_sum, VertexAlgebraTools.prod_sum_left]
     refine h3.trans ?_
     push_cast
     rfl
@@ -80,7 +77,7 @@ theorem two_hookField_one (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) {E : Module.End K (Neg
       ((innerCurrents p q Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1)))) (Φ j) =
         ((sdim K p * m.card + 2 * contentSum m) * (Ψ - 1)⁻¹) • Φ j := by
     rw [← two_sugawara_homSpace hΦ (sub_ne_zero.mpr h1) hσ.casimir_apply j]
-    simp only [Currents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
+    simp only [AffineCurrents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
     rfl
   rw [hookField_one_eq_sub p q h0 h1, map_sub, map_sub, LinearMap.sub_apply, smul_sub, hT _ (hΦ.1 j), h4, h2]
   module

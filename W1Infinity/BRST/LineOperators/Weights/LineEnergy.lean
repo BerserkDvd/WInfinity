@@ -2,12 +2,11 @@ module
 
 public import W1Infinity.BRST.CosetStress
 public import W1Infinity.BRST.LineOperators.Blocks.EnergyOperators
-public import W1Infinity.BRST.LineOperators.Spaces.HomSpace
-public import W1Infinity.BRST.Weyl.WeylModules
+public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
+public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
-import W1Infinity.BRST.LineOperators.Spaces.HomChange
+import VertexAlgebraTools.MultiplicitySpaces.HomSpaceMaps
 import W1Infinity.BRST.UpperBound
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 
 /-!
@@ -39,10 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom tensor_prod_vac_right_tmul
-  tensor_prod_vac_left_even_tmul)
-open Cohomology.GlSuper (glForm glInverse two_mul_ne)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm glInverse two_mul_ne)
 open scoped TensorProduct
 
 /-! ### Tensor products -/
@@ -52,7 +49,8 @@ section Tensor
 variable {K G₁ G₂ : Type*} [Field K] {D₁ : LinearOPE K G₁} {D₂ : LinearOPE K G₂} (w₁ : Weight D₁) (w₂ : Weight D₂)
 
 /-- The energy operator commutes with the projections to the even and to the odd part. -/
-theorem LinearOPE.Weight.energy_proj [Algebra ℚ K] {G : Type*} {D : LinearOPE K G} (w : Weight D) (q : Parity)
+theorem _root_.VertexAlgebraTools.LinearOPE.Weight.energy_proj [Algebra ℚ K] {G : Type*} {D : LinearOPE K G}
+    (w : Weight D) (q : Parity)
     (v : D.Voa) : w.energy (proj (𝕜 := K) q v) = proj (𝕜 := K) q (w.energy v) := by
   have hv : v ∈ Submodule.span K {v | ∃ l : List (G × ℤ), (∀ x ∈ l, x.2 < 0) ∧ v = Voa.word D l} :=
     Voa.span_word D ▸ Submodule.mem_top
@@ -79,7 +77,14 @@ end Tensor
 
 /-! ### The Weyl module -/
 
-namespace GlRep
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.GlRep
+
+open W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
+
+open GeneralLinear (glForm glInverse two_mul_ne)
+open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [DecidableEq I] {p : I → Parity} {J : Type*}
   (ρ : GlRep K p J)
@@ -141,7 +146,7 @@ theorem sum_currents_zero {n : ℤ} (hn : ∀ j, ∑ a, ρ.wt j a = n) {v : ρ.E
   set X := ρ.currents (Ψ - sdim K p) 1
   have h1 : ∀ a, proj (𝕜 := K) Parity.even (X.X (a, a)) = X.X (a, a) := fun a => by
     have h := X.par (a, a)
-    rwa [show (Cohomology.GlSuper.gl K p).par (a, a) = Parity.even from Parity.add_self _] at h
+    rwa [show (GeneralLinear.gl K p).par (a, a) = Parity.even from Parity.add_self _] at h
   let D : Module.End K (ρ.Ext (Ψ - sdim K p) 1) := ∑ a, prod (𝕜 := K) 0 (X.X (a, a))
   have hD : ∀ v, D v = ∑ a, prod (𝕜 := K) 0 (X.X (a, a)) v := fun v => LinearMap.sum_apply _ _ _
   rw [← hD]
@@ -156,23 +161,31 @@ theorem sum_currents_zero {n : ℤ} (hn : ∀ j, ∑ a, ρ.wt j a = n) {v : ρ.E
   · have hv' : D v = (n : K) • v := hv
     change D (prod (𝕜 := K) m (X.X b) v) = (n : K) • prod (𝕜 := K) m (X.X b) v
     -- the total charge of a current is zero
-    have h2 : ∑ a, (Cohomology.GlSuper.diagWt a b : K) = 0 := by
-      simp [Cohomology.GlSuper.diagWt, Finset.sum_sub_distrib]
-    rw [hD, Finset.sum_congr rfl fun a _ => Cohomology.even_deriv (h1 a) m (X.X b) v, Finset.sum_add_distrib, ← map_sum,
-      ← hD, hv', map_smul, Finset.sum_congr rfl fun a _ => by rw [X.diag a b, map_smul, LinearMap.smul_apply],
+    have h2 : ∑ a, (GeneralLinear.diagWt a b : K) = 0 := by
+      simp [GeneralLinear.diagWt, Finset.sum_sub_distrib]
+    rw [hD, Finset.sum_congr rfl fun a _ => VertexAlgebraTools.even_deriv (h1 a) m (X.X b) v, Finset.sum_add_distrib,
+      ← map_sum, ← hD, hv', map_smul, Finset.sum_congr rfl fun a _ => by
+        rw [X.diag a b, map_smul, LinearMap.smul_apply],
       ← Finset.sum_smul, h2, zero_smul, zero_add]
 
-end GlRep
+end VertexAlgebraTools.GlRep
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools LinearOPE VertexSuperAlgebra
+
+open GeneralLinear (glForm glInverse two_mul_ne)
+open scoped TensorProduct
 
 /-! ### Homomorphisms from a representation -/
 
 section HomSpace
 
-open Cohomology (Currents Form)
-open Cohomology.GlSuper (gl z L_primary)
+open GeneralLinear (gl matrixUnitZeroMode L_primary)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
-  {κ : Form (gl K p)} {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {X : Currents κ A}
+  {κ : InvariantForm (gl K p)} {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
+    {X : AffineCurrents κ A}
   {N : Submodule K A} {σ : GlRep K p J} {Φ : J → A} (hΦ : Φ ∈ homSpace X N σ)
 
 include hΦ
@@ -186,13 +199,13 @@ theorem two_sugawara_homSpace {k : K} (hk : k ≠ 0) {c' : K} (hc' : ∀ v, σ.c
   have h3 : Φ j = Finsupp.linearCombination K Φ (Finsupp.single j 1) := by
     rw [Finsupp.linearCombination_single, one_smul]
   have h4 : X.L (levelInverse p hk) (Φ j) =
-      (2 * k)⁻¹ • ∑ i, ∑ l, sgn K (p l) • z X (i, l) (z X (l, i) (Φ j)) := by
+      (2 * k)⁻¹ • ∑ i, ∑ l, sgn K (p l) • matrixUnitZeroMode X (i, l) (matrixUnitZeroMode X (l, i) (Φ j)) := by
     rw [L_primary X _ (fun a n => homSpace_pos hΦ a n j)]
-    exact GlRep.sum_strForm (p := p) (2 * k)⁻¹ fun a b => z X a (z X b (Φ j))
+    exact GlRep.sum_strForm (p := p) (2 * k)⁻¹ fun a b => matrixUnitZeroMode X a (matrixUnitZeroMode X b (Φ j))
   -- the zero modes act on the combinations of the vectors `Φ_j` by the representation `σ`
-  have h5 : ∑ i, ∑ l, sgn K (p l) • z X (i, l) (z X (l, i) (Φ j)) = c' • Φ j := by
+  have h5 : ∑ i, ∑ l, sgn K (p l) • matrixUnitZeroMode X (i, l) (matrixUnitZeroMode X (l, i) (Φ j)) = c' • Φ j := by
     rw [h3, ← map_smul, ← hc', GlRep.casimir_apply]
-    simp only [z, map_sum, map_smul, (mem_homSpace_iff_linear.mp hΦ).2.1]
+    simp only [matrixUnitZeroMode, map_sum, map_smul, (mem_homSpace_iff_linear.mp hΦ).2.1]
   change (2 : K) • X.L (levelInverse p hk) (Φ j) = _
   rw [h4, h5, mul_inv]
   module
@@ -214,15 +227,15 @@ section Pairs
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] (p : I → Parity)
 
 /-- **The conformal vector of the free pairs**: `½ ∑ (∂y_a x_a - y_a ∂x_a)`. -/
-def pairStress : Pairs K p :=
+def pairStress : FreePairs K p :=
   let y := fun a => Voa.gen (pairOPE K p) (.inr a)
   let x := fun a => Voa.gen (pairOPE K p) (.inl a)
-  oneHalf K • ∑ a, (prod (𝕜 := K) (-1) (T (𝕜 := K) (y a)) (x a) - prod (𝕜 := K) (-1) (y a) (T (𝕜 := K) (x a)))
+  ratHalf K • ∑ a, (prod (𝕜 := K) (-1) (T (𝕜 := K) (y a)) (x a) - prod (𝕜 := K) (-1) (y a) (T (𝕜 := K) (x a)))
 
 /-- The conformal vector of the free pairs is even. -/
 theorem pairStress_even : proj (𝕜 := K) Parity.even (pairStress (K := K) p) = pairStress p := by
   have h := gen_hasOPE (pairOPE K p)
-  have key : ∀ {q : Parity} {u v : Pairs K p}, proj (𝕜 := K) q u = u → proj (𝕜 := K) q v = v →
+  have key : ∀ {q : Parity} {u v : FreePairs K p}, proj (𝕜 := K) q u = u → proj (𝕜 := K) q v = v →
       prod (𝕜 := K) (-1) u v ∈ LinearMap.eqLocus (proj (𝕜 := K) Parity.even) LinearMap.id := fun hu hv => by
     have := isHomog_prod (𝕜 := K) (-1) hu hv
     rwa [Parity.add_self] at this
@@ -233,11 +246,11 @@ theorem pairStress_even : proj (𝕜 := K) Parity.even (pairStress (K := K) p) =
 conformal vector of the free pairs. -/
 theorem matterStress_eq_add (Ψ : K) : matterStress p Ψ =
     glStress p Ψ ⊗ₜ[K] vac (𝕜 := K) + vac (𝕜 := K) ⊗ₜ[K] pairStress p := by
-  have h1 : tensorInlHom (𝕜 := K) (W := Pairs K p) (glStress p Ψ) =
+  have h1 : tensorInlHom (𝕜 := K) (W := FreePairs K p) (glStress p Ψ) =
       (2 * Ψ)⁻¹ • casimirVector K p (matterCurr p Ψ) := by
     simp only [glStress, casimirVector, map_smul, map_sum, VertexAlgHom.map_prod]
     rfl
-  have h2 : tensorInrHom (𝕜 := K) (V := VGl p Ψ) (pairStress p) = oneHalf K • ∑ a,
+  have h2 : tensorInrHom (𝕜 := K) (V := VGl p Ψ) (pairStress p) = ratHalf K • ∑ a,
       (prod (𝕜 := K) (-1) (T (𝕜 := K) (matterPair p Ψ (.inr a))) (matterPair p Ψ (.inl a)) -
         prod (𝕜 := K) (-1) (matterPair p Ψ (.inr a)) (T (𝕜 := K) (matterPair p Ψ (.inl a)))) := by
     simp only [pairStress, map_smul, map_sum, map_sub, VertexAlgHom.map_prod, VertexAlgHom.map_T]
@@ -245,19 +258,17 @@ theorem matterStress_eq_add (Ψ : K) : matterStress p Ψ =
   exact (congrArg₂ (· + ·) h1 h2).symm
 
 /-- The map `b ↦ 1 ⊗ b` to the matter algebra is injective. -/
-private theorem vac_tmul_injective (Ψ : K) {b b' : Pairs K p}
+private theorem vac_tmul_injective (Ψ : K) {b b' : FreePairs K p}
     (h : vac (𝕜 := K) (V := VGl p Ψ) ⊗ₜ[K] b = vac (𝕜 := K) ⊗ₜ[K] b') : b = b' := by
-  have h1 := congrArg (prSnd (glOPE_isLie p (Ψ - sdim K p) 1)) h
-  rw [prSnd_tmul, prSnd_tmul] at h1
-  have h2 : voaCounit (glOPE_isLie p (Ψ - sdim K p) (1 : K)) (vac (𝕜 := K)) = 1 := voaCounit_vac _
-  rwa [h2, one_smul, one_smul] at h1
+  have h1 := congrArg (VertexAlgebraTools.prSnd (glOPE_isLie p (Ψ - sdim K p) 1)) h
+  rwa [VertexAlgebraTools.prSnd_inr, VertexAlgebraTools.prSnd_inr] at h1
 
 /-- **The operator `ω₍₁₎` for the conformal vector of the free pairs** is the operator of the conformal weight for which
 all generators `y_a`, `x_a` have the weight `1/2`. -/
-theorem two_pairStress_one (w : Pairs K p) :
+theorem two_pairStress_one (w : FreePairs K p) :
     (2 : K) • prod (𝕜 := K) 1 (pairStress p) w = (pairWeight p).energy w := by
   -- the products with the generators follow from the ones in the matter algebra
-  have h : ∀ (n : ℕ) (b : Pairs K p), prod (𝕜 := K) (n : ℤ) (matterStress p (1 : K)) (vac (𝕜 := K) ⊗ₜ[K] b) =
+  have h : ∀ (n : ℕ) (b : FreePairs K p), prod (𝕜 := K) (n : ℤ) (matterStress p (1 : K)) (vac (𝕜 := K) ⊗ₜ[K] b) =
       vac (𝕜 := K) ⊗ₜ[K] prod (𝕜 := K) (n : ℤ) (pairStress p) b := fun n b => by
     rw [matterStress_eq_add, map_add, LinearMap.add_apply, tensor_prod_vac_right_tmul,
       prod_vac_nonneg _ _ (Int.natCast_nonneg n), TensorProduct.zero_tmul, zero_add,
@@ -275,14 +286,14 @@ theorem two_pairStress_one (w : Pairs K p) :
 
 /-- **Two gradings of the free pairs.** The energy for the weight one of `y_a` and zero of `x_a` is the energy for the
 weights `1/2` plus the zero mode of the current `∑_a y_a x_a`, which counts the `y_a` minus the `x_a`. -/
-theorem ghostWeight_energy (w : Pairs K p) : (ghostWeight p).energy w = (pairWeight p).energy w +
+theorem ghostWeight_energy (w : FreePairs K p) : (ghostWeight p).energy w = (pairWeight p).energy w +
     ∑ a, prod (𝕜 := K) 0 (bilinear K (Voa.gen (pairOPE K p)) (a, a)) w := by
   have h := gen_hasOPE (pairOPE K p)
   have h1 : ∀ a, proj (𝕜 := K) Parity.even (bilinear K (Voa.gen (pairOPE K p)) (a, a)) =
       bilinear K (Voa.gen (pairOPE K p)) (a, a) := fun a => by
     have h2 := bilinear_homog h (a, a)
     rwa [show p a + p a = Parity.even from Parity.add_self _] at h2
-  let D : Module.End K (Pairs K p) := ∑ a, prod (𝕜 := K) 0 (bilinear K (Voa.gen (pairOPE K p)) (a, a))
+  let D : Module.End K (FreePairs K p) := ∑ a, prod (𝕜 := K) 0 (bilinear K (Voa.gen (pairOPE K p)) (a, a))
   have hD : ∀ w, D w = ∑ a, prod (𝕜 := K) 0 (bilinear K (Voa.gen (pairOPE K p)) (a, a)) w := fun w =>
     LinearMap.sum_apply _ _ _
   rw [← hD]
@@ -305,8 +316,9 @@ theorem ghostWeight_energy (w : Pairs K p) : (ghostWeight p).energy w = (pairWei
   · have hv' : (ghostWeight p).energy v = (pairWeight p).energy v + D v := hv
     have h2 : D (Voa.op _ x m v) = (((ghostWeight (R := K) p).wt x : K) - (pairWeight (R := K) p).wt x) •
         Voa.op _ x m v + Voa.op _ x m (D v) := by
-      rw [← Voa.prod_gen, ← Voa.prod_gen, hD, Finset.sum_congr rfl fun a _ => Cohomology.even_deriv (h1 a) m _ v,
-        Finset.sum_add_distrib, ← map_sum, ← hD, ← Cohomology.prod_sum_left, ← hD, hc, map_smul, LinearMap.smul_apply]
+      rw [← Voa.prod_gen, ← Voa.prod_gen, hD, Finset.sum_congr rfl fun a _ => VertexAlgebraTools.even_deriv (h1 a) m _
+        v, Finset.sum_add_distrib, ← map_sum, ← hD, ← VertexAlgebraTools.prod_sum_left, ← hD, hc, map_smul,
+          LinearMap.smul_apply]
     rw [LinearMap.add_apply, Weight.energy_op, Weight.energy_op, hv', h2, map_add]
     simp only [Weight.deg, show (ghostWeight (R := K) p).scale = 2 from rfl,
       show (pairWeight (R := K) p).scale = 2 from rfl]

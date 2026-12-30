@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.BRST.Lines
-public import W1Infinity.BRST.Calculus.Models
-public import W1Infinity.VertexAlgebra.Current
-public import W1Infinity.VertexAlgebra.Generated
+public import VertexAlgebraTools.IndexCalculus.Models
+public import VertexAlgebraTools.FreeBosons.CurrentModes
+public import VertexAlgebraTools.Constructions.GeneratedSubalgebras
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -15,9 +15,9 @@ For one index of the parity `q` the free fields are a current `h` of the level `
 `q`. For an even index `y`, `x` are symplectic bosons, and the sign is `+`. For an odd index they are fermions, and the
 sign is `-`. The parameters satisfy `ε₁ + ε₂ + ε₃ = 0` and `κ = -ε₁ε₂ = ε₂(ε₂ + ε₃)`.
 
-This file makes the calculus of `W1Infinity.BRST.Calculus.Algorithm` available for these fields. A composite field is
-given by a formula `e : Expr` in the fields `h`, `y`, `x` (types `1`, `2`, `3`), whose coefficients are polynomials in
-`ε₂` and `ε₃`.
+This file makes the calculus of `VertexAlgebraTools.IndexCalculus.Algorithm` available for these fields. A composite
+field is given by a formula `e : Expr` in the fields `h`, `y`, `x` (types `1`, `2`, `3`), whose coefficients are
+polynomials in `ε₂` and `ε₃`.
 
 * `lineSig q` is the list of the operator products, and `lineReal hφ` says that free fields `φ` in a vertex
   superalgebra are a realization of it. `lineVal hφ e` is the value of the formula `e`.
@@ -34,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Line
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus IndexCalculus.Poly
 
 /-! ### The operator products -/
 
@@ -105,8 +105,8 @@ def lineLab : Unit ⊕ (Unit ⊕ Unit) → Name Empty :=
   Sum.elim (fun _ => (1, .none, .none)) (Sum.elim (fun _ => (3, .none, .none)) fun _ => (2, .none, .none))
 
 private theorem sgn_signOf {ρ : ℕ → Ix Empty} (hρ : ρ 1 = .unit) :
-    Calc.sgn Empty.elim K ρ (signOf q) = BRST.sgn K q := by
-  cases q <;> simp [signOf, BRST.sgn, sg1, hρ, Ix.par]
+    IndexCalculus.signValue Empty.elim K ρ (signOf q) = VertexAlgebraTools.sgn K q := by
+  cases q <;> simp [signOf, VertexAlgebraTools.sgn, sg1, hρ, Ix.par]
 
 /-- The signature `lineSig q` describes the operator products of `linesOPE` for one index. -/
 theorem models_line : Models (lineSig q) (linesOPE (fun _ : Unit => q) (ε₂ * (ε₂ + ε₃))) Empty.elim Empty.elim
@@ -198,7 +198,7 @@ theorem lineVal_sub (e f : Expr) : lineVal hφ (e - f) = lineVal hφ e - lineVal
 theorem lineVal_smul (c : Poly) (e : Expr) : lineVal hφ (c • e) = ev (lineVals ε₂ ε₃) c • lineVal hφ e := rfl
 
 /-- The value of a formula with a sign. -/
-theorem lineVal_sign (e : Expr) : lineVal hφ (.sign (signOf q) e) = BRST.sgn K q • lineVal hφ e :=
+theorem lineVal_sign (e : Expr) : lineVal hφ (.sign (signOf q) e) = VertexAlgebraTools.sgn K q • lineVal hφ e :=
   congrArg (· • _) (sgn_signOf rfl)
 
 /-- The value of the formula `h`. -/
@@ -231,7 +231,7 @@ include hφ
 theorem lineJ_level {e : K} (he : e * (ε₂ * ε₃) = 1) (n : ℕ) :
     prod (𝕜 := K) (n : ℤ) (lineJ ε₂ e (φ (.inl ())) (φ (.inr (.inr ()))) (φ (.inr (.inl ()))))
       (lineJ ε₂ e (φ (.inl ())) (φ (.inr (.inr ()))) (φ (.inr (.inl ())))) =
-      (if n = 1 then BRST.sgn K q * e else 0) • vac (𝕜 := K) := by
+      (if n = 1 then VertexAlgebraTools.sgn K q * e else 0) • vac (𝕜 := K) := by
   rw [lineJ_eq hφ, map_smul, map_smul, LinearMap.smul_apply]
   split_ifs with hn
   · subst hn
@@ -239,7 +239,7 @@ theorem lineJ_level {e : K} (he : e * (ε₂ * ε₃) = 1) (n : ℕ) :
       (by cases q <;> decide +kernel)
     eval_line [] at h1
     refine (congrArg (fun v => e • e • v) h1).trans ?_
-    linear_combination (norm := module) (e * BRST.sgn K q) • he • (vac (𝕜 := K) : W)
+    linear_combination (norm := module) (e * VertexAlgebraTools.sgn K q) • he • (vac (𝕜 := K) : W)
   · rw [prod_lineVal_eq_zero hφ [1] 2 (by cases q <;> decide +kernel) (by cases q <;> decide +kernel)
       (by simpa using hn)]
     simp

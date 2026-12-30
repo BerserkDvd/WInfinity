@@ -45,7 +45,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n}
@@ -177,7 +177,7 @@ theorem lop_prod_good [LinearOrder (Letter G')] (hD' : IsLie D') (w : List (Lett
   have h := lwordOn_good hD' v w p' x y q' hr e
   rw [lwordOn_eq_prod] at h
   refine h.trans ?_
-  rw [Rules.ev, Rules.ev, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply,
+  rw [RewritingRules.ev, RewritingRules.ev, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply,
     LinearMap.finsupp_sum_apply]
   refine Finsupp.sum_congr fun t _ => ?_
   rw [LinearMap.smul_apply, lwordOn_eq_prod]

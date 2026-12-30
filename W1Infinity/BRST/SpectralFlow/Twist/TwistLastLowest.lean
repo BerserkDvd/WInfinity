@@ -38,7 +38,7 @@ since `x_k - y ∈ R₊V` and `Q₀` maps `R₊V` into `R₊C`.
 the matrix units of positive degree. The vectors `v` with `pr (E_{x₁} ⋯ E_{x_k} v) = 0` for all words in the matrix
 units of degree `≤ 0` form a subspace that is stable under `𝔭`; it contains `t` if `pr t = 0`, since `pr` commutes with
 the matrix units of the two groups and annihilates the others of degree `≤ 0` (`pr_op_eq_zero`). By the irreducibility
-of `ρ` this subspace is `ρ` (`Satisfies.eq_top`), so `pr = 0`.
+of `ρ` this subspace is `ρ` (`SatisfiesRelations.eq_top`), so `pr = 0`.
 
 *Proof of `mem_twistLetterRange_of_splitNeg_lowest`.* Take an order `lt` of the creation letters of all columns in which
 the letters of the twist come first (`exists_strictTotalOrder_first`), its restrictions `lt₁`, `lt₂` to the letters of
@@ -67,7 +67,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -160,7 +160,7 @@ theorem splitNeg_functional_eq_zero_of_mem (ψ : (NegExt (0 : Fin 1) Ψ ρ₁ �
   have e : ψ ∘ₗ prod (𝕜 := K) (twistLetter hq Ψ j').2 ((vac (𝕜 := K) : NegExt (0 : Fin 1) Ψ ρ₁) ⊗ₜ
       Voa.gen ((negOPE p q Ψ).extend (negRep q Ψ ρ₂)) (.inl (twistLetter hq Ψ j').1)) = 0 :=
     TensorProduct.ext' fun a c => by
-      rw [LinearMap.comp_apply, CosetInvariants.tensor_prod_vac_left_even_tmul _ heven, Voa.prod_gen,
+      rw [LinearMap.comp_apply, VertexAlgebraTools.tensor_prod_vac_left_even_tmul _ heven, Voa.prod_gen,
         LinearMap.zero_apply]
       exact hψ j' a c
   exact LinearMap.congr_fun e _
@@ -490,8 +490,8 @@ the span `R₊C` of the images of the letters of the twist in the complex. -/
 theorem exists_columnSpan_of_lastBase (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) (hg : IsFlowShape q.castSucc g)
     {l : YoungDiagram} (hρ : ρ.IsContravariant l) (hpr : pr ≠ 0) {x : NegExt q.castSucc Ψ ρ}
     (hx : x ∈ closedFlow q.castSucc g Ψ ρ)
-    (hπ : lastBase Ψ h hg (closedFlowClass q.castSucc g Ψ ρ ⟨x, hx⟩) ∈ ⨆ j, LinearMap.range (Twisting.towerE
-      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    (hπ : lastBase Ψ h hg (closedFlowClass q.castSucc g Ψ ρ ⟨x, hx⟩) ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE
+      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
         ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j))
     (hR : x ∉ twistLetterRange (castSucc_eq_zero hq) Ψ (g := g) ρ) :
     ∃ k₀ k : ℤ, (∃ j, letterCol q.castSucc ρ j = k₀) ∧ (∀ j, k₀ ≤ letterCol q.castSucc ρ j) ∧ k₀ < k ∧

@@ -1,4 +1,4 @@
-[WInfinity](../README.md) / 3 of 7
+[WInfinity](../README.md) / 3 of 9
 
 # Miura operators and the Calogero Hamiltonian
 
@@ -111,10 +111,10 @@ $A$ is called `wickPowerFactor n c lam`.
 ```lean
 import W1Infinity.Calogero.Powers
 
-open W1Infinity Calogero
+open VertexAlgebraTools W1Infinity Calogero
 
 example {R : Type*} [CommRing R] [Algebra ℚ R] {n : ℕ} (c lam : R)
-    {A : Algebra.MultivarPsiDO n R} (hA : IsNormalized A)
+    {A : VertexAlgebraTools.MultivarPsiDO n R} (hA : IsNormalized A)
     (h : CommutesWith (calogero n c) (fun _ => lam) A) :
     A = wickPowerFactor n c lam :=
   eq_wickPowerFactor_iff.mpr ⟨hA, h⟩
@@ -127,7 +127,7 @@ $\xi$ is constant along the motion of free particles, $x_i\to x_i+t\xi_i$. As a
 function of $x$ it is a homogeneous polynomial of positive degree in the
 $1/(x_i-x_j)$, so for distinct $\xi_i$ it tends to zero for large $t$. Hence it
 vanishes. See
-[`eq_of_commutesWith`](../W1Infinity/Calogero/Uniqueness.lean).
+[`eq_of_commutesWith`](../VertexAlgebraTools/DifferentialOperators/CalogeroUniqueness.lean).
 
 ## Three kinds of particles
 
@@ -223,7 +223,7 @@ argument does not need the formula for the coproduct.
 ```lean
 import W1Infinity.Calogero.Reconstruction
 
-open W1Infinity W1Inf Calogero
+open VertexAlgebraTools W1Infinity W1Inf Calogero
 open scoped TensorProduct
 
 example {R : Type*} [CommRing R] [Algebra ℚ R] {β : R}
@@ -231,7 +231,7 @@ example {R : Type*} [CommRing R] [Algebra ℚ R] {β : R}
     (ω : W1Inf R β (1 - β) ψ ⊗[R] W1Inf R β (1 - β) χ →ₗ[R] R)
     (hω : ∀ x y, ω (x ⊗ₜ y) = vacCoeff R β (1 - β) ψ x * vacCoeff R β (1 - β) χ y) :
     GeneratesSimpleQuotient β (1 - β) (ψ + χ) ω
-      (miuraProduct (β * (β - 1) * ψ) (tgen β (1 - β) ψ) (tgen β (1 - β) χ)) := by
+      (operatorComposition (β * (β - 1) * ψ) (tgen β (1 - β) ψ) (tgen β (1 - β) χ)) := by
   have h := (hasCalogeroCorrelators_tgen β ψ).tensor (hasCalogeroCorrelators_tgen β χ) hω
   rw [← mul_add] at h
   exact h.generatesSimpleQuotient h₀ h₁

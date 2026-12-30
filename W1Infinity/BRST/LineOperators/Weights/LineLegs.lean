@@ -1,15 +1,14 @@
 module
 
-public import W1Infinity.BRST.Representations.CasimirType
+public import VertexAlgebraTools.Representations.CasimirValues
 public import W1Infinity.Boxes.Bounded
-public import W1Infinity.Boxes.LegChains
 public import W1Infinity.Boxes.SlicesCount
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.Grading
+import W1Infinity.Boxes.LegChains
 
 /-!
 # Conformal weights and numbers of states for the legs of a line module
@@ -46,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf BoxSet BRST
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 /-! ### The conformal weight of the legs -/
 

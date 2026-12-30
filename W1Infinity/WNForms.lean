@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Truncation
-public import W1Infinity.VertexAlgebra.Restrict
+public import VertexAlgebraTools.Constructions.SubalgebraIsomorphisms
 
 /-!
 # Identifying two normalizations of the finite algebra `W_N`
@@ -21,7 +21,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.Fock
+open VertexAlgebraTools W1Infinity.Fock
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ : Rˣ) (N : ℕ)
 
@@ -46,7 +46,7 @@ def wNEquivMiura : VertexAlgEquiv R (finiteMiura ε₁ ε₂ N).carrier (wN ε�
 
 /-- On each element this is the same normalization as on the ambient bosons. -/
 theorem wNEquivMiura_apply (x : (finiteMiura ε₁ ε₂ N).carrier) :
-    (wNEquivMiura ε₁ ε₂ N x : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) =
+    (wNEquivMiura ε₁ ε₂ N x : FreeBosons R N (level₃ ε₁ ε₂)) =
       finiteRescaling ε₁ ε₂ N x := rfl
 
 /-- The finite quotient map followed by the isomorphism agrees with the original realization. -/

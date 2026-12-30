@@ -9,6 +9,31 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Miura correlators as iterated Laurent series
+
+Let `tgen s`, `s ≥ 0`, be the coefficients of the Miura operator `∑ₛ tgen s (-ε₃∂)^{λ-s}` of `W_{1+∞}`, where
+`ε₃ = -ε₁ - ε₂` and `λ = -ε₁ε₂ψ` (`W1Infinity.MiuraFields`). This file computes their vacuum correlators, as iterated
+Laurent series in the region `|x₀| < |x₁| < ⋯`. The correlator `⟨0| tgen s_{n-1}(x_{n-1}) ⋯ tgen s₀(x₀) |0⟩` is the
+coefficient of `∏ᵢ (-ε₃∂ᵢ)^{λ-sᵢ}` in the power `D^λ` of the operator
+
+`D = ∑ ∏_{(i,j)} (-ε₁ε₂)/(xᵢ-xⱼ)² ∏ₖ (-ε₃∂ₖ)`.
+
+The sum is over the sets of disjoint pairs `(i,j)` of points, and `k` runs over the points that belong to no pair. The
+coefficient of the power is `serPow ε₁ ε₂ ψ s`. It is a polynomial in `λ`, and `λ` need not be a natural number
+(`W1Infinity.Correlators.Family`).
+
+* `corFam_fockU`: the correlators of the Miura fields of `N` free bosons of level `-1/(ε₁ε₂)` are the coefficients of
+  `D^N`. The statement has an arbitrary unit `p` in the place of `ε₁ε₂` and an arbitrary `q` in the place of `ε₃`. The
+  proof is an induction on `N`: by `cor_addBoson` (`W1Infinity.Correlators.AddBoson`) one more boson multiplies the
+  operator by `D`.
+* `corFam_tgen_nat`: so the formula holds if `ε₁` and `ε₂` are units and `ψ = -N/(ε₁ε₂)`, that is `λ = N`.
+* `corFam_tgen`: the formula holds over every commutative `ℚ`-algebra and for all parameters `ε₁, ε₂, ψ`.
+
+For the last statement it is enough to treat the variables `ε₁, ε₂, ψ` over `ℚ` (`corFam_tgen_univ`). Then each
+coefficient of both sides is a polynomial in the parameters, and by the second statement the two polynomials agree at
+all points `(a, b, -N/(ab))` with nonzero rational numbers `a`, `b` and natural numbers `N`. So they are equal.
+
+That these series are expansions of rational functions is proved in `W1Infinity.Correlators.Miura`, where the formula is
+also compared with the literature.
 -/
 
 @[expose] public section
@@ -17,8 +42,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open Ser
 
 universe u
@@ -29,10 +53,10 @@ section Fock
 
 variable {R : Type u} [CommRing R] [Algebra ℚ R] {φ : R}
 
-theorem counit_embedSucc {N : ℕ} (v : MultiHeisenbergVOA R N φ) :
-    MultiHeisenbergVOA.counit (MultiHeisenbergVOA.embedSucc v) = MultiHeisenbergVOA.counit v := by
-  rw [MultiHeisenbergVOA.counit_apply, MultiHeisenbergVOA.counit_apply,
-    MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_val, MvPolynomial.aeval_rename]
+theorem counit_embedSucc {N : ℕ} (v : FreeBosons R N φ) :
+    FreeBosons.counit (FreeBosons.embedSucc v) = FreeBosons.counit v := by
+  rw [FreeBosons.counit_apply, FreeBosons.counit_apply,
+    FreeBosons.embedSucc_apply, FreeBosons.renameBosons_val, MvPolynomial.aeval_rename]
   rfl
 
 variable {p q : R} (hp : p * φ = -1)
@@ -40,24 +64,24 @@ include hp
 
 /-- The recursion of the Miura transformation for `p φ = -1`, for all `s` including `s = 0`. -/
 theorem fockU_succ (N s : ℕ) : fockU p q φ (N + 1) s =
-    prod (𝕜 := R) (-1) (p • MultiHeisenbergVOA.J 0)
-      (shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) s) +
-    (MultiHeisenbergVOA.embedSucc (fockU p q φ N s) -
-      q • T (𝕜 := R) (shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) s)) := by
+    prod (𝕜 := R) (-1) (p • FreeBosons.J 0)
+      (prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) s) +
+    (FreeBosons.embedSucc (fockU p q φ N s) -
+      q • T (𝕜 := R) (prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) s)) := by
   cases s with
   | zero =>
-    have h0 : shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) 0 = 0 := rfl
+    have h0 : prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) 0 = 0 := rfl
     rw [h0, map_zero, map_zero, smul_zero, sub_zero, zero_add, fockU_zero hp, fockU_zero hp,
       VertexAlgHom.map_vac]
   | succ s =>
-    have h0 : shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) (s + 1) =
-      MultiHeisenbergVOA.embedSucc (fockU p q φ N s) := rfl
+    have h0 : prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) (s + 1) =
+      FreeBosons.embedSucc (fockU p q φ N s) := rfl
     rw [h0, fockU_succ_succ, map_smul, LinearMap.smul_apply]
     module
 
 /-- **Correlators of the Miura fields of `N` bosons** for `p φ = -1`: the `N`-th power of the operator of one boson. -/
 theorem corFam_fockU (hu : IsUnit p) (N : ℕ) {n : ℕ} :
-    corFam MultiHeisenbergVOA.counit (fun _ : Fin n => fockU p q φ N) =
+    corFam FreeBosons.counit (fun _ : Fin n => fockU p q φ N) =
       wickIter D invSq (const R n p) (const R n q) N := by
   induction N with
   | zero =>
@@ -67,7 +91,7 @@ theorem corFam_fockU (hu : IsUnit p) (N : ℕ) {n : ℕ} :
     · subst hs
       have e : (fun i : Fin n => fockU p q φ 0 ((0 : Fin n → ℕ) i)) = fun _ => vac (𝕜 := R) :=
         funext fun i => fockU_zero hp 0
-      rw [e, cor_vac, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.counit_vac, map_one,
+      rw [e, cor_vac, FreeBosons.vac_eq, FreeBosons.counit_vac, map_one,
         ite_eq_left rfl]
     · obtain ⟨i, hi⟩ : ∃ i, s i ≠ 0 := by
         by_contra h; push Not at h; exact hs (funext h)
@@ -79,7 +103,7 @@ theorem corFam_fockU (hu : IsUnit p) (N : ℕ) {n : ℕ} :
       exact fockU_rank_zero k
   | succ N ih =>
     funext s
-    let a : MultiHeisenbergVOA R (N + 1) φ := p • MultiHeisenbergVOA.J 0
+    let a : FreeBosons R (N + 1) φ := p • FreeBosons.J 0
     have hb := boson_current φ (0 : Fin (N + 1))
     have ha : IsCurrent (R := R) a ((-hu.unit : Rˣ) : R) := by
       have e : ((-hu.unit : Rˣ) : R) = -p := by rw [Units.val_neg, IsUnit.unit_spec]
@@ -89,27 +113,25 @@ theorem corFam_fockU (hu : IsUnit p) (N : ℕ) {n : ℕ} :
         congr 1
         linear_combination p * hp
       · rw [map_smul, map_smul, LinearMap.smul_apply, hb.ge_two k hk, smul_zero, smul_zero]
-    have hε : ∀ (r : ℕ) (v : MultiHeisenbergVOA R (N + 1) φ),
-        MultiHeisenbergVOA.counit (prod (𝕜 := R) (-1 - (r : ℤ)) a v) = 0 := fun r v => by
-      rw [map_smul, LinearMap.smul_apply, map_smul, MultiHeisenbergVOA.prod_J,
-        MultiHeisenbergVOA.counit_apply, MultiHeisenbergVOA.aMode_neg_val, map_mul,
-        MvPolynomial.aeval_X, Pi.zero_apply, zero_mul, smul_zero]
-    have hU : ∀ s, MultiHeisenbergVOA.embedSucc (fockU p q φ N s) ∈ (commutantOf R a).carrier :=
+    have hε : ∀ (r : ℕ) (v : FreeBosons R (N + 1) φ),
+        FreeBosons.counit (prod (𝕜 := R) (-1 - (r : ℤ)) a v) = 0 := fun r v => by
+      rw [map_smul, LinearMap.smul_apply, map_smul, counit_create, smul_zero]
+    have hU : ∀ s, FreeBosons.embedSucc (fockU p q φ N s) ∈ (commutantOf R a).carrier :=
       fun s k => by rw [map_smul, LinearMap.smul_apply, boson_embedSucc, smul_zero]
     have key := cor_addBoson ha hε hU (p := p) (by rw [Units.val_neg, IsUnit.unit_spec]) q s
-    have e1 : corFam MultiHeisenbergVOA.counit (fun _ : Fin n => fockU p q φ (N + 1)) s =
-        corFam MultiHeisenbergVOA.counit (fun (_ : Fin n) s => prod (𝕜 := R) (-1) a
-          (shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) s) +
-          (MultiHeisenbergVOA.embedSucc (fockU p q φ N s) - q • T (𝕜 := R)
-            (shiftSeq (fun s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) s))) s :=
-      congrArg (fun b => cor MultiHeisenbergVOA.counit b (vac (𝕜 := R)))
+    have e1 : corFam FreeBosons.counit (fun _ : Fin n => fockU p q φ (N + 1)) s =
+        corFam FreeBosons.counit (fun (_ : Fin n) s => prod (𝕜 := R) (-1) a
+          (prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) s) +
+          (FreeBosons.embedSucc (fockU p q φ N s) - q • T (𝕜 := R)
+            (prependZero (fun s => FreeBosons.embedSucc (fockU p q φ N s)) s))) s :=
+      congrArg (fun b => cor FreeBosons.counit b (vac (𝕜 := R)))
         (funext fun i => fockU_succ hp N (s i))
-    have e2 : corFam MultiHeisenbergVOA.counit
-        (fun (_ : Fin n) s => MultiHeisenbergVOA.embedSucc (fockU p q φ N s)) =
-        corFam MultiHeisenbergVOA.counit (fun _ : Fin n => fockU p q φ N) := by
+    have e2 : corFam FreeBosons.counit
+        (fun (_ : Fin n) s => FreeBosons.embedSucc (fockU p q φ N s)) =
+        corFam FreeBosons.counit (fun _ : Fin n => fockU p q φ N) := by
       funext s
-      have h1 := cor_hom (MultiHeisenbergVOA.embedSucc (𝕜 := R) (L := N) (κ := φ))
-        (ε := MultiHeisenbergVOA.counit) (ε' := MultiHeisenbergVOA.counit) counit_embedSucc
+      have h1 := cor_hom (FreeBosons.embedSucc (𝕜 := R) (L := N) (κ := φ))
+        (ε := FreeBosons.counit) (ε' := FreeBosons.counit) counit_embedSucc
         (fun i : Fin n => fockU p q φ N (s i)) (vac (𝕜 := R))
       rw [VertexAlgHom.map_vac] at h1
       exact h1
@@ -133,11 +155,11 @@ theorem corFam_tgen_nat (ε₁ ε₂ : Rˣ) (N : ℕ) {n : ℕ} :
   rw [← corFam_fockU (mul_level₃ ε₁ ε₂) (ε₁.isUnit.mul ε₂.isUnit) N]
   funext s
   have h := cor_hom (toFock ε₁ ε₂ N) (ε := vacCoeff R (ε₁ : R) ε₂ (N * level₃ ε₁ ε₂))
-    (ε' := MultiHeisenbergVOA.counit) (counit_toFock ε₁ ε₂ N)
+    (ε' := FreeBosons.counit) (counit_toFock ε₁ ε₂ N)
     (fun i : Fin n => tgen (ε₁ : R) ε₂ _ (s i)) (vac (𝕜 := R))
   rw [VertexAlgHom.map_vac] at h
   refine h.symm.trans ?_
-  exact congrArg (fun b => cor MultiHeisenbergVOA.counit b (vac (𝕜 := R)))
+  exact congrArg (fun b => cor FreeBosons.counit b (vac (𝕜 := R)))
     (funext fun i => toFock_tgen ε₁ ε₂ N (s i))
 
 /-- Base change of the correlators. -/

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.BRSTCorner
 
-import W1Infinity.SimpleQuotient
 import Mathlib.Tactic.Ring
 
 /-!
@@ -35,7 +34,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf Hook
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf Hook
 open BundledVertexAlgebra (virasoroOfEq)
 
 universe u

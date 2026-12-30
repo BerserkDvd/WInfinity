@@ -2,7 +2,10 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LetterOperators
 public import W1Infinity.BRST.SpectralFlow.Twist.IndexLists
-public import W1Infinity.BRST.Weyl.RootBasis
+
+import W1Infinity.BRST.SpectralFlow.Count.LetterProducts
+import VertexAlgebraTools.WeylModules.Freeness
+import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # The inverted letters as derivatives with respect to dual letters
@@ -44,7 +47,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -349,27 +352,6 @@ theorem dualSubst_zero (v : LineFree K n p) : dualSubst K n p α 0 v = 0 := by
 
 end Subst
 
-/-! ### Words with odd letters -/
-
-section Words
-
-omit [DecidableEq I] in
-/-- A word that contains an odd letter is annihilated by the multiplication with this letter. -/
-theorem op_word_eq_zero_of_mem (y : (Fin n ⊕ (I ⊕ I)) × ℤ) (hy : linePar n p y.1 = Parity.odd) :
-    ∀ {l : List ((Fin n ⊕ (I ⊕ I)) × ℤ)}, y ∈ l →
-      Voa.op (commOPE K (linePar n p)) y.1 y.2 (Voa.word (commOPE K (linePar n p)) l) = 0
-  | z :: l, h => by
-    have : CharZero K := algebraRat.charZero K
-    rw [Voa.word_cons]
-    rcases List.mem_cons.mp h with rfl | h
-    · -- the square of an odd letter vanishes
-      have e := comm_op_op (R := K) (par := linePar n p) y.1 y.1 y.2 y.2 (Voa.word _ l)
-      rw [hy, Parity.koszulSign_odd_odd, neg_one_smul, eq_neg_iff_add_eq_zero, ← two_smul K] at e
-      exact (smul_eq_zero.mp e).resolve_left two_ne_zero
-    · rw [comm_op_op, op_word_eq_zero_of_mem y hy h, map_zero, smul_zero]
-
-end Words
-
 /-! ### Exponents -/
 
 section Exponents
@@ -575,8 +557,9 @@ theorem op_odd_dualWord {c : I} (hc : p c = Parity.odd) {i : ℕ} (hi : i < α) 
     Voa.op (commOPE K (linePar n p)) (.inr (.inl c)) (dualMode α (i + 1)) (dualWord K n p α k) = 0 := by
   induction k using exponent_induction with
   | h0 =>
-    rw [dualWord_zero]
-    refine op_word_eq_zero_of_mem ((.inr (.inl c)), dualMode α (i + 1)) hc ?_
+    have : CharZero K := algebraRat.charZero K
+    rw [dualWord_zero, ← mulLetters_vac]
+    refine op_mulLetters_eq_zero (x := ((.inr (.inl c) : Fin n ⊕ (I ⊕ I)), dualMode α (i + 1))) hc ?_ _
     exact List.mem_flatMap.mpr ⟨⟨c, hc⟩, Finset.mem_toList.mpr (Finset.mem_univ _),
       List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩⟩
   | hs k j ih =>

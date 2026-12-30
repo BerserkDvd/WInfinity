@@ -12,6 +12,28 @@ import Mathlib.Tactic.Ring
 
 /-!
 # The fixed-rank Miura vertex subalgebra and its PBW basis
+
+Let `α` be an element of a commutative `ℚ`-algebra `𝕜`, and let `W_L` be the span of the Miura monomials of `L` free
+bosons of level `α + 1` with fields of spin at most `L` (`PBWSpan α L`, `W1Infinity.Construction.RankTwo`). This file
+proves for every fixed number `L` of bosons, the *rank*, that `W_L` is a vertex algebra with these monomials as a basis.
+
+* `wLSubalgebra α L`: `W_L` is a vertex subalgebra of the algebra of `L` bosons, for every `L ≥ 0`. It contains the
+  current `U₁`, and it is the algebra of Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §3, for matrix rank one.
+* `wL_pbw_basis α L`: the Miura monomials with fields of spin at most `L` are a basis of `W_L` over `𝕜`. That they are
+  linearly independent is `evalMiuraPBW_linearIndependent_general`.
+* `PBWSpan_eq_iInf_adjPairSubalg`: for `L ≥ 2`, `W_L` is the intersection of the vertex subalgebras `A_k`,
+  `0 ≤ k < L - 1`, which are defined by a condition on the bosons `k` and `k + 1` (`adjPairSubalg`,
+  `W1Infinity.Construction.Pairs`).
+* `PBWSpan_zero_eq_top`, `PBWSpan_one_eq_top`: for `L = 0` and `L = 1`, `W_L` contains all states.
+
+The last two statements imply that `W_L` is closed under products. For the proof of the first of them let `v` be an
+element of all the `A_k`. Its component of the largest polynomial degree satisfies the hypothesis of
+`jet_space_chevalley` (`W1Infinity.Construction.Chevalley`). So this component is a polynomial in the derivatives
+`Tʳ e_s` of the elementary symmetric polynomials `e_s`, and hence the leading term of a combination of Miura monomials.
+Subtract this combination from `v` and use induction on the degree.
+
+The statements on polynomials are statements over `ℚ`. They are applied to the coordinates of the coefficients in a
+basis of `𝕜` over `ℚ` (`mvCoord`). No condition on `α` is needed, and the proof uses no screening operators.
 -/
 
 @[expose] public section
@@ -20,18 +42,23 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section UniversalWSubalg
 
 variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
 
-/-- Coefficientwise `ℚ`-basis coordinate projection `MvPolynomial σ 𝕜 → MvPolynomial σ ℚ`. -/
+/-- The coordinate with the index `i` of a polynomial `p` over a commutative `ℚ`-algebra `𝕜`, with respect to a basis
+`B` of `𝕜` over `ℚ`. It is the polynomial over `ℚ` whose coefficients are the coordinates with the index `i` of the
+coefficients of `p`. -/
 def mvCoord {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι)
     (p : MvPolynomial σ 𝕜) : MvPolynomial σ ℚ :=
   ∑ m ∈ p.support, MvPolynomial.monomial m (B.coord i (p.coeff m))
 
+/-- The coefficients of the coordinate with the index `i` of `p` (`mvCoord B i p`) are the coordinates with the index
+`i` of the coefficients of `p`. -/
 theorem coeff_mvCoord {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι)
     (p : MvPolynomial σ 𝕜) (m : σ →₀ ℕ) :
     (mvCoord B i p).coeff m = B.coord i (p.coeff m) := by
@@ -49,9 +76,9 @@ theorem coeff_mvCoord {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι)
 
 omit [Algebra ℚ 𝕜] in
 private theorem val_sum {ι : Type*} {L : ℕ} {κ : 𝕜} (s : Finset ι)
-    (f : ι → MultiHeisenbergVOA 𝕜 L κ) :
+    (f : ι → FreeBosons 𝕜 L κ) :
     (∑ x ∈ s, f x).val = ∑ x ∈ s, (f x).val :=
-  map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := κ)) f s
+  map_sum (FreeBosons.toPolyEquiv (L := L) (κ := κ)) f s
 
 theorem mvCoord_zero {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι) :
     mvCoord B i (0 : MvPolynomial σ 𝕜) = 0 := by
@@ -82,6 +109,8 @@ theorem mvCoord_smul_map {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι)
   rw [coeff_mvCoord, MvPolynomial.coeff_smul, MvPolynomial.coeff_smul, MvPolynomial.coeff_map,
     smul_eq_mul, smul_eq_mul, mul_comm c, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
 
+/-- The coordinates of the homogeneous component of `p` of degree `d` are the components of degree `d` of the
+coordinates of `p`. -/
 theorem mvCoord_homogPart {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι)
     (d : ℕ) (p : MvPolynomial σ 𝕜) :
     mvCoord B i (homogPart d p) = homogPart d (mvCoord B i p) := by
@@ -91,6 +120,8 @@ theorem mvCoord_homogPart {ι σ : Type*} (B : Module.Basis ι ℚ 𝕜) (i : ι
   · rfl
   · exact map_zero _
 
+/-- A polynomial `p` over a commutative `ℚ`-algebra `𝕜` is the finite sum `∑ᵢ bᵢ pᵢ`, where the `bᵢ` are the elements of
+a basis of `𝕜` over `ℚ`, and the polynomials `pᵢ` over `ℚ` are the coordinates of `p` (`mvCoord`). -/
 theorem mvCoord_reconstruct {ι σ : Type*} [DecidableEq ι] (B : Module.Basis ι ℚ 𝕜)
     (p : MvPolynomial σ 𝕜) :
     ∃ S : Finset ι, p = ∑ i ∈ S, (B i) • MvPolynomial.map (algebraMap ℚ 𝕜) (mvCoord B i p) := by
@@ -116,27 +147,28 @@ theorem mvCoord_reconstruct {ι σ : Type*} [DecidableEq ι] (B : Module.Basis �
     symm
     exact Finset.sum_eq_zero fun i _ => by simp
 
-/-- Base-change compatibility: `MvPolynomial.map (algebraMap ℚ 𝕜)` commutes with `T_poly`. -/
+/-- The derivation `T` of polynomials commutes with the extension of the coefficients from `ℚ` to a commutative
+`ℚ`-algebra `𝕜`. -/
 private theorem map_T_poly {L : ℕ} (p : MvPolynomial (Fin L × ℕ) ℚ) :
-    MvPolynomial.map (algebraMap ℚ 𝕜) (MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L p) =
-      MultiHeisenbergVOA.T_poly (𝕜 := 𝕜) L (MvPolynomial.map (algebraMap ℚ 𝕜) p) := by
+    MvPolynomial.map (algebraMap ℚ 𝕜) (FreeBosons.T_poly (𝕜 := ℚ) L p) =
+      FreeBosons.T_poly (𝕜 := 𝕜) L (MvPolynomial.map (algebraMap ℚ 𝕜) p) := by
   induction p using MvPolynomial.induction_on with
   | C a =>
-    rw [MultiHeisenbergVOA.T_poly_C, map_zero, MvPolynomial.map_C, MultiHeisenbergVOA.T_poly_C]
+    rw [FreeBosons.T_poly_C, map_zero, MvPolynomial.map_C, FreeBosons.T_poly_C]
   | add f g hf hg =>
     rw [map_add, map_add, map_add, map_add, hf, hg]
   | mul_X f v hf =>
-    rw [MultiHeisenbergVOA.T_poly_mul, map_add, map_mul, map_mul, map_mul,
-      MultiHeisenbergVOA.T_poly_mul, MvPolynomial.map_X, hf]
+    rw [FreeBosons.T_poly_mul, map_add, map_mul, map_mul, map_mul,
+      FreeBosons.T_poly_mul, MvPolynomial.map_X, hf]
     congr 2
     rcases v with ⟨i, r⟩
-    rw [MultiHeisenbergVOA.T_poly_X, MultiHeisenbergVOA.T_poly_X,
+    rw [FreeBosons.T_poly_X, FreeBosons.T_poly_X,
       Algebra.smul_def, Algebra.smul_def, MvPolynomial.algebraMap_eq, MvPolynomial.algebraMap_eq,
       map_mul, MvPolynomial.map_C, MvPolynomial.map_X, map_natCast]
 
 private theorem map_T_poly_iter {L : ℕ} (r : ℕ) (p : MvPolynomial (Fin L × ℕ) ℚ) :
-    MvPolynomial.map (algebraMap ℚ 𝕜) (((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) L)^[r]) p) =
-      ((MultiHeisenbergVOA.T_poly (𝕜 := 𝕜) L)^[r]) (MvPolynomial.map (algebraMap ℚ 𝕜) p) := by
+    MvPolynomial.map (algebraMap ℚ 𝕜) (((FreeBosons.T_poly (𝕜 := ℚ) L)^[r]) p) =
+      ((FreeBosons.T_poly (𝕜 := 𝕜) L)^[r]) (MvPolynomial.map (algebraMap ℚ 𝕜) p) := by
   induction r with
   | zero => rfl
   | succ r ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', map_T_poly, ih]
@@ -152,8 +184,8 @@ private theorem map_classicalPBW (L : ℕ) (m : WMonomial) :
   rw [map_sum]
   refine Finset.sum_congr rfl fun t _ => by rw [map_prod]; exact Finset.prod_congr rfl fun i _ => MvPolynomial.map_X _ _
 
-/-- Over any commutative `ℚ`-algebra, the Miura monomials satisfying `inFilt L` are
-linearly independent for every parameter `α` and every rank `L`. -/
+/-- The Miura monomials `evalMiuraPBW α L m` of `L` free bosons of level `α + 1` that contain only fields of spin at
+most `L` (`inFilt L m`) are linearly independent, for every `L` and every element `α` of a commutative `ℚ`-algebra. -/
 theorem evalMiuraPBW_linearIndependent_general (α : 𝕜) (L : ℕ) :
     LinearIndependent 𝕜 (fun x : { m : WMonomial // inFilt L m } => evalMiuraPBW α L x.1) := by
   classical
@@ -168,11 +200,11 @@ theorem evalMiuraPBW_linearIndependent_general (α : 𝕜) (L : ℕ) :
   let D : ℕ := s'.sup (fun x => wMonPolyDeg x.1)
   obtain ⟨x₀, hx₀, hx₀D⟩ := Finset.exists_mem_eq_sup s' hs'_ne (fun x => wMonPolyDeg x.1)
   have hval0 : (∑ x ∈ s, g x • evalMiuraPBW α L x.1).val = 0 := by
-    rw [hg, MultiHeisenbergVOA.zero_val]
+    rw [hg, FreeBosons.zero_val]
   have hsum_val : (∑ x ∈ s, g x • evalMiuraPBW α L x.1).val =
       ∑ x ∈ s, g x • (evalMiuraPBW α L x.1).val := by
     rw [val_sum]
-    exact Finset.sum_congr rfl fun x _ => MultiHeisenbergVOA.smul_val (g x) _
+    exact Finset.sum_congr rfl fun x _ => FreeBosons.smul_val (g x) _
   rw [hsum_val] at hval0
   have hhom := congrArg (homogPart D) hval0
   rw [homogPart_sum, show homogPart D (0 : MvPolynomial (Fin L × ℕ) 𝕜) = 0 from by
@@ -211,7 +243,8 @@ theorem evalMiuraPBW_linearIndependent_general (α : 𝕜) (L : ℕ) :
     simpa [Module.Basis.coord_apply] using hcoord0 i)
   exact (Finset.mem_filter.mp hx₀).2 hgx0
 
-/-- Convert a finite-support exponent on `Fin L × ℕ` to a `WMonomial` (`inFilt L`). -/
+/-- The monomial (`WMonomial`) with given multiplicities of the letters `(s, r)`, `0 ≤ s < L`, `r ≥ 0`. All other
+letters have the multiplicity zero. -/
 private def finToWMon (L : ℕ) (μ : (Fin L × ℕ) →₀ ℕ) : WMonomial :=
   μ.mapDomain (finNatEmbed L)
 
@@ -277,10 +310,12 @@ private theorem homogPart_mul_monomial {σ : Type*} [DecidableEq σ] {R : Type*}
     · rw [ite_eq_right heq, ite_eq_right (by omega)]
   · rw [ite_eq_right hle, ite_eq_right hle]; split_ifs <;> rfl
 
-/-- Helper: every element `v ∈ (adjPairSubalg α L k hk).carrier` with `PolyDegLe d v.val` has
-`mvCoord B i (homogPart d v.val) ∈ adjPairJetSubalg L k hk` for every `ℚ`-basis coordinate `i`. -/
+/-- The leading terms of the elements of `A_k` lie in `B_k`. Let `v` be an element of the vertex subalgebra `A_k`
+(`adjPairSubalg α L k hk`) of polynomial degree at most `d`, over a commutative `ℚ`-algebra `𝕜`. Then the
+coordinates (`mvCoord`) of the homogeneous component of `v` of degree `d`, with respect to any basis of `𝕜` over
+`ℚ`, lie in the algebra `B_k` of polynomials over `ℚ` (`adjPairJetSubalg L k hk`). -/
 private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (hk : k + 1 < L)
-    {ι : Type*} (B : Module.Basis ι ℚ 𝕜) {d : ℕ} {v : MultiHeisenbergVOA 𝕜 L (α + 1)}
+    {ι : Type*} (B : Module.Basis ι ℚ 𝕜) {d : ℕ} {v : FreeBosons 𝕜 L (α + 1)}
     (hv : v ∈ (adjPairSubalg α L k hk).carrier) (hdeg : PolyDegLe d v.val) :
     ∀ i : ι, mvCoord B i (homogPart d v.val) ∈ adjPairJetSubalg L k hk := by
   classical
@@ -297,10 +332,10 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
     · exfalso; exact hk01 (by simpa using h1)
     · exfalso; exact hk01 (by simpa using h1.symm)
     · exact Prod.ext rfl h2
-  -- Valid `(m, ν)` pairs: `inFilt 2 m` and `ν` supported off `{k0, k1}`:
+  -- The states `elem (m, ν)`: Miura monomials `m` of the pair times monomials `ν` in the modes of the other bosons.
   let Valid (x : WMonomial × ((Fin L × ℕ) →₀ ℕ)) : Prop :=
     inFilt 2 x.1 ∧ ∀ p ∈ x.2.support, p.1.1 ≠ k ∧ p.1.1 ≠ k + 1
-  let elem (x : WMonomial × ((Fin L × ℕ) →₀ ℕ)) : MultiHeisenbergVOA 𝕜 L (α + 1) :=
+  let elem (x : WMonomial × ((Fin L × ℕ) →₀ ℕ)) : FreeBosons 𝕜 L (α + 1) :=
     ⟨MvPolynomial.rename ren2map (evalMiuraPBW α 2 x.1).val * MvPolynomial.monomial x.2 1⟩
   let pairMon (x : WMonomial × ((Fin L × ℕ) →₀ ℕ)) : (Fin L × ℕ) →₀ ℕ :=
     (wMonToFin 2 x.1).mapDomain ren2map + x.2
@@ -314,8 +349,8 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
           MvPolynomial.monomial ν (1 : ℚ) by
       rw [MvPolynomial.monomial_mul_monomial, one_mul], map_mul]
     congr 1
-    · -- First factor: `adjPairJetHom (monomial (mapDomain ren2map
-      -- (wMonToFin 2 m)) 1) = rename ren2map (classicalPBW 2 m)`
+    · -- The map `adjPairJetHom L k hk` takes the first factor, a monomial in the variables
+      -- of the pair, to the classical monomial of `m` in the bosons `k` and `k + 1`.
       have hcomp : (adjPairJetHom L k hk).comp (MvPolynomial.rename ren2map) =
           (MvPolynomial.rename ren2map).comp (jetEsymmHom 2) := by
         apply MvPolynomial.algHom_ext; rintro ⟨a, r⟩
@@ -343,7 +378,7 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
       have h1 := AlgHom.congr_fun hcomp (MvPolynomial.monomial (wMonToFin 2 m) (1 : ℚ))
       simp only [AlgHom.comp_apply] at h1
       rw [h1, jetEsymmHom_monomial_wMonToFin 2 hm]
-    · -- Second factor: `adjPairJetHom (monomial ν 1) = monomial ν 1`
+    · -- The second factor contains only modes of the other bosons, and the map does not change them.
       rw [MvPolynomial.monomial_eq, map_mul, map_one, one_mul, map_one, one_mul, Finsupp.prod, map_prod]
       refine Finset.prod_congr rfl fun p hp => ?_
       rw [map_pow]
@@ -385,10 +420,10 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
       have hv := congrArg (fun f : (Fin L × ℕ) →₀ ℕ => f (ren2map p)) hdom
       simpa [Finsupp.mapDomain_apply_of_injective hren2_inj] using hv
     exact Prod.ext (wMonToFin_injective_on_filt 2 hm₁ hm₂ hw) rfl
-  -- Step 1: Express `v` as a finite `𝕜`-linear combination of `elem x` (`Valid x`).
+  -- Every element `v` of `A_k` is a linear combination of the states `elem x`.
   have hv_span : v ∈ Submodule.span 𝕜 { w | ∃ x, Valid x ∧ w = elem x } := by
     let : VertexSuperAlgebra 𝕜
-        (MultiHeisenbergVOA 𝕜 2 (α + 1) ⊗[𝕜] MultiHeisenbergVOA 𝕜 (L - 2) (α + 1)) :=
+        (FreeBosons 𝕜 2 (α + 1) ⊗[𝕜] FreeBosons 𝕜 (L - 2) (α + 1)) :=
       instVertexSuperAlgebraTensor
     rcases Submodule.mem_map.mp hv with ⟨t, ht, rfl⟩
     clear hv hdeg
@@ -404,14 +439,14 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
       | smul c u _ hu' => rw [← TensorProduct.smul_tmul', map_smul]; exact Submodule.smul_mem _ c hu'
       | mem u hu =>
         rcases hu with ⟨m, hm, rfl⟩
-        -- Expand `w.val` as a sum of monomials:
+        -- Write the state `w` of the other bosons as a combination of monomials.
         have hw_sum : w = ∑ μ ∈ w.val.support,
-            (w.val.coeff μ) • (⟨MvPolynomial.monomial μ 1⟩ : MultiHeisenbergVOA 𝕜 (L - 2) (α + 1)) := by
-          apply MultiHeisenbergVOA.ext
+            (w.val.coeff μ) • (⟨MvPolynomial.monomial μ 1⟩ : FreeBosons 𝕜 (L - 2) (α + 1)) := by
+          apply FreeBosons.ext
           rw [val_sum]
           conv_lhs => rw [w.val.as_sum]
           refine Finset.sum_congr rfl fun μ _ => ?_
-          rw [MultiHeisenbergVOA.smul_val, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
+          rw [FreeBosons.smul_val, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
         rw [hw_sum, TensorProduct.tmul_sum, map_sum]
         refine Submodule.sum_mem _ fun μ _ => ?_
         rw [TensorProduct.tmul_smul, map_smul]
@@ -438,13 +473,13 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
             have := congrArg Fin.val ((adjPairEquiv L k hk).injective heq)
             simp only [Fin.val_natAdd, Fin.val_castAdd, Fin.val_one] at this; omega
         refine Submodule.subset_span ⟨(m, ν), ⟨hm, hν_valid⟩, ?_⟩
-        apply MultiHeisenbergVOA.ext
-        change (MultiHeisenbergVOA.renameBosons (adjPairEquiv L k hk)
-          (MultiHeisenbergVOA.joinLinear 2 (L - 2)
+        apply FreeBosons.ext
+        change (FreeBosons.renameBosons (adjPairEquiv L k hk)
+          (FreeBosons.joinLinear 2 (L - 2)
             (evalMiuraPBW α 2 m ⊗ₜ[𝕜] ⟨MvPolynomial.monomial μ 1⟩))).val =
           (elem (m, ν)).val
-        rw [MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.joinLinear_tmul, map_mul,
-          MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.renameBosons_val,
+        rw [FreeBosons.renameBosons_val, FreeBosons.joinLinear_tmul, map_mul,
+          FreeBosons.renameBosons_val, FreeBosons.renameBosons_val,
           MvPolynomial.rename_rename, MvPolynomial.rename_rename, MvPolynomial.rename_monomial]
         congr 1
         · apply congrArg (fun fn => MvPolynomial.rename fn (evalMiuraPBW α 2 m).val)
@@ -455,7 +490,7 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
           · exact Prod.ext (Fin.ext (by
               simp only [Function.comp_apply, adjPairEquiv, Equiv.coe_fn_mk, Fin.val_castAdd,
                 show (1 : ℕ) ≠ 0 by decide, ↓reduceDIte, ren2map, k1]; rfl)) rfl
-  -- Extract a finite sum representation `v = ∑ x ∈ J, c x • elem x` with `∀ x ∈ J, Valid x`:
+  -- Write this combination as a sum `v = ∑ c_x elem x` over a finite set `J` of different indices `x`.
   rw [Submodule.mem_span_set] at hv_span
   rcases hv_span with ⟨f, hf_supp, hf_eq⟩
   let J : Finset (WMonomial × ((Fin L × ℕ) →₀ ℕ)) :=
@@ -486,8 +521,8 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
       rw [hw'.2] at hspec
       rw [hspec]
     rw [hv_sum, val_sum]
-    exact Finset.sum_congr rfl fun x _ => MultiHeisenbergVOA.smul_val (c x) (elem x)
-  -- Step 2: Top-degree cancellation shows every `x ∈ J` with `c x ≠ 0` has `wMonPolyDeg x.1 + monoDeg x.2 ≤ d`.
+    exact Finset.sum_congr rfl fun x _ => FreeBosons.smul_val (c x) (elem x)
+  -- Only states `elem x` of degree at most `d` occur in this sum, because their leading terms are linearly independent.
   have helem_deg : ∀ x, PolyDegLe (wMonPolyDeg x.1 + monoDeg x.2) (elem x).val ∧
       homogPart (wMonPolyDeg x.1 + monoDeg x.2) (elem x).val =
         MvPolynomial.rename ren2map (classicalPBW (𝕜 := 𝕜) 2 x.1) * MvPolynomial.monomial x.2 1 := by
@@ -497,7 +532,7 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
     refine ⟨PolyDegLe_mul_monomial hren_deg ν, ?_⟩
     rw [homogPart_mul_monomial]
     congr 1
-    -- `homogPart d (rename ren2map p) = rename ren2map (homogPart d p)` since `ren2map` is injective.
+    -- An injective renaming of the variables commutes with the homogeneous components.
     have hren_homog : ∀ p : MvPolynomial (Fin 2 × ℕ) 𝕜,
         homogPart (wMonPolyDeg m) (MvPolynomial.rename ren2map p) =
           MvPolynomial.rename ren2map (homogPart (wMonPolyDeg m) p) := by
@@ -607,7 +642,7 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
         exact ite_eq_right hne
       · intro hnot; exact absurd (Finset.mem_filter.mpr ⟨hx₀, hx₀D.symm⟩) hnot)
     exact (Finset.mem_filter.mp hx₀).2 hcx0
-  -- Step 3: Read off `mvCoord B i (homogPart d v.val) ∈ adjPairJetSubalg L k hk`.
+  -- So the component of `v` of degree `d` is a combination of the leading terms of the `elem x`, which lie in `B_k`.
   intro i
   rw [hv_eq, homogPart_sum, mvCoord_sum]
   refine (adjPairJetSubalg L k hk).sum_mem fun x hx => ?_
@@ -622,24 +657,24 @@ private theorem mvCoord_homogPart_mem_adjPairJetSubalg (α : 𝕜) {L k : ℕ} (
     · rw [homogPart_eq_zero_of_lt (by omega) (helem_deg x).1, smul_zero, mvCoord_zero]
       exact (adjPairJetSubalg L k hk).zero_mem
 
-/-- In rank `L ≥ 2`, the Miura span is the intersection of the vertex subalgebras
-obtained by imposing the rank-two condition on each adjacent pair of bosons. -/
+/-- For `L ≥ 2` the span `W_L` of the Miura monomials (`PBWSpan α L`) is the intersection of the vertex subalgebras
+`A_k` (`adjPairSubalg α L k hk`), `0 ≤ k < L - 1`, each defined by a condition on the bosons `k` and `k + 1`. -/
 theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
     PBWSpan α L = ⨅ (k : Fin (L - 1)), (adjPairSubalg α L k.1 (by omega)).carrier := by
   classical
   apply le_antisymm
   · exact le_iInf fun k => PBWSpan_le_adjPairSubalg α (by omega)
   · let B := Module.Basis.ofVectorSpace ℚ 𝕜
-    have hind : ∀ (d : ℕ) (v : MultiHeisenbergVOA 𝕜 L (α + 1)),
+    have hind : ∀ (d : ℕ) (v : FreeBosons 𝕜 L (α + 1)),
         v ∈ (⨅ (k : Fin (L - 1)), (adjPairSubalg α L k.1 (by omega)).carrier) →
         PolyDegLe d v.val → v ∈ PBWSpan α L := by
       intro d
       induction d with
       | zero =>
         intro v _ hdeg
-        have hvC : v = (v.val.coeff 0) • MultiHeisenbergVOA.vac := by
-          apply MultiHeisenbergVOA.ext
-          rw [MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.vac_val]
+        have hvC : v = (v.val.coeff 0) • FreeBosons.vac := by
+          apply FreeBosons.ext
+          rw [FreeBosons.smul_val, FreeBosons.vac_val]
           apply MvPolynomial.ext; intro m
           rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_one, smul_eq_mul]
           by_cases hm0 : m = 0
@@ -656,16 +691,16 @@ theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
         intro v hv hdeg
         have hv_k : ∀ (k : ℕ) (hk : k + 1 < L), v ∈ (adjPairSubalg α L k hk).carrier := fun k hk =>
           (Submodule.mem_iInf _).mp hv ⟨k, by omega⟩
-        -- For every basis index `i`, `mvCoord B i (homogPart (d+1) v.val) ∈ jetEsymmSubalg L`.
+        -- By `jet_space_chevalley` the coordinates of the leading term of `v` are polynomials in the jets of the `e_s`.
         have hcheval : ∀ i, mvCoord B i (homogPart (d + 1) v.val) ∈ jetEsymmSubalg L := fun i =>
           jet_space_chevalley hL _ fun k hk =>
             mvCoord_homogPart_mem_adjPairJetSubalg α hk B (hv_k k hk) hdeg i
         obtain ⟨S, hrecon⟩ := mvCoord_reconstruct B (homogPart (d + 1) v.val)
-        -- Lift each `i ∈ S` to `P i` with `jetEsymmHom L (P i) = mvCoord B i (homogPart (d+1) v.val)`:
+        -- `P i` is such a polynomial for the coordinate `i`, and `w` is the corresponding sum of Miura monomials.
         let P (i) : MvPolynomial (Fin L × ℕ) ℚ := Classical.choose (hcheval i)
         have hP : ∀ i, jetEsymmHom L (P i) = mvCoord B i (homogPart (d + 1) v.val) :=
           fun i => Classical.choose_spec (hcheval i)
-        let w : MultiHeisenbergVOA 𝕜 L (α + 1) :=
+        let w : FreeBosons 𝕜 L (α + 1) :=
           ∑ i ∈ S, ∑ μ ∈ (P i).support.filter (fun μ => wMonPolyDeg (finToWMon L μ) = d + 1),
             (B i * algebraMap ℚ 𝕜 ((P i).coeff μ)) • evalMiuraPBW α L (finToWMon L μ)
         have hw_pbw : w ∈ PBWSpan α L :=
@@ -676,14 +711,14 @@ theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
           refine PolyDegLe_sum S _ fun i _ => ?_
           rw [val_sum]
           refine PolyDegLe_sum _ _ fun μ hμ => ?_
-          rw [MultiHeisenbergVOA.smul_val]
+          rw [FreeBosons.smul_val]
           have hdegμ : wMonPolyDeg (finToWMon L μ) = d + 1 := (Finset.mem_filter.mp hμ).2
           exact PolyDegLe_smul _ (hdegμ ▸ (evalMiuraPBW_top_deg α L (finToWMon L μ)).1)
         have hw_hom : homogPart (d + 1) w.val = homogPart (d + 1) v.val := by
           rw [hrecon, val_sum, homogPart_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [val_sum, homogPart_sum]
-          -- Express `mvCoord B i (homogPart (d + 1) v.val)` as the degree-(d+1) part of `jetEsymmHom L (P i)`:
+          -- The coordinate `i` is a sum of classical monomials of degree `d + 1` with the coefficients of `P i`.
           have hmv_eq : mvCoord B i (homogPart (d + 1) v.val) =
               ∑ μ ∈ (P i).support.filter (fun μ => wMonPolyDeg (finToWMon L μ) = d + 1),
                 ((P i).coeff μ) • classicalPBW (𝕜 := ℚ) L (finToWMon L μ) := by
@@ -731,7 +766,7 @@ theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
           rw [hmv_eq, map_sum, Finset.smul_sum]
           refine Finset.sum_congr rfl fun μ hμ => ?_
           have hdegμ : wMonPolyDeg (finToWMon L μ) = d + 1 := (Finset.mem_filter.mp hμ).2
-          rw [MultiHeisenbergVOA.smul_val, homogPart_smul, ← hdegμ,
+          rw [FreeBosons.smul_val, homogPart_smul, ← hdegμ,
             (evalMiuraPBW_top_deg α L (finToWMon L μ)).2.2, ← map_classicalPBW,
             show (P i).coeff μ • classicalPBW (𝕜 := ℚ) L (finToWMon L μ) =
               MvPolynomial.C ((P i).coeff μ) * classicalPBW (𝕜 := ℚ) L (finToWMon L μ) by
@@ -741,8 +776,8 @@ theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
           Submodule.sub_mem _ hv ((le_iInf fun k => PBWSpan_le_adjPairSubalg α (by omega)) hw_pbw)
         have hsub_deg : PolyDegLe d (v - w).val := by
           refine PolyDegLe_pred_of_homogPart_zero
-            (by rw [MultiHeisenbergVOA.sub_val]; exact PolyDegLe_sub hdeg hw_deg) ?_
-          rw [MultiHeisenbergVOA.sub_val, sub_eq_add_neg, homogPart_add]
+            (by rw [FreeBosons.sub_val]; exact PolyDegLe_sub hdeg hw_deg) ?_
+          rw [FreeBosons.sub_val, sub_eq_add_neg, homogPart_add]
           have hneg : homogPart (d + 1) (-w.val) = -homogPart (d + 1) w.val := by
             apply MvPolynomial.ext; intro m
             rw [coeff_homogPart, MvPolynomial.coeff_neg, MvPolynomial.coeff_neg, coeff_homogPart]
@@ -754,31 +789,32 @@ theorem PBWSpan_eq_iInf_adjPairSubalg (α : 𝕜) {L : ℕ} (hL : 2 ≤ L) :
     intro v hv
     exact hind v.val.totalDegree v hv (PolyDegLe_totalDegree v.val)
 
-/-- For $L = 0$, `PBWSpan α 0 = ⊤` (every state in $\mathcal{H}^{\otimes 0}$ is a scalar multiple of vacuum). -/
+/-- Without bosons (`L = 0`) the span of the Miura monomials is the whole space, which consists of the multiples of the
+vacuum. -/
 theorem PBWSpan_zero_eq_top (α : 𝕜) : PBWSpan α 0 = ⊤ := by
   rw [eq_top_iff]
   intro v _
-  have hvC : v = (v.val.coeff 0) • MultiHeisenbergVOA.vac := by
-    apply MultiHeisenbergVOA.ext
-    rw [MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.vac_val]
+  have hvC : v = (v.val.coeff 0) • FreeBosons.vac := by
+    apply FreeBosons.ext
+    rw [FreeBosons.smul_val, FreeBosons.vac_val]
     apply MvPolynomial.ext; intro m
     have hm0 : m = 0 := by ext ⟨i, _⟩; exact Fin.elim0 i
     subst hm0; simp
   rw [hvC]; exact Submodule.smul_mem _ _ (vac_mem_PBWSpan α 0)
 
-/-- For $L = 1$, `PBWSpan α 1 = ⊤` (the single free boson $\mathcal{H}_{\alpha+1}$ is spanned by
-`evalMiuraPBW α 1 m`). -/
+/-- For one boson (`L = 1`) the span of the Miura monomials that contain only the field `U₁ = J₀` is the whole space of
+states. -/
 theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
   classical
   rw [eq_top_iff]
-  have hind : ∀ (d : ℕ) (v : MultiHeisenbergVOA 𝕜 1 (α + 1)), PolyDegLe d v.val → v ∈ PBWSpan α 1 := by
+  have hind : ∀ (d : ℕ) (v : FreeBosons 𝕜 1 (α + 1)), PolyDegLe d v.val → v ∈ PBWSpan α 1 := by
     intro d
     induction d with
     | zero =>
       intro v hdeg
-      have hvC : v = (v.val.coeff 0) • MultiHeisenbergVOA.vac := by
-        apply MultiHeisenbergVOA.ext
-        rw [MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.vac_val]
+      have hvC : v = (v.val.coeff 0) • FreeBosons.vac := by
+        apply FreeBosons.ext
+        rw [FreeBosons.smul_val, FreeBosons.vac_val]
         apply MvPolynomial.ext; intro m
         rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_one, smul_eq_mul]
         by_cases hm0 : m = 0
@@ -793,7 +829,7 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
       rw [hvC]; exact Submodule.smul_mem _ _ (vac_mem_PBWSpan α 1)
     | succ d ih =>
       intro v hdeg
-      -- For `L = 1`, `classicalPBW 𝕜 1 (finToWMon 1 μ) = (∏ x ∈ μ.support, (x.2 !)^μ x) • monomial μ 1`:
+      -- For one boson the classical monomial for the multiplicities `μ` is `∏ (r!)^{μ(r)} x_{0,r}^{μ(r)}`.
       have hcl1 : ∀ μ : (Fin 1 × ℕ) →₀ ℕ,
           classicalPBW (𝕜 := 𝕜) 1 (finToWMon 1 μ) =
             algebraMap ℚ 𝕜 (∏ x ∈ μ.support, ((x.2.factorial : ℚ) ^ μ x)) •
@@ -815,17 +851,17 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
             have hpc : (Finset.univ : Finset (Fin 1)).powersetCard 1 = {{0}} := by decide
             rw [hpc, Finset.sum_singleton, Finset.prod_singleton]
           rw [hes, MvPolynomial.rename_X]
-          have hiter : ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) 1)^[r]) (MvPolynomial.X (0, 0)) =
+          have hiter : ((FreeBosons.T_poly (𝕜 := ℚ) 1)^[r]) (MvPolynomial.X (0, 0)) =
               (r.factorial : ℚ) • MvPolynomial.X (0, r) := by
-            have h := MultiHeisenbergVOA.iter_T_J_val (𝕜 := ℚ) (L := 1) (κ := 1) 0 r
-            have hT : ∀ t (u : MultiHeisenbergVOA ℚ 1 1),
-                (((MultiHeisenbergVOA.T (L := 1) (κ := 1))^[t]) u).val =
-                  ((MultiHeisenbergVOA.T_poly (𝕜 := ℚ) 1)^[t]) u.val := fun t u => by
+            have h := FreeBosons.iter_T_J_val (𝕜 := ℚ) (L := 1) (κ := 1) 0 r
+            have hT : ∀ t (u : FreeBosons ℚ 1 1),
+                (((FreeBosons.T (L := 1) (κ := 1))^[t]) u).val =
+                  ((FreeBosons.T_poly (𝕜 := ℚ) 1)^[t]) u.val := fun t u => by
               induction t with
               | zero => rfl
               | succ t iht => rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-                  MultiHeisenbergVOA.T_val, iht]
-            rw [hT, MultiHeisenbergVOA.J_val] at h
+                  FreeBosons.T_val, iht]
+            rw [hT, FreeBosons.J_val] at h
             simpa using h
           rw [hiter, Algebra.smul_def, MvPolynomial.algebraMap_eq, map_mul, MvPolynomial.map_C,
             MvPolynomial.map_X, MvPolynomial.C_mul']
@@ -850,7 +886,7 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
         simp [finNatEmbed]
       let c_inv (μ : (Fin 1 × ℕ) →₀ ℕ) : 𝕜 :=
         algebraMap ℚ 𝕜 (∏ x ∈ μ.support, ((x.2.factorial : ℚ) ^ μ x))⁻¹
-      let w : MultiHeisenbergVOA 𝕜 1 (α + 1) :=
+      let w : FreeBosons 𝕜 1 (α + 1) :=
         ∑ μ ∈ (homogPart (d + 1) v.val).support,
           ((homogPart (d + 1) v.val).coeff μ * c_inv μ) • evalMiuraPBW α 1 (finToWMon 1 μ)
       have hw_pbw : w ∈ PBWSpan α 1 :=
@@ -859,7 +895,7 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
       have hw_deg : PolyDegLe (d + 1) w.val := by
         rw [val_sum]
         refine PolyDegLe_sum _ _ fun μ hμ => ?_
-        rw [MultiHeisenbergVOA.smul_val]
+        rw [FreeBosons.smul_val]
         have hμdeg : monoDeg μ = d + 1 := by
           have hc := MvPolynomial.mem_support_iff.mp hμ
           rw [coeff_homogPart] at hc
@@ -877,7 +913,7 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
             classicalPBW (𝕜 := 𝕜) 1 (finToWMon 1 μ) := by
           rw [← hμdeg, ← hdeg1 μ]
           exact (evalMiuraPBW_top_deg α 1 (finToWMon 1 μ)).2.2
-        rw [MultiHeisenbergVOA.smul_val, homogPart_smul, hev, hcl1 μ, smul_smul]
+        rw [FreeBosons.smul_val, homogPart_smul, hev, hcl1 μ, smul_smul]
         have hfac_ne : (∏ x ∈ μ.support, (x.2.factorial : ℚ) ^ μ x) ≠ 0 :=
           Finset.prod_ne_zero_iff.mpr fun x _ =>
             pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero x.2))
@@ -888,8 +924,8 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
           rw [mul_assoc, ← map_mul, inv_mul_cancel₀ hfac_ne, map_one, mul_one]
         rw [hcancel, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
       have hsub_deg : PolyDegLe d (v - w).val := by
-        refine PolyDegLe_pred_of_homogPart_zero (by rw [MultiHeisenbergVOA.sub_val]; exact PolyDegLe_sub hdeg hw_deg) ?_
-        rw [MultiHeisenbergVOA.sub_val, sub_eq_add_neg, homogPart_add]
+        refine PolyDegLe_pred_of_homogPart_zero (by rw [FreeBosons.sub_val]; exact PolyDegLe_sub hdeg hw_deg) ?_
+        rw [FreeBosons.sub_val, sub_eq_add_neg, homogPart_add]
         have hneg : homogPart (d + 1) (-w.val) = -homogPart (d + 1) w.val := by
           apply MvPolynomial.ext; intro m
           rw [coeff_homogPart, MvPolynomial.coeff_neg, MvPolynomial.coeff_neg, coeff_homogPart]
@@ -900,10 +936,12 @@ theorem PBWSpan_one_eq_top (α : 𝕜) : PBWSpan α 1 = ⊤ := by
   intro v _
   exact hind v.val.totalDegree v (PolyDegLe_totalDegree v.val)
 
-/-- The rectangular W-algebra at matrix rank one (Gaiotto, Rapčák and Zhou, arXiv:2309.16929, §3), inside the rank-`L`
-Heisenberg algebra at level `α + 1`. Its underlying submodule is `PBWSpan α L` by definition. -/
+/-- **The algebra of the Miura fields of `L` bosons.** The span `W_L` of the Miura monomials with fields of spin at most
+`L` (`PBWSpan α L`) is a vertex subalgebra of the algebra of `L` free bosons of level `α + 1`, for every `L ≥ 0` and
+every element `α` of a commutative `ℚ`-algebra. It is the rectangular W-algebra at matrix rank one (Gaiotto, Rapčák
+and Zhou, arXiv:2309.16929, §3). -/
 def wLSubalgebra (α : 𝕜) (L : ℕ) :
-    VertexSubalgebra 𝕜 (MultiHeisenbergVOA 𝕜 L (α + 1)) where
+    VertexSubalgebra 𝕜 (FreeBosons 𝕜 L (α + 1)) where
   carrier := PBWSpan α L
   proj_mem' p _ ha := by
     cases p
@@ -926,18 +964,19 @@ def wLSubalgebra (α : 𝕜) (L : ℕ) :
         (adjPairSubalg α (L' + 2) k.1 (by omega)).prod_mem' n
           ((Submodule.mem_iInf _).mp ha k) ((Submodule.mem_iInf _).mp hb k)
 
-/-- `wLSubalgebra α L` is a purely even vertex algebra (`VertexAlgebra 𝕜 (wLSubalgebra α L).carrier`). -/
+/-- The vertex subalgebra `W_L` (`wLSubalgebra α L`) is a vertex algebra: it has no odd part. -/
 instance instVertexAlgebraWLSubalgebra (α : 𝕜) (L : ℕ) :
     VertexAlgebra 𝕜 (wLSubalgebra α L).carrier where
   odd_eq_zero x := Subtype.ext (VertexAlgebra.odd_eq_zero x.1)
 
-/-- Canonical basis vector in `(wLSubalgebra α L).carrier` for a filtered PBW monomial `m`. -/
+/-- The Miura monomial of `m` as an element of the algebra `W_L` (`wLSubalgebra α L`), for a monomial `m` that contains
+only fields of spin at most `L`. -/
 def wLBasisVec (α : 𝕜) (L : ℕ) (x : { m : WMonomial // inFilt L m }) :
     (wLSubalgebra α L).carrier :=
   ⟨evalMiuraPBW α L x.1, evalMiuraPBW_mem_PBWSpan α L x.2⟩
 
-/-- The Miura PBW basis of `wLSubalgebra α L` over a commutative `ℚ`-algebra,
-indexed by the monomials satisfying `inFilt L`. -/
+/-- The basis of the algebra `W_L` (`wLSubalgebra α L`) that consists of the Miura monomials with fields of spin at
+most `L` (`inFilt L m`), for every element `α` of a commutative `ℚ`-algebra. -/
 def wL_pbw_basis (α : 𝕜) (L : ℕ) :
     Module.Basis { m : WMonomial // inFilt L m } 𝕜 (wLSubalgebra α L).carrier :=
   Module.Basis.mk
@@ -962,6 +1001,7 @@ def wL_pbw_basis (α : 𝕜) (L : ℕ) :
         (fun c _ _ ihx => Submodule.smul_mem _ c ihx)
         hv)
 
+/-- The element of the basis `wL_pbw_basis α L` with the label `m` is the Miura monomial of `m`. -/
 theorem wL_pbw_basis_apply (α : 𝕜) (L : ℕ) (x : { m : WMonomial // inFilt L m }) :
     (wL_pbw_basis α L x).val = evalMiuraPBW α L x.1 := by
   simp [wL_pbw_basis, wLBasisVec]

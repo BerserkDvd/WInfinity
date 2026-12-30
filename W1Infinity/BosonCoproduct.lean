@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.FreeBosons
-public import W1Infinity.VertexAlgebra.Tensor
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -26,8 +25,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 variable {R : Type*} [CommRing R]
@@ -43,14 +41,14 @@ theorem scalePoly_rename {L₁ L₂ : ℕ} (f : Fin L₁ → Fin L₂) (u : R)
     simp [scalePoly]
   exact DFunLike.congr_fun h v
 
-theorem scaleBoson_join {N₁ N₂ : ℕ} (u κ κ' : R) (x : MultiHeisenbergVOA R N₁ κ)
-    (y : MultiHeisenbergVOA R N₂ κ) :
-    scaleBoson u κ κ' (MultiHeisenbergVOA.joinLinear N₁ N₂ (x ⊗ₜ[R] y)) =
-      MultiHeisenbergVOA.joinLinear N₁ N₂ (scaleBoson u κ κ' x ⊗ₜ[R] scaleBoson u κ κ' y) := by
-  apply MultiHeisenbergVOA.ext
-  rw [scaleBoson_val, MultiHeisenbergVOA.joinLinear_tmul, MultiHeisenbergVOA.joinLinear_tmul,
-    map_mul, MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.renameBosons_val,
-    MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.renameBosons_val, scaleBoson_val,
+theorem scaleBoson_join {N₁ N₂ : ℕ} (u κ κ' : R) (x : FreeBosons R N₁ κ)
+    (y : FreeBosons R N₂ κ) :
+    scaleBoson u κ κ' (FreeBosons.joinLinear N₁ N₂ (x ⊗ₜ[R] y)) =
+      FreeBosons.joinLinear N₁ N₂ (scaleBoson u κ κ' x ⊗ₜ[R] scaleBoson u κ κ' y) := by
+  apply FreeBosons.ext
+  rw [scaleBoson_val, FreeBosons.joinLinear_tmul, FreeBosons.joinLinear_tmul,
+    map_mul, FreeBosons.renameBosons_val, FreeBosons.renameBosons_val,
+    FreeBosons.renameBosons_val, FreeBosons.renameBosons_val, scaleBoson_val,
     scaleBoson_val]
   exact congrArg₂ (· * ·) (scalePoly_rename (Fin.castAdd N₂) u x.val)
     (scalePoly_rename (Fin.natAdd N₁) u y.val)
@@ -62,7 +60,7 @@ theorem miura_join (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
     miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) (N₁ + N₂) s =
       ∑ a ∈ Finset.range (s + 1), ∑ r ∈ Finset.range (s - a + 1),
         ((ε₁ * ε₂ : R) * ((ε₁ + ε₂ : R) ^ r * genChoose ((N₁ : R) - a) r)) •
-          MultiHeisenbergVOA.joinLinear N₁ N₂
+          FreeBosons.joinLinear N₁ N₂
             (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ a ⊗ₜ[R]
               ((T (𝕜 := R))^[r])
                 (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s - a - r))) := by
@@ -71,7 +69,7 @@ theorem miura_join (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
     unfold alphaOf
     have h : (ε₁ : R) * ((ε₁⁻¹ : Rˣ) : R) = 1 := Units.mul_inv _
     linear_combination (-(ε₂ : R)) * h
-  rw [← scaleBoson_miuraU_eq, MultiHeisenbergVOA.miuraU_coproduct_eq, map_sum, Finset.smul_sum]
+  rw [← scaleBoson_miuraU_eq, FreeBosons.miuraU_coproduct_eq, map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
   rw [map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun r hr => ?_
@@ -79,17 +77,17 @@ theorem miura_join (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
     have := Finset.mem_range.mp ha
     have := Finset.mem_range.mp hr
     omega
-  have hT : ∀ (r : ℕ) (v : MultiHeisenbergVOA R N₂ (alphaOf ε₁ ε₂ + 1)),
+  have hT : ∀ (r : ℕ) (v : FreeBosons R N₂ (alphaOf ε₁ ε₂ + 1)),
       scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-        (((MultiHeisenbergVOA.T (L := N₂) (κ := alphaOf ε₁ ε₂ + 1))^[r]) v) =
+        (((FreeBosons.T (L := N₂) (κ := alphaOf ε₁ ε₂ + 1))^[r]) v) =
       ((T (𝕜 := R))^[r]) (scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂) v) :=
     fun r v => (scaleBoson_isVertexHom hκ).map_iter_T r v
   rw [map_smul, scaleBoson_join, hT, ← scaleBoson_miuraU_eq, ← scaleBoson_miuraU_eq]
   generalize scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-    (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N₁ a) = x
+    (FreeBosons.miuraU (alphaOf ε₁ ε₂) N₁ a) = x
   generalize scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-    (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N₂ (s - a - r)) = y
-  have hT2 : ∀ (c : R) (r : ℕ) (v : MultiHeisenbergVOA R N₂ (level₃ ε₁ ε₂)),
+    (FreeBosons.miuraU (alphaOf ε₁ ε₂) N₂ (s - a - r)) = y
+  have hT2 : ∀ (c : R) (r : ℕ) (v : FreeBosons R N₂ (level₃ ε₁ ε₂)),
       ((T (𝕜 := R))^[r]) (c • v) = c • ((T (𝕜 := R))^[r]) v := by
     intro c r v
     induction r with
@@ -121,14 +119,14 @@ theorem iter_T_smul_vac {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra
 /-- The Miura fields of `N₁ + N₂` bosons without denominators. -/
 theorem miura_join_split (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
     miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) (N₁ + N₂) (s + 1) =
-      MultiHeisenbergVOA.joinLinear N₁ N₂
+      FreeBosons.joinLinear N₁ N₂
         (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ (s + 1) ⊗ₜ[R] vac (𝕜 := R)) +
       ∑ r ∈ Finset.range (s + 1), ((ε₁ + ε₂ : R) ^ r * genChoose (N₁ : R) r) •
-        MultiHeisenbergVOA.joinLinear N₁ N₂ (vac (𝕜 := R) ⊗ₜ[R] ((T (𝕜 := R))^[r])
+        FreeBosons.joinLinear N₁ N₂ (vac (𝕜 := R) ⊗ₜ[R] ((T (𝕜 := R))^[r])
           (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s - r + 1))) +
       ∑ a ∈ Finset.range s, ∑ r ∈ Finset.range (s - a),
         ((ε₁ * ε₂ : R) * ((ε₁ + ε₂ : R) ^ r * genChoose ((N₁ : R) - (a + 1)) r)) •
-          MultiHeisenbergVOA.joinLinear N₁ N₂
+          FreeBosons.joinLinear N₁ N₂
             (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ (a + 1) ⊗ₜ[R]
               ((T (𝕜 := R))^[r])
                 (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s - 1 - a - r + 1))) := by
@@ -140,11 +138,11 @@ theorem miura_join_split (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
   -- the terms with `a = 0`
   have h0 : ∑ r ∈ Finset.range (s + 1 - 0 + 1),
       ((ε₁ * ε₂ : R) * ((ε₁ + ε₂ : R) ^ r * genChoose ((N₁ : R) - ((0 : ℕ) : R)) r)) •
-        MultiHeisenbergVOA.joinLinear N₁ N₂
+        FreeBosons.joinLinear N₁ N₂
           (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ 0 ⊗ₜ[R] ((T (𝕜 := R))^[r])
             (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s + 1 - 0 - r))) =
       ∑ r ∈ Finset.range (s + 1), ((ε₁ + ε₂ : R) ^ r * genChoose (N₁ : R) r) •
-        MultiHeisenbergVOA.joinLinear N₁ N₂ (vac (𝕜 := R) ⊗ₜ[R] ((T (𝕜 := R))^[r])
+        FreeBosons.joinLinear N₁ N₂ (vac (𝕜 := R) ⊗ₜ[R] ((T (𝕜 := R))^[r])
           (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s - r + 1))) := by
     rw [Nat.sub_zero, Finset.sum_range_succ, Nat.sub_self, hz N₁, hz N₂,
       iter_T_smul_vac, TensorProduct.tmul_zero, map_zero, smul_zero, add_zero]
@@ -157,16 +155,16 @@ theorem miura_join_split (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
   -- the terms with `a ≥ 1`
   have h1 : ∀ a ∈ Finset.range (s + 1), ∑ r ∈ Finset.range (s + 1 - (a + 1) + 1),
       ((ε₁ * ε₂ : R) * ((ε₁ + ε₂ : R) ^ r * genChoose ((N₁ : R) - ((a + 1 : ℕ) : R)) r)) •
-        MultiHeisenbergVOA.joinLinear N₁ N₂
+        FreeBosons.joinLinear N₁ N₂
           (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ (a + 1) ⊗ₜ[R] ((T (𝕜 := R))^[r])
             (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s + 1 - (a + 1) - r))) =
       (∑ r ∈ Finset.range (s - a),
         ((ε₁ * ε₂ : R) * ((ε₁ + ε₂ : R) ^ r * genChoose ((N₁ : R) - (a + 1)) r)) •
-          MultiHeisenbergVOA.joinLinear N₁ N₂
+          FreeBosons.joinLinear N₁ N₂
             (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ (a + 1) ⊗ₜ[R]
               ((T (𝕜 := R))^[r])
                 (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₂ (s - 1 - a - r + 1)))) +
-        if a = s then MultiHeisenbergVOA.joinLinear N₁ N₂
+        if a = s then FreeBosons.joinLinear N₁ N₂
           (miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N₁ (s + 1) ⊗ₜ[R] vac (𝕜 := R)) else 0 := by
     intro a ha
     have ha' : a ≤ s := by have := Finset.mem_range.mp ha; omega

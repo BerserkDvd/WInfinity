@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Integral.Normalized
-public import W1Infinity.VertexAlgebra.Transfer
 public import Mathlib.RingTheory.Localization.Away.Basic
 
 import Mathlib.Algebra.MvPolynomial.Division
@@ -25,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### The parameter rings -/
 
@@ -145,7 +143,7 @@ instance : IsScalarTower Par ParLoc LocW := IsScalarTower.of_algebraMap_smul fun
 
 /-- `LocW` as a vertex algebra over `Par`. -/
 @[instance_reducible]
-def locVertexPar : VertexAlgebra Par LocW := restrictScalars Par ParLoc LocW
+def locVertexPar : VertexAlgebra Par LocW := VertexAlgebra.restrictScalars Par ParLoc LocW
 
 /-- The rescaled generator `u_{s+1} = ε₁^s ε₂⁻¹ U_{s+1}`. -/
 def locGen (s : ℕ) : LocW := (genUnit E₁ E₂ s : ParLoc) • UniversalW1InfAt.W_gen s
@@ -362,7 +360,7 @@ theorem latticeMap_vac : latticeMap (Finsupp.single 0 1) = vac (𝕜 := ParLoc) 
 /-- The vertex algebra structure on the lattice. -/
 @[instance_reducible]
 def latticeVertexAlgebra : VertexAlgebra Par (WMonomial →₀ Par) :=
-  ofInjective latticeMap latticeMap_injective (Finsupp.single 0 1) latticeProd latticeMap_vac
+  VertexAlgebra.ofInjective latticeMap latticeMap_injective (Finsupp.single 0 1) latticeProd latticeMap_vac
     latticeMap_prod
 
 theorem latticeMap_isVertexHom :

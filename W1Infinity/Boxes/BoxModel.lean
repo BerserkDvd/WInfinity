@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.Eigenspaces
+public import VertexAlgebraTools.Algebra.Eigenvectors
 public import Mathlib.LinearAlgebra.Lagrange
 public import W1Infinity.Boxes.BoxSeries
 
@@ -62,6 +62,8 @@ and put `x_{Λ'} = E(ℓ_s) x_{Λ'-s}`.
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools GeneratingFunctions
 
 /-- The combinatorics of a module whose states are labelled by configurations of boxes. A configuration is given by the
 multiset of the weights of its boxes. -/
@@ -137,13 +139,6 @@ theorem polyOp_apply_eq_sum {ι : Type*} {w : M} {A : Finset ι} {s : ι → K} 
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, hp, hq, eval_add, add_smul, Finset.sum_add_distrib]
   | monomial j c => simp only [polyOp_monomial, LinearMap.smul_apply, h, Finset.smul_sum, eval_monomial, mul_smul]
-
-/-- The operators `E(p)` map level `n` to level `n + 1`. -/
-theorem polyOp_mem_raised {v w : M} {n : ℕ} (hw : w ∈ raised E v n) (p : K[X]) :
-    polyOp E p w ∈ raised E v (n + 1) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => exact map_add (polyOp E) p q ▸ Submodule.add_mem _ hp hq
-  | monomial j c => exact polyOp_monomial E j c ▸ Submodule.smul_mem _ _ (apply_mem_raised j n hw)
 
 /-- `f_i E(p) = E(p) f_i - ∑ⱼ pⱼ ψ_{i+j}`. -/
 theorem F_polyOp (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂) E F Ψ) (i : ℕ) (p : K[X]) (w : M) :
@@ -326,23 +321,24 @@ theorem polyOp_basis (h : ∀ j, E j (x Λ) = ∑ s ∈ B.add Λ, (s ^ j * a Λ 
 /-- **The formula for** `f_i E(p) x_Λ`. Suppose that `x_Λ` is a joint eigenvector of the `ψ_n`, that
 `f_j x_Λ = ∑_{s ∈ R(Λ)} sʲ β(s) x_{Λ-s}` with `a(Λ - s, s) β(s) = r_Λ(s)`, and that the `e_j` act on the vectors
 `x_{Λ-s}` with the amplitudes `a`. Then `f_i E(p) x_Λ = ∑_{s ∈ A(Λ)} p(s) ∑_{s' ∈ R(Λ+s)} s'ⁱ γ(s, s') x_{Λ+s-s'}` with
-`γ(s, s) = r_{Λ+s}(s)`.
+`γ(s, s) = -r_Λ(s)` and `γ(s, s') = β(s') a(Λ - s', s)` for `s' ≠ s`.
 
 The proof uses `f_i E(p) = E(p) f_i - ∑ⱼ pⱼ ψ_{i+j}`. The terms of `E(p) f_i x_Λ` in which the same box is removed and
 added cancel the terms with `s ∈ R(Λ)` in the eigenvalues of the `ψ_{i+j}`. -/
-theorem exists_F_polyOp (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂) E F Ψ) (hΛ : Λ ∈ B.mem)
+theorem exists_F_polyOp_coeff (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂) E F Ψ) (hΛ : Λ ∈ B.mem)
     (hψ : ∀ n, Ψ n (x Λ) = boxPsi ε₁ ε₂ χ Λ n • x Λ) {β : K → K}
     (hF : ∀ j, F j (x Λ) = ∑ s ∈ B.rem Λ, (s ^ j * β s) • x (Λ.erase s))
     (hβ : ∀ s ∈ B.rem Λ, a (Λ.erase s) s * β s = B.res Λ s)
     (hE : ∀ s ∈ B.rem Λ, ∀ j, E j (x (Λ.erase s)) =
       ∑ s' ∈ B.add (Λ.erase s), (s' ^ j * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s)) :
-    ∃ γ : K → K → K, (∀ s ∈ B.add Λ, γ s s = B.res (s ::ₘ Λ) s) ∧ ∀ i p, F i (polyOp E p (x Λ)) =
-      ∑ s ∈ B.add Λ, p.eval s • ∑ s' ∈ B.rem (s ::ₘ Λ), (s' ^ i * γ s s') • x ((s ::ₘ Λ).erase s') := by
+    ∃ γ : K → K → K, (∀ s, γ s s = -B.res Λ s) ∧ (∀ s s', s' ≠ s → γ s s' = β s' * a (Λ.erase s') s) ∧
+      ∀ i p, F i (polyOp E p (x Λ)) =
+        ∑ s ∈ B.add Λ, p.eval s • ∑ s' ∈ B.rem (s ::ₘ Λ), (s' ^ i * γ s s') • x ((s ::ₘ Λ).erase s') := by
   obtain ⟨γ, hγ, hγ'⟩ : ∃ γ : K → K → K, (∀ s, γ s s = -B.res Λ s) ∧
       ∀ s s', s' ≠ s → γ s s' = β s' * a (Λ.erase s') s :=
     ⟨fun s s' => if s' = s then -B.res Λ s else β s' * a (Λ.erase s') s, fun _ => ite_eq_left rfl,
       fun _ _ h => ite_eq_right h⟩
-  refine ⟨γ, fun s hs => by rw [hγ, B.res_cons Λ hΛ s hs], fun i p => ?_⟩
+  refine ⟨γ, hγ, hγ', fun i p => ?_⟩
   have h1 : polyOp (fun j => Ψ (j + i)) p (x Λ) =
       ∑ s ∈ B.rem Λ, p.eval s • s ^ i • B.res Λ s • x Λ + ∑ s ∈ B.add Λ, p.eval s • s ^ i • B.res Λ s • x Λ := by
     rw [← Finset.sum_union (B.disjoint Λ hΛ).symm]
@@ -371,6 +367,19 @@ theorem exists_F_polyOp (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ �
   have hne := Finset.ne_of_mem_erase hs'
   rw [hγ' s s' hne, Multiset.erase_cons_tail Λ hne.symm]
   module
+
+/-- The formula for `f_i E(p) x_Λ` of `exists_F_polyOp_coeff`, with `γ(s, s) = r_{Λ+s}(s)` for the coefficients on the
+diagonal. -/
+theorem exists_F_polyOp (hY : Relations (sigma₂ ε₁ ε₂) (sigma₃ ε₁ ε₂) E F Ψ) (hΛ : Λ ∈ B.mem)
+    (hψ : ∀ n, Ψ n (x Λ) = boxPsi ε₁ ε₂ χ Λ n • x Λ) {β : K → K}
+    (hF : ∀ j, F j (x Λ) = ∑ s ∈ B.rem Λ, (s ^ j * β s) • x (Λ.erase s))
+    (hβ : ∀ s ∈ B.rem Λ, a (Λ.erase s) s * β s = B.res Λ s)
+    (hE : ∀ s ∈ B.rem Λ, ∀ j, E j (x (Λ.erase s)) =
+      ∑ s' ∈ B.add (Λ.erase s), (s' ^ j * a (Λ.erase s) s') • x (s' ::ₘ Λ.erase s)) :
+    ∃ γ : K → K → K, (∀ s ∈ B.add Λ, γ s s = B.res (s ::ₘ Λ) s) ∧ ∀ i p, F i (polyOp E p (x Λ)) =
+      ∑ s ∈ B.add Λ, p.eval s • ∑ s' ∈ B.rem (s ::ₘ Λ), (s' ^ i * γ s s') • x ((s ::ₘ Λ).erase s') :=
+  let ⟨γ, hγ, _, h⟩ := exists_F_polyOp_coeff hY hΛ hψ hF hβ hE
+  ⟨γ, fun s hs => (hγ s).trans (B.res_cons Λ hΛ s hs).symm, h⟩
 
 /-- The assumptions of `BoxModel.exists_isStates_of_e` for the states with less than `N` boxes: `x₀` is a highest weight
 vector with the eigenvalues `χ`, and the `e_j` act on the vectors `x_Λ ≠ 0` by adding a box, with amplitudes
@@ -487,7 +496,7 @@ theorem IsRecursive.mem_raised (hr : B.IsRecursive E x) : ∀ Λ ∈ B.mem, x Λ
   refine B.induction_on_boxes (Submodule.mem_span_singleton_self _) fun Λ hΛ h0 ih => ?_
   obtain ⟨s, hs, h⟩ := hr Λ hΛ h0
   rw [h, ← card_erase hΛ hs]
-  exact polyOp_mem_raised (ih s hs) _
+  exact polyOp_mem_raised _ (ih s hs)
 
 /-- If there are no singular vectors, then `e_j x_Λ = ∑_{s ∈ A(Λ)} sʲ E(ℓ_s) x_Λ` for the states with at most `N` boxes.
 For a polynomial `p` that vanishes on `A(Λ)` the vector `E(p) x_Λ` is annihilated by all `f_i`, so it is zero. -/
@@ -496,7 +505,7 @@ theorem StatesBelow.e_eq_sum_basis (hx : B.StatesBelow N E F Ψ x a) (hr : B.IsR
     (hs : ∀ n, ∀ w ∈ raised E (x 0) (n + 1), (∀ j, F j w = 0) → w = 0) (hΛ : Λ ∈ B.mem) (hN : Multiset.card Λ ≤ N)
     (j : ℕ) : E j (x Λ) = ∑ s ∈ B.add Λ, s ^ j • polyOp E (Lagrange.basis (B.add Λ) id s) (x Λ) := by
   obtain ⟨γ, -, h⟩ := hx.exists_F_polyOp hY hσ hΛ hN
-  refine apply_eq_sum_basis (fun p hp => hs _ _ (polyOp_mem_raised (hr.mem_raised Λ hΛ) p) fun i => ?_) j
+  refine apply_eq_sum_basis (fun p hp => hs _ _ (polyOp_mem_raised p (hr.mem_raised Λ hΛ)) fun i => ?_) j
   rw [h]
   exact Finset.sum_eq_zero fun s hs => by rw [hp s hs, zero_smul]
 
@@ -619,7 +628,7 @@ theorem BoxModel.raised_eq_span (hx : ∀ Λ ∈ B.mem, ∀ j, E j (x Λ) = ∑ 
       have hΛ' := erase_mem hΛ hs
       have h1 := polyOp_basis (hx _ hΛ') (mem_add_erase hΛ hs)
       rw [cons_erase hΛ hs] at h1
-      refine (Submodule.smul_mem_iff _ (ha _ hΛ' s (mem_add_erase hΛ hs))).mp (h1 ▸ polyOp_mem_raised ?_ _)
+      refine (Submodule.smul_mem_iff _ (ha _ hΛ' s (mem_add_erase hΛ hs))).mp (h1 ▸ polyOp_mem_raised _ ?_)
       rw [ih]
       exact Submodule.subset_span ⟨_, ⟨hΛ', Nat.succ_injective ((card_erase hΛ hs).trans hn)⟩, rfl⟩
 

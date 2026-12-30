@@ -25,8 +25,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -37,21 +36,21 @@ variable {K : Type*} [Field K] [Algebra ℚ K]
 
 /-- The sign change of all bosons. -/
 def bosonSign (N : ℕ) (φ : K) :
-    VertexAlgHom K (MultiHeisenbergVOA K N φ) (MultiHeisenbergVOA K N φ) :=
+    VertexAlgHom K (FreeBosons K N φ) (FreeBosons K N φ) :=
   (scaleBoson_isVertexHom (L := N) (u := (-1 : K)) (κ := φ) (κ' := φ) (by ring)).toHom
 
 theorem bosonSign_J {N : ℕ} (φ : K) (i : Fin N) :
-    bosonSign N φ (MultiHeisenbergVOA.J i) = -MultiHeisenbergVOA.J i := by
-  apply MultiHeisenbergVOA.ext
-  change scalePoly N (-1 : K) (MultiHeisenbergVOA.J (κ := φ) i).val = _
-  rw [MultiHeisenbergVOA.neg_val, MultiHeisenbergVOA.J_val, scalePoly, MvPolynomial.aeval_X,
+    bosonSign N φ (FreeBosons.J i) = -FreeBosons.J i := by
+  apply FreeBosons.ext
+  change scalePoly N (-1 : K) (FreeBosons.J (κ := φ) i).val = _
+  rw [FreeBosons.neg_val, FreeBosons.J_val, scalePoly, MvPolynomial.aeval_X,
     map_neg, map_one, neg_one_mul]
 
 variable (a b : Kˣ)
 
 /-- One boson of opposite sign. -/
 def dualOne : VertexAlgHom K (W1Inf K (a : K) b (((1 : ℕ) : K) * level₃ a b))
-    (MultiHeisenbergVOA K 1 (level₃ a b)) := (bosonSign 1 _).comp (toFock a b 1)
+    (FreeBosons K 1 (level₃ a b)) := (bosonSign 1 _).comp (toFock a b 1)
 
 theorem dualOne_J : dualOne a b (J (a : K) b _) = -toFock a b 1 (J (a : K) b _) := by
   unfold dualOne
@@ -70,7 +69,7 @@ theorem dualOne_spin3 : dualOne a b (spin3 (a : K) b _) = -toFock a b 1 (spin3 (
 
 /-- `n + 1` bosons of opposite sign in the opposite order. -/
 def dualFock : (n : ℕ) → VertexAlgHom K (W1Inf K (a : K) b (((n + 1 : ℕ) : K) * level₃ a b))
-    (MultiHeisenbergVOA K (n + 1) (level₃ a b))
+    (FreeBosons K (n + 1) (level₃ a b))
   | 0 => dualOne a b
   | n + 1 => (bosonJoin (n + 1) 1 (level₃ a b)).comp ((tensorHom (dualFock n) (dualOne a b)).comp
       ((tensorComm K _ _).comp ((coprod (a : K) b (((1 : ℕ) : K) * level₃ a b)
@@ -146,10 +145,10 @@ theorem eq_zero_of_mem_dualPairs (y : Univ) (hy : ((0 : Univ), y) ∈ vertexClos
   refine eq_zero_of_fock_ge 1 fun a b N hN => ?_
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
   let f : Univ →ₛₗ[paramHom (a : ℚ) b (((n + 1 : ℕ) : ℚ) * level₃ a b)]
-      MultiHeisenbergVOA ℚ (n + 1) (level₃ a b) :=
+      FreeBosons ℚ (n + 1) (level₃ a b) :=
     (dualFock a b n).toLinearMap ∘ₛₗ ofUniv _ _ _
   let f' : Univ →ₛₗ[paramHom (a : ℚ) b (((n + 1 : ℕ) : ℚ) * level₃ a b)]
-      MultiHeisenbergVOA ℚ (n + 1) (level₃ a b) :=
+      FreeBosons ℚ (n + 1) (level₃ a b) :=
     (toFock a b (n + 1)).toLinearMap ∘ₛₗ ofUniv _ _ _
   have hf : IsVertexHom f := (isVertexHom_of_hom _).comp (ofUniv_isVertexHom _ _ _)
   have hf' : IsVertexHom f' := (isVertexHom_of_hom _).comp (ofUniv_isVertexHom _ _ _)

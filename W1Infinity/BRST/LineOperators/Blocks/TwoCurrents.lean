@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.MatterStress
-public import W1Infinity.BRST.Weyl.WeylModules
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -11,8 +10,8 @@ import Mathlib.Tactic.Ring
 # Two commuting families of currents at irrational level
 
 Let `X` be currents of `𝔤𝔩(I)` at an irrational level `Ψ`, with a graded action on a vertex superalgebra
-(`Cohomology.GlSuper.Graded`). The Sugawara operator is `L = C/(2Ψ)`, where `C` is the mode `₍₁₎` of the normal ordered
-Casimir vector `∑ (-1)^{|b|} X_ab X_ba` (`casimirMode`, `casimirMode_eq`). By `Cohomology.GlSuper.no_negative'` the
+(`GeneralLinear.Graded`). The Sugawara operator is `L = C/(2Ψ)`, where `C` is the mode `₍₁₎` of the normal ordered
+Casimir vector `∑ (-1)^{|b|} X_ab X_ba` (`casimirMode`, `casimirMode_eq`). By `GeneralLinear.no_negative'` the
 operator `C` has no eigenvalues `c - mΨ` with integers `c` and `m ≥ 1`. This file proves the same statement for two
 families of currents `X₁`, `X₂` of `𝔤𝔩(I₁)` and `𝔤𝔩(I₂)` that commute with each other, for the operator
 
@@ -37,9 +36,9 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents Form IsShift)
-open Cohomology.GlSuper (gl glForm glInverse two_mul_ne Graded z wtSpace mem_wtSpace exists_highest casimir_int diagWt)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glForm glInverse two_mul_ne Graded matrixUnitZeroMode wtSpace mem_wtSpace exists_highest
+  casimir_int diagWt)
 
 /-! ### The Casimir vector -/
 
@@ -55,7 +54,7 @@ theorem map_casimirVector {W W' : Type*} [AddCommGroup W] [Module K W] [VertexSu
 
 /-- The Casimir vector of currents is even. -/
 theorem casimirVector_even [DecidableEq I] {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
-    {κ : Form (gl K p)} (X : Currents κ A) :
+    {κ : InvariantForm (gl K p)} (X : AffineCurrents κ A) :
     proj (𝕜 := K) Parity.even (casimirVector K p X.X) = casimirVector K p X.X := by
   simp only [casimirVector, map_sum, map_smul]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => congrArg _ ?_
@@ -71,7 +70,7 @@ end Vector
 section One
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {A : Type*}
-  [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)} (X : Currents κ A)
+  [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)} (X : AffineCurrents κ A)
 
 /-- **The mode `₍₁₎` of the normal ordered Casimir vector** `∑ (-1)^{|b|} X_ab X_ba`. -/
 def casimirMode : Module.End K A := prod (𝕜 := K) 1 (casimirVector K p X.X)
@@ -91,7 +90,7 @@ theorem traceMode_prod (a : I × I) (n : ℤ) (v : A) :
       have hp : proj (𝕜 := K) Parity.even (X.X (i, i)) = X.X (i, i) := by
         have h := X.par (i, i)
         rwa [show (gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
-      have h := Cohomology.comm_two hp (X.par a) (X.high (i, i) a) 0 n v
+      have h := VertexAlgebraTools.comm_two hp (X.par a) (X.high (i, i) a) 0 n v
       rw [Parity.koszulSign_even_left, one_smul, Int.cast_zero, zero_smul, add_zero, zero_add, X.diag, map_smul,
         LinearMap.smul_apply] at h
       exact h
@@ -108,7 +107,7 @@ theorem traceMode_commute {r : Parity} {w : A} (hw : proj (𝕜 := K) r w = w)
   have hp : proj (𝕜 := K) Parity.even (X.X (i, i)) = X.X (i, i) := by
     have h := X.par (i, i)
     rwa [show (gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
-  have h1 := modes_comm hw hp (h (i, i)) m 0 v
+  have h1 := super_modes_comm hw hp (h (i, i)) m 0 v
   rw [Parity.koszulSign_even_right, one_smul] at h1
   exact h1.symm
 
@@ -126,7 +125,8 @@ theorem casimirMode_eq {k : K} (hk : k ≠ 0) : casimirMode X = (2 * k) • X.L 
   rfl
 
 /-- The modes `X₍ₙ₎` of the currents change the eigenvalue of `C` by `-2nk`, if the currents have the level `k ≠ 0`. -/
-theorem casimirMode_prod {k : K} (hk : k ≠ 0) (hs : IsShift κ (glForm K p (2 * k) 0)) (a : I × I) (n : ℤ) (v : A) :
+theorem casimirMode_prod {k : K} (hk : k ≠ 0) (hs : IsSugawaraForm κ (glForm K p (2 * k) 0)) (a : I × I) (n : ℤ) (v : A)
+    :
     casimirMode X (prod (𝕜 := K) n (X.X a) v) =
       prod (𝕜 := K) n (X.X a) (casimirMode X v) - (2 * n * k) • prod (𝕜 := K) n (X.X a) v := by
   rw [casimirMode_eq X hk, LinearMap.smul_apply, LinearMap.smul_apply, X.L_X _ hs, map_smul]
@@ -141,10 +141,11 @@ theorem casimirMode_commute {r : Parity} {w : A} (hw : proj (𝕜 := K) r w = w)
 /-- On a vector that is annihilated by the positive modes of the currents the operator `C` is the Casimir operator of
 the zero modes. -/
 theorem casimirMode_of_singular {x : A} (hx : ∀ a (n : ℕ), prod (𝕜 := K) ((n : ℤ) + 1) (X.X a) x = 0) :
-    casimirMode X x = ∑ i, ∑ j, sgn K (p j) • z X (i, j) (z X (j, i) x) := by
+    casimirMode X x = ∑ i, ∑ j, sgn K (p j) • matrixUnitZeroMode X (i, j) (matrixUnitZeroMode X (j, i) x) := by
   have : CharZero K := algebraRat.charZero K
-  rw [casimirMode_eq X one_ne_zero, LinearMap.smul_apply, Cohomology.GlSuper.L_primary X _ hx]
-  refine (congrArg _ (GlRep.sum_strForm (p := p) (2 * 1)⁻¹ fun a b => z X a (z X b x))).trans ?_
+  rw [casimirMode_eq X one_ne_zero, LinearMap.smul_apply, GeneralLinear.L_primary X _ hx]
+  refine (congrArg _ (GlRep.sum_strForm (p := p) (2 * 1)⁻¹ fun a b => matrixUnitZeroMode X a
+    (matrixUnitZeroMode X b x))).trans ?_
   rw [smul_smul, mul_inv_cancel₀ (mul_ne_zero two_ne_zero one_ne_zero), one_smul]
 
 end One
@@ -155,7 +156,7 @@ section Two
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I₁ I₂ : Type*} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂]
   {p₁ : I₁ → Parity} {p₂ : I₂ → Parity} {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
-  {κ₁ : Form (gl K p₁)} {κ₂ : Form (gl K p₂)} (X₁ : Currents κ₁ A) (X₂ : Currents κ₂ A)
+  {κ₁ : InvariantForm (gl K p₁)} {κ₂ : InvariantForm (gl K p₂)} (X₁ : AffineCurrents κ₁ A) (X₂ : AffineCurrents κ₂ A)
 
 /-- **The operator `C₁ + C₂ + a₁ tr₁ + a₂ tr₂`** for two families of currents. -/
 def twoCasimir (a₁ a₂ : ℤ) : Module.End K A :=
@@ -173,7 +174,7 @@ variable {X₁ X₂} {Ψ : K} {a₁ a₂ : ℤ}
 
 /-- The modes `X₍ₙ₎` of the first family of currents change the eigenvalue of the operator by `-2nΨ`, if this family has
 the level `Ψ ≠ 0`. By symmetry the same is true for the second family (`twoCasimir_symm`). -/
-theorem twoCasimir_prod (h0 : Ψ ≠ 0) (hs₁ : IsShift κ₁ (glForm K p₁ (2 * Ψ) 0))
+theorem twoCasimir_prod (h0 : Ψ ≠ 0) (hs₁ : IsSugawaraForm κ₁ (glForm K p₁ (2 * Ψ) 0))
     (hc : ∀ a b (n : ℕ), prod (𝕜 := K) (n : ℤ) (X₁.X a) (X₂.X b) = 0) (a : I₁ × I₁) (n : ℤ) (v : A) :
     twoCasimir X₁ X₂ a₁ a₂ (prod (𝕜 := K) n (X₁.X a) v) = prod (𝕜 := K) n (X₁.X a) (twoCasimir X₁ X₂ a₁ a₂ v) -
       (2 * n * Ψ) • prod (𝕜 := K) n (X₁.X a) v := by
@@ -184,7 +185,7 @@ theorem twoCasimir_prod (h0 : Ψ ≠ 0) (hs₁ : IsShift κ₁ (glForm K p₁ (2
 
 /-- The space of the eigenvectors that are annihilated by the positive modes of the first family is stable under the
 zero modes of the first family. -/
-private theorem two_stable (h0 : Ψ ≠ 0) (hs₁ : IsShift κ₁ (glForm K p₁ (2 * Ψ) 0))
+private theorem two_stable (h0 : Ψ ≠ 0) (hs₁ : IsSugawaraForm κ₁ (glForm K p₁ (2 * Ψ) 0))
     (hc : ∀ a b (n : ℕ), prod (𝕜 := K) (n : ℤ) (X₁.X a) (X₂.X b) = 0) {c : K} {x : A} (a : I₁ × I₁)
     (h₁ : ∀ b (n : ℕ), prod (𝕜 := K) ((n : ℤ) + 1) (X₁.X b) x = 0)
     (h₂ : ∀ b (n : ℕ), prod (𝕜 := K) ((n : ℤ) + 1) (X₂.X b) x = 0) (h : twoCasimir X₁ X₂ a₁ a₂ x = c • x) :
@@ -193,7 +194,7 @@ private theorem two_stable (h0 : Ψ ≠ 0) (hs₁ : IsShift κ₁ (glForm K p₁
         twoCasimir X₁ X₂ a₁ a₂ (prod (𝕜 := K) 0 (X₁.X a) x) = c • prod (𝕜 := K) 0 (X₁.X a) x := by
   refine ⟨fun b n => ?_, fun b n => ?_, ?_⟩
   · exact zero_singular a h₁ b n
-  · have h3 := modes_comm (X₁.par a) (X₂.par b) (hc a b) 0 ((n : ℤ) + 1) x
+  · have h3 := super_modes_comm (X₁.par a) (X₂.par b) (hc a b) 0 ((n : ℤ) + 1) x
     rw [h₂, map_zero] at h3
     have h4 := congrArg (Parity.koszulSign K ((gl K p₁).par a) ((gl K p₂).par b) • ·) h3
     simpa only [smul_smul, Parity.koszulSign_mul_self, one_smul, smul_zero] using h4.symm
@@ -204,8 +205,8 @@ private theorem exists_height (I : Type*) [Finite I] : ∃ ht : I → ℤ, Funct
   let ⟨f, hf⟩ := Countable.exists_injective_nat I
   ⟨fun i => f i, Nat.cast_injective.comp hf⟩
 
-variable (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) (hs₁ : IsShift κ₁ (glForm K p₁ (2 * Ψ) 0))
-  (hs₂ : IsShift κ₂ (glForm K p₂ (2 * Ψ) 0))
+variable (hΨ : ∀ q : ℚ, algebraMap ℚ K q ≠ Ψ) (hs₁ : IsSugawaraForm κ₁ (glForm K p₁ (2 * Ψ) 0))
+  (hs₂ : IsSugawaraForm κ₂ (glForm K p₂ (2 * Ψ) 0))
   (hc : ∀ a b (n : ℕ), prod (𝕜 := K) (n : ℤ) (X₁.X a) (X₂.X b) = 0) (G₁ : Graded X₁) (G₂ : Graded X₂)
   (hG : G₁.gr = G₂.gr)
 include hΨ hs₁ hs₂ hc G₁ G₂ hG
@@ -218,7 +219,7 @@ private theorem two_singular {c₀ m : ℤ} (hm : m ≠ 0) {v : A}
   have : CharZero K := algebraRat.charZero K
   have h0 : Ψ ≠ 0 := fun h => hΨ 0 (by rw [map_zero, h])
   have hc' : ∀ b a (n : ℕ), prod (𝕜 := K) (n : ℤ) (X₂.X b) (X₁.X a) = 0 := fun b a =>
-    prod_nonneg_symm (X₁.par a) (X₂.par b) (hc a b)
+    super_prod_nonneg_symm (X₁.par a) (X₂.par b) (hc a b)
   -- the finite dimensional subspaces that are stable under the zero modes of both families
   have hF : ∀ w, G₁.F w = G₂.F w := fun w => by simp only [Graded.F, hG]
   have hfin : ∀ w, FiniteDimensional K (G₁.F w) := (G₁.integrable (glInverse K p₁ (two_mul_ne hΨ))).fin
@@ -242,9 +243,9 @@ private theorem two_singular {c₀ m : ℤ} (hm : m ≠ 0) {v : A}
       zero_mem' := ⟨zero_mem _, fun b n => map_zero _, fun b n => map_zero _, by rw [map_zero, smul_zero]⟩
       smul_mem' := fun r x hx => ⟨Submodule.smul_mem _ r hx.1, fun b n => by rw [map_smul, hx.2.1, smul_zero],
         fun b n => by rw [map_smul, hx.2.2.1, smul_zero], by rw [map_smul, hx.2.2.2, smul_comm]⟩ }
-  have hP₁ : ∀ a, ∀ x ∈ P, z X₁ a x ∈ P := fun a x hx =>
+  have hP₁ : ∀ a, ∀ x ∈ P, matrixUnitZeroMode X₁ a x ∈ P := fun a x hx =>
     ⟨hz₁ a w x hx.1, two_stable h0 hs₁ hc a hx.2.1 hx.2.2.1 hx.2.2.2⟩
-  have hP₂ : ∀ a, ∀ x ∈ P, z X₂ a x ∈ P := fun a x hx => by
+  have hP₂ : ∀ a, ∀ x ∈ P, matrixUnitZeroMode X₂ a x ∈ P := fun a x hx => by
     obtain ⟨h3, h4, h5⟩ := two_stable h0 hs₂ hc' a hx.2.2.1 hx.2.1 ((twoCasimir_symm X₂ X₁ a₂ a₁ ▸ hx.2.2.2 :
       twoCasimir X₂ X₁ a₂ a₁ x = c • x))
     exact ⟨hz₂ a w x hx.1, h4, h3, twoCasimir_symm X₂ X₁ a₂ a₁ ▸ h5⟩
@@ -292,7 +293,7 @@ theorem twoCasimir_eq_zero {c₀ : ℤ} {m : ℕ} (hm : 1 ≤ m) {v : A}
     (h : twoCasimir X₁ X₂ a₁ a₂ v = ((c₀ : K) - m * Ψ) • v) : v = 0 := by
   have h0 : Ψ ≠ 0 := fun h => hΨ 0 (by rw [map_zero, h])
   have hc' : ∀ b a (n : ℕ), prod (𝕜 := K) (n : ℤ) (X₂.X b) (X₁.X a) = 0 := fun b a =>
-    prod_nonneg_symm (X₁.par a) (X₂.par b) (hc a b)
+    super_prod_nonneg_symm (X₁.par a) (X₂.par b) (hc a b)
   have hF : ∀ w, G₁.F w = G₂.F w := fun w => by simp only [Graded.F, hG]
   have H₁ : ∀ b (n : ℕ), ∀ x ∈ G₁.F 0, prod (𝕜 := K) ((n : ℤ) + 1) (X₁.X b) x = 0 :=
     (G₁.integrable (glInverse K p₁ (two_mul_ne hΨ))).pos_zero

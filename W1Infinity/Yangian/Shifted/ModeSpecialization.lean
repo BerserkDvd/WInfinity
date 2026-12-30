@@ -17,6 +17,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R S : Type*} [CommRing R] [CommRing S]

@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Count.HoleSteps
-public import W1Infinity.BRST.Representations.GlPairing
 
 /-!
 # Steps for inverted letters of one mode: the bosonic hole step
@@ -58,10 +57,16 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
-namespace GlRep
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.GlRep
+
+open W1Infinity W1Infinity.BRST LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
 
 /-! ### Tensor products with the supertrace and with direct sums -/
 
@@ -73,9 +78,9 @@ variable {K : Type*} [CommRing K] {I : Type*} [DecidableEq I] {p : I → Parity}
 private theorem addStr_tensor_right (ρ : GlRep K p J) (σ : GlRep K p J') (t : ℤ) :
     ((ρ.tensor σ).addStr t).IsHom (ρ.tensor (σ.addStr t)) LinearMap.id where
   map_op x v := by
-    refine LinearMap.congr_fun (linearMap_ext_pair (f := ((ρ.tensor σ).addStr t).op x)
+    refine LinearMap.congr_fun (linearMap_ext_coordTensor (f := ((ρ.tensor σ).addStr t).op x)
       (g := (ρ.tensor (σ.addStr t)).op x) fun u v => ?_) v
-    rw [addStr_op, tensor_op, tensor_op, addStr_op, pair_add_right, pair_smul_right, strace]
+    rw [addStr_op, tensor_op, tensor_op, addStr_op, coordTensor_add_right, coordTensor_smul_right, strace]
     split_ifs with h
     · -- the diagonal matrix units are even
       rw [h, Parity.add_self, signOp_even, add_assoc]
@@ -93,7 +98,7 @@ private theorem isHom_id (ρ : GlRep K p J) : ρ.IsHom ρ LinearMap.id := ⟨fun
 /-- The tensor product of two identity maps is the identity map. -/
 private theorem mapPair_id : mapPair (LinearMap.id : (J →₀ K) →ₗ[K] (J →₀ K)) (LinearMap.id : (J' →₀ K) →ₗ[K] _) =
     LinearMap.id :=
-  linearMap_ext_pair fun u v => by rw [mapPair_pair]; rfl
+  linearMap_ext_coordTensor fun u v => by rw [mapPair_coordTensor]; rfl
 
 /-- **The tensor product of a direct sum with a representation `R`** is the direct sum of the tensor products with `R`.
 The isomorphism maps the basis vector `((ν, j), r)` to `(ν, (j, r))`. -/
@@ -109,8 +114,9 @@ private theorem isHom_sigmaProdDistrib {N : Type*} {L : N → Type*} (Y : ∀ ν
     obtain ⟨ν, j, r⟩ := x
     rw [LinearEquiv.coe_coe, Finsupp.domLCongr_symm, Finsupp.domLCongr_single,
       ← sigmaIncl_single (J := fun ν => L ν × B), sigmaLift_sigmaIncl,
-      show Finsupp.single (j, r) a = pair (Finsupp.single j a) (Finsupp.single r 1) by rw [pair_single, mul_one],
-      mapPair_pair, LinearMap.id_apply, sigmaIncl_single, pair_single, mul_one]
+      show Finsupp.single (j, r) a = coordTensor (Finsupp.single j a) (Finsupp.single r 1) by
+        rw [coordTensor_single, mul_one],
+      mapPair_coordTensor, LinearMap.id_apply, sigmaIncl_single, coordTensor_single, mul_one]
     rfl
   have h1 : (sigma fun ν => (Y ν).tensor R).IsHom ((sigma Y).tensor R) (Finsupp.domLCongr
       (Equiv.sigmaProdDistrib L B) : (((Σ ν, L ν) × B) →₀ K) ≃ₗ[K] ((Σ ν, L ν × B) →₀ K)).symm.toLinearMap := by
@@ -149,24 +155,6 @@ private theorem addStr_addStr {J : Type*} (ρ : GlRep K p J) (s t : ℤ) :
     · rw [add_zero]
   · change (ρ.wt j i + s * _) + t * _ = ρ.wt j i + (s + t) * _
     ring
-
-omit [CharZero K] [DecidableEq I] in
-/-- There are no monomials of degree `b`, if the diagram with one row of `b` cells does not belong to the hook: then
-all variables are odd, and there are fewer than `b` of them. -/
-private theorem isEmpty_symIndex (h : ¬InHook p (rowDiagram b)) : IsEmpty (SymIndex p b) := by
-  classical
-  rw [InHook, not_not, mem_rowDiagram] at h
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨fun m => ?_⟩
-  have h3 : ∀ i, p i = .odd := fun i => by
-    cases h4 : p i
-    · exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h4⟩) (Finset.card_eq_zero.mp h1 ▸ Finset.notMem_empty i)
-    · rfl
-  have h4 : oddCount p = Fintype.card I :=
-    congrArg Finset.card (Finset.filter_true_of_mem fun i _ => h3 i)
-  have h5 : ∑ i, m.1 i ≤ ∑ _i : I, 1 := Finset.sum_le_sum fun i _ => m.2.1 i (h3 i)
-  rw [m.2.2, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ, ← h4] at h5
-  omega
 
 omit [Fintype I] in
 /-- Replacing one factor `e_c` of a monomial by `e_a` gives `e^{m'}` if and only if `e^m e_a = e^{m'} e_c`. -/
@@ -254,14 +242,17 @@ theorem exists_isSumContravariant_holeRep {J : Type*} {X : GlRep K p J} {l : You
   · exact hX.tensor_row (isContravariant_holeRep_addStr h)
   · -- there are no monomials of degree `b`, and both sides are zero
     have := isEmpty_symIndex h
-    refine ⟨∅, fun ν hν => absurd hν (Finset.notMem_empty ν), fun _ => 0,
-      fun ν => absurd ν.2 (Finset.notMem_empty _), fun ν => absurd ν.2 (Finset.notMem_empty _), ?_⟩
-    have : IsEmpty (Σ _ : {ν : YoungDiagram // ν ∈ (∅ : Finset YoungDiagram)}, Fin 0) := ⟨fun x => x.2.elim0⟩
-    exact ⟨LinearEquiv.ofSubsingleton _ _, fun x v => Subsingleton.elim _ _, fun v => Subsingleton.elim _ _⟩
+    exact ⟨∅, fun ν hν => absurd hν (Finset.notMem_empty ν), isSumContravariant_empty _⟩
 
 end HoleRep
 
-end GlRep
+end VertexAlgebraTools.GlRep
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools GlRep LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
 
 /-! ### The step for the inverted letters of one mode -/
 
@@ -329,12 +320,12 @@ theorem dimLE_invHoleStep_tensor {B : Type*} (R : GlRep K p B) (κ : B → ℤ)
   obtain ⟨e, he⟩ := he
   have hE1 : ∀ v, mapPair g.symm.toLinearMap LinearMap.id
       (mapPair g.toLinearMap (LinearMap.id : (B →₀ K) →ₗ[K] (B →₀ K)) v) = v :=
-    LinearMap.congr_fun (linearMap_ext_pair (f := mapPair g.symm.toLinearMap LinearMap.id ∘ₗ
-      mapPair g.toLinearMap LinearMap.id) (g := LinearMap.id) fun u v => by simp [mapPair_pair])
+    LinearMap.congr_fun (linearMap_ext_coordTensor (f := mapPair g.symm.toLinearMap LinearMap.id ∘ₗ
+      mapPair g.toLinearMap LinearMap.id) (g := LinearMap.id) fun u v => by simp [mapPair_coordTensor])
   have hE2 : ∀ v, mapPair g.toLinearMap LinearMap.id
       (mapPair g.symm.toLinearMap (LinearMap.id : (B →₀ K) →ₗ[K] (B →₀ K)) v) = v :=
-    LinearMap.congr_fun (linearMap_ext_pair (f := mapPair g.toLinearMap LinearMap.id ∘ₗ
-      mapPair g.symm.toLinearMap LinearMap.id) (g := LinearMap.id) fun u v => by simp [mapPair_pair])
+    LinearMap.congr_fun (linearMap_ext_coordTensor (f := mapPair g.toLinearMap LinearMap.id ∘ₗ
+      mapPair g.symm.toLinearMap LinearMap.id) (g := LinearMap.id) fun u v => by simp [mapPair_coordTensor])
   let D : (((Σ ν : T, Fin (d ν)) × B) →₀ K) ≃ₗ[K] ((Σ ν : T, Fin (d ν) × B) →₀ K) :=
     Finsupp.domLCongr (Equiv.sigmaProdDistrib (fun ν : T => Fin (d ν)) B)
   let g' : ((J × SymIndex p b) × B →₀ K) ≃ₗ[K] ((Σ ν : T, Fin (d ν) × B) →₀ K) :=
@@ -352,8 +343,9 @@ theorem dimLE_invHoleStep_tensor {B : Type*} (R : GlRep K p B) (κ : B → ℤ)
     intro j r a s
     change D (mapPair g.toLinearMap LinearMap.id (Finsupp.single (j, r) a)) s = _
     rw [Finsupp.domLCongr_apply, Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply,
-      show Finsupp.single (j, r) a = pair (Finsupp.single j a) (Finsupp.single r 1) by rw [pair_single, mul_one],
-      mapPair_pair, pair_apply]
+      show Finsupp.single (j, r) a = coordTensor (Finsupp.single j a) (Finsupp.single r 1) by
+        rw [coordTensor_single, mul_one],
+      mapPair_coordTensor, coordTensor_apply]
     rfl
   refine .of_sum (X := fun ν => (X' ν).tensor R) g' ((GlRep.isHom_sigmaProdDistrib X' R).comp (hg.tensor
     (GlRep.isHom_id R))) (k' := fun _ x => κ x.2) (c := fun _ => c) (fun u s => ?_)

@@ -1,19 +1,13 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
-public import W1Infinity.BRST.Representations.GlPairing
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 public import W1Infinity.Boxes.FlowChains
 public import W1Infinity.Boxes.ModuleIsomorphisms
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.LineFamily
-import W1Infinity.BRST.LineOperators.LineRepresentations
-import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
-import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import W1Infinity.BRST.Representations.GlRow
+import VertexAlgebraTools.Representations.SymmetricPowerType
 import W1Infinity.BRST.SpectralFlow.Columns.FlowBoson
 import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
 import W1Infinity.BRST.SpectralFlow.Columns.FlowFirstColumn
@@ -70,8 +64,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### Flows -/
 

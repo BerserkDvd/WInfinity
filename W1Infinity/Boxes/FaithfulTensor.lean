@@ -1,23 +1,19 @@
 module
 
 public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
-public import W1Infinity.Yangian.HighestModule
-public import W1Infinity.Yangian.TensorAction
+public import VertexAlgebraTools.Modules.Annihilators
 
-import Mathlib.RingTheory.Flat.Basic
-import W1Infinity.Boxes.JointEigenbasis
+import Mathlib.Algebra.CharP.Algebra
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.RationalWeights
 import W1Infinity.Boxes.TensorAssoc
 import W1Infinity.Boxes.TensorSubmodules
-import W1Infinity.VertexAlgebra.AnnihilatorCyclic
-import W1Infinity.VertexAlgebra.AnnihilatorTensor
-import W1Infinity.VertexAlgebra.TensorHom
+import VertexAlgebraTools.Modules.TensorAnnihilators
+import VertexAlgebraTools.Modules.MatrixCoefficients
+import VertexAlgebraTools.Modules.TensorHomomorphisms
 import W1Infinity.Yangian.BoundedVectors
-import W1Infinity.Yangian.Homomorphisms
-import W1Infinity.Yangian.IrreducibleModule
 import W1Infinity.Yangian.LevelTwo
-import W1Infinity.Yangian.SingularVectors
 
 /-!
 # Annihilators of the submodules of tensor products
@@ -61,7 +57,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf VertexSuperAlgebra
 open VertexModule (IsSubmodule IsHom IsIrreducible annihilator)
 open scoped TensorProduct
 

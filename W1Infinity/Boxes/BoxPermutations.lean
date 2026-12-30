@@ -3,8 +3,6 @@ module
 public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.BoxExtension
 
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.CornerTriality
@@ -46,8 +44,8 @@ noncomputable section
 
 namespace W1Infinity
 
-open BoxSet W1Inf
-open Yangian (invOneSub boxSeries boxPsi psiSeries coeff_succ_psiSeries constantCoeff_psiSeries)
+open VertexAlgebraTools BoxSet GeneratingFunctions W1Infinity.W1Inf
+open W1Infinity.Yangian (boxSeries boxPsi)
 open PowerSeries (rescale coeff coeff_rescale coeff_C coeff_mk rescale_X C X)
 
 /-! ### Boxes and sets of boxes -/

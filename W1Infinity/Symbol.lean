@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Spin3
-public import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 
 import Mathlib.Tactic.LinearCombination
@@ -29,8 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 open MvPolynomial (X C pderiv esymm psum rename)
 
@@ -69,59 +67,59 @@ theorem symHom_pderiv {N : ℕ} (i : Fin N) (f : MvPolynomial (Fin N × ℕ) R) 
       · rw [ite_eq_right hr, map_zero]
 
 theorem symHom_T {N : ℕ} (f : MvPolynomial (Fin N × ℕ) R) :
-    symHom R N (MultiHeisenbergVOA.T_poly N f) = 0 := by
+    symHom R N (FreeBosons.T_poly N f) = 0 := by
   induction f using MvPolynomial.induction_on with
-  | C a => rw [MultiHeisenbergVOA.T_poly_C, map_zero]
+  | C a => rw [FreeBosons.T_poly_C, map_zero]
   | add f g hf hg => rw [map_add, map_add, hf, hg, add_zero]
   | mul_X f x hf =>
     obtain ⟨j, r⟩ := x
-    rw [MultiHeisenbergVOA.T_poly_mul, map_add, map_mul, map_mul, hf, zero_mul, zero_add,
-      MultiHeisenbergVOA.T_poly_X, map_smul, symHom_X, ite_eq_right (Nat.succ_ne_zero r), smul_zero,
+    rw [FreeBosons.T_poly_mul, map_add, map_mul, map_mul, hf, zero_mul, zero_add,
+      FreeBosons.T_poly_X, map_smul, symHom_X, ite_eq_right (Nat.succ_ne_zero r), smul_zero,
       mul_zero]
 
 variable {N : ℕ} {φ : R}
 
 /-- The symbol of a vector in the Fock space of `N` bosons. -/
-def symbol : MultiHeisenbergVOA R N φ →ₗ[R] MvPolynomial (Fin N) R :=
-  (symHom R N).toLinearMap ∘ₗ MultiHeisenbergVOA.toPolyEquiv.toLinearMap
+def symbol : FreeBosons R N φ →ₗ[R] MvPolynomial (Fin N) R :=
+  (symHom R N).toLinearMap ∘ₗ FreeBosons.toPolyEquiv.toLinearMap
 
-theorem symbol_apply (v : MultiHeisenbergVOA R N φ) : symbol v = symHom R N v.val := rfl
+theorem symbol_apply (v : FreeBosons R N φ) : symbol v = symHom R N v.val := rfl
 
 variable [Algebra ℚ R]
 
-@[simp] theorem symbol_vac : symbol (vac (𝕜 := R) (V := MultiHeisenbergVOA R N φ)) = 1 := by
-  rw [symbol_apply, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.vac_val, map_one]
+@[simp] theorem symbol_vac : symbol (vac (𝕜 := R) (V := FreeBosons R N φ)) = 1 := by
+  rw [symbol_apply, FreeBosons.vac_eq, FreeBosons.vac_val, map_one]
 
-@[simp] theorem symbol_T (v : MultiHeisenbergVOA R N φ) : symbol (T (𝕜 := R) v) = 0 := by
-  rw [symbol_apply, MultiHeisenbergVOA.T_eq, MultiHeisenbergVOA.T_val, symHom_T]
+@[simp] theorem symbol_T (v : FreeBosons R N φ) : symbol (T (𝕜 := R) v) = 0 := by
+  rw [symbol_apply, FreeBosons.T_eq, FreeBosons.T_val, symHom_T]
 
 omit [Algebra ℚ R] in
-@[simp] theorem symbol_J (i : Fin N) : symbol (MultiHeisenbergVOA.J (κ := φ) i) = X i := by
-  rw [symbol_apply, MultiHeisenbergVOA.J_val, symHom_X, ite_eq_left rfl]
+@[simp] theorem symbol_J (i : Fin N) : symbol (FreeBosons.J (κ := φ) i) = X i := by
+  rw [symbol_apply, FreeBosons.J_val, symHom_X, ite_eq_left rfl]
 
 /-- Creation modes multiply the symbol. -/
-theorem symbol_create (i : Fin N) (r : ℕ) (v : MultiHeisenbergVOA R N φ) :
-    symbol (prod (𝕜 := R) (-1 - (r : ℤ)) (MultiHeisenbergVOA.J i) v) =
+theorem symbol_create (i : Fin N) (r : ℕ) (v : FreeBosons R N φ) :
+    symbol (prod (𝕜 := R) (-1 - (r : ℤ)) (FreeBosons.J i) v) =
       if r = 0 then X i * symbol v else 0 := by
-  rw [MultiHeisenbergVOA.prod_J, symbol_apply, MultiHeisenbergVOA.aMode_neg_val, map_mul, symHom_X,
+  rw [FreeBosons.prod_J, symbol_apply, FreeBosons.aMode_neg_val, map_mul, symHom_X,
     ite_mul, zero_mul, ← symbol_apply]
 
 /-- The first annihilation mode differentiates the symbol. -/
-theorem symbol_annih (i : Fin N) (v : MultiHeisenbergVOA R N φ) :
-    symbol (prod (𝕜 := R) 1 (MultiHeisenbergVOA.J i) v) = φ • pderiv i (symbol v) := by
-  have h := MultiHeisenbergVOA.aMode_pos_val (κ := φ) i 0 v
-  rw [MultiHeisenbergVOA.prod_J, symbol_apply]
+theorem symbol_annih (i : Fin N) (v : FreeBosons R N φ) :
+    symbol (prod (𝕜 := R) 1 (FreeBosons.J i) v) = φ • pderiv i (symbol v) := by
+  have h := FreeBosons.aMode_pos_val (κ := φ) i 0 v
+  rw [FreeBosons.prod_J, symbol_apply]
   have e : ((0 : ℕ) : ℤ) + 1 = 1 := by norm_num
   rw [e] at h
   rw [h, map_smul, symHom_pderiv, ← symbol_apply]
   norm_num
 
 /-- The symbols of `a₍ₘ₎b`, `m ≤ 0`, and of `a₍₁₎b`. -/
-theorem symbol_prod_aux (a : MultiHeisenbergVOA R N φ) :
-    ∀ b : MultiHeisenbergVOA R N φ,
+theorem symbol_prod_aux (a : FreeBosons R N φ) :
+    ∀ b : FreeBosons R N φ,
       (∀ m : ℤ, m ≤ 0 → symbol (prod (𝕜 := R) m a b) = if m = -1 then symbol a * symbol b else 0) ∧
       symbol (prod (𝕜 := R) 1 a b) = φ • ∑ i, pderiv i (symbol a) * pderiv i (symbol b) := by
-  have ha : a ∈ allWords R (fun i : Fin N => MultiHeisenbergVOA.J (κ := φ) i) :=
+  have ha : a ∈ allWords R (fun i : Fin N => FreeBosons.J (κ := φ) i) :=
     allWords_J φ ▸ Submodule.mem_top
   induction ha using Submodule.span_induction with
   | zero =>
@@ -165,39 +163,39 @@ theorem symbol_prod_aux (a : MultiHeisenbergVOA R N φ) :
     | cons x l ih =>
       obtain ⟨i, r⟩ := x
       intro b
-      set w := modeWord R (fun i : Fin N => MultiHeisenbergVOA.J (κ := φ) i) l
+      set w := modeWord R (fun i : Fin N => FreeBosons.J (κ := φ) i) l
       -- the iterate formula, term by term
       have hterm : ∀ (m : ℤ), m ≤ 1 → symbol (prod (𝕜 := R) m
-          (prod (𝕜 := R) (-1 - (r : ℤ)) (MultiHeisenbergVOA.J i) w) b) =
+          (prod (𝕜 := R) (-1 - (r : ℤ)) (FreeBosons.J i) w) b) =
           (if r = 0 then X i * symbol (prod (𝕜 := R) m w b) else 0) +
             if r = 0 ∧ m = 1 then symbol w * (φ • pderiv i (symbol b)) else 0 := by
         intro m hm
         have hev : ∃ M : ℕ, ∀ j : ℕ, M ≤ j →
             ((-1 : R) ^ j * genChoose ((-1 - (r : ℤ) : ℤ) : R) j) •
-            (prod (𝕜 := R) (-1 - (r : ℤ) - j) (MultiHeisenbergVOA.J i) (prod (𝕜 := R) (m + j) w b) -
+            (prod (𝕜 := R) (-1 - (r : ℤ) - j) (FreeBosons.J i) (prod (𝕜 := R) (m + j) w b) -
               intSign R (-1 - (r : ℤ)) • prod (𝕜 := R) (m + (-1 - (r : ℤ)) - j) w
-                (prod (𝕜 := R) j (MultiHeisenbergVOA.J i) b)) = 0 := by
+                (prod (𝕜 := R) j (FreeBosons.J i) b)) = 0 := by
           obtain ⟨M, hM⟩ := truncation (𝕜 := R) w b
-          obtain ⟨M', hM'⟩ := truncation (𝕜 := R) (MultiHeisenbergVOA.J i) b
+          obtain ⟨M', hM'⟩ := truncation (𝕜 := R) (FreeBosons.J i) b
           refine ⟨max ((M : ℤ) - m).toNat M', fun j hj => ?_⟩
           rw [hM _ (by omega), hM' _ (by omega), map_zero, map_zero, smul_zero, sub_zero, smul_zero]
         rw [iterate_formula, map_finiteSum_add symbol hev]
         -- the symbols of the individual terms
-        have h1 : ∀ j : ℕ, symbol (prod (𝕜 := R) (-1 - (r : ℤ) - j) (MultiHeisenbergVOA.J i)
+        have h1 : ∀ j : ℕ, symbol (prod (𝕜 := R) (-1 - (r : ℤ) - j) (FreeBosons.J i)
             (prod (𝕜 := R) (m + j) w b)) =
             if r + j = 0 then X i * symbol (prod (𝕜 := R) (m + j) w b) else 0 := by
           intro j
           have e : -1 - (r : ℤ) - j = -1 - ((r + j : ℕ) : ℤ) := by push_cast; ring
           rw [e, symbol_create]
         have h2 : ∀ j : ℕ, symbol (prod (𝕜 := R) (m + (-1 - (r : ℤ)) - j) w
-            (prod (𝕜 := R) j (MultiHeisenbergVOA.J i) b)) =
+            (prod (𝕜 := R) j (FreeBosons.J i) b)) =
             if j = 1 ∧ r = 0 ∧ m = 1 then symbol w * (φ • pderiv i (symbol b)) else 0 := by
           intro j
           rw [(ih _).1 _ (by omega)]
           by_cases hj0 : j = 0
           · subst hj0
-            have e : prod (𝕜 := R) ((0 : ℕ) : ℤ) (MultiHeisenbergVOA.J i) b = 0 := by
-              rw [Nat.cast_zero, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.aMode_zero,
+            have e : prod (𝕜 := R) ((0 : ℕ) : ℤ) (FreeBosons.J i) b = 0 := by
+              rw [Nat.cast_zero, FreeBosons.prod_J, FreeBosons.aMode_zero,
                 LinearMap.zero_apply]
             rw [e, map_zero, mul_zero, ite_self, ite_eq_right (by omega)]
           · by_cases hj1 : j = 1
@@ -207,9 +205,9 @@ theorem symbol_prod_aux (a : MultiHeisenbergVOA R N φ) :
               · rw [ite_eq_right (by omega), ite_eq_right (by tauto)]
             · rw [ite_eq_right (by omega), ite_eq_right (by tauto)]
         have h3 : ∀ j : ℕ, 2 ≤ j → symbol (((-1 : R) ^ j * genChoose ((-1 - (r : ℤ) : ℤ) : R) j) •
-            (prod (𝕜 := R) (-1 - (r : ℤ) - j) (MultiHeisenbergVOA.J i) (prod (𝕜 := R) (m + j) w b) -
+            (prod (𝕜 := R) (-1 - (r : ℤ) - j) (FreeBosons.J i) (prod (𝕜 := R) (m + j) w b) -
               intSign R (-1 - (r : ℤ)) • prod (𝕜 := R) (m + (-1 - (r : ℤ)) - j) w
-                (prod (𝕜 := R) j (MultiHeisenbergVOA.J i) b))) = 0 := by
+                (prod (𝕜 := R) j (FreeBosons.J i) b))) = 0 := by
           intro j hj
           rw [map_smul, map_sub, map_smul, h1, h2, ite_eq_right (by omega), ite_eq_right (by omega),
             smul_zero, sub_zero, smul_zero]
@@ -251,12 +249,12 @@ theorem symbol_prod_aux (a : MultiHeisenbergVOA R N φ) :
           simp
 
 /-- `symbol (a₍₋₁₎b) = symbol a * symbol b`. -/
-theorem symbol_mul (a b : MultiHeisenbergVOA R N φ) :
+theorem symbol_mul (a b : FreeBosons R N φ) :
     symbol (prod (𝕜 := R) (-1) a b) = symbol a * symbol b := by
   rw [(symbol_prod_aux a b).1 (-1) (by norm_num), ite_eq_left rfl]
 
 /-- `symbol (a₍₁₎b) = φ ∑ᵢ ∂ᵢ(symbol a) ∂ᵢ(symbol b)`. -/
-theorem symbol_one (a b : MultiHeisenbergVOA R N φ) :
+theorem symbol_one (a b : FreeBosons R N φ) :
     symbol (prod (𝕜 := R) 1 a b) = φ • ∑ i, pderiv i (symbol a) * pderiv i (symbol b) :=
   (symbol_prod_aux a b).2
 
@@ -279,20 +277,20 @@ theorem symHom_rename_succ {N : ℕ} (f : MvPolynomial (Fin N × ℕ) R) :
     · rw [map_zero]
   exact DFunLike.congr_fun h f
 
-theorem symbol_embedSucc {N : ℕ} {φ : R} [Algebra ℚ R] (v : MultiHeisenbergVOA R N φ) :
-    symbol (MultiHeisenbergVOA.embedSucc v) = rename Fin.succ (symbol v) := by
-  rw [symbol_apply, MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.renameBosons_val,
+theorem symbol_embedSucc {N : ℕ} {φ : R} [Algebra ℚ R] (v : FreeBosons R N φ) :
+    symbol (FreeBosons.embedSucc v) = rename Fin.succ (symbol v) := by
+  rw [symbol_apply, FreeBosons.embedSucc_apply, FreeBosons.renameBosons_val,
     symHom_rename_succ, ← symbol_apply]
 
 variable [Algebra ℚ R]
 
-theorem symbol_mul_J₀ {N : ℕ} {φ : R} (v : MultiHeisenbergVOA R (N + 1) φ) :
-    symbol (prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0) v) = X 0 * symbol v := by
+theorem symbol_mul_J₀ {N : ℕ} {φ : R} (v : FreeBosons R (N + 1) φ) :
+    symbol (prod (𝕜 := R) (-1) (FreeBosons.J 0) v) = X 0 * symbol v := by
   rw [symbol_mul, symbol_J]
 
 theorem symbol_miuraU (N s : ℕ) :
-    symbol (MultiHeisenbergVOA.miuraU (0 : R) N s) = esymm (Fin N) R s := by
-  rw [symbol_apply, MultiHeisenbergVOA.miuraU_zero_alpha_val]
+    symbol (FreeBosons.miuraU (0 : R) N s) = esymm (Fin N) R s := by
+  rw [symbol_apply, FreeBosons.miuraU_zero_alpha_val]
   have h : (symHom R N).comp (rename fun i : Fin N => (i, 0)) = AlgHom.id R _ := by
     apply MvPolynomial.algHom_ext
     intro i
@@ -300,16 +298,16 @@ theorem symbol_miuraU (N s : ℕ) :
   exact DFunLike.congr_fun h _
 
 theorem esymm_rank_zero (s : ℕ) : esymm (Fin 0) R (s + 1) = 0 := by
-  rw [← symbol_miuraU, MultiHeisenbergVOA.miuraU_zero_rank, map_zero]
+  rw [← symbol_miuraU, FreeBosons.miuraU_zero_rank, map_zero]
 
 theorem esymm_succ_succ (N s : ℕ) :
     esymm (Fin (N + 1)) R (s + 1) =
       rename Fin.succ (esymm (Fin N) R (s + 1)) + X 0 * rename Fin.succ (esymm (Fin N) R s) := by
-  rw [← symbol_miuraU, MultiHeisenbergVOA.miuraU_succ_succ, zero_smul, sub_zero, map_add,
+  rw [← symbol_miuraU, FreeBosons.miuraU_succ_succ, zero_smul, sub_zero, map_add,
     symbol_mul_J₀, symbol_embedSucc, symbol_embedSucc, symbol_miuraU, symbol_miuraU]
 
 theorem esymm_eq_zero {N s : ℕ} (h : N < s) : esymm (Fin N) R s = 0 := by
-  rw [← symbol_miuraU, MultiHeisenbergVOA.miuraU_eq_zero_of_lt _ _ _ h, map_zero]
+  rw [← symbol_miuraU, FreeBosons.miuraU_eq_zero_of_lt _ _ _ h, map_zero]
 
 omit [Algebra ℚ R] in
 variable (R) in
@@ -439,12 +437,12 @@ theorem symbol_toFock_gen (s : ℕ) :
 
 /-- The symbol of the spin-three field is `(p²/3) ∑ xᵢ³`. -/
 theorem symbol_spin3 : symbol (toFock ε₁ ε₂ N (spin3 (ε₁ : R) ε₂ _)) =
-    ((ε₁ * ε₂ : R) ^ 2 * third R) • psum (Fin N) R 3 := by
+    ((ε₁ * ε₂ : R) ^ 2 * ratThird R) • psum (Fin N) R 3 := by
   unfold spin3
   simp only [map_sub, map_add, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T, symbol_mul,
     symbol_T, mul_zero, smul_zero, sub_zero, symbol_toFock_gen, psum_three]
-  have h3 := three_mul_third (R := R)
-  have h3' : (3 : MvPolynomial (Fin N) R) * C (third R) = 1 := by
+  have h3 := three_mul_ratThird (R := R)
+  have h3' : (3 : MvPolynomial (Fin N) R) * C (ratThird R) = 1 := by
     rw [← map_ofNat C 3, ← map_mul, h3, map_one]
   simp only [MvPolynomial.smul_eq_C_mul, map_mul, map_pow]
   linear_combination (-(C (ε₁ : R) * C (ε₂ : R)) ^ 2 * (esymm (Fin N) R 3 -
@@ -456,12 +454,12 @@ theorem symbol_spin3_gen (s : ℕ) :
       (ε₁ * ε₂ : R) ^ (s + 1) • (((s : MvPolynomial (Fin N) R) + 2) * esymm (Fin N) R (s + 2) -
         esymm (Fin N) R 1 * esymm (Fin N) R (s + 1)) := by
   rw [VertexAlgHom.map_prod, symbol_one, symbol_spin3, symbol_toFock_gen]
-  have h3 := three_mul_third (R := R)
-  have h3' : (3 : MvPolynomial (Fin N) R) * C (third R) = 1 := by
+  have h3 := three_mul_ratThird (R := R)
+  have h3' : (3 : MvPolynomial (Fin N) R) * C (ratThird R) = 1 := by
     rw [← map_ofNat C 3, ← map_mul, h3, map_one]
   have hp : C (ε₁ : R) * C (ε₂ : R) * C (level₃ ε₁ ε₂) = (-1 : MvPolynomial (Fin N) R) := by
     rw [← map_mul, ← map_mul, mul_level₃, map_neg, map_one]
-  have h1 : ∀ i : Fin N, pderiv i (((ε₁ * ε₂ : R) ^ 2 * third R) • psum (Fin N) R 3) *
+  have h1 : ∀ i : Fin N, pderiv i (((ε₁ * ε₂ : R) ^ 2 * ratThird R) • psum (Fin N) R 3) *
       pderiv i ((ε₁ * ε₂ : R) ^ s • esymm (Fin N) R (s + 1)) =
       C ((ε₁ * ε₂ : R) ^ (s + 2)) * (X i ^ 2 * pderiv i (esymm (Fin N) R (s + 1))) := by
     intro i

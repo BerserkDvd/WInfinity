@@ -1,12 +1,12 @@
 module
 
-public import W1Infinity.Calogero.Commutation
 public import W1Infinity.Calogero.MiuraOperators
-public import W1Infinity.Calogero.Uniqueness
+public import VertexAlgebraTools.DifferentialOperators.CalogeroUniqueness
 public import W1Infinity.Correlators.Pseudo
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import W1Infinity.Calogero.Commutation
 
 /-!
 # The sphere correlators of Miura operators
@@ -50,8 +50,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra W1Infinity.Configuration
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
 open W1Inf PsiDS
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε : Fin 3 → R) (hε : ∑ i, ε i = 0) (ψ : R) {n : ℕ}

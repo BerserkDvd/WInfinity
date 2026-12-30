@@ -1,17 +1,17 @@
 module
 
 public import W1Infinity.Boxes.CornerCoproduct
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.RationalModules
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.BosonStep
 import W1Infinity.Boxes.FockModules
 import W1Infinity.Boxes.TensorProjection
-import W1Infinity.VertexAlgebra.AnnihilatorCyclic
+import VertexAlgebraTools.Modules.TensorAnnihilators
 import W1Infinity.Yangian.BoundedVectors
-import W1Infinity.Yangian.Divisors
 import W1Infinity.Yangian.IrreducibleModule
 
 /-!
@@ -68,7 +68,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra Polynomial RationalModules
+open VertexAlgebraTools VertexSuperAlgebra Polynomial GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible IsSubmodule annihilator)
 open scoped TensorProduct
 
@@ -114,7 +114,8 @@ theorem tmul_mem_of_isSubmodule (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv : IsHighe
     (hN : IsIrreducible K (W1Inf K ε₁ ε₂ χ) N) {x x' : K}
     (hχ : HasZerosPoles (sigma₃ ε₁ ε₂) (highestPsi ε₁ ε₂ χ ω') [(x', x)])
     (hψ : ∀ (m n : ℤ) (q : K[X]), (X - C (x' - sigma₃ ε₁ ε₂ * ψ + (m * ε₁ + n * ε₂))) * q ∈
-      Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) → q ∈ Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ ω))
+      GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω) →
+        q ∈ GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ ω))
     {S : Submodule K (M ⊗[K] N)} (hS : IsSubmodule K (W1Inf K ε₁ ε₂ (ψ + χ)) S) (hS0 : S ≠ ⊥) : v ⊗ₜ[K] w ∈ S := by
   have _ : CharZero K := algebraRat.charZero K
   have hM' := hM.generated_eq_top hv0
@@ -122,7 +123,7 @@ theorem tmul_mem_of_isSubmodule (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv : IsHighe
   -- the eigenvalues `pₙ` of the `ψ_n` on `w` satisfy `pₙ₊₁ = x pₙ`
   have ha : ∀ n, highestPsi ε₁ ε₂ χ ω' (n + 1) = x * highestPsi ε₁ ε₂ χ ω' n := fun n => by
     have h := congrArg (PowerSeries.coeff (n + 2)) hχ
-    simp [Yangian.psiSeries, sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one] at h
+    simp [GeneratingFunctions.psiSeries, sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one] at h
     exact mul_left_cancel₀ hσ (by linear_combination h)
   -- the number `y'` in the formula for the `f_j` on `M ⊗ N`
   have hy : x' - sigma₃ ε₁ ε₂ * ψ = x - sigma₃ ε₁ ε₂ * (ψ + χ) := by
@@ -182,7 +183,7 @@ theorem tmul_mem_of_isSubmodule (hσ : sigma₃ ε₁ ε₂ ≠ 0) (hv : IsHighe
       modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 u = (c + n) • u := fun n u => by
     rw [Module.End.mem_eigenspace_iff, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_iff_eq_add', add_smul]
-  have h2 := TensorSpectrum.le_iSup_inf_eigenspace (L := modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 - c • 1)
+  have h2 := VertexAlgebraTools.le_iSup_inf_eigenspace (L := modeL ε₁ ε₂ (ψ + χ) (M ⊗[K] N) 0 - c • 1)
     (top_le_iff.mp (hbi.symm.trans_le (iSup_le fun s u hu => Submodule.mem_iSup_of_mem (s.1 + s.2)
       ((h1 _ _).mpr (Module.End.mem_eigenspace_iff.mp (hc s hu))))))
     fun u hu => S.sub_mem (hS _ _ u hu) (S.smul_mem c hu)
@@ -195,12 +196,13 @@ end Tensor
 omit [Algebra ℚ K] in
 /-- For a sequence `p` let `ψ_p(u) = 1 + c ∑ₙ pₙ u^{-n-1}`, where `c ≠ 0`. If `(u - a)ψ_q(u) = (u - b)ψ_p(u)`, and if
 `ψ_p(u)` is not rational, then `ψ_q(u)` is not rational. The equation is written for power series in `u⁻¹`. -/
-theorem hankelIdeal_eq_bot_of_mul_eq {c a b : K} (hc : c ≠ 0) {p q : ℕ → K} (hp : Yangian.hankelIdeal p = ⊥)
-    (h : (1 - PowerSeries.C a * PowerSeries.X) * Yangian.psiSeries c q =
-      (1 - PowerSeries.C b * PowerSeries.X) * Yangian.psiSeries c p) : Yangian.hankelIdeal q = ⊥ := by
+theorem hankelIdeal_eq_bot_of_mul_eq {c a b : K} (hc : c ≠ 0) {p q : ℕ → K} (hp : GeneratingFunctions.hankelIdeal p = ⊥)
+    (h : (1 - PowerSeries.C a * PowerSeries.X) * GeneratingFunctions.psiSeries c q =
+      (1 - PowerSeries.C b * PowerSeries.X) * GeneratingFunctions.psiSeries c p) : GeneratingFunctions.hankelIdeal q =
+        ⊥ := by
   by_contra hq
-  obtain ⟨A, B, hB, h1⟩ := (Yangian.hankelIdeal_ne_bot_iff_rational_one_add hc).mp hq
-  refine (Yangian.hankelIdeal_ne_bot_iff_rational_one_add hc).mpr ⟨(1 - C a * X) * A, (1 - C b * X) * B,
+  obtain ⟨A, B, hB, h1⟩ := (GeneratingFunctions.hankelIdeal_ne_bot_iff_rational_one_add hc).mp hq
+  refine (GeneratingFunctions.hankelIdeal_ne_bot_iff_rational_one_add hc).mpr ⟨(1 - C a * X) * A, (1 - C b * X) * B,
     by simpa using hB, ?_⟩ hp
   push_cast
   linear_combination (1 - PowerSeries.C a * PowerSeries.X) * h1 - (B : PowerSeries K) * h
@@ -212,14 +214,14 @@ of the box `b`. For every kind `i` and every `x` there is an irreducible module 
 not rational either. -/
 theorem exists_annihilator_le_boxIdeal_add_single (hε : LinearIndependent ℚ ![ε₁, ε₂]) {b : Box}
     (hb : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0) {P : PointedModule ε₁ ε₂ ψ}
-    (hP : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) P.carrier) (hψ : Yangian.hankelIdeal P.psi = ⊥)
+    (hP : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) P.carrier) (hψ : GeneratingFunctions.hankelIdeal P.psi = ⊥)
     (hPb : annihilator K (W1Inf K ε₁ ε₂ ψ) P.carrier ≤ boxIdeal hε ψ b) (i : Fin 3) (x : K) :
     ∃ (ψ' : K) (Q : PointedModule ε₁ ε₂ ψ'), sigma₃ ε₁ ε₂ * ψ' + boxWeight ε₁ ε₂ (b + Pi.single i 1) = 0 ∧
-      IsIrreducible K (W1Inf K ε₁ ε₂ ψ') Q.carrier ∧ Yangian.hankelIdeal Q.psi = ⊥ ∧
+      IsIrreducible K (W1Inf K ε₁ ε₂ ψ') Q.carrier ∧ GeneratingFunctions.hankelIdeal Q.psi = ⊥ ∧
       annihilator K (W1Inf K ε₁ ε₂ ψ') Q.carrier ≤ boxIdeal hε ψ' (b + Pi.single i 1) ∧
-      (1 - PowerSeries.C x * PowerSeries.X) * Yangian.psiSeries (sigma₃ ε₁ ε₂) Q.psi =
+      (1 - PowerSeries.C x * PowerSeries.X) * GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) Q.psi =
         (1 - PowerSeries.C (x + boxWeight ε₁ ε₂ (Pi.single i 1)) * PowerSeries.X) *
-          Yangian.psiSeries (sigma₃ ε₁ ε₂) P.psi := by
+          GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) P.psi := by
   have hσ := sigma₃_ne_zero_of_independent hε
   obtain ⟨χ, hχ⟩ : ∃ χ, sigma₃ ε₁ ε₂ * χ + boxWeight ε₁ ε₂ (Pi.single i 1) = 0 :=
     ⟨-(boxWeight ε₁ ε₂ (Pi.single i 1) / sigma₃ ε₁ ε₂), by rw [mul_neg, mul_div_cancel₀ _ hσ, neg_add_cancel]⟩
@@ -234,23 +236,23 @@ theorem exists_annihilator_le_boxIdeal_add_single (hε : LinearIndependent ℚ !
   let Q : PointedModule ε₁ ε₂ (ψ + χ) := ⟨VertexModule.generated K (W1Inf K ε₁ ε₂ (ψ + χ)) y,
     ⟨y, VertexModule.self_mem_generated y⟩, (P.tensor F).weights, fun h => hy0 (congrArg Subtype.val h),
       .of_injective (VertexModule.isHom_subtype hU) (Submodule.subtype_injective _) (P.tensor F).isHighestWeight⟩
-  have h1 : (1 - PowerSeries.C x * PowerSeries.X) * Yangian.psiSeries (sigma₃ ε₁ ε₂) Q.psi =
+  have h1 : (1 - PowerSeries.C x * PowerSeries.X) * GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) Q.psi =
       (1 - PowerSeries.C (x + boxWeight ε₁ ε₂ (Pi.single i 1)) * PowerSeries.X) *
-        Yangian.psiSeries (sigma₃ ε₁ ε₂) P.psi := by
-    have h2 : HasZerosPoles (sigma₃ ε₁ ε₂) (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) F.psi)
+        GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) P.psi := by
+    have h2 : HasZerosPoles (sigma₃ ε₁ ε₂) (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) F.psi)
         [(x + boxWeight ε₁ ε₂ (Pi.single i 1), x)] := by
       convert hF1.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) using 1
       rw [List.map_singleton]
       congr 2 <;> ring
     simp only [HasZerosPoles, List.map_singleton, List.prod_singleton] at h2
-    rw [show Q.psi = _ from P.psi_tensor F, Yangian.series_mulSeq]
-    linear_combination Yangian.psiSeries (sigma₃ ε₁ ε₂) P.psi * h2
+    rw [show Q.psi = _ from P.psi_tensor F, GeneratingFunctions.series_mulSeq]
+    linear_combination GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂) P.psi * h2
   refine ⟨ψ + χ, Q, by rw [boxWeight_add]; linear_combination hb + hχ, ?_, hankelIdeal_eq_bot_of_mul_eq hσ hψ h1,
     fun a ha => ?_, h1⟩
   · -- the ideal of the polynomials `q` for which `q(u)ψ_P(u)` is a polynomial is zero
     refine VertexModule.isIrreducible_generated hy0 fun S hS hS0 => tmul_mem_of_isSubmodule hσ P.isHighestWeight
       P.vector_ne_zero hP F.isHighestWeight F.vector_ne_zero hF hF1 (fun m n q hq => ?_) hS hS0
-    rw [show Yangian.hankelIdeal (highestPsi ε₁ ε₂ ψ P.weights) = ⊥ from hψ, Ideal.mem_bot] at hq ⊢
+    rw [show GeneratingFunctions.hankelIdeal (highestPsi ε₁ ε₂ ψ P.weights) = ⊥ from hψ, Ideal.mem_bot] at hq ⊢
     exact (mul_eq_zero.mp hq).resolve_left (X_sub_C_ne_zero _)
   · exact mem_boxIdeal_of_act_tmul hε hb hχ (hP.generated_eq_top P.vector_ne_zero) hPb
       (hF.generated_eq_top F.vector_ne_zero) hF2 fun n =>
@@ -262,7 +264,7 @@ polynomial `q ≠ 0` for which `q(u) ∑ₙ pₙ u^{-n-1}` is a polynomial. -/
 theorem hankelIdeal_ne_bot_of_boxIdeal_le (hε : LinearIndependent ℚ ![ε₁, ε₂]) {b : Box}
     (hb : sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0) {P : PointedModule ε₁ ε₂ ψ}
     (hP : IsIrreducible K (W1Inf K ε₁ ε₂ ψ) P.carrier)
-    (h : boxIdeal hε ψ b ≤ annihilator K (W1Inf K ε₁ ε₂ ψ) P.carrier) : Yangian.hankelIdeal P.psi ≠ ⊥ := by
+    (h : boxIdeal hε ψ b ≤ annihilator K (W1Inf K ε₁ ε₂ ψ) P.carrier) : GeneratingFunctions.hankelIdeal P.psi ≠ ⊥ := by
   intro hψ
   have hσ := sigma₃_ne_zero_of_independent hε
   have _ := hP.nontrivial
@@ -277,7 +279,7 @@ theorem hankelIdeal_ne_bot_of_boxIdeal_le (hε : LinearIndependent ℚ ![ε₁, 
   simp [boxWeight_single, eps₃] at h₁ h₂ h₃
   have h₀ : ∀ a : K, (1 - PowerSeries.C a * PowerSeries.X : PowerSeries K) ≠ 0 := fun a h => by
     simpa using congrArg PowerSeries.constantCoeff h
-  have h₄ : P₃.psi = P.psi := Yangian.psiSeries_injective hσ
+  have h₄ : P₃.psi = P.psi := GeneratingFunctions.psiSeries_injective hσ
     (mul_left_cancel₀ (mul_ne_zero (h₀ (ε₁ + ε₂)) (h₀ ε₁)) (by
       rw [map_add]
       linear_combination (1 - PowerSeries.C ε₁ * PowerSeries.X) * h₃ + h₂ +

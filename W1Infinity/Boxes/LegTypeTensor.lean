@@ -1,10 +1,7 @@
 module
 
 public import W1Infinity.Boxes.LegType
-public import W1Infinity.Yangian.TensorAction
 
-import Mathlib.RingTheory.Flat.Basic
-import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Boxes.TensorAnnihilator
 import W1Infinity.Boxes.TensorAssoc
 import W1Infinity.Boxes.TensorLevels
@@ -54,7 +51,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf VertexSuperAlgebra
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 open scoped TensorProduct
 

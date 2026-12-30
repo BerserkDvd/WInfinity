@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Columns.RemoveColumn
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
 import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
@@ -41,7 +40,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K]

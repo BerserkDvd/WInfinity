@@ -9,6 +9,30 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Specialization of products at all ranks and over all coefficient algebras
+
+The structure constants `c_{m₃} = wInfStructConst n m₁ m₂ m₃ ∈ ℚ[α, λ]` of `W_{1+∞}` are defined by products of Miura
+monomials in a large number of free bosons (`W1Infinity.Construction.Interpolation.Constants`). This file proves that
+they describe these products for every number of bosons, the *rank*, and over every commutative `ℚ`-algebra.
+
+* `evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L`: let `α` be an element of a commutative `ℚ`-algebra. In `L` free
+  bosons of level `α + 1`, for every natural number `L`, every integer `n` and all monomials `m₁`, `m₂`,
+
+  `(U_{m₁})₍ₙ₎U_{m₂} = ∑ c_{m₃}(α, L) U_{m₃}`,
+
+  where the sum is over the monomials `m₃` of weight `|m₁| + |m₂| - n - 1`, and `|m|` is the weight of `m`. The product
+  is zero if `|m₁| + |m₂| < n + 1`.
+
+For small `L` some of the `U_{m₃}` vanish, and the formula does not determine the coefficients.
+
+The proof has two steps. The difference of both sides is the value of an ordered-index expression
+(`W1Infinity.Construction.Interpolation.Expressions`), a sum over increasing tuples of bosons whose coefficients are
+polynomials in `α`, `L` and the numbers of these bosons. So the coefficient of a given monomial in the bosons is a
+polynomial in `L`, and the difference vanishes for all `L` if it vanishes for all large `L` (`evalExpr_eq_zero_all_L`).
+This gives the formula for rational `α`, and then for a variable `α`.
+
+The second step replaces the variable by an element `α` of an arbitrary commutative `ℚ`-algebra. This specialization,
+`evalAlphaVOAK α`, preserves all products (`evalAlphaVOAK_prod`) and the Miura monomials (`evalAlphaVOAK_evalMiuraPBW`).
+`eval2Param α lam` is the value of a polynomial in `ℚ[α, λ]` at two elements of such an algebra.
 -/
 
 @[expose] public section
@@ -17,22 +41,26 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
+open VertexAlgebraTools
+
 open scoped TensorProduct
-open W1Infinity.Algebra W1Infinity.VOA
 
 section AllLContinuation
 
-/-- Scale a `PolyOrdTerm` by a bivariate polynomial `P(α, L) : MvPolynomial (Fin 2) ℚ`. -/
+/-- The term with the same shapes as `t` whose polynomial is the one of `t`, multiplied by a polynomial `P` in `α` and
+`L`. -/
 def scaleTerm (P : MvPolynomial (Fin 2) ℚ) (t : PolyOrdTerm) : PolyOrdTerm where
   k := t.k
   shape := t.shape
   shape_ne := t.shape_ne
   weight := MvPolynomial.rename (fun i : Fin 2 => Fin.castAdd t.k i) P * t.weight
 
-/-- Scale a `PolyOrdExpr` by a bivariate polynomial `P(α, L) : MvPolynomial (Fin 2) ℚ`. -/
+/-- The expression in which the polynomials of all terms of `E` are multiplied by a polynomial `P` in `α` and `L`. -/
 def scaleExpr (P : MvPolynomial (Fin 2) ℚ) (E : PolyOrdExpr) : PolyOrdExpr :=
   E.map (scaleTerm P)
 
+/-- A polynomial `P` in `α` and `L`, regarded as a polynomial in `α`, `L` and `k` indices, has the value `P(α, L)` at
+every tuple of indices. -/
 theorem evalWeight_rename_castAdd {k L : ℕ} (P : MvPolynomial (Fin 2) ℚ) (α : ℚ)
     (f : Fin k → Fin L) :
     evalWeight (MvPolynomial.rename (fun i : Fin 2 => Fin.castAdd k i) P) α f =
@@ -43,9 +71,10 @@ theorem evalWeight_rename_castAdd {k L : ℕ} (P : MvPolynomial (Fin 2) ℚ) (α
   funext i
   fin_cases i <;> simp [weightEnv]
 
+/-- The value of the term `scaleTerm P t` is `P(α, L)` times the value of `t`. -/
 theorem evalTerm_scaleTerm (P : MvPolynomial (Fin 2) ℚ) (t : PolyOrdTerm) (α : ℚ) (L : ℕ) :
     evalTerm (scaleTerm P t) α L = evalAL α L P • evalTerm t α L := by
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   change ∑ f ∈ OrderedTuples t.k L,
       MvPolynomial.monomial (embedShape f t.shape)
         (evalWeight (MvPolynomial.rename (fun i : Fin 2 => Fin.castAdd t.k i) P * t.weight) α f) =
@@ -61,6 +90,7 @@ theorem evalTerm_scaleTerm (P : MvPolynomial (Fin 2) ℚ) (t : PolyOrdTerm) (α 
   rw [evalWeight_rename_castAdd, MvPolynomial.smul_monomial, smul_eq_mul]
   rfl
 
+/-- The value of the expression `scaleExpr P E` is `P(α, L)` times the value of `E`. -/
 theorem evalExpr_scaleExpr (P : MvPolynomial (Fin 2) ℚ) (E : PolyOrdExpr) (α : ℚ) (L : ℕ) :
     evalExpr (scaleExpr P E) α L = evalAL α L P • evalExpr E α L := by
   induction E with
@@ -70,23 +100,22 @@ theorem evalExpr_scaleExpr (P : MvPolynomial (Fin 2) ℚ) (E : PolyOrdExpr) (α 
     simp only [List.map_cons, evalExpr_cons, smul_add]
     rw [evalTerm_scaleTerm, ih]
 
-/-- **All-$L$ Polynomial Continuation for `PolyOrdExpr` (`evalExpr_eq_zero_all_L`)**:
-if `evalExpr E α L = 0` for all sufficiently large `L ≥ N₀` and all `α : ℚ`, then
-`evalExpr E α L = 0` for **every** `L : ℕ` and **every** `α : ℚ`. -/
+/-- **From large to small numbers of bosons.** If the value of an expression `E` is zero for all rational numbers `α`
+and all natural numbers `L ≥ N₀`, for some `N₀`, then it is zero for all `α` and all natural numbers `L`. -/
 theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
     (h : ∀ L : ℕ, N₀ ≤ L → ∀ α : ℚ, evalExpr E α L = 0) :
     ∀ (L : ℕ) (α : ℚ), evalExpr E α L = 0 := by
   classical
   intro L α
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   apply MvPolynomial.ext
   intro μ
-  rw [MultiHeisenbergVOA.zero_val]
+  rw [FreeBosons.zero_val]
   change (evalExpr E α L).val.coeff μ = (0 : MvPolynomial (Fin L × ℕ) ℚ).coeff μ
   have hzero_coeff : ∀ {M : ℕ} (ν : Fin M × ℕ →₀ ℕ),
       (0 : MvPolynomial (Fin M × ℕ) ℚ).coeff ν = 0 := fun _ => rfl
   rw [hzero_coeff]
-  -- Extract the canonical ordered active boson tuple `(k₀, f₀, s₀)` of `μ`.
+  -- Let `k₀` be the number of the bosons in `μ`, `f₀` the increasing tuple of these bosons, and `s₀` their shapes.
   let S : Finset (Fin L) := activeBosons μ
   let k₀ : ℕ := S.card
   let e : Fin k₀ ↪o Fin L := S.orderEmbOfFin rfl
@@ -118,8 +147,8 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
       symm
       by_contra hnz
       exact hj (Finset.mem_image.mpr ⟨(j, r), Finsupp.mem_support_iff.mpr hnz, rfl⟩)
-  -- Build the univariate polynomial `Q(L') : Polynomial ℚ` matching `(evalExpr E α L').val.coeff μ'`
-  -- for every `L' ≥ L`.
+  -- The polynomial `Q` in one variable `L'`: the sum over all terms of `E` with the shapes `s₀`. In the polynomial
+  -- of such a term insert the number `α` and the indices of the bosons in `f₀`, and `L'` for the number of bosons.
   let termPoly (t : PolyOrdTerm) : Polynomial ℚ :=
     if hmatch : ∃ hk : t.k = k₀, ∀ a : Fin t.k, t.shape a = s₀ (Fin.cast hk a) then
       MvPolynomial.aeval (fun i : Fin (2 + t.k) =>
@@ -128,7 +157,7 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
         else Polynomial.C ((f₀ ⟨i.val - 2, by have := hmatch.choose; omega⟩).val : ℚ)) t.weight
     else 0
   let Q : Polynomial ℚ := (E.map termPoly).sum
-  -- Prove that for every `L' ≥ L`, `(evalExpr E α L').val.coeff (embedShape f₀' s₀) = Q.eval (L' : ℚ)`.
+  -- For `L' ≥ L` the value `Q(L')` is the coefficient of the same monomial in the value of `E` for `L'` bosons.
   have hcoeff_eq : ∀ (L' : ℕ) (hLL' : L ≤ L'),
       (evalExpr E α L').val.coeff (embedShape (fun a : Fin k₀ => Fin.castLE hLL' (f₀ a)) s₀) =
         Q.eval (L' : ℚ) := by
@@ -156,7 +185,7 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
           change (MvPolynomial.monomial (embedShape g₀ t.shape) (evalWeight t.weight α g₀)).coeff
             (embedShape f₀' s₀) = _
           rw [hemb, MvPolynomial.coeff_monomial, ite_eq_left rfl]
-          -- Show `evalWeight t.weight α g₀ = (aeval ... t.weight).eval (L' : ℚ)`.
+          -- The value of the polynomial of `t` at `α`, `L'` and `g₀` is the value of `termPoly t` at `L'`.
           unfold evalWeight
           have heval_comp : ∀ P : MvPolynomial (Fin (2 + t.k)) ℚ,
               (MvPolynomial.aeval (fun i : Fin (2 + t.k) =>
@@ -202,7 +231,7 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
             ⟨hk', _, hsh'⟩
           exact hmatch ⟨hk', hsh'⟩
         exact ite_eq_right hne_emb
-    -- Sum over `t ∈ E`:
+    -- The sum over the terms of `E`.
     have hlist : ∀ l : PolyOrdExpr,
         (evalExpr l α L').val.coeff (embedShape f₀' s₀) =
           ((l.map termPoly).sum).eval (L' : ℚ) := by
@@ -210,7 +239,7 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
       induction l with
       | nil => simp [evalExpr]
       | cons t tl ih =>
-        simp only [evalExpr_cons, MultiHeisenbergVOA.add_val, List.map_cons, List.sum_cons,
+        simp only [evalExpr_cons, FreeBosons.add_val, List.map_cons, List.sum_cons,
           Polynomial.eval_add]
         have hadd : ((evalTerm t α L').val + (evalExpr tl α L').val).coeff (embedShape f₀' s₀) =
             (evalTerm t α L').val.coeff (embedShape f₀' s₀) +
@@ -218,12 +247,12 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
           map_add (MvPolynomial.lcoeff ℚ (embedShape f₀' s₀)) _ _
         rw [hadd, hterm_eq t, ih]
     exact hlist E
-  -- Since `evalExpr E α L' = 0` for all `L' ≥ max N₀ L`, `Q = 0` identically.
+  -- So `Q` vanishes at all `L' ≥ max N₀ L`, and hence `Q = 0`. Its value at `L' = L` is the coefficient of `μ`.
   have hQ0 : Q = 0 := by
     refine poly_eq_zero_of_eval_nat_eventually (N₀ := max N₀ L) fun L' hL' => ?_
     have hLL' : L ≤ L' := le_trans (le_max_right _ _) hL'
     rw [← hcoeff_eq L' hLL', h L' (le_trans (le_max_left _ _) hL') α,
-      MultiHeisenbergVOA.zero_val, hzero_coeff]
+      FreeBosons.zero_val, hzero_coeff]
   have hL_self := hcoeff_eq L (le_refl L)
   rw [hQ0, Polynomial.eval_zero] at hL_self
   have hcast : (fun a : Fin k₀ => Fin.castLE (le_refl L) (f₀ a)) = f₀ := by
@@ -231,6 +260,7 @@ theorem evalExpr_eq_zero_all_L {E : PolyOrdExpr} {N₀ : ℕ}
   rw [hcast, hμ_eq] at hL_self
   exact hL_self
 
+/-- The value of the polynomial `P(α, L) ∈ ℚ[α]` at a rational number `α` is the value of `P` at `(α, L)`. -/
 theorem evalL_eval_eq_evalAL (α : ℚ) (L : ℕ) (P : MvPolynomial (Fin 2) ℚ) :
     (evalL L P).eval α = evalAL α L P := by
   induction P using MvPolynomial.induction_on with
@@ -240,10 +270,15 @@ theorem evalL_eval_eq_evalAL (α : ℚ) (L : ℕ) (P : MvPolynomial (Fin 2) ℚ)
     rw [map_mul, Polynomial.eval_mul, map_mul, hp]
     fin_cases i <;> simp [evalL, evalAL]
 
-/-- **All-$L$ Structure Constant Expansion over `ℚ`**:
-for every `L : ℕ` (including small ranks `L = 0, 1, 2, ...`), every `α : ℚ`, every `n : ℤ`,
-and every `m₁, m₂ : WMonomial`, the $n$-th vertex product of quantum Miura PBW monomials is
-governed by the universal polynomial structure constants `wInfStructConst`. -/
+/-- The products of Miura monomials for a rational number `α`: in `L` free bosons of level `α + 1`, for every natural
+number `L`, every integer `n` and all monomials `m₁` and `m₂`
+
+`(U_{m₁})₍ₙ₎U_{m₂} = ∑ c_{m₃}(α, L) U_{m₃}`,
+
+where `c_{m₃} = wInfStructConst n m₁ m₂ m₃` are the structure constants of `W_{1+∞}`, and the sum is over the
+monomials `m₃` of weight `|m₁| + |m₂| - n - 1`. The product is zero if `|m₁| + |m₂| < n + 1`. Here `|m|` is the
+weight of `m`. For large `L` this is the definition of the structure constants, and `evalExpr_eq_zero_all_L` gives
+the formula for all `L`. -/
 theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_Q (α : ℚ) (L : ℕ) (n : ℤ)
     (m₁ m₂ : WMonomial) :
     VertexSuperAlgebra.prod (𝕜 := ℚ) n (evalMiuraPBW α L m₁) (evalMiuraPBW α L m₂) =
@@ -274,7 +309,7 @@ theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_Q (α : ℚ) (L : ℕ) (n
             evalAL α' L' (wInfStructConst n m₁ m₂ m₃.1) • evalMiuraPBW α' L' m₃.1) := by
         simp_rw [evalExpr_scaleExpr, evalExpr_pbwExpr, map_neg, neg_smul]
         have hto : ∀ (s : Finset (WMonomialOfWeight w))
-            (g : WMonomialOfWeight w → MultiHeisenbergVOA ℚ L' (α' + 1)),
+            (g : WMonomialOfWeight w → FreeBosons ℚ L' (α' + 1)),
             (s.toList.map g).sum = ∑ x ∈ s, g x := fun s g => by
           rw [← Multiset.sum_coe, ← Multiset.map_coe, Finset.coe_toList]; rfl
         rw [hto, Finset.sum_neg_distrib]
@@ -299,7 +334,9 @@ theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_Q (α : ℚ) (L : ℕ) (n
     exact prod_eq_zero_of_conformalWt_lt (ConformalWtEq_evalMiuraPBW α L m₁)
       (ConformalWtEq_evalMiuraPBW α L m₂) (by omega)
 
-/-- **All-$L$ Structure Constant Expansion in `MultiHeisenbergVOA (Polynomial ℚ) L (X + 1)`**. -/
+/-- The products of Miura monomials if `α` is a variable: the formula of
+`evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_Q` holds over the polynomial ring `ℚ[α]` for every number `L` of
+bosons of level `α + 1`. -/
 theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_poly (L : ℕ) (n : ℤ) (m₁ m₂ : WMonomial) :
     VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n
         (evalMiuraPBW (Polynomial.X : Polynomial ℚ) L m₁)
@@ -309,14 +346,14 @@ theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_poly (L : ℕ) (n : ℤ) 
           evalL L (wInfStructConst n m₁ m₂ m₃.1) •
             evalMiuraPBW (Polynomial.X : Polynomial ℚ) L m₃.1
       else 0 := by
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   apply MvPolynomial.ext
   intro μ
   apply sub_eq_zero.mp
   refine poly_eq_zero_of_eval_nat_eventually (N₀ := 0) fun a _ => ?_
   rw [Polynomial.eval_sub, sub_eq_zero]
   have hQ := evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_Q (a : ℚ) L n m₁ m₂
-  have hcoeff : ∀ v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1),
+  have hcoeff : ∀ v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1),
       (v.val.coeff μ).eval (a : ℚ) = (evalAlphaVOA (a : ℚ) v).val.coeff μ := fun v => by
     rw [evalAlphaVOA_val, MvPolynomial.coeff_map]; rfl
   rw [hcoeff, hcoeff, evalAlphaVOA_prod, evalAlphaVOA_evalMiuraPBW, evalAlphaVOA_evalMiuraPBW, hQ]
@@ -333,11 +370,12 @@ theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L_poly (L : ℕ) (n : ℤ) 
     rw [hsum]
   · rw [ite_eq_right hn, ite_eq_right hn, evalAlphaVOA_zero]
 
-/-- General base-change specialization from `MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)`
-to `MultiHeisenbergVOA 𝕜 L (α + 1)` for any commutative `ℚ`-algebra `𝕜` and any `α : 𝕜`. -/
+/-- The specialization of a state `v` of `L` free bosons of level `X + 1` over the polynomial ring `ℚ[X]` at an element
+`α` of a commutative `ℚ`-algebra `𝕜`: the state `v(α)` of `L` free bosons of level `α + 1` over `𝕜` with `X = α` in
+all coefficients. -/
 def evalAlphaVOAK {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] (α : 𝕜) {L : ℕ}
-    (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
-    MultiHeisenbergVOA 𝕜 L (α + 1) :=
+    (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
+    FreeBosons 𝕜 L (α + 1) :=
   ⟨MvPolynomial.map (Polynomial.aeval α).toRingHom v.val⟩
 
 section AlphaBaseChangeK
@@ -345,34 +383,34 @@ section AlphaBaseChangeK
 variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
 
 @[simp] theorem evalAlphaVOAK_val (α : 𝕜) {L : ℕ}
-    (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
+    (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
     (evalAlphaVOAK α v).val = MvPolynomial.map (Polynomial.aeval α).toRingHom v.val := rfl
 
 @[simp] theorem evalAlphaVOAK_zero (α : 𝕜) {L : ℕ} :
-    evalAlphaVOAK α (0 : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) = 0 := by
-  apply MultiHeisenbergVOA.ext; simp
+    evalAlphaVOAK α (0 : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) = 0 := by
+  apply FreeBosons.ext; simp
 
 @[simp] theorem evalAlphaVOAK_add (α : 𝕜) {L : ℕ}
-    (u v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
+    (u v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
     evalAlphaVOAK α (u + v) = evalAlphaVOAK α u + evalAlphaVOAK α v := by
-  apply MultiHeisenbergVOA.ext; simp [map_add]
+  apply FreeBosons.ext; simp [map_add]
 
 @[simp] theorem evalAlphaVOAK_smul (α : 𝕜) {L : ℕ} (p : Polynomial ℚ)
-    (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
+    (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
     evalAlphaVOAK α (p • u) = Polynomial.aeval α p • evalAlphaVOAK α u := by
-  apply MultiHeisenbergVOA.ext
-  rw [evalAlphaVOAK_val, MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.smul_val,
+  apply FreeBosons.ext
+  rw [evalAlphaVOAK_val, FreeBosons.smul_val, FreeBosons.smul_val,
     Algebra.smul_def, Algebra.smul_def, MvPolynomial.algebraMap_eq, MvPolynomial.algebraMap_eq,
     map_mul, MvPolynomial.map_C]
   rfl
 
 @[simp] theorem evalAlphaVOAK_vac (α : 𝕜) {L : ℕ} :
-    evalAlphaVOAK α (MultiHeisenbergVOA.vac (𝕜 := Polynomial ℚ) (L := L) (κ := Polynomial.X + 1)) =
-      MultiHeisenbergVOA.vac := by
-  apply MultiHeisenbergVOA.ext; simp
+    evalAlphaVOAK α (FreeBosons.vac (𝕜 := Polynomial ℚ) (L := L) (κ := Polynomial.X + 1)) =
+      FreeBosons.vac := by
+  apply FreeBosons.ext; simp
 
 theorem evalAlphaVOAK_sum {ι : Type*} (α : 𝕜) {L : ℕ} (s : Finset ι)
-    (f : ι → MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
+    (f : ι → FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
     evalAlphaVOAK α (∑ x ∈ s, f x) = ∑ x ∈ s, evalAlphaVOAK α (f x) := by
   classical
   induction s using Finset.induction_on with
@@ -380,20 +418,20 @@ theorem evalAlphaVOAK_sum {ι : Type*} (α : 𝕜) {L : ℕ} (s : Finset ι)
   | insert a t hat ih => rw [Finset.sum_insert hat, Finset.sum_insert hat, evalAlphaVOAK_add, ih]
 
 theorem evalAlphaVOAK_aMode (α : 𝕜) {L : ℕ} (i : Fin L) (m : ℤ)
-    (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
-    evalAlphaVOAK α (MultiHeisenbergVOA.aMode i m v) =
-      MultiHeisenbergVOA.aMode i m (evalAlphaVOAK α v) := by
+    (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
+    evalAlphaVOAK α (FreeBosons.aMode i m v) =
+      FreeBosons.aMode i m (evalAlphaVOAK α v) := by
   by_cases hm0 : m = 0
   · subst hm0; simp
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   by_cases hmn : m < 0
   · let r := Int.toNat (-1 - m)
     have hmr : m = -1 - (r : ℤ) := by omega
-    rw [hmr, evalAlphaVOAK_val, MultiHeisenbergVOA.aMode_neg_val, MultiHeisenbergVOA.aMode_neg_val,
+    rw [hmr, evalAlphaVOAK_val, FreeBosons.aMode_neg_val, FreeBosons.aMode_neg_val,
       evalAlphaVOAK_val, map_mul, MvPolynomial.map_X]
   · let r := Int.toNat (m - 1)
     have hmr : m = (r : ℤ) + 1 := by omega
-    rw [hmr, evalAlphaVOAK_val, MultiHeisenbergVOA.aMode_pos_val, MultiHeisenbergVOA.aMode_pos_val,
+    rw [hmr, evalAlphaVOAK_val, FreeBosons.aMode_pos_val, FreeBosons.aMode_pos_val,
       evalAlphaVOAK_val, Algebra.smul_def, Algebra.smul_def, MvPolynomial.algebraMap_eq,
       MvPolynomial.algebraMap_eq, map_mul, MvPolynomial.map_C]
     have hc : (Polynomial.aeval α).toRingHom (((r + 1 : ℕ) : Polynomial ℚ) * (Polynomial.X + 1)) =
@@ -413,12 +451,14 @@ theorem evalAlphaVOAK_aMode (α : 𝕜) {L : ℕ} (i : Fin L) (m : ℤ)
       · rw [ite_eq_left hjs, ite_eq_left hjs, map_one]
       · rw [ite_eq_right hjs, ite_eq_right hjs, map_zero]
 
+/-- The specialization at an element `α` of a commutative `ℚ`-algebra preserves all products: `(u₍ₙ₎v)(α) = u(α)₍ₙ₎v(α)`
+for all states `u` and `v` of `L` free bosons of level `X + 1` over `ℚ[X]` and all integers `n`. -/
 theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
-    (u v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
+    (u v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
     evalAlphaVOAK α (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n u v) =
       VertexSuperAlgebra.prod (𝕜 := 𝕜) n (evalAlphaVOAK α u) (evalAlphaVOAK α v) := by
-  suffices hall : ∀ d : ℕ, ∀ (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
-      PolyDegLe d u.val → ∀ (n : ℤ) (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
+  suffices hall : ∀ d : ℕ, ∀ (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
+      PolyDegLe d u.val → ∀ (n : ℤ) (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
       evalAlphaVOAK α (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n u v) =
         VertexSuperAlgebra.prod (𝕜 := 𝕜) n (evalAlphaVOAK α u) (evalAlphaVOAK α v) by
     exact hall u.val.totalDegree u
@@ -427,7 +467,7 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
   induction d using Nat.strong_induction_on with
   | ind d ih =>
     have hmon : ∀ (μ : (Fin L × ℕ) →₀ ℕ) (p : Polynomial ℚ), monoDeg μ ≤ d →
-        ∀ (n : ℤ) (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
+        ∀ (n : ℤ) (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
         evalAlphaVOAK α (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) n ⟨MvPolynomial.monomial μ p⟩ v) =
           VertexSuperAlgebra.prod (𝕜 := 𝕜) n (evalAlphaVOAK α ⟨MvPolynomial.monomial μ p⟩)
             (evalAlphaVOAK α v) := by
@@ -435,13 +475,13 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
       by_cases hμ0 : μ = 0
       · subst hμ0
         have hEq : (⟨MvPolynomial.monomial (0 : (Fin L × ℕ) →₀ ℕ) p⟩ :
-            MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) = p • MultiHeisenbergVOA.vac := by
-          apply MultiHeisenbergVOA.ext
-          rw [MultiHeisenbergVOA.smul_val, MultiHeisenbergVOA.vac_val, Algebra.smul_def,
+            FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) = p • FreeBosons.vac := by
+          apply FreeBosons.ext
+          rw [FreeBosons.smul_val, FreeBosons.vac_val, Algebra.smul_def,
             MvPolynomial.algebraMap_eq, mul_one, MvPolynomial.monomial_zero']
         rw [hEq, map_smul, LinearMap.smul_apply, evalAlphaVOAK_smul, evalAlphaVOAK_smul,
           evalAlphaVOAK_vac, map_smul, LinearMap.smul_apply,
-          ← MultiHeisenbergVOA.vac_eq, ← MultiHeisenbergVOA.vac_eq]
+          ← FreeBosons.vac_eq, ← FreeBosons.vac_eq]
         by_cases hn : n = -1
         · subst hn
           rw [VertexSuperAlgebra.vac_neg_one, VertexSuperAlgebra.vac_neg_one]
@@ -459,58 +499,58 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
         have hμ'_deg : monoDeg μ' < d := by
           have hadd := monoDeg_add (Finsupp.single jr 1) μ'
           rw [← hμ_eq, monoDeg_single] at hadd; omega
-        let w : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1) := ⟨MvPolynomial.monomial μ' p⟩
-        have hstep : (⟨MvPolynomial.monomial μ p⟩ : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) =
+        let w : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1) := ⟨MvPolynomial.monomial μ' p⟩
+        have hstep : (⟨MvPolynomial.monomial μ p⟩ : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) =
             VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (-1 - (jr.2 : ℤ))
-              (MultiHeisenbergVOA.J jr.1) w := by
-          rw [MultiHeisenbergVOA.prod_J]
-          apply MultiHeisenbergVOA.ext
-          rw [MultiHeisenbergVOA.aMode_neg_val]
+              (FreeBosons.J jr.1) w := by
+          rw [FreeBosons.prod_J]
+          apply FreeBosons.ext
+          rw [FreeBosons.aMode_neg_val]
           change MvPolynomial.monomial μ p = MvPolynomial.X jr * MvPolynomial.monomial μ' p
           rw [MvPolynomial.X, MvPolynomial.monomial_mul_monomial, one_mul, hμ_eq]
         have hstep_α : evalAlphaVOAK α ⟨MvPolynomial.monomial μ p⟩ =
             VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1 - (jr.2 : ℤ))
-              (MultiHeisenbergVOA.J jr.1) (evalAlphaVOAK α w) := by
-          rw [hstep, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.prod_J, evalAlphaVOAK_aMode]
+              (FreeBosons.J jr.1) (evalAlphaVOAK α w) := by
+          rw [hstep, FreeBosons.prod_J, FreeBosons.prod_J, evalAlphaVOAK_aMode]
         rw [hstep_α]
         conv_lhs => rw [hstep]
         rw [VertexSuperAlgebra.borcherds_iterate (𝕜 := Polynomial ℚ) (p := Parity.even)
-            (q := Parity.even) (a := MultiHeisenbergVOA.J jr.1) (b := w) (c := v)
+            (q := Parity.even) (a := FreeBosons.J jr.1) (b := w) (c := v)
             (-1 - (jr.2 : ℤ)) n (VertexAlgebra.proj_even_eq _) (VertexAlgebra.proj_even_eq _),
           VertexSuperAlgebra.borcherds_iterate (𝕜 := 𝕜) (p := Parity.even) (q := Parity.even)
-            (a := MultiHeisenbergVOA.J jr.1) (b := evalAlphaVOAK α w) (c := evalAlphaVOAK α v)
+            (a := FreeBosons.J jr.1) (b := evalAlphaVOAK α w) (c := evalAlphaVOAK α v)
             (-1 - (jr.2 : ℤ)) n (VertexAlgebra.proj_even_eq _) (VertexAlgebra.proj_even_eq _)]
-        obtain ⟨N₁, hN₁⟩ := MultiHeisenbergVOA.aMode_trunc (jr.1) v
+        obtain ⟨N₁, hN₁⟩ := FreeBosons.aMode_trunc (jr.1) v
         obtain ⟨N₂, hN₂⟩ := VertexSuperAlgebra.truncation (𝕜 := Polynomial ℚ) w v
-        obtain ⟨N₃, hN₃⟩ := MultiHeisenbergVOA.aMode_trunc (jr.1) (evalAlphaVOAK α v)
+        obtain ⟨N₃, hN₃⟩ := FreeBosons.aMode_trunc (jr.1) (evalAlphaVOAK α v)
         obtain ⟨N₄, hN₄⟩ := VertexSuperAlgebra.truncation (𝕜 := 𝕜) (evalAlphaVOAK α w) (evalAlphaVOAK α v)
         let N : ℕ := max (max N₁ N₂) (max N₃ N₄) + Int.natAbs n + jr.2 + 2
         have hcut1 : ∀ j : ℕ, N ≤ j →
             ((-1 : Polynomial ℚ) ^ j * genChoose (-1 - (jr.2 : Polynomial ℚ)) j) •
               (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (-1 - (jr.2 : ℤ) - j)
-                  (MultiHeisenbergVOA.J jr.1) (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (n + j) w v) -
+                  (FreeBosons.J jr.1) (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (n + j) w v) -
                 (intSign (Polynomial ℚ) (-1 - (jr.2 : ℤ)) * Parity.koszulSign (Polynomial ℚ) Parity.even Parity.even) •
                   VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (n + (-1 - (jr.2 : ℤ)) - j) w
-                    (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) j (MultiHeisenbergVOA.J jr.1) v)) = 0 := by
+                    (VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) j (FreeBosons.J jr.1) v)) = 0 := by
           intro j hj
           have h1 : VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) (n + j) w v = 0 :=
             hN₂ (n + j) (by omega)
-          have h2 : VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) j (MultiHeisenbergVOA.J jr.1) v = 0 := by
-            rw [MultiHeisenbergVOA.prod_J]; exact hN₁ j (by omega)
+          have h2 : VertexSuperAlgebra.prod (𝕜 := Polynomial ℚ) j (FreeBosons.J jr.1) v = 0 := by
+            rw [FreeBosons.prod_J]; exact hN₁ j (by omega)
           rw [h1, h2, map_zero, map_zero, smul_zero, sub_self, smul_zero]
         have hcut2 : ∀ j : ℕ, N ≤ j →
             ((-1 : 𝕜) ^ j * genChoose (-1 - (jr.2 : 𝕜)) j) •
               (VertexSuperAlgebra.prod (𝕜 := 𝕜) (-1 - (jr.2 : ℤ) - j)
-                  (MultiHeisenbergVOA.J jr.1)
+                  (FreeBosons.J jr.1)
                     (VertexSuperAlgebra.prod (𝕜 := 𝕜) (n + j) (evalAlphaVOAK α w) (evalAlphaVOAK α v)) -
                 (intSign 𝕜 (-1 - (jr.2 : ℤ)) * Parity.koszulSign 𝕜 Parity.even Parity.even) •
                   VertexSuperAlgebra.prod (𝕜 := 𝕜) (n + (-1 - (jr.2 : ℤ)) - j) (evalAlphaVOAK α w)
-                    (VertexSuperAlgebra.prod (𝕜 := 𝕜) j (MultiHeisenbergVOA.J jr.1) (evalAlphaVOAK α v))) = 0 := by
+                    (VertexSuperAlgebra.prod (𝕜 := 𝕜) j (FreeBosons.J jr.1) (evalAlphaVOAK α v))) = 0 := by
           intro j hj
           have h1 : VertexSuperAlgebra.prod (𝕜 := 𝕜) (n + j) (evalAlphaVOAK α w) (evalAlphaVOAK α v) = 0 :=
             hN₄ (n + j) (by omega)
-          have h2 : VertexSuperAlgebra.prod (𝕜 := 𝕜) j (MultiHeisenbergVOA.J jr.1) (evalAlphaVOAK α v) = 0 := by
-            rw [MultiHeisenbergVOA.prod_J]; exact hN₃ j (by omega)
+          have h2 : VertexSuperAlgebra.prod (𝕜 := 𝕜) j (FreeBosons.J jr.1) (evalAlphaVOAK α v) = 0 := by
+            rw [FreeBosons.prod_J]; exact hN₃ j (by omega)
           rw [h1, h2, map_zero, map_zero, smul_zero, sub_self, smul_zero]
         simp only [Int.cast_sub, Int.cast_neg, Int.cast_one, Int.cast_natCast]
         rw [finiteSum_eq_sum_range hcut1, finiteSum_eq_sum_range hcut2, evalAlphaVOAK_sum]
@@ -520,8 +560,8 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
           rw [genChoose_eq_genChooseR, genChoose_eq_genChooseR, genChooseR, genChooseR,
             smul_eq_mul, smul_eq_mul, map_mul, map_pow, map_neg, map_one, map_mul]
           congr 1; congr 1
-          · change Polynomial.aeval α (algebraMap ℚ _ (Algebra.invFact ℚ j)) =
-              algebraMap ℚ _ (Algebra.invFact ℚ j)
+          · change Polynomial.aeval α (algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)) =
+              algebraMap ℚ _ (VertexAlgebraTools.invFact ℚ j)
             exact AlgHom.commutes _ _
           · change (Polynomial.aeval α).toRingHom (descPoch _ j) = _
             rw [descPoch_map]; simp
@@ -538,22 +578,22 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
           subst hne; exact le_refl _
         rw [evalAlphaVOAK_smul, hgen_eval]
         congr 1
-        have hsub : ∀ x y : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1),
+        have hsub : ∀ x y : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1),
             evalAlphaVOAK α (x - y) = evalAlphaVOAK α x - evalAlphaVOAK α y := fun x y => by
-          apply MultiHeisenbergVOA.ext; simp [map_sub]
-        rw [hsub, MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.prod_J, evalAlphaVOAK_aMode,
+          apply FreeBosons.ext; simp [map_sub]
+        rw [hsub, FreeBosons.prod_J, FreeBosons.prod_J, evalAlphaVOAK_aMode,
           ih (monoDeg μ') hμ'_deg w hw_le (n + j) v, evalAlphaVOAK_smul, hsign_eval,
           ih (monoDeg μ') hμ'_deg w hw_le (n + (-1 - (jr.2 : ℤ)) - j) _,
-          MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.prod_J, evalAlphaVOAK_aMode]
+          FreeBosons.prod_J, FreeBosons.prod_J, evalAlphaVOAK_aMode]
     intro u hu n v
     have hu_sum : u = ∑ μ ∈ u.val.support,
-        (⟨MvPolynomial.monomial μ (u.val.coeff μ)⟩ : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) := by
-      apply MultiHeisenbergVOA.ext
+        (⟨MvPolynomial.monomial μ (u.val.coeff μ)⟩ : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) := by
+      apply FreeBosons.ext
       have hsum : (∑ μ ∈ u.val.support,
           (⟨MvPolynomial.monomial μ (u.val.coeff μ)⟩ :
-            MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1))).val =
+            FreeBosons (Polynomial ℚ) L (Polynomial.X + 1))).val =
           ∑ μ ∈ u.val.support, MvPolynomial.monomial μ (u.val.coeff μ) :=
-        map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := Polynomial.X + 1)) _ _
+        map_sum (FreeBosons.toPolyEquiv (L := L) (κ := Polynomial.X + 1)) _ _
       rw [hsum]
       exact u.val.as_sum
     conv_lhs => rw [hu_sum]
@@ -562,25 +602,29 @@ theorem evalAlphaVOAK_prod (α : 𝕜) {L : ℕ} (n : ℤ)
       LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun μ hμ => hmon μ (u.val.coeff μ) (hu μ hμ) n v
 
+/-- The specialization at an element `α` of a commutative `ℚ`-algebra commutes with the translation operator:
+`(T u)(α) = T u(α)`. -/
 theorem evalAlphaVOAK_T (α : 𝕜) {L : ℕ}
-    (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
-    evalAlphaVOAK α (MultiHeisenbergVOA.T u) = MultiHeisenbergVOA.T (evalAlphaVOAK α u) := by
-  rw [← MultiHeisenbergVOA.T_eq, ← MultiHeisenbergVOA.T_eq,
+    (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
+    evalAlphaVOAK α (FreeBosons.T u) = FreeBosons.T (evalAlphaVOAK α u) := by
+  rw [← FreeBosons.T_eq, ← FreeBosons.T_eq,
     ← VertexSuperAlgebra.prod_neg_two_vac (𝕜 := Polynomial ℚ) u,
     ← VertexSuperAlgebra.prod_neg_two_vac (𝕜 := 𝕜) (evalAlphaVOAK α u),
-    evalAlphaVOAK_prod, MultiHeisenbergVOA.vac_eq, MultiHeisenbergVOA.vac_eq, evalAlphaVOAK_vac]
+    evalAlphaVOAK_prod, FreeBosons.vac_eq, FreeBosons.vac_eq, evalAlphaVOAK_vac]
 
 theorem evalAlphaVOAK_T_iter (α : 𝕜) {L : ℕ} (r : ℕ)
-    (u : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)) :
-    evalAlphaVOAK α (((MultiHeisenbergVOA.T (L := L) (κ := Polynomial.X + 1))^[r]) u) =
-      ((MultiHeisenbergVOA.T (L := L) (κ := α + 1))^[r]) (evalAlphaVOAK α u) := by
+    (u : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)) :
+    evalAlphaVOAK α (((FreeBosons.T (L := L) (κ := Polynomial.X + 1))^[r]) u) =
+      ((FreeBosons.T (L := L) (κ := α + 1))^[r]) (evalAlphaVOAK α u) := by
   induction r with
   | zero => rfl
   | succ r ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', evalAlphaVOAK_T, ih]
 
+/-- The specialization of the Miura field `U_s` of `L` bosons of level `X + 1`, for the parameter `X`, at an element `α`
+of a commutative `ℚ`-algebra is the Miura field `U_s` of `L` bosons of level `α + 1`. -/
 theorem evalAlphaVOAK_miuraU (α : 𝕜) (L s : ℕ) :
-    evalAlphaVOAK α (MultiHeisenbergVOA.miuraU (Polynomial.X : Polynomial ℚ) L s) =
-      MultiHeisenbergVOA.miuraU α L s := by
+    evalAlphaVOAK α (FreeBosons.miuraU (Polynomial.X : Polynomial ℚ) L s) =
+      FreeBosons.miuraU α L s := by
   induction L generalizing s with
   | zero =>
     cases s with
@@ -590,17 +634,17 @@ theorem evalAlphaVOAK_miuraU (α : 𝕜) (L s : ℕ) :
     cases s with
     | zero => exact evalAlphaVOAK_vac α
     | succ s' =>
-      have hsub : ∀ u v : MultiHeisenbergVOA (Polynomial ℚ) (L + 1) (Polynomial.X + 1),
+      have hsub : ∀ u v : FreeBosons (Polynomial ℚ) (L + 1) (Polynomial.X + 1),
           evalAlphaVOAK α (u - v) = evalAlphaVOAK α u - evalAlphaVOAK α v := fun u v => by
-        apply MultiHeisenbergVOA.ext; simp [map_sub]
-      have hJ : evalAlphaVOAK α (MultiHeisenbergVOA.J (0 : Fin (L + 1))) =
-          MultiHeisenbergVOA.J (0 : Fin (L + 1)) := by
-        rw [MultiHeisenbergVOA.J, MultiHeisenbergVOA.J, evalAlphaVOAK_aMode, evalAlphaVOAK_vac]
-      have hren : ∀ (v : MultiHeisenbergVOA (Polynomial ℚ) L (Polynomial.X + 1)),
-          evalAlphaVOAK α (MultiHeisenbergVOA.embedSucc v) =
-            MultiHeisenbergVOA.embedSucc (evalAlphaVOAK α v) := by
+        apply FreeBosons.ext; simp [map_sub]
+      have hJ : evalAlphaVOAK α (FreeBosons.J (0 : Fin (L + 1))) =
+          FreeBosons.J (0 : Fin (L + 1)) := by
+        rw [FreeBosons.J, FreeBosons.J, evalAlphaVOAK_aMode, evalAlphaVOAK_vac]
+      have hren : ∀ (v : FreeBosons (Polynomial ℚ) L (Polynomial.X + 1)),
+          evalAlphaVOAK α (FreeBosons.embedSucc v) =
+            FreeBosons.embedSucc (evalAlphaVOAK α v) := by
         intro v
-        apply MultiHeisenbergVOA.ext
+        apply FreeBosons.ext
         rcases v with ⟨p⟩
         change MvPolynomial.map (Polynomial.aeval α).toRingHom (MvPolynomial.rename _ p) =
           MvPolynomial.rename _ (MvPolynomial.map (Polynomial.aeval α).toRingHom p)
@@ -610,10 +654,12 @@ theorem evalAlphaVOAK_miuraU (α : 𝕜) (L s : ℕ) :
         | mul_X g x hg =>
           rw [map_mul, map_mul, map_mul, map_mul, hg, MvPolynomial.rename_X, MvPolynomial.map_X,
             MvPolynomial.map_X, MvPolynomial.rename_X]
-      rw [MultiHeisenbergVOA.miuraU_succ_succ, MultiHeisenbergVOA.miuraU_succ_succ,
+      rw [FreeBosons.miuraU_succ_succ, FreeBosons.miuraU_succ_succ,
         hsub, evalAlphaVOAK_add, evalAlphaVOAK_prod, hJ, evalAlphaVOAK_smul, Polynomial.aeval_X,
         evalAlphaVOAK_T, hren, hren, ih (s' + 1), ih s']
 
+/-- The specialization of the Miura monomial of `m` in `L` bosons of level `X + 1`, for the parameter `X`, at an element
+`α` of a commutative `ℚ`-algebra is the Miura monomial of `m` in `L` bosons of level `α + 1`. -/
 theorem evalAlphaVOAK_evalMiuraPBW (α : 𝕜) (L : ℕ) (m : WMonomial) :
     evalAlphaVOAK α (evalMiuraPBW (Polynomial.X : Polynomial ℚ) L m) = evalMiuraPBW α L m := by
   unfold evalMiuraPBW
@@ -623,7 +669,9 @@ theorem evalAlphaVOAK_evalMiuraPBW (α : 𝕜) (L : ℕ) (m : WMonomial) :
     simp only [List.foldr_cons]
     rw [evalAlphaVOAK_prod, evalAlphaVOAK_T_iter, evalAlphaVOAK_miuraU, ih]
 
-/-- Evaluate a bivariate polynomial `P(α, λ) : MvPolynomial (Fin 2) ℚ` at `(α, lam) ∈ R × R`. -/
+/-- The value of a polynomial in `α` and `λ` with rational coefficients at two elements `α` and `lam` of a commutative
+`ℚ`-algebra `R`, as a homomorphism of `ℚ`-algebras. In Lean the first variable is `X 0`, and the second one is
+`X 1`. -/
 def eval2Param {R : Type*} [CommRing R] [Algebra ℚ R] (α lam : R) :
     MvPolynomial (Fin 2) ℚ →ₐ[ℚ] R :=
   MvPolynomial.aeval fun i : Fin 2 => if i = 0 then α else lam
@@ -634,6 +682,8 @@ def eval2Param {R : Type*} [CommRing R] [Algebra ℚ R] (α lam : R) :
 @[simp] theorem eval2Param_X1 {R : Type*} [CommRing R] [Algebra ℚ R] (α lam : R) :
     eval2Param α lam (MvPolynomial.X 1) = lam := by simp [eval2Param]
 
+/-- One can set `λ = L` in a polynomial `P(α, λ)` first and then insert an element of a commutative `ℚ`-algebra for `α`:
+the result is the value of `P` at this element and `L`. -/
 theorem aeval_evalL_eq_eval2Param (α : 𝕜) (L : ℕ) (P : MvPolynomial (Fin 2) ℚ) :
     Polynomial.aeval α (evalL L P) = eval2Param α (L : 𝕜) P := by
   induction P using MvPolynomial.induction_on with
@@ -650,11 +700,14 @@ theorem aeval_evalL_eq_eval2Param (α : 𝕜) (L : ℕ) (P : MvPolynomial (Fin 2
     · simp [evalL, eval2Param]
     · simp [evalL, eval2Param]
 
-/-- **All-$L$, Arbitrary-Ring Structure Constant Expansion (`evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L`)**:
-for every commutative `ℚ`-algebra `𝕜`, every `α : 𝕜`, every `L : ℕ` (including `L = 0, 1, 2, ...`),
-every `n : ℤ`, and every `m₁, m₂ : WMonomial`:
-$$(\mathrm{evalMiuraPBW}(\alpha, L, m_1))_{(n)} (\mathrm{evalMiuraPBW}(\alpha, L, m_2))
-  = \sum_{m_3} c_{m_1, m_2; n}^{m_3}(\alpha, L) \cdot \mathrm{evalMiuraPBW}(\alpha, L, m_3).$$ -/
+/-- **The products of Miura monomials for every number of bosons.** Let `α` be an element of a commutative `ℚ`-algebra.
+In `L` free bosons of level `α + 1`, for every natural number `L`, every integer `n` and all monomials `m₁` and `m₂`
+
+`(U_{m₁})₍ₙ₎U_{m₂} = ∑ c_{m₃}(α, L) U_{m₃}`,
+
+where `c_{m₃} = wInfStructConst n m₁ m₂ m₃` are the structure constants of `W_{1+∞}`, and the sum is over the
+monomials `m₃` of weight `|m₁| + |m₂| - n - 1`. The product is zero if `|m₁| + |m₂| < n + 1`. Here `|m|` is the
+weight of `m`. The formula holds also for small `L`, when some of the monomials `U_{m₃}` are zero. -/
 theorem evalMiuraPBW_prod_eq_sum_wInfStructConst_all_L (α : 𝕜) (L : ℕ) (n : ℤ)
     (m₁ m₂ : WMonomial) :
     VertexSuperAlgebra.prod (𝕜 := 𝕜) n (evalMiuraPBW α L m₁) (evalMiuraPBW α L m₂) =

@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.BRST.Cohomology.TensorSubspaces
-public import W1Infinity.BRST.LineOperators.Spaces.HomSpace
-public import W1Infinity.BRST.TensorHom
-public import W1Infinity.BRST.Weyl.WeylModules
+public import VertexAlgebraTools.Constructions.TensorSubspaces
+public import W1Infinity.BRST.CosetEven
+public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
+public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
+public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
 /-!
 # The line spaces for `N = M`
@@ -30,10 +31,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.VOA.CosetInvariants W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents IsGradedSubspace isGradedSubspace_top stab tmulSpan tmulSpan_graded tmulSpan_le
-  tmul_mem_stab)
-open Cohomology.GlSuper (glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (glForm)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
@@ -46,21 +45,21 @@ variable (Ψ : K) (ρ : GlRep K p J)
 
 /-- **The matter algebra with letters**: the affine algebra `V^Ψ(𝔤𝔩(M|L))` with the basis vectors of `ρ` as additional
 letters, times the free pairs. -/
-abbrev MatterExt : Type _ := ρ.Ext (Ψ - sdim K p) 1 ⊗[K] Pairs K p
+abbrev MatterExt : Type _ := ρ.Ext (Ψ - sdim K p) 1 ⊗[K] FreePairs K p
 
 /-- The homomorphism from the matter algebra to the matter algebra with letters. -/
 def matterIncl : VertexAlgHom K (Matter p Ψ) (MatterExt Ψ ρ) := superTensorHom (extendHom _) (VertexAlgHom.id _)
 
 /-- The value of the homomorphism on a pure tensor. -/
-theorem matterIncl_tmul (u : VGl p Ψ) (w : Pairs K p) :
+theorem matterIncl_tmul (u : VGl p Ψ) (w : FreePairs K p) :
     matterIncl Ψ ρ (u ⊗ₜ w) = extendHom (ρ.letters (Ψ - sdim K p) 1) u ⊗ₜ w := rfl
 
 /-- **The matter module** `V^Ψ_ρ ⊗ Sb`. -/
 def matterModule : Submodule K (MatterExt Ψ ρ) := tmulSpan (ρ.weylModule Ψ) ⊤
 
 /-- The matter module contains the even and the odd parts of its elements. -/
-theorem matterModule_graded : IsGradedSubspace (matterModule Ψ ρ) :=
-  tmulSpan_graded (fun q _ hv => ρ.proj_mem_weylModule Ψ q hv) isGradedSubspace_top
+theorem matterModule_graded : IsSuperSubspace (matterModule Ψ ρ) :=
+  tmulSpan_graded (fun q _ hv => ρ.proj_mem_weylModule Ψ q hv) isSuperSubspace_top
 
 variable {Ψ ρ} in
 /-- Two linear maps agree on the matter module if they agree on the tensors `u ⊗ w` with a homogeneous vector `u` of the
@@ -76,7 +75,7 @@ theorem matterIncl_mem_stab (a : Matter p Ψ) : matterIncl Ψ ρ a ∈ stab (mat
   induction a using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
   | tmul u w =>
-    exact tmul_mem_stab (fun q _ hv => ρ.proj_mem_weylModule Ψ q hv) isGradedSubspace_top
+    exact tmul_mem_stab (fun q _ hv => ρ.proj_mem_weylModule Ψ q hv) isSuperSubspace_top
       (fun n v hv => prod_mem_weyl _ u n hv) fun _ _ _ => Submodule.mem_top
 
 variable {Ψ ρ} in
@@ -86,7 +85,7 @@ theorem matterModule_le {S : Submodule K (MatterExt Ψ ρ)}
     (h0 : ∀ j, letterVec (ρ.letters (Ψ - sdim K p) 1) j ⊗ₜ[K] vac (𝕜 := K) ∈ S)
     (hS : ∀ (a : Matter p Ψ) (n : ℤ), ∀ v ∈ S, prod (𝕜 := K) n (matterIncl Ψ ρ a) v ∈ S) : matterModule Ψ ρ ≤ S := by
   -- the vectors `m_j ⊗ w` are `±(1 ⊗ w)₍₋₁₎(m_j ⊗ 1)`
-  have h1 : ∀ j (w : Pairs K p), letterVec (ρ.letters (Ψ - sdim K p) 1) j ⊗ₜ[K] w ∈ S := fun j w => by
+  have h1 : ∀ j (w : FreePairs K p), letterVec (ρ.letters (Ψ - sdim K p) 1) j ⊗ₜ[K] w ∈ S := fun j w => by
     have h2 : ∀ q, letterVec (ρ.letters (Ψ - sdim K p) 1) j ⊗ₜ[K] proj (𝕜 := K) q w ∈ S := fun q => by
       have h3 := S.smul_mem (Parity.koszulSign K q (ρ.par j)) (hS (vac (𝕜 := K) ⊗ₜ proj (𝕜 := K) q w) (-1) _ (h0 j))
       rw [matterIncl_tmul, VertexAlgHom.map_vac, tensor_prod_vac_left_homog_tmul _ (proj_self q w)
@@ -97,7 +96,7 @@ theorem matterModule_le {S : Submodule K (MatterExt Ψ ρ)}
     exact add_mem (h2 _) (h2 _)
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨v, hv, w, -, rfl⟩
-  have h2 : weyl (ρ.letters (Ψ - sdim K p) 1) ≤ S.comap ((TensorProduct.mk K _ (Pairs K p)).flip w) := by
+  have h2 : weyl (ρ.letters (Ψ - sdim K p) 1) ≤ S.comap ((TensorProduct.mk K _ (FreePairs K p)).flip w) := by
     refine weyl_le (ρ.letters (Ψ - sdim K p) 1) (fun j => h1 j w) fun a m v _ hv => ?_
     have h3 := hS (Voa.gen _ a ⊗ₜ vac (𝕜 := K)) m _ hv
     rw [matterIncl_tmul, extendHom_gen] at h3
@@ -107,7 +106,7 @@ theorem matterModule_le {S : Submodule K (MatterExt Ψ ρ)}
   exact h2 hv
 
 /-- **The total currents** of `𝔤𝔩(M|L)` in the matter algebra with letters. Their level is `Ψ - 1`. -/
-def matterExtCurrents : Currents (glForm K p (Ψ - 1 - sdim K p) 1) (MatterExt Ψ ρ) :=
+def matterExtCurrents : AffineCurrents (glForm K p (Ψ - 1 - sdim K p) 1) (MatterExt Ψ ρ) :=
   (matterCurrents p Ψ).map (matterIncl Ψ ρ)
 
 variable (σ : GlRep K p J')

@@ -1,7 +1,8 @@
 module
 
 public import W1Infinity.Correlators.Miura
-public import W1Infinity.Correlators.Reconstruction
+
+import VertexAlgebraTools.Correlators.Reconstruction
 
 /-!
 # Reconstruction from the sphere correlators of `W_{1+∞}`
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 namespace W1Inf
 

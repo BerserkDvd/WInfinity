@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistRowInjective
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistSingular
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
+
+import W1Infinity.BRST.SpectralFlow.Twist.TwistRowInjective
 
 /-!
 # The column map of the modules with the twist for one column is injective
@@ -34,9 +33,9 @@ But the image of `w₀[t₀]` is not zero (`rowTheta_lowestTwist_ne_zero`).
 
 *Proof that the image of `w₀[t₀]` is not zero.* It suffices that `rowTwist` does not annihilate it
 (`rowTwist_eq_zero_of_rowTheta`), and `rowTwist` maps `w₀[t₀] = e^{-1}[x]` to `e^{-1} u` in the twist of the free
-fields, with `u` the image of `x = ∏ Ê_{a,r₀}(-d) · t₀` (`Twisting.towerMap_towerDiv`). The vector `u` is not zero,
-because the free field realization is injective on the Weyl module (`rowLift_injective`), and the modes `x_c(m)` of the
-even pairs, `0 ≤ m < α`, annihilate it (`prod_rowPairField_x_rowLift_lowestClosed`). So `e^{-1} u ≠ 0` by
+fields, with `u` the image of `x = ∏ Ê_{a,r₀}(-d) · t₀` (`ModeLocalization.towerMap_towerDiv`). The vector `u` is not
+zero, because the free field realization is injective on the Weyl module (`rowLift_injective`), and the modes `x_c(m)`
+of the even pairs, `0 ≤ m < α`, annihilate it (`prod_rowPairField_x_rowLift_lowestClosed`). So `e^{-1} u ≠ 0` by
 `towerDiv_rowData_ne_zero`.
 
 *Proof of the other statements.* A nonzero element of the line space has a nonzero image. On the line weight
@@ -51,7 +50,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I I₀ J J₀ J₁ J₂ J' : Type} [Fintype I] [DecidableEq I] [Fintype I₀]
@@ -91,9 +90,9 @@ theorem rowTheta_lowestTwist_ne_zero (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ 
   let x : closedFlow (0 : Fin 1) ![α] Ψ ρ :=
     ⟨lowestClosed rfl Ψ ρ (![α] 0) t, lowestClosed_mem rfl Ψ ρ (isFlowShape_one α) ht⟩
   have e : rowTwist Ψ hb (lowestTwist rfl Ψ ρ (isFlowShape_one α) ht) =
-      Twisting.towerDiv (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) 1
+      ModeLocalization.towerDiv (rowData p₀ Ψ α) (rowBundled Ψ ρ₂ α ρ₁) 1
         (rowBase Ψ hb (closedFlowClass (0 : Fin 1) ![α] Ψ ρ x)) := by
-    exact Twisting.towerMap_towerDiv (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α])
+    exact ModeLocalization.towerMap_towerDiv (RowRel (p₀ := p₀) (Ψ := Ψ)) (twistData p (0 : Fin 1) Ψ rfl ![α])
       (rowData p₀ Ψ α) (flowBundled (0 : Fin 1) ![α] Ψ ρ) (rowBundled Ψ ρ₂ α ρ₁) (rowBase Ψ hb)
       (fun _ _ hab m v => rowBase_act Ψ hb hab m v) (forall₂_rowRel_twistData Ψ) 1 _
   rw [e] at h1
@@ -103,7 +102,7 @@ theorem rowTheta_lowestTwist_ne_zero (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ 
     rw [closedRowIncl_rowBaseClosed, IsFlowShape.flowRepresentative_closedFlowClass]
     rfl
   have hinj : Function.Injective (TensorProduct.map (closedFlowClass (0 : Fin 1) ![α] Ψ ρ₁)
-      (LinearMap.id : (ρ₂.weylModule Ψ ⊗[K] Pairs K p) →ₗ[K] _)) :=
+      (LinearMap.id : (ρ₂.weylModule Ψ ⊗[K] FreePairs K p) →ₗ[K] _)) :=
     TensorProduct.map_injective_of_flat_flat _ _ ((isFlowShape_one α).closedFlowClass_bijective (0 : Fin 1) Ψ ρ₁).1
       Function.injective_id
   refine towerDiv_rowData_ne_zero (fun c hc m _ => ?_) (fun h3 => ?_) h1

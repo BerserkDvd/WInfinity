@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.BRST.Representations.GlRelabel
+public import VertexAlgebraTools.Representations.Reindexing
 public import W1Infinity.BRST.SpectralFlow.Count.ColumnCount
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
 public import W1Infinity.BRST.SpectralFlow.Count.RowSteps
@@ -44,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 universe u

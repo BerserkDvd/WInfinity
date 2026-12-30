@@ -2,13 +2,10 @@ module
 
 public import W1Infinity.BRST.Corner
 public import W1Infinity.BRST.Hook.Basic
-public import W1Infinity.BRST.Representations.GlConstructions
-public import W1Infinity.BRST.Representations.GlOrders
-public import W1Infinity.BRST.Representations.YoungHooks
+public import VertexAlgebraTools.Representations.DefiningRepresentation
+public import VertexAlgebraTools.Representations.HookDiagrams
 
-import Mathlib.Algebra.CharP.Algebra
-import W1Infinity.BRST.Representations.GlExistence
-import W1Infinity.BRST.Representations.GlPairing
+import VertexAlgebraTools.Representations.SchurLemma
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
 
 /-!
@@ -45,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA LinearOPE
+open VertexAlgebraTools LinearOPE
 
 universe u
 

@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.BRST.LineOperators.Spaces.HookLineCohomology
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
-public import W1Infinity.BRST.SpectralFlow.Modules.GaugeModuleHom
+public import VertexAlgebraTools.MultiplicitySpaces.ModuleReductionComparison
 
 /-!
 # The modules with three labels for the flow zero
@@ -23,7 +23,8 @@ agree. The statement holds for every `Ψ` and in every ghost number.
 
 *Proof.* For the flow zero the operator `Q^g` is the BRST operator `Q` of the reduction, and the elements of the
 reduction of the affine algebra act by their modes. So the reductions of the Weyl module are the same
-(`flowCohomologyZeroEquiv`), and the general theorem of `GaugeModuleHom` applies to the second step of the definition.
+(`flowCohomologyZeroEquiv`), and the general theorem of
+`VertexAlgebraTools.MultiplicitySpaces.ModuleReductionComparison` applies to the second step of the definition.
 -/
 
 @[expose] public section
@@ -32,9 +33,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology (signTwist)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -65,7 +64,7 @@ theorem isHomRealization_flowZeroMap [Finite J] : IsHomRealization (flowSign q (
     rfl
   sign c := by
     obtain ⟨x, rfl⟩ := (flowComplex q (fun _ => 0) Ψ ρ).cls_surjective ∅ 0 c
-    exact Cohomology.map_signTwist ((complexExtMatter q Ψ ρ).cohomologyClass ∅) Parity.odd
+    exact VertexAlgebraTools.map_signTwist ((complexExtMatter q Ψ ρ).cohomologyClass ∅) Parity.odd
       ⟨x.1, ((flowCocycles_zero q Ψ ρ 0).le x.2).2⟩
   inj c hc := (flowCohomologyZeroEquiv q Ψ ρ 0).map_eq_zero_iff.mp
     ((injective_iff_map_eq_zero _).mp (hookWeylCohomologyMap_injective q Ψ ρ) _ hc)

@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.Hook.ColumnTriples
-public import W1Infinity.BRST.Hook.InnerCurrents
 public import W1Infinity.BRST.Hook.Quotient
-public import W1Infinity.BRST.LineOperators.Relabel.GlReindexing
+public import VertexAlgebraTools.GeneralLinear.Reindexing
 
 import Mathlib.Tactic.FinCases
 
@@ -43,8 +41,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology.GlSuper (gl glBracket_apply)
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
+open GeneralLinear (gl glBracket_apply)
 open scoped TensorProduct
 
 /-! ### Rows -/
@@ -154,7 +152,7 @@ theorem hookRelabel_bijective : Function.Bijective (hookRelabel q e hp Ψ) :=
 /-- The image of the current of a matrix unit is the current of the corresponding matrix unit. -/
 theorem hookRelabel_curr (x : Row n I' × Row n I') : hookRelabel q e hp Ψ (hookCurr p' q Ψ x) =
     hookCurr p q Ψ (rowCongr n e x.1, rowCongr n e x.2) := by
-  rw [hookCurr, CosetInvariants.tensorInlHom_apply, hookRelabel, superTensorHom_tmul, VertexAlgHom.map_vac,
+  rw [hookCurr, VertexAlgebraTools.tensorInlHom_apply, hookRelabel, superTensorHom_tmul, VertexAlgHom.map_vac,
     IsReindexing.hom_gen]
   rfl
 
@@ -168,7 +166,7 @@ theorem hookRelabel_ghost (a : Pos I' q ⊕ Pos I' q) : hookRelabel q e hp Ψ ((
 /-- The images of the products of two ghosts. -/
 private theorem hookRelabel_E (a b : Pos I' q) : hookRelabel q e hp Ψ ((hookGhosts p' q Ψ).E a b) =
     (hookGhosts p q Ψ).E (posCongr q e a) (posCongr q e b) := by
-  rw [Cohomology.GhostFields.E, VertexAlgHom.map_prod, Cohomology.GhostFields.b, Cohomology.GhostFields.c,
+  rw [GhostFields.E, VertexAlgHom.map_prod, GhostFields.b, GhostFields.c,
     hookRelabel_ghost, hookRelabel_ghost]
   rfl
 
@@ -177,7 +175,7 @@ theorem hookRelabel_hat (x : Row n I' × Row n I') : hookRelabel q e hp Ψ (hat 
     hat p q Ψ (rowCongr n e x.1, rowCongr n e x.2) := by
   have hs : (gl K (rowParity (n := n) p')).s x =
       (gl K (rowParity (n := n) p)).s (rowCongr n e x.1, rowCongr n e x.2) := by
-    rw [Cohomology.SuperLie.s, gl_par_rowCongr e hp]
+    rw [SuperLie.s, gl_par_rowCongr e hp]
     rfl
   rw [hat, hat, map_add, map_smul, map_sum, hookRelabel_curr, hs, ← (posCongr q e).sum_comp]
   refine congrArg (fun z => _ + _ • z) (Finset.sum_congr rfl fun i _ => ?_)
@@ -196,8 +194,8 @@ theorem hookRelabel_q : hookRelabel q e hp Ψ (hookMatter p' q Ψ).q = (hookMatt
     rfl
   have hJ : ∀ a, hookRelabel q e hp Ψ ((hookGhosts p' q Ψ).J a) = (hookGhosts p q Ψ).J (posCongr q e a) := fun a => by
     have h1 : (posLie K p' q).par a = (posLie K p q).par (posCongr q e a) := gl_par_rowCongr (K := K) e hp a.1
-    rw [Cohomology.GhostFields.J, Cohomology.GhostFields.J, Cohomology.GhostFields.matrixCurrent,
-      Cohomology.GhostFields.matrixCurrent, map_smul, map_sum, h1, ← (posCongr q e).sum_comp]
+    rw [GhostFields.J, GhostFields.J, GhostFields.matrixCurrent,
+      GhostFields.matrixCurrent, map_smul, map_sum, h1, ← (posCongr q e).sum_comp]
     refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
     rw [map_sum, ← (posCongr q e).sum_comp]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -207,14 +205,14 @@ theorem hookRelabel_q : hookRelabel q e hp Ψ (hookMatter p' q Ψ).q = (hookMatt
     hookRelabel_ghost q e hp Ψ (.inl a)
   have ht : ∀ a, hookRelabel q e hp Ψ ((hookMatter p' q Ψ).tot a) = (hookMatter p q Ψ).tot (posCongr q e a) := fun a =>
     (map_add (hookRelabel q e hp Ψ) _ _).trans (congrArg₂ (· + ·) (hK a) (hJ a))
-  rw [Cohomology.MatterCurrents.q, Cohomology.MatterCurrents.q, map_smul, map_sum, ← (posCongr q e).sum_comp]
+  rw [MatterCurrents.q, MatterCurrents.q, map_smul, map_sum, ← (posCongr q e).sum_comp]
   refine congrArg _ (Finset.sum_congr rfl fun a _ => ?_)
   rw [VertexAlgHom.map_prod, map_add (hookRelabel q e hp Ψ), hK, ht, hc]
 
 /-- **The isomorphism of the complexes commutes with the BRST operators.** -/
 theorem hookRelabel_Q (v : HookComplex p' q Ψ) :
     hookRelabel q e hp Ψ ((hookMatter p' q Ψ).Q v) = (hookMatter p q Ψ).Q (hookRelabel q e hp Ψ v) := by
-  rw [Cohomology.MatterCurrents.Q, VertexAlgHom.map_prod, hookRelabel_q]
+  rw [MatterCurrents.Q, VertexAlgHom.map_prod, hookRelabel_q]
   rfl
 
 end Complex
@@ -277,7 +275,7 @@ theorem negRelabel_mem_hookCoset_iff {v : NegAlgebra p' q Ψ} :
 /-- **The isomorphism of the cosets**, as a homomorphism: the restriction of the isomorphism of the affine algebras of
 `𝔭`. It is bijective (`hookCosetRelabelHom_bijective`). -/
 def hookCosetRelabelHom : VertexAlgHom K (hookCoset p' q Ψ).carrier (hookCoset p q Ψ).carrier :=
-  Cohomology.subalgebraHom (negRelabel q e hp Ψ) fun _ => (negRelabel_mem_hookCoset_iff q e hp Ψ).mpr
+  VertexAlgebraTools.subalgebraHom (negRelabel q e hp Ψ) fun _ => (negRelabel_mem_hookCoset_iff q e hp Ψ).mpr
 
 /-- The homomorphism of the cosets is bijective. -/
 theorem hookCosetRelabelHom_bijective : Function.Bijective (hookCosetRelabelHom q e hp Ψ) := by
@@ -411,9 +409,9 @@ theorem exists_hookHom_relabel (h : ∀ i, (φ (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 =
     ∃ φ' : VertexAlgHom K (W1Inf K 1 (-Ψ) ψ) (hookCoset p' q Ψ).carrier,
       ∀ i, (φ' (W1Inf.lowSpin 1 (-Ψ) ψ i)).1 = hookField p' q Ψ i := by
   have hb := hookCosetRelabelHom_bijective q e hp Ψ
-  refine ⟨(Cohomology.inverseHom (hookCosetRelabelHom q e hp Ψ) hb).comp φ, fun i => ?_⟩
+  refine ⟨(VertexAlgebraTools.inverseHom (hookCosetRelabelHom q e hp Ψ) hb).comp φ, fun i => ?_⟩
   refine (negRelabel_bijective q e hp Ψ).1 ?_
-  exact (congrArg Subtype.val (Cohomology.apply_inverseHom (hookCosetRelabelHom q e hp Ψ) hb _)).trans
+  exact (congrArg Subtype.val (VertexAlgebraTools.apply_inverseHom (hookCosetRelabelHom q e hp Ψ) hb _)).trans
     ((h i).trans (negRelabel_hookField q e hp Ψ i).symm)
 
 /-- **The coset of the reduction is a quotient of `W_{1+∞}`, for an arbitrary finite set of indices.** For irrational

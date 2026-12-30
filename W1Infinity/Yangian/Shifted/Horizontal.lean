@@ -62,7 +62,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
-open W1Infinity.Yangian.AffineYangian
+open VertexAlgebraTools W1Infinity.Yangian.AffineYangian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -119,7 +119,7 @@ section Family
 
 /-- `[u₁,₁, [e₂, e₁]] = -2[e₂, e₁]`. -/
 theorem m2Mode_one_one_lie_energy : ⁅m2Mode σ₂ σ₃ 1 1, energy σ₂ σ₃⁆ = -((2 : R) • energy σ₂ σ₃) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 4) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 4) (by norm_num) ?_
   have h2 := nat_smul_raise (R := R) (E := energy σ₂ σ₃) (v := vertical σ₂ σ₃) 0 1
   rw [← smul_lie, show ((4 : ℕ) : R) = ((2 * (1 + 1) : ℕ) : R) by norm_num]
   rw [show m2Mode σ₂ σ₃ 1 1 = raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (0 + 1) 1 from rfl, h2, raise_zero,
@@ -132,14 +132,14 @@ theorem m2Mode_one_one_lie_m2Mode (n m : ℕ) :
   induction n generalizing m with
   | zero =>
     -- `4 [u₁,₁, v_m] = [[E, v₂], v_m] = 4m v_m`
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (1 + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (1 + 1)) (by omega) ?_
     rw [← smul_lie, show m2Mode σ₂ σ₃ 1 1 = raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (0 + 1) 1 from rfl,
       nat_smul_raise, raise_zero, show m2Mode σ₂ σ₃ 0 m = vertical σ₂ σ₃ m from rfl,
       energy_vertical_two_lie_vertical, smul_smul]
     push_cast
     ring_nf
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, show m2Mode σ₂ σ₃ (n + 1) m = raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (n + 1) m from rfl,
       nat_smul_raise, leibniz_lie, m2Mode_one_one_lie_energy, neg_lie, smul_lie,
       show raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) n (m + 1) = m2Mode σ₂ σ₃ n (m + 1) from rfl, ih, lie_smul,
@@ -162,7 +162,7 @@ theorem m2Mode_zero_two_lie_m2Mode (n m : ℕ) :
   induction n generalizing m with
   | zero =>
     -- `2(m+1) [u₀,₂, u₁,ₘ] = [[u₀,₂, E], v_{m+1}] + [E, [v₂, v_{m+1}]] = -4(m+1) v_{m+1}`
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, show m2Mode σ₂ σ₃ (0 + 1) m = raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (0 + 1) m from rfl,
       nat_smul_raise, leibniz_lie, m2Mode_zero_two_lie_energy, raise_zero,
       show m2Mode σ₂ σ₃ 0 2 = vertical σ₂ σ₃ 2 from rfl, vertical_comm_all σ₂ σ₃ 2 (m + 1), lie_zero, add_zero,
@@ -171,7 +171,7 @@ theorem m2Mode_zero_two_lie_m2Mode (n m : ℕ) :
     push_cast
     module
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, show m2Mode σ₂ σ₃ (n + 1 + 1) m = raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (n + 1 + 1) m from rfl,
       nat_smul_raise, leibniz_lie, m2Mode_zero_two_lie_energy,
       show raise R (energy σ₂ σ₃) (vertical σ₂ σ₃) (n + 1) (m + 1) = m2Mode σ₂ σ₃ (n + 1) (m + 1) from rfl,
@@ -229,7 +229,7 @@ theorem m2Mode_two_one_lie_horizontal (m : ℕ) (hE : ⁅energy σ₂ σ₃, m2M
     simp only [lie_zero] at h
     rw [leibniz_lie, show (3 : ℕ) = 2 + 1 from rfl, m2Mode_zero_two_lie_m2Mode σ₂ σ₃,
       m2Mode_zero_two_lie_m2Mode σ₂ σ₃, smul_lie, lie_smul] at h
-    refine eq_of_natCast_smul_eq (R := R) (n := 2) (by norm_num) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2) (by norm_num) ?_
     rw [smul_zero]
     linear_combination (norm := module) (-1 : R) • h
   -- `ad_E³ u₁,₂ = 0`: `u₁,₂ ↦ 4u₂,₁ ↦ 8u₃,₀ ↦ 0`
@@ -273,7 +273,7 @@ theorem m2Mode_two_one_lie_horizontal (m : ℕ) (hE : ⁅energy σ₂ σ₃, m2M
   -- `(m+1) u_{m+2,0} = 2[u₂,₁, u_{m+1,0}] + (m+1)[u₃,₀, u_{m,1}]` after dividing by `4(m+2) c_{m,1}`
   have hP : ((m : R) + 1) • m2Mode σ₂ σ₃ (m + 1 + 1) 0 = (2 : R) • ⁅m2Mode σ₂ σ₃ 2 1, m2Mode σ₂ σ₃ (m + 1) 0⁆ +
       ((m : R) + 1) • ⁅m2Mode σ₂ σ₃ 3 0, m2Mode σ₂ σ₃ m 1⁆ := by
-    refine eq_of_natCast_smul_eq (R := R) (n := 4 * (m + 2) * raiseCoeff m 1)
+    refine eq_of_natCast_smul (R := R) (n := 4 * (m + 2) * raiseCoeff m 1)
       (Nat.mul_pos (by omega) (raiseCoeff_pos m 1)).ne' ?_
     push_cast
     linear_combination (norm := module) hL +
@@ -301,7 +301,7 @@ theorem m2Mode_horizontal (d : ℕ) : m2Mode σ₂ σ₃ (d + 1) 0 =
     -- horizontal raising: `(m+1) u_{m+2,0} = -[u₂,₁, u_{m+1,0}] = -((-1)^{m+1}/m!) ad_{e₂}^{m+1} e₁`
     have hR := m2Mode_two_one_lie_horizontal σ₂ σ₃ m hE h3
     rw [ih, lie_smul, m2Mode_two_one_lie_adIter] at hR
-    refine eq_of_natCast_smul_eq (R := R) (n := m + 1) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := m + 1) (by omega) ?_
     have hc : ((m + 1 : ℕ) : R) * algebraMap ℚ R ((-1) ^ (m + 1 + 1) * (((m + 1).factorial : ℚ)⁻¹)) =
         -algebraMap ℚ R ((-1) ^ (m + 1) * ((m.factorial : ℚ)⁻¹)) := by
       rw [← map_natCast (algebraMap ℚ R), ← map_mul, ← map_neg]

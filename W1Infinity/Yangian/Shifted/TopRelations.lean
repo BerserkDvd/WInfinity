@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.Yangian.Commutator
+public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import W1Infinity.Yangian.Shifted.Presentation
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -34,6 +33,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
+open VertexAlgebraTools
+
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -45,15 +46,11 @@ def IsAdNilpotent (E x : B) : Prop := ∃ k : ℕ, adIter E k x = 0
 
 namespace IsAdNilpotent
 
-/-- All higher powers of `ad E` annihilate the element as well. -/
-theorem of_le {x : B} {k l : ℕ} (h : adIter E k x = 0) (hkl : k ≤ l) : adIter E l x = 0 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hkl
-  rw [← adIter_adIter, h, adIter_zero_right]
-
 /-- Sums of `E`-nilpotent elements are `E`-nilpotent. -/
 theorem add {x y : B} : IsAdNilpotent E x → IsAdNilpotent E y → IsAdNilpotent E (x + y) := by
   rintro ⟨k, hk⟩ ⟨l, hl⟩
-  exact ⟨max k l, by rw [adIter_add, of_le hk (le_max_left _ _), of_le hl (le_max_right _ _), add_zero]⟩
+  exact ⟨max k l, by rw [adIter_add, adIter_eq_zero_of_le hk (le_max_left _ _),
+    adIter_eq_zero_of_le hl (le_max_right _ _), add_zero]⟩
 
 omit [Algebra ℚ R] in
 /-- Multiples of `E`-nilpotent elements are `E`-nilpotent. -/
@@ -62,14 +59,8 @@ theorem smul {x : B} (c : R) : IsAdNilpotent E x → IsAdNilpotent E (c • x) :
   exact ⟨k, by rw [adIter_smul, hk, smul_zero]⟩
 
 /-- Products of `E`-nilpotent elements are `E`-nilpotent. -/
-theorem mul {x y : B} : IsAdNilpotent E x → IsAdNilpotent E y → IsAdNilpotent E (x * y) := by
-  rintro ⟨k, hk⟩ ⟨l, hl⟩
-  refine ⟨k + l, ?_⟩
-  rw [adIter_mul]
-  refine Finset.sum_eq_zero fun i _ => ?_
-  by_cases h : k ≤ i
-  · rw [of_le hk h, zero_mul, smul_zero]
-  · rw [of_le hl (l := k + l - i) (by omega), mul_zero, smul_zero]
+theorem mul {x y : B} : IsAdNilpotent E x → IsAdNilpotent E y → IsAdNilpotent E (x * y) :=
+  fun ⟨k, hk⟩ ⟨l, hl⟩ => ⟨k + l, adIter_mul_eq_zero hk hl⟩
 
 /-- Finite sums of `E`-nilpotent elements are `E`-nilpotent. -/
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → B} (h : ∀ i ∈ s, IsAdNilpotent E (f i)) :
@@ -80,7 +71,8 @@ theorem sum {ι : Type*} (s : Finset ι) {f : ι → B} (h : ∀ i ∈ s, IsAdNi
 theorem lie {x y : B} (hx : IsAdNilpotent E x) (hy : IsAdNilpotent E y) : IsAdNilpotent E ⁅x, y⁆ := by
   obtain ⟨k, hk⟩ := hx.mul hy
   obtain ⟨l, hl⟩ := hy.mul hx
-  exact ⟨max k l, by rw [Ring.lie_def, adIter_sub, of_le hk (le_max_left _ _), of_le hl (le_max_right _ _), sub_zero]⟩
+  exact ⟨max k l, by rw [Ring.lie_def, adIter_sub, adIter_eq_zero_of_le hk (le_max_left _ _),
+    adIter_eq_zero_of_le hl (le_max_right _ _), sub_zero]⟩
 
 end IsAdNilpotent
 
@@ -134,10 +126,10 @@ theorem lie_adIter_lower (d k : ℕ) : ⁅v 2, adIter E k (v d)⁆ =
 theorem adIter_eq_zero_of_adIter {d : ℕ} (h : IsAdNilpotent E (v d)) : adIter E (d + 1) (v d) = 0 := by
   obtain ⟨K, hK⟩ := h
   induction K with
-  | zero => exact IsAdNilpotent.of_le hK (Nat.zero_le _)
+  | zero => exact adIter_eq_zero_of_le hK (Nat.zero_le _)
   | succ K ih =>
     by_cases hd : K + 1 ≤ d + 1
-    · exact IsAdNilpotent.of_le hK hd
+    · exact adIter_eq_zero_of_le hK hd
     · refine ih ?_
       have h1 := lie_adIter_lower comm weight_E weight d (K + 1)
       rw [hK, lie_zero, Nat.add_sub_cancel] at h1

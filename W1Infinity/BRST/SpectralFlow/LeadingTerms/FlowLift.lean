@@ -2,7 +2,8 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLeading
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.LeadingEquivalence
+
+import W1Infinity.BRST.SpectralFlow.LeadingTerms.LeadingEquivalence
 
 /-!
 # The line spaces with a flow and the equivariant maps
@@ -44,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -291,7 +292,7 @@ theorem exists_closedFlow_flowLeading_eq {z : (J →₀ K) ⊗[K] LineFree K n p
 omit hg in
 /-- The currents of `𝔤𝔩(M|L)` preserve the space of the closed vectors. -/
 theorem hookExtCurrents_mem_stab_closedFlow (x : I × I) :
-    (hookExtCurrents q Ψ ρ).X x ∈ Cohomology.stab (closedFlow q g Ψ ρ) := fun m v hv => by
+    (hookExtCurrents q Ψ ρ).X x ∈ VertexAlgebraTools.stab (closedFlow q g Ψ ρ) := fun m v hv => by
   obtain ⟨h1, h2⟩ := (mem_closedFlow_iff_extFlowQ q g Ψ ρ).mp hv
   rw [hookExtCurrents_prod]
   refine (mem_closedFlow_iff_extFlowQ q g Ψ ρ).mpr ⟨op_mem_weyl _ _ m h1, ?_⟩
@@ -307,7 +308,7 @@ theorem exists_singular_flowLeading_eq (hΨ : ∀ r : ℚ, algebraMap ℚ K r �
     (hz : z ∈ tensorIn (J →₀ K) (letterSpan (commOPE K (linePar n p)) (flowModes I g q))) :
     ∃ v ∈ closedFlow q g Ψ ρ, v ∈ singularVectors (hookExtCurrents q Ψ ρ) ∧ flowLeading q g Ψ ρ v = z := by
   obtain ⟨v, hv, rfl⟩ := exists_closedFlow_flowLeading_eq q Ψ ρ hg hz
-  have hs := Cohomology.GlSuper.isShift_glForm K p (Ψ - 1)
+  have hs := GeneralLinear.isSugawaraForm_glForm K p (Ψ - 1)
   have G := (nonempty_hookExtGraded q Ψ ρ).some
   have hc := isCompl_singularVectors (sub_one_irrational hΨ) hs G
   refine ⟨singularProj (hookExtCurrents q Ψ ρ) v, singularProj_mem (sub_one_irrational hΨ) hs G

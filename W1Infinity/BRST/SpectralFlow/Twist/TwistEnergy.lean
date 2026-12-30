@@ -2,10 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
 public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
-public import W1Infinity.BRST.Cohomology.ModuleIntegrable
-
-import Mathlib.Algebra.CharP.Algebra
+public import VertexAlgebraTools.GeneralLinear.IntegrableModules
 
 /-!
 # The energy and the charge on the modules with the twist
@@ -84,9 +81,7 @@ universe u
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
-open W1Infinity.BRST.Cohomology.GlSuper (jointEigen)
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
 
@@ -136,10 +131,9 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (VertexSuperModule)
-open Cohomology.GlSuper (jointEigen moduleWtSpace diagWt f_diag)
-open Twisting (TwistDatum towerOp)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (moduleWtSpace diagWt f_diag)
+open ModeLocalization (TwistDatum towerOp)
 
 /-! ### Joint eigenvectors on the closed vectors -/
 
@@ -187,7 +181,7 @@ private theorem closedFlow_le_iSup :
     closedFlow q g Ψ ρ ≤ ⨆ dl : ℤ × (I → ℤ), closedFlow q g Ψ ρ ⊓
       ⨅ o, Module.End.eigenspace (jointOp q g Ψ ρ o) (jointVal dl o) := by
   have : CharZero K := algebraRat.charZero K
-  refine Cohomology.le_iSup_inf (D := jointOp q g Ψ ρ) (μ := jointVal) ?_
+  refine VertexAlgebraTools.le_iSup_inf (D := jointOp q g Ψ ρ) (μ := jointVal) ?_
     (fun dl x hx o => Module.End.mem_eigenspace_iff.mp ((Submodule.mem_iInf _).mp hx o)) ?_ ?_
   · -- the eigenvalues determine the pair
     intro dl dl' h
@@ -246,7 +240,7 @@ variable (p) in
 theorem proj_hat_diag (a : I) :
     proj (𝕜 := K) Parity.even (hat p q Ψ (.inr a, .inr a)) = hat p q Ψ (.inr a, .inr a) := by
   have h := (hookData p q Ψ).hat_par (.inr a, .inr a)
-  rwa [show (Cohomology.GlSuper.gl K (rowParity (n := n) p)).par (.inr a, .inr a) = Parity.even from
+  rwa [show (GeneralLinear.gl K (rowParity (n := n) p)).par (.inr a, .inr a) = Parity.even from
     Parity.add_self _] at h
 
 variable (p) in
@@ -257,13 +251,13 @@ theorem prod_hat_hookCurr (a : I) (x : Row n I × Row n I) :
       (diagWt (.inr a : Row n I) x : K) • hookCurr p q Ψ x := by
   -- the ghost part of `Ê_aa` commutes with the currents
   have h0 := (hookGhosts p q Ψ).matrixCurrent_eq_zero
-    ((Cohomology.GlSuper.gl K (rowParity (n := n) p)).par (.inr a, .inr a))
-    (Hatted.posMatrix (Cohomology.GlSuper.gl K (rowParity (n := n) p)) (deg q) (.inr a, .inr a))
+    ((GeneralLinear.gl K (rowParity (n := n) p)).par (.inr a, .inr a))
+    (DrinfeldSokolov.posMatrix (GeneralLinear.gl K (rowParity (n := n) p)) (deg q) (.inr a, .inr a))
     (fun d m => b_hookCurr p q Ψ d x m) (fun d m => c_hookCurr p q Ψ d x m) 0
   have h1 := ((hookData p q Ψ).Y).zero (.inr a, .inr a) x
   change prod (𝕜 := K) 0 (hookCurr p q Ψ (.inr a, .inr a) + _) (hookCurr p q Ψ x) = _
-  rw [map_add, LinearMap.add_apply, show prod (𝕜 := K) 0 ((Cohomology.GlSuper.gl K (rowParity (n := n) p)).s
-    (.inr a, .inr a) • ∑ i : Pos I q, ∑ j : Pos I q, (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f (.inr a, .inr a)
+  rw [map_add, LinearMap.add_apply, show prod (𝕜 := K) 0 ((GeneralLinear.gl K (rowParity (n := n) p)).s
+    (.inr a, .inr a) • ∑ i : Pos I q, ∑ j : Pos I q, (GeneralLinear.gl K (rowParity (n := n) p)).f (.inr a, .inr a)
       i.1 j.1 • (hookGhosts p q Ψ).E j i) (hookCurr p q Ψ x) = 0 from h0, add_zero]
   refine h1.trans ?_
   simp only [f_diag, ite_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
@@ -277,7 +271,7 @@ theorem prod_hat_c (a : I) (d : Pos I q) :
   have h := (hookData p q Ψ).hat_c (.inr a, .inr a) d 0
   rw [Nat.cast_zero, ite_eq_left rfl] at h
   refine h.trans ?_
-  rw [show (Cohomology.GlSuper.gl K (rowParity (n := n) p)).par (.inr a, .inr a) = Parity.even from
+  rw [show (GeneralLinear.gl K (rowParity (n := n) p)).par (.inr a, .inr a) = Parity.even from
     Parity.add_self _, Parity.koszulSign_even_left, Finset.sum_eq_single d (fun i _ hi => by
       rw [f_diag, ite_eq_right fun h => hi (Subtype.ext h), zero_smul]) (by simp), f_diag, ite_eq_left rfl,
     neg_one_smul, Int.cast_neg, neg_smul]
@@ -309,9 +303,9 @@ theorem prod_hat_b (a : I) (d : Pos I q) :
     ((hookData p q Ψ).hat (.inr a, .inr a)) = _
   rw [h0, Parity.koszulSign_even_right, neg_one_smul]
   -- `[E_d, E_aa] = -[E_aa, E_d]`, and `E_aa` is even
-  have hs : ∀ l : Pos I q, (Cohomology.GlSuper.gl K (rowParity (n := n) p)).f d.1 (.inr a, .inr a) l.1 =
+  have hs : ∀ l : Pos I q, (GeneralLinear.gl K (rowParity (n := n) p)).f d.1 (.inr a, .inr a) l.1 =
       -(if d = l then (diagWt (.inr a : Row n I) d.1 : K) else 0) := fun l => by
-    rw [(Cohomology.GlSuper.gl K (rowParity (n := n) p)).skew, show (Cohomology.GlSuper.gl K
+    rw [(GeneralLinear.gl K (rowParity (n := n) p)).skew, show (GeneralLinear.gl K
       (rowParity (n := n) p)).par (.inr a, .inr a) = Parity.even from Parity.add_self _,
       Parity.koszulSign_even_right, one_mul, f_diag]
     by_cases e : d = l
@@ -404,7 +398,7 @@ private theorem iSup_flowWeight : ⨆ l : I → ℤ,
       exact (flowComplex q g Ψ ρ).act_mem_cocycles hu hx 0
   have hle : (flowComplex q g Ψ ρ).cocycles ∅ 0 ≤ ⨆ l : I → ℤ, (flowComplex q g Ψ ρ).cocycles ∅ 0 ⊓
       ⨅ a, Module.End.eigenspace ((complexFlowAct q g Ψ ρ).act 0 (hat p q Ψ (.inr a, .inr a))) (l a : K) :=
-    Cohomology.le_iSup_inf_of_le (D := fun a => (complexFlowAct q g Ψ ρ).act 0 (hat p q Ψ (.inr a, .inr a)))
+    VertexAlgebraTools.le_iSup_inf_of_le (D := fun a => (complexFlowAct q g Ψ ρ).act 0 (hat p q Ψ (.inr a, .inr a)))
       (μ := fun l a => (l a : K)) (S := fun l : I → ℤ => ⨅ a, Module.End.eigenspace
         ((complexFlowAct q g Ψ ρ).act 0 (hat p q Ψ (.inr a, .inr a))) (l a : K))
       (fun l l' h => funext fun a => Int.cast_injective (congrFun h a))
@@ -533,7 +527,7 @@ private theorem iSup_flowEigen : ⨆ dl : ℤ × (I → ℤ), Module.End.eigensp
 /-- **The reduction with the flow is spanned by joint eigenvectors of the energy and the charge** with integral
 eigenvalues. -/
 theorem iSup_jointEigen_flowEnergy :
-    ⨆ d : ℤ, ⨆ c : ℤ, Cohomology.GlSuper.jointEigen (flowEnergy Ψ ρ hg)
+    ⨆ d : ℤ, ⨆ c : ℤ, VertexAlgebraTools.jointEigen (flowEnergy Ψ ρ hg)
       ((flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ)) d c = ⊤ := by
   refine eq_top_iff.mpr ((iSup_flowEigen Ψ ρ hg).ge.trans (iSup_le fun dl => ?_))
   refine le_trans ?_ (le_iSup_of_le dl.1 (le_iSup _ (∑ a, dl.2 a)))
@@ -593,7 +587,7 @@ theorem twistEnergy_act_reductionCurr (x : I × I) (m : ℤ) (v : (twistFlowModu
   have h2 : twistEnergy hq Ψ ρ hg ((twistFlowModule q hq Ψ g ρ).mod.act m (reductionCurr p q Ψ x) v) =
       (twistFlowModule q hq Ψ g ρ).mod.act m (reductionCurr p q Ψ x) (twistEnergy hq Ψ ρ hg v) +
         (-(m : K)) • (twistFlowModule q hq Ψ g ρ).mod.act m (reductionCurr p q Ψ x) v :=
-    LinearMap.congr_fun (Twisting.towerOp_comm_act (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
+    LinearMap.congr_fun (ModeLocalization.towerOp_comm_act (twistData p q Ψ hq g) (flowBundled q g Ψ ρ)
       (flowEnergy Ψ ρ hg) _ (fun _ hD => flowEnergy_mul_twistDatum Ψ ρ hg hq hD) h) v
   rw [h2, neg_smul, ← sub_eq_add_neg]
 
@@ -616,11 +610,12 @@ variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [Decida
 omit [Fintype I] [DecidableEq I] in
 /-- The extension of an operator along the tower depends only on the operator. -/
 private theorem towerOp_congr {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-    (Ds : List (Twisting.TwistDatum K V)) (X : Twisting.BundledSignedModule K V) {D D' : Module.End K X.carrier}
-    (h : D = D') (c : Twisting.TwistDatum K V → K)
+    (Ds : List (ModeLocalization.TwistDatum K V)) (X : ModeLocalization.BundledSignedModule K V)
+      {D D' : Module.End K X.carrier}
+    (h : D = D') (c : ModeLocalization.TwistDatum K V → K)
     (hD : ∀ d ∈ Ds, D * X.mod.act d.P d.u = X.mod.act d.P d.u * D + c d • X.mod.act d.P d.u)
     (hD' : ∀ d ∈ Ds, D' * X.mod.act d.P d.u = X.mod.act d.P d.u * D' + c d • X.mod.act d.P d.u) :
-    Twisting.towerOp Ds X D c hD = Twisting.towerOp Ds X D' c hD' := by
+    ModeLocalization.towerOp Ds X D c hD = ModeLocalization.towerOp Ds X D' c hD' := by
   subst h
   rfl
 
@@ -628,25 +623,27 @@ omit [Fintype I] [DecidableEq I] in
 /-- **A mode is its own extension along the tower**: if `[a₍ₙ₎, e_d] = c_d e_d` on `X` for every datum `d`, then the
 extension of `a₍ₙ₎` along the tower is the mode `a₍ₙ₎` of the tower. -/
 private theorem towerOp_act {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V] :
-    ∀ (Ds : List (Twisting.TwistDatum K V)) (X : Twisting.BundledSignedModule K V) (n : ℤ) (a : V)
-      (c : Twisting.TwistDatum K V → K) (hD : ∀ d ∈ Ds, X.mod.act n a * X.mod.act d.P d.u =
+    ∀ (Ds : List (ModeLocalization.TwistDatum K V)) (X : ModeLocalization.BundledSignedModule K V) (n : ℤ) (a : V)
+      (c : ModeLocalization.TwistDatum K V → K) (hD : ∀ d ∈ Ds, X.mod.act n a * X.mod.act d.P d.u =
         X.mod.act d.P d.u * X.mod.act n a + c d • X.mod.act d.P d.u),
-      Twisting.towerOp Ds X (X.mod.act n a) c hD = (Twisting.twistTower Ds X).mod.act n a
+      ModeLocalization.towerOp Ds X (X.mod.act n a) c hD = (ModeLocalization.twistTower Ds X).mod.act n a
   | [], _, _, _, _, _ => rfl
   | d :: Ds, X, n, a, c, hD => by
-    have e : Twisting.twAct (X.mod.act d.P d.u) ⟨X.mod.act n a, Twisting.mem_adNil_of_comm_smul
-        (hD d (List.mem_cons.mpr (Or.inl rfl)))⟩ = (Twisting.twistStep d X).mod.act n a :=
-      (Twisting.twistModule_act X.mod d.even d.P d.nil n a).symm
-    have hD' : ∀ d' ∈ Ds, (Twisting.twistStep d X).mod.act n a * (Twisting.twistStep d X).mod.act d'.P d'.u =
-        (Twisting.twistStep d X).mod.act d'.P d'.u * (Twisting.twistStep d X).mod.act n a +
-          c d' • (Twisting.twistStep d X).mod.act d'.P d'.u := fun d' hd' => by
+    have e : ModeLocalization.twAct (X.mod.act d.P d.u) ⟨X.mod.act n a, ModeLocalization.mem_adNil_of_comm_smul
+        (hD d (List.mem_cons.mpr (Or.inl rfl)))⟩ = (ModeLocalization.twistStep d X).mod.act n a :=
+      (ModeLocalization.twistModule_act X.mod d.even d.P d.nil n a).symm
+    have hD' : ∀ d' ∈ Ds, (ModeLocalization.twistStep d X).mod.act n a * (ModeLocalization.twistStep d X).mod.act d'.P
+        d'.u =
+        (ModeLocalization.twistStep d X).mod.act d'.P d'.u * (ModeLocalization.twistStep d X).mod.act n a +
+          c d' • (ModeLocalization.twistStep d X).mod.act d'.P d'.u := fun d' hd' => by
       rw [← e]
-      exact Twisting.twAct_comm_act X.mod d.even d.P d.nil _ (hD d' (List.mem_cons.mpr (Or.inr hd')))
-    exact (towerOp_congr Ds (Twisting.twistStep d X) e c _ hD').trans
-      (towerOp_act Ds (Twisting.twistStep d X) n a c hD')
+      exact ModeLocalization.twAct_comm_act X.mod d.even d.P d.nil _ (hD d' (List.mem_cons.mpr (Or.inr hd')))
+    exact (towerOp_congr Ds (ModeLocalization.twistStep d X) e c _ hD').trans
+      (towerOp_act Ds (ModeLocalization.twistStep d X) n a c hD')
 
 /-- The charge satisfies `[J₍₀₎, e] = e` for the operator `e` of every twist datum. -/
-theorem charge_mul_twistDatum {D : Twisting.TwistDatum K (HookReduction p q Ψ)} (hD : D ∈ twistData p q Ψ hq g) :
+theorem charge_mul_twistDatum {D : ModeLocalization.TwistDatum K (HookReduction p q Ψ)} (hD : D ∈ twistData p q Ψ hq g)
+    :
     (flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ) * (flowModule q g Ψ ρ 0).act D.P D.u =
       (flowModule q g Ψ ρ 0).act D.P D.u * (flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ) +
         (1 : K) • (flowModule q g Ψ ρ 0).act D.P D.u := by
@@ -656,7 +653,7 @@ theorem charge_mul_twistDatum {D : Twisting.TwistDatum K (HookReduction p q Ψ)}
   exact act_reductionCharge p Ψ _ (prod_reductionCharge_root p Ψ hq u.1) _ v
 
 /-- **The charge on `T(A)` is the extension of the charge of `A` along the tower.** -/
-theorem twistCharge_eq_towerOp : twistCharge hq Ψ ρ = Twisting.towerOp (twistData p q Ψ hq g)
+theorem twistCharge_eq_towerOp : twistCharge hq Ψ ρ = ModeLocalization.towerOp (twistData p q Ψ hq g)
     (flowBundled q g Ψ ρ) ((flowModule q g Ψ ρ 0).act 0 (reductionCharge p q Ψ)) (fun _ => 1)
       (fun _ hD => charge_mul_twistDatum hq Ψ ρ hD) :=
   (towerOp_act _ _ 0 _ _ _).symm
@@ -683,7 +680,7 @@ omit [Finite J] in
 /-- **The zero mode of `E_ii` multiplies the class `Ê_{u,r₀}` by `δ_iu`.** -/
 theorem prod_reductionCurr_root (i u : I) :
     prod (𝕜 := K) 0 (reductionCurr p q Ψ (i, i)) (reductionRoot p q Ψ hq u) =
-      (Cohomology.GlSuper.diagWt (.inr i : Row n I) ((.inr u : Row n I), (.inl q : Row n I)) : K) •
+      (GeneralLinear.diagWt (.inr i : Row n I) ((.inr u : Row n I), (.inl q : Row n I)) : K) •
         reductionRoot p q Ψ hq u := by
   rw [reductionCurr, reductionRoot, ← VertexAlgHom.map_prod, ← map_smul]
   congr 1
@@ -707,15 +704,15 @@ theorem iSup_moduleWtSpace_twistFlowModule :
   refine Twisting.iSup_iInf_eigenspace_twistTower _ _ _ (fun D hD i => ?_) (iSup_flowWeight q g Ψ ρ)
   -- `[E_ii(0), e_{u,m}] = δ_iu e_{u,m}`, since the zero mode of an even vector is a derivation
   obtain ⟨u, m, -, -, rfl⟩ := mem_twistData p q Ψ hq g hD
-  refine ⟨Cohomology.GlSuper.diagWt (.inr i : Row n I) ((.inr u.1 : Row n I), (.inl q : Row n I)), ?_⟩
+  refine ⟨GeneralLinear.diagWt (.inr i : Row n I) ((.inr u.1 : Row n I), (.inl q : Row n I)), ?_⟩
   have hX : proj (𝕜 := K) Parity.even (reductionCurr p q Ψ (i, i)) = reductionCurr p q Ψ (i, i) := by
     have h := (reductionCurrents p q Ψ).par (i, i)
-    rwa [show (Cohomology.GlSuper.gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
+    rwa [show (GeneralLinear.gl K p).par (i, i) = Parity.even from Parity.add_self _] at h
   have key : ∀ v : flowCohomology q g Ψ ρ 0, (flowModule q g Ψ ρ 0).act 0 (reductionCurr p q Ψ (i, i))
       ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - m) (reductionRoot p q Ψ hq u.1) v) =
         (flowModule q g Ψ ρ 0).act ((g q : ℤ) - m) (reductionRoot p q Ψ hq u.1)
           ((flowModule q g Ψ ρ 0).act 0 (reductionCurr p q Ψ (i, i)) v) +
-        (Cohomology.GlSuper.diagWt (.inr i : Row n I) ((.inr u.1 : Row n I), (.inl q : Row n I)) : K) •
+        (GeneralLinear.diagWt (.inr i : Row n I) ((.inr u.1 : Row n I), (.inl q : Row n I)) : K) •
           (flowModule q g Ψ ρ 0).act ((g q : ℤ) - m) (reductionRoot p q Ψ hq u.1) v := fun v => by
     rw [(flowModule q g Ψ ρ 0).even_zero_act hX, prod_reductionCurr_root hq Ψ i u.1, map_smul, LinearMap.smul_apply,
       add_comm]

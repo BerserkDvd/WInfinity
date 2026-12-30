@@ -1,13 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Blocks.BlockEnergy
-public import W1Infinity.BRST.LineOperators.Spaces.HomTensor
+public import VertexAlgebraTools.MultiplicitySpaces.HomTensor
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
-public import W1Infinity.Yangian.TensorAction
 
-import W1Infinity.BRST.CoproductHom
-import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
-import W1Infinity.BRST.LineOperators.Spaces.HomChange
+import VertexAlgebraTools.MultiplicitySpaces.HomSpaceMaps
 import W1Infinity.BRST.LineOperators.Spaces.HomParity
 import Mathlib.Tactic.FinCases
 
@@ -55,9 +52,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE MatterFields Restriction
-open Cohomology (Currents Form tmulSpan)
-open Cohomology.GlSuper (gl z)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE MatterFields FreePairs W1Infinity.BRST.Restriction
+open GeneralLinear (gl)
 open scoped TensorProduct
 
 /-! ### General lemmas -/
@@ -66,15 +62,15 @@ section General
 
 variable {K : Type*} [Field K] [Algebra ℚ K]
 
-/-- The projection along the free pairs maps `Pairs ⊗ N` to `N`. -/
+/-- The projection along the free pairs maps `FreePairs ⊗ N` to `N`. -/
 private theorem killPairs_mem {J U : Type*} [DecidableEq J] {q : J → Parity} [AddCommGroup U] [Module K U]
-    {N : Submodule K U} {t : Pairs K q ⊗[K] U} (ht : t ∈ tmulSpan ⊤ N) : killPairs q t ∈ N := by
+    {N : Submodule K U} {t : FreePairs K q ⊗[K] U} (ht : t ∈ tmulSpan ⊤ N) : killPairs q t ∈ N := by
   refine (Submodule.span_le (p := N.comap (killPairs q))).mpr ?_ ht
   rintro _ ⟨v, -, w, hw, rfl⟩
   exact N.smul_mem _ hw
 
 variable {I J : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {A : Type*} [AddCommGroup A] [Module K A]
-  [VertexSuperAlgebra K A] {κ : Form (gl K p)} {X : Currents κ A} {N : Submodule K A} {σ : GlRep K p J}
+  [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)} {X : AffineCurrents κ A} {N : Submodule K A} {σ : GlRep K p J}
 
 /-- **The mode `₍₁₎` of the Casimir vector of the currents** acts on the vectors `Φ(u)` of a homomorphism `Φ` from `σ`
 by the Casimir operator of the representation `σ`. -/
@@ -84,27 +80,27 @@ theorem casimirMode_homSpace {Φ : J → A} (hΦ : Φ ∈ homSpace X N σ) (u : 
   rw [casimirMode_of_singular X fun a n => h1 a n u, GlRep.casimir_apply]
   simp only [map_sum, map_smul]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => congrArg _
-    ((congrArg (z X (i, j)) (h0 (j, i) u)).trans (h0 (i, j) _))
+    ((congrArg (GeneralLinear.matrixUnitZeroMode X (i, j)) (h0 (j, i) u)).trans (h0 (i, j) _))
 
 omit [Algebra ℚ K] in
 /-- The linear extension of a family with two indices on a vector `u ⊗ m_j`. -/
 private theorem linearCombination_pair_left {J₁ J₂ M : Type*} [AddCommGroup M] [Module K M] (Φ : J₁ × J₂ → M)
-    (u : J₁ →₀ K) (j : J₂) : Finsupp.linearCombination K Φ (pair u (Finsupp.single j 1)) =
+    (u : J₁ →₀ K) (j : J₂) : Finsupp.linearCombination K Φ (coordTensor u (Finsupp.single j 1)) =
       Finsupp.linearCombination K (fun i => Φ (i, j)) u := by
   induction u using Finsupp.induction_linear with
-  | zero => rw [pair_zero_left, map_zero, map_zero]
-  | add u v hu hv => rw [pair_add_left, map_add, map_add, hu, hv]
-  | single i c => rw [pair_single, mul_one, Finsupp.linearCombination_single, Finsupp.linearCombination_single]
+  | zero => rw [coordTensor_zero_left, map_zero, map_zero]
+  | add u v hu hv => rw [coordTensor_add_left, map_add, map_add, hu, hv]
+  | single i c => rw [coordTensor_single, mul_one, Finsupp.linearCombination_single, Finsupp.linearCombination_single]
 
 omit [Algebra ℚ K] in
 /-- The linear extension of a family with two indices on a vector `m_i ⊗ v`. -/
 private theorem linearCombination_pair_right {J₁ J₂ M : Type*} [AddCommGroup M] [Module K M] (Φ : J₁ × J₂ → M) (i : J₁)
-    (v : J₂ →₀ K) : Finsupp.linearCombination K Φ (pair (Finsupp.single i 1) v) =
+    (v : J₂ →₀ K) : Finsupp.linearCombination K Φ (coordTensor (Finsupp.single i 1) v) =
       Finsupp.linearCombination K (fun j => Φ (i, j)) v := by
   induction v using Finsupp.induction_linear with
-  | zero => rw [pair_zero_right, map_zero, map_zero]
-  | add u v hu hv => rw [pair_add_right, map_add, map_add, hu, hv]
-  | single j c => rw [pair_single, one_mul, Finsupp.linearCombination_single, Finsupp.linearCombination_single]
+  | zero => rw [coordTensor_zero_right, map_zero, map_zero]
+  | add u v hu hv => rw [coordTensor_add_right, map_add, map_add, hu, hv]
+  | single j c => rw [coordTensor_single, one_mul, Finsupp.linearCombination_single, Finsupp.linearCombination_single]
 
 end General
 
@@ -211,13 +207,14 @@ theorem blockRestriction_mem (hfm : ∀ v ∈ matterModule Ψ ρ, f v ∈ blockM
     blockRestriction f ι Φ ∈ homSpace₂ (blockCurrents₁ Ψ ρ₁ ρ₂) (blockCurrents₂ Ψ ρ₁ ρ₂)
       (tmulSpan (matterModule Ψ ρ₁) (matterModule Ψ ρ₂)) σ₁ σ₂ := by
   have h1 : ∀ i j, blockRestriction f ι Φ (i, j) =
-      Finsupp.linearCombination K (blockRestriction f ι Φ) (pair (Finsupp.single i 1) (Finsupp.single j 1)) :=
-    fun i j => by rw [pair_single, mul_one, Finsupp.linearCombination_single, one_smul]
+      Finsupp.linearCombination K (blockRestriction f ι Φ) (coordTensor (Finsupp.single i 1) (Finsupp.single j 1)) :=
+    fun i j => by rw [coordTensor_single, mul_one, Finsupp.linearCombination_single, one_smul]
   refine mem_homSpace₂_iff.mpr ⟨fun j => killPairs_mem (hfm _ ((mem_homSpace_iff_linear.mp hΦ).1 _)),
     fun x n i j => ?_, fun x n i j => ?_⟩
   · rw [h1, restriction_total₁ hf hι hι₀ hΦ, GlRep.outerOp_inl, GlRep.op_single, one_smul, linearCombination_pair_left]
   · rw [h1, restriction_total₂ hf hι hι₀ hΦ, GlRep.outerOp_inr, GlRep.op_single, one_smul, GlRep.signOp_single,
-      ← mul_one (Parity.koszulSign K _ (σ₁.par i)), ← smul_eq_mul, ← Finsupp.smul_single, pair_smul_left, map_smul,
+      ← mul_one (Parity.koszulSign K _ (σ₁.par i)), ← smul_eq_mul, ← Finsupp.smul_single, coordTensor_smul_left,
+        map_smul,
       linearCombination_pair_right, Parity.koszulSign_comm, mul_one]
 
 include hι₀ in

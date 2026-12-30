@@ -3,8 +3,7 @@ module
 public import W1Infinity.BRST.Hook.Hat
 
 import W1Infinity.BRST.Hook.GhostEnergy
-import W1Infinity.BRST.Hook.HattedCharge
-import W1Infinity.BRST.Hook.TraceForm
+import VertexAlgebraTools.BRST.DrinfeldSokolovCharge
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -29,10 +28,10 @@ All products are normal ordered products `x₍₋₁₎y` with the ghost on the 
 So the hatted currents of `𝔭` and the ghosts `c` generate a subalgebra of the complex that is stable under `Q`. The
 hatted currents `Ê_ab` with `a, b ∈ I` are closed.
 
-*Proof.* The first formula is the general formula `Hatted.HatData.Q_hat` with the structure constants of the general
-linear superalgebra and with the form `hatForm_pos`. For the second one both sides have the ghost number two, and it
-is enough to compare their images under the modes `b_e₍ₘ₎`, `m ≥ 0` (`GhostFields.detect`). For the left side they are
-given by the Cartan relation (`MatterCurrents.b_Q_c`).
+*Proof.* The first formula is the general formula `DrinfeldSokolov.HatData.Q_hat` with the structure constants of the
+general linear superalgebra and with the form `hatForm_pos`. For the second one both sides have the ghost number two,
+and it is enough to compare their images under the modes `b_e₍ₘ₎`, `m ≥ 0` (`GhostFields.detect`). For the left side
+they are given by the Cartan relation (`MatterCurrents.b_Q_c`).
 -/
 
 @[expose] public section
@@ -41,8 +40,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.VOA.CosetInvariants LinearOPE
-open Cohomology.GlSuper (gl sum_bracket)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl sum_bracket)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -194,25 +193,25 @@ private theorem sum_f_ghostC (e : Row n I × Row n I) (r u : Row n I) :
         Parity.koszulSign K (rowParity p e.1 + rowParity p e.2) (rowParity p r + rowParity p e.1) • ghostC p q Ψ r e.1
           else 0) := by
   obtain ⟨j, k⟩ := e
-  have h1 : ∑ x : Row n I × Row n I, Cohomology.GlSuper.m K (j, k) x (r, u) • ghostC p q Ψ x.1 x.2 =
+  have h1 : ∑ x : Row n I × Row n I, GeneralLinear.matrixUnitMul K (j, k) x (r, u) • ghostC p q Ψ x.1 x.2 =
       if j = r then ghostC p q Ψ k u else 0 := by
     rw [Finset.sum_eq_single (k, u)]
-    · by_cases h : j = r <;> simp [Cohomology.GlSuper.m, h]
+    · by_cases h : j = r <;> simp [GeneralLinear.matrixUnitMul, h]
     · intro x _ hx
-      rw [Cohomology.GlSuper.m, ite_eq_right fun h => hx (Prod.ext h.1.symm h.2.2), zero_smul]
+      rw [GeneralLinear.matrixUnitMul, ite_eq_right fun h => hx (Prod.ext h.1.symm h.2.2), zero_smul]
     · exact fun h => absurd (Finset.mem_univ _) h
   have h2 : ∑ x : Row n I × Row n I, (glSign K (rowParity p) (j, k) x *
-      Cohomology.GlSuper.m K x (j, k) (r, u)) • ghostC p q Ψ x.1 x.2 = if k = u then
+      GeneralLinear.matrixUnitMul K x (j, k) (r, u)) • ghostC p q Ψ x.1 x.2 = if k = u then
         Parity.koszulSign K (rowParity p j + rowParity p k) (rowParity p r + rowParity p j) • ghostC p q Ψ r j
           else 0 := by
     rw [Finset.sum_eq_single (r, j)]
     · by_cases h : k = u
       · subst h
-        simp only [Cohomology.GlSuper.m, and_self, ite_true, mul_one]
+        simp only [GeneralLinear.matrixUnitMul, and_self, ite_true, mul_one]
         rfl
-      · simp [Cohomology.GlSuper.m, h]
+      · simp [GeneralLinear.matrixUnitMul, h]
     · intro x _ hx
-      rw [Cohomology.GlSuper.m, ite_eq_right fun h => hx (Prod.ext h.2.1 h.1), mul_zero, zero_smul]
+      rw [GeneralLinear.matrixUnitMul, ite_eq_right fun h => hx (Prod.ext h.2.1 h.1), mul_zero, zero_smul]
     · exact fun h => absurd (Finset.mem_univ _) h
   rw [sum_ghostC p q Ψ (fun x w => (gl K (rowParity (n := n) p)).f (j, k) x (r, u) • w) fun x => smul_zero _,
     ← h1, ← h2, ← Finset.sum_sub_distrib]

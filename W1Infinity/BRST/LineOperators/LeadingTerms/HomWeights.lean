@@ -1,9 +1,7 @@
 module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineFree
-public import W1Infinity.BRST.LineOperators.LeadingTerms.SingularDecomposition
-
-import Mathlib.Algebra.CharP.Algebra
+public import VertexAlgebraTools.MultiplicitySpaces.SingularDecomposition
 
 /-!
 # Weights of homomorphisms, and leading maps
@@ -39,9 +37,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (Currents Form)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 open scoped TensorProduct
 
 /-- **Families of vectors as sums of families of eigenvectors.** Let `E` be an operator on a vector space `T` over a
@@ -67,12 +64,13 @@ theorem le_iSup_eigenfamilies {K T J : Type*} [Field K] [CharZero K] [AddCommGro
     by_cases h : i = j
     · subst h; rwa [Pi.single_eq_same]
     · rw [Pi.single_eq_of_ne h]; exact zero_mem _
-  exact Cohomology.le_iSup_inf_of_le (D := fun _ : Unit => E.compLeft J) (μ := fun (w : ℤ) _ => (w : K))
+  exact VertexAlgebraTools.le_iSup_inf_of_le (D := fun _ : Unit => E.compLeft J) (μ := fun (w : ℤ) _ => (w : K))
     (fun _ _ h => Int.cast_injective (congrFun h ())) (S := V)
     (fun w Φ hΦ _ => funext fun j => Module.End.mem_eigenspace_iff.mp (hΦ j trivial)) h1 fun _ => hS
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} {J J' : Type*}
-  {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : Form (gl K p)} (X : Currents κ A)
+  {A : Type*} [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A] {κ : InvariantForm (gl K p)}
+    (X : AffineCurrents κ A)
   (N : Submodule K A)
 
 /-! ### The weight spaces -/

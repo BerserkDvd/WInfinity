@@ -1,19 +1,16 @@
 module
 
-public import W1Infinity.BRST.Twisting.TowerMaps
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
 public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
 public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnAction
-public import W1Infinity.BRST.SpectralFlow.Columns.FlowRow
-public import W1Infinity.BRST.SpectralFlow.Columns.FreeFlowEven
-public import W1Infinity.BRST.LineOperators.Columns.ColumnMaps
-public import W1Infinity.BRST.LineOperators.Spaces.HomTensorOne
-public import W1Infinity.BRST.Twisting.BosonFlow
+public import VertexAlgebraTools.FreePairs.LocalizedFlow
 public import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
 public import W1Infinity.BRST.SpectralFlow.Columns.RowFlow
 public import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
-public import W1Infinity.BRST.SpectralFlow.Modules.FlowHomTensor
+public import VertexAlgebraTools.MultiplicitySpaces.HomTensorActions
 public import W1Infinity.BRST.OneUpperBound
+public import VertexAlgebraTools.ModeLocalization.TowerMaps
+public import VertexAlgebraTools.Modules.TensorHomomorphisms
 
 /-!
 # The map of the modules with the twist that removes the last column
@@ -37,14 +34,9 @@ is of contravariant type and `pr ≠ 0` (`twistColumnMapLast_injective` of `Twis
 The map is `lastLine` if the flow has `IsFlowShape` and all bases are finite, and zero otherwise
 (`twistColumnMapLast_eq`). All statements about the map are for this case.
 
-The column maps use the following general tools for towers of twists, which are in the file `TowerMaps`:
+The column maps use the maps of towers of twists in `VertexAlgebraTools.ModeLocalization.TowerMaps` and the following
+lemma.
 
-* `Twisting.towerMap`: **the map of two towers of twists** induced by a linear map `f` that intertwines the modes of
-  the pairs `(a, b)` of a relation `R`, if the vectors of the two lists of data are pairs of `R` with the same modes;
-  it intertwines the modes of the towers for the same pairs (`Twisting.towerMap_act`) and maps `e^{-k} x` to
-  `e'^{-k} f(x)` (`Twisting.towerMap_towerDiv`).
-* `Twisting.map_tensor_act`: the tensor product of two maps that intertwine modes through homomorphisms `φ`, `ψ`
-  intertwines the modes of the tensor products through `φ ⊗ ψ`.
 * `Twisting.evalFst_pow_mem_moduleHoms`: let `(t_j)` be a homomorphism from `σ` to `M ⊗ N` for the currents `1 ⊗ X`, and
   `τ` the sign operator of `M`; the partial evaluations of `(τ^{|j|} ⊗ 1) t_j` in `M` are homomorphisms from `σ` to `N`.
 
@@ -68,12 +60,55 @@ noncomputable section
 
 universe u
 
+/-! ### Homomorphisms to a tensor product with a factor without currents -/
+
+namespace W1Infinity.BRST.Twisting
+
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
+open scoped TensorProduct
+
+variable {K : Type*} [Field K] [Algebra ℚ K]
+
+variable {I J V W M N : Type*} [DecidableEq I] {p : I → Parity} {σ : GlRep K p J} [AddCommGroup V] [Module K V]
+  [VertexSuperAlgebra K V] [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W] [AddCommGroup M] [Module K M]
+  [AddCommGroup N] [Module K N] {S : VertexSuperModule K V M} (τ : ModuleSign S) (S' : VertexSuperModule K W N)
+  {X : I × I → W}
+
+/-- **Homomorphisms to a tensor product with a factor without currents.** Let `t` be a family of tensors that is a
+homomorphism from `σ` for the currents `1 ⊗ X`, and let `τ` be the sign operator of the first factor. Then for every
+linear form `ξ` on this factor the partial evaluations of `(τ^{|j|} ⊗ 1) t_j` are a homomorphism from `σ` for `X`. -/
+theorem evalFst_pow_mem_moduleHoms (hX : ∀ x : I × I, proj (𝕜 := K) (p x.1 + p x.2) (X x) = X x)
+    {t : J → M ⊗[K] N}
+    (ht : t ∈ moduleHoms (VertexSuperModule.tensor τ S') (fun x => vac (𝕜 := K) ⊗ₜ[K] X x) σ) (ξ : M →ₗ[K] K) :
+    (fun j => evalFst ξ ((τ.pow (σ.par j)).rTensor N (t j))) ∈ moduleHoms S' X σ := by
+  intro x n j
+  set q := p x.1 + p x.2
+  -- the modes of `X x` on the second factor are those of `1 ⊗ X x` after the sign `τ^{|x|}`
+  have h1 : (S'.act (n : ℤ) (X x)).lTensor M (t j) =
+      (τ.pow q).rTensor N ((VertexSuperModule.tensor τ S').act n (vac (𝕜 := K) ⊗ₜ X x) (t j)) := by
+    have e : (S'.act (n : ℤ) (X x)).lTensor M = (τ.pow q).rTensor N ∘ₗ
+        (VertexSuperModule.tensor τ S').act n (vac (𝕜 := K) ⊗ₜ X x) := TensorProduct.ext' fun a b => by
+      rw [LinearMap.comp_apply, VertexSuperModule.tensor_act_inr τ S' n (hX x), LinearMap.rTensor_tmul,
+        LinearMap.lTensor_tmul, τ.pow_pow, Parity.add_self]
+      rfl
+    exact LinearMap.congr_fun e (t j)
+  rw [← evalFst_lTensor, lTensor_rTensor_comm, h1, ht x n j]
+  change (evalFst ξ) ((τ.pow (σ.par j)).rTensor N ((τ.pow q).rTensor N _)) = _
+  rw [rTensor_pow_pow]
+  split_ifs
+  · rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply, map_finsuppSum, map_finsuppSum]
+    -- the vectors `t_i` in the image have the parity `|i| = |x| + |j|`
+    refine Finsupp.sum_congr fun i hi => ?_
+    rw [map_smul, map_smul, σ.act_par x j i hi, Parity.add_comm (σ.par j)]
+  · rw [map_zero, map_zero]
+
+end W1Infinity.BRST.Twisting
+
 /-! ### Removing the last column -/
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
-open W1Infinity.BRST.Cohomology (VertexSuperModule ModuleSign signTwist tmulSpan tmulSpan_eq_range)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 section Signs
@@ -102,7 +137,7 @@ theorem closedFlowEquiv_apply {q : Fin n} {g : Fin n → ℕ} (Ψ : K) (ρ : GlR
 /-- The inclusion of the coset in the algebra of the closed vectors. -/
 def cosetToClosed (p : I → Parity) (q : Fin n) (Ψ : K) :
     VertexAlgHom K (hookCoset p q Ψ).carrier (hookClosed p q Ψ).carrier :=
-  Cohomology.subalgebraHom (VertexAlgHom.id _) fun _ hv => hv.1
+  VertexAlgebraTools.subalgebraHom (VertexAlgHom.id _) fun _ hv => hv.1
 
 /-- The tensor product of two compositions of homomorphisms is the composition of the tensor products. -/
 theorem superTensorHom_superTensorHom {V W V' W' V'' W'' : Type*} [AddCommGroup V] [Module K V]
@@ -197,11 +232,12 @@ include h in
 /-- **The twist data of the `n + 1` columns and of the first `n` columns correspond**:
 `(Ê_{u,r₀}, g_0 - m) ↦ (1 ⊗ Ê_{u,r₀}, g_0 - m)`. -/
 theorem forall₂_lastRel_twistData (hq : (q : ℕ) = 0) :
-    List.Forall₂ (Twisting.DatumRel (LastRel (p₀ := p₀) (Ψ := Ψ)))
+    List.Forall₂ (ModeLocalization.DatumRel (LastRel (p₀ := p₀) (Ψ := Ψ)))
       (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
-      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ))) := by
+      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+        (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ))) := by
   rw [List.forall₂_map_right_iff, twistData, twistData]
-  refine Twisting.forall₂_flatMap _ fun u _ => ?_
+  refine ModeLocalization.forall₂_flatMap _ fun u _ => ?_
   rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact List.forall₂_same.mpr fun i _ => ⟨lastRel_root Ψ h hq u.1, rfl⟩
 
@@ -271,9 +307,9 @@ theorem lastSplit_act (c : (hookClosed p q.castSucc Ψ).carrier)
   apply Module.Flat.tensorProduct_mapIncl_injective_of_right
   rw [mapIncl_lastSplit, coe_closedFlowModule_act, ColumnSplit.splitNeg_flowAct Ψ h (isFlowSplit_last q g), ← hd]
   -- the projection on the tensor product of the closed vectors
-  refine Eq.trans ?_ (Twisting.map_tensor_act (closedFlowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
-    (closedFlowModule q (g ∘ Fin.castSucc) Ψ ρ₂) (negSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
-    (flowAct q (g ∘ Fin.castSucc) Ψ ρ₂) (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl) m d
+  refine Eq.trans ?_ (VertexSuperModule.tensor_act_map (σ := closedFlowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
+    (S' := closedFlowModule q (g ∘ Fin.castSucc) Ψ ρ₂) (σ₁ := negSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
+    (S₁' := flowAct q (g ∘ Fin.castSucc) Ψ ρ₂) (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl) m d
     (lastSplit Ψ h v)).symm
   rw [show TensorProduct.map (closedFlow _ _ Ψ ρ₁).subtype (closedFlow _ _ Ψ ρ₂).subtype (lastSplit Ψ h v) =
     ColumnSplit.splitNeg Ψ h v.1 from mapIncl_lastSplit Ψ h v]
@@ -307,9 +343,9 @@ theorem lastBase_act (hg : IsFlowShape q.castSucc g) {a : HookReduction p q.cast
   rw [closedFlowEquiv_apply, ← closedFlowClass_act, lastBase_closedFlowClass, lastBase_closedFlowClass,
     lastSplit_act Ψ h c d hd]
   -- the classes of the two groups intertwine the modes and the sign operators
-  exact Twisting.map_tensor_act (closedFlowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
-    (closedFlowModule q (g ∘ Fin.castSucc) Ψ ρ₂) (flowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ 0)
-    (flowModule q (g ∘ Fin.castSucc) Ψ ρ₂ 0) (fun n a x => closedFlowClass_act _ _ Ψ ρ₁ n a x)
+  exact VertexSuperModule.tensor_act_map (σ := closedFlowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
+    (S' := closedFlowModule q (g ∘ Fin.castSucc) Ψ ρ₂) (σ₁ := flowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ 0)
+    (S₁' := flowModule q (g ∘ Fin.castSucc) Ψ ρ₂ 0) (fun n a x => closedFlowClass_act _ _ Ψ ρ₁ n a x)
     (fun x => (flowSign_closedFlowClass _ _ Ψ ρ₁ x).symm) (fun n a x => closedFlowClass_act _ _ Ψ ρ₂ n a x) m d _
 
 variable (hq : (q : ℕ) = 0)
@@ -321,10 +357,11 @@ def lastTwist (hg : IsFlowShape q.castSucc g) :
     (twistFlowModule q.castSucc (castSucc_eq_zero hq) Ψ g ρ).carrier →ₗ[K]
       flowCohomology (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ 0 ⊗[K]
         (twistFlowModule q hq Ψ (g ∘ Fin.castSucc) ρ₂).carrier :=
-  (Twisting.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc)) (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
+  (ModeLocalization.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc))
+      (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁)
       (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)).toLinearMap ∘ₗ
-    Twisting.towerMap (LastRel (p₀ := p₀) (Ψ := Ψ)) (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
-      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    ModeLocalization.towerMap (LastRel (p₀ := p₀) (Ψ := Ψ)) (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
+      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
       (flowBundled q.castSucc g Ψ ρ)
       ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂))
       (lastBase Ψ h hg) (fun _ _ hab m v => lastBase_act Ψ h hg hab m v) (forall₂_lastRel_twistData Ψ h hq)
@@ -336,9 +373,10 @@ theorem lastTwist_act (hg : IsFlowShape q.castSucc g) {a : HookReduction p q.cas
     lastTwist Ψ h hq hg ((twistFlowModule q.castSucc (castSucc_eq_zero hq) Ψ g ρ).mod.act m a w) =
       (VertexSuperModule.tensor (flowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ 0)
         (twistFlowModule q hq Ψ (g ∘ Fin.castSucc) ρ₂).mod).act m b (lastTwist Ψ h hq hg w) := by
-  exact (congrArg (Twisting.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc))
+  exact (congrArg (ModeLocalization.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc))
     (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁) (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂))
-      (Twisting.towerMap_act _ _ _ _ _ _ _ _ a b hab m w)).trans (Twisting.twistTensorEquiv_act _ _ _ m b _)
+      (ModeLocalization.towerMap_act _ _ _ _ _ _ _ _ a b hab m w)).trans
+        (ModeLocalization.twistTensorEquiv_act _ _ _ m b _)
 
 end LastSplit
 
@@ -388,7 +426,7 @@ theorem lastFamily_mem (Φ : twistLine q.castSucc (castSucc_eq_zero hq) Ψ g ρ 
   have h₁ : ∀ (j : J') (η : (twistFlowModule q hq Ψ (g ∘ Fin.castSucc) ρ₂).carrier →ₗ[K] K),
       (fun i => evalSnd η (lastFamily hq Ψ h σ hg Φ (i, j))) ∈ flowLine (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ σ₀ :=
     fun j η => mem_homSpace_of_isEmpty fun i => by
-      rw [lastFamily_apply, Twisting.evalSnd_rTensor, LinearMap.comp_apply]
+      rw [lastFamily_apply, evalSnd_rTensor, LinearMap.comp_apply]
       exact Submodule.coe_mem _
   -- the twist of the projection maps the currents `Ê_ab` to `1 ⊗ Ê_ab`
   have ht : (fun j => lastTwist Ψ h hq hg (Φ.1 j)) ∈ moduleHoms (VertexSuperModule.tensor
@@ -401,8 +439,8 @@ theorem lastFamily_mem (Φ : twistLine q.castSucc (castSucc_eq_zero hq) Ψ g ρ 
       (twistFlowModule q hq Ψ (g ∘ Fin.castSucc) ρ₂).mod (reductionCurrents p q Ψ).par ht
         (ξ ∘ₗ lastRep Ψ ρ₁ (g (Fin.last n)))
     refine (congrArg (· ∈ twistLine q hq Ψ (g ∘ Fin.castSucc) ρ₂ σ) (funext fun j => ?_)).mp h1
-    rw [lastFamily_apply, LinearMap.rTensor_comp, LinearMap.comp_apply, Twisting.evalFst_rTensor,
-      Twisting.evalFst_rTensor, Twisting.evalFst_rTensor]
+    rw [lastFamily_apply, LinearMap.rTensor_comp, LinearMap.comp_apply, evalFst_rTensor,
+      evalFst_rTensor, evalFst_rTensor]
   obtain ⟨u, hu⟩ := exists_familyTmul_eq h₁ h₂
   exact ⟨u, hu⟩
 
@@ -550,7 +588,7 @@ theorem lastFamily_coset (m : ℤ) (c : W1Inf K 1 (-Ψ) (ψ₁ + ψ₂))
   refine congrArg ((lastRep Ψ ρ₁ (g (Fin.last n)) ∘ₗ (flowSign (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁ 0).pow
     (σ.par ij.2)).rTensor _) ((congrArg (lastTwist Ψ h hq hg) (twistLineAct_act _ _ _ _ _ _ _ m c Φ ij.2)).trans
       ((lastTwist_act Ψ h hq hg (lastRel_coset Ψ h (ne_zero_of_irrational hΨ) (ne_one_of_irrational hΨ) hψ₁ hψ₂ hφ
-        hφ₁ hφ₂ c) m _).trans (Twisting.tensor_act_superTensorHom _ _ _ _ m _ _))) |>.trans ?_
+        hφ₁ hφ₂ c) m _).trans (VertexSuperModule.tensor_act_superTensorHom _ _ _ _ m _ _))) |>.trans ?_
   exact VertexModule.isHom_tensorMap (isHom_lastRep_pow (Ψ := Ψ) (φ₁ := φ₁) (σ.par ij.2)) (fun _ _ _ => rfl) m _ _
 
 include hΨ hg hψ₁ hψ₂ hφ hφ₁ hφ₂

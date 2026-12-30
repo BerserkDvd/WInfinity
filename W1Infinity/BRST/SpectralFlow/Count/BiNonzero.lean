@@ -1,7 +1,8 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Count.BiCount
-public import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
+
+import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
 
 /-!
 # Equivariant maps of the two-sided table that are not zero
@@ -70,7 +71,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### The table for `k = 0` -/
@@ -381,19 +382,13 @@ the subspace `Q`. -/
 theorem map_signOp_eq_zero {Q : Submodule K (LineFree K n p)} (hL : ∀ f ∈ Q, L f = 0 → f = 0)
     {z : (J →₀ K) ⊗[K] LineFree K n p} (hz : z ∈ tensorIn (J →₀ K) Q) (h : TensorProduct.map (τ.signOp r) L z = 0) :
     z = 0 := by
-  -- the components of the image are the images of the components, up to a sign
-  have h1 : ∀ i (z : (J →₀ K) ⊗[K] LineFree K n p), tensorCoord i (TensorProduct.map (τ.signOp r) L z) =
-      Parity.koszulSign K r (τ.par i) • L (tensorCoord i z) := fun i z => by
-    induction z using TensorProduct.inductionOn with
-    | add y z hy hz => rw [map_add, map_add, hy, hz, map_add, map_add, smul_add]
-    | tmul u f => rw [TensorProduct.map_tmul, tensorCoord_tmul, tensorCoord_tmul, τ.signOp_apply, map_smul,
-        smul_smul, mul_smul]
+  -- the images of the components are the values of linear forms on the first factor of the image
   refine eq_zero_of_tensorCoord fun i => hL _ (mem_tensorIn_iff.mp hz i) ?_
-  have h2 := h1 i z
-  rw [h, map_zero] at h2
-  have h3 := congrArg (Parity.koszulSign K r (τ.par i) • ·) h2
-  simp only [smul_zero, smul_smul, Parity.koszulSign_mul_self, one_smul] at h3
-  exact h3.symm
+  have h1 : (Finsupp.lapply i ∘ₗ τ.signOp r) ∘ₗ τ.signOp r = Finsupp.lapply i :=
+    LinearMap.ext fun u => congrArg (fun v : J →₀ K => v i) (signOp_self τ r u)
+  have h2 := evalFst_map (Finsupp.lapply i ∘ₗ τ.signOp r) (τ.signOp r) L z
+  rw [h, map_zero, h1] at h2
+  exact h2.symm
 
 end Koszul
 

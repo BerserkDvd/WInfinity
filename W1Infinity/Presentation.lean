@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Weights
-public import W1Infinity.VertexAlgebra.Graph
 
 /-!
 # The universal property of `W1Inf`
@@ -21,8 +20,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 

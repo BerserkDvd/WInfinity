@@ -27,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -56,7 +55,7 @@ theorem coprod_gen_one : coprod ε₁ ε₂ ψ χ (gen ε₁ ε₂ (ψ + χ) 1) 
 theorem coprod_gen_two : coprod ε₁ ε₂ ψ χ (gen ε₁ ε₂ (ψ + χ) 2) =
     gen ε₁ ε₂ ψ 2 ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ gen ε₁ ε₂ χ 2 +
       (sigma₃ ε₁ ε₂ * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (gen ε₁ ε₂ χ 1)) +
-      (half R * (sigma₃ ε₁ ε₂ * ψ * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂))) •
+      (ratHalf R * (sigma₃ ε₁ ε₂ * ψ * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂))) •
         (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ χ))) +
       (ε₁ * ε₂) • (J ε₁ ε₂ ψ ⊗ₜ[R] gen ε₁ ε₂ χ 1) +
       (ε₁ * ε₂) • (gen ε₁ ε₂ ψ 1 ⊗ₜ[R] J ε₁ ε₂ χ) +
@@ -68,7 +67,7 @@ theorem coprod_gen_two : coprod ε₁ ε₂ ψ χ (gen ε₁ ε₂ (ψ + χ) 2) 
   have e1 : (-eps₃ ε₁ ε₂) ^ 1 * genChoose (lamOf ε₁ ε₂ ψ) 1 = sigma₃ ε₁ ε₂ * ψ := by
     rw [genChoose_one_right]; unfold sigma₃ lamOf; ring
   have e2 : (-eps₃ ε₁ ε₂) ^ 2 * genChoose (lamOf ε₁ ε₂ ψ) 2 =
-      half R * (sigma₃ ε₁ ε₂ * ψ * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) := by
+      ratHalf R * (sigma₃ ε₁ ε₂ * ψ * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) := by
     rw [genChoose_two]; unfold sigma₃ lamOf; ring
   have e3 : (-eps₃ ε₁ ε₂) ^ 1 * genChoose (lamOf ε₁ ε₂ ψ - (((0 : ℕ) : R) + 1)) 1 =
       sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂ := by
@@ -81,26 +80,26 @@ theorem coprod_gen_two : coprod ε₁ ε₂ ψ χ (gen ε₁ ε₂ (ψ + χ) 2) 
 /-- The coproduct of the stress tensor. -/
 theorem coprod_stress : coprod ε₁ ε₂ ψ χ (stress ε₁ ε₂ (ψ + χ)) =
     stress ε₁ ε₂ ψ ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ stress ε₁ ε₂ χ +
-      (half R * sigma₃ ε₁ ε₂ * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ)) -
-      (half R * sigma₃ ε₁ ε₂ * χ) • (T (𝕜 := R) (J ε₁ ε₂ ψ) ⊗ₜ[R] vac (𝕜 := R)) := by
+      (ratHalf R * sigma₃ ε₁ ε₂ * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ)) -
+      (ratHalf R * sigma₃ ε₁ ε₂ * χ) • (T (𝕜 := R) (J ε₁ ε₂ ψ) ⊗ₜ[R] vac (𝕜 := R)) := by
   unfold stress
   rw [map_sub, map_sub, map_smul, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T,
     coprod_J, coprod_gen_one]
-  simp only [map_add, LinearMap.add_apply, prod_left, prod_right, T_tmul, T_vac, prod_neg_one_vac,
+  simp only [map_add, LinearMap.add_apply, prod_tmul_vac_left, prod_vac_tmul_right, T_tmul, T_vac, prod_neg_one_vac,
     TensorProduct.tmul_zero, TensorProduct.zero_tmul, add_zero, zero_add, TensorProduct.sub_tmul,
     TensorProduct.tmul_sub, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul']
-  match_scalars <;> simp only [half] <;> algebra
+  match_scalars <;> simp only [ratHalf] <;> algebra
 
 /-- The coproduct of the field of spin three. -/
 theorem coprod_spin3 : coprod ε₁ ε₂ ψ χ (spin3 ε₁ ε₂ (ψ + χ)) =
     spin3 ε₁ ε₂ ψ ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ spin3 ε₁ ε₂ χ +
-      (half R * sigma₃ ε₁ ε₂) • (J ε₁ ε₂ ψ ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ) -
+      (ratHalf R * sigma₃ ε₁ ε₂) • (J ε₁ ε₂ ψ ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ) -
         T (𝕜 := R) (J ε₁ ε₂ ψ) ⊗ₜ[R] J ε₁ ε₂ χ) +
-      (half R * sigma₃ ε₁ ε₂ * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (stress ε₁ ε₂ χ)) -
-      (half R * sigma₃ ε₁ ε₂ * χ) • (T (𝕜 := R) (stress ε₁ ε₂ ψ) ⊗ₜ[R] vac (𝕜 := R)) +
-      (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
+      (ratHalf R * sigma₃ ε₁ ε₂ * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (stress ε₁ ε₂ χ)) -
+      (ratHalf R * sigma₃ ε₁ ε₂ * χ) • (T (𝕜 := R) (stress ε₁ ε₂ ψ) ⊗ₜ[R] vac (𝕜 := R)) +
+      (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
         (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ)) ⊗ₜ[R] vac (𝕜 := R)) +
-      (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
+      (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
         (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ χ))) := by
   unfold spin3
   rw [map_sub, map_sub, map_sub, map_add, map_sub, map_smul, map_smul, map_smul, map_smul, map_smul,
@@ -110,11 +109,11 @@ theorem coprod_spin3 : coprod ε₁ ε₂ ψ χ (spin3 ε₁ ε₂ (ψ + χ)) =
   have hs := (isCurrent_J ε₁ ε₂ ψ).T_sq
   have hs' := (isCurrent_J ε₁ ε₂ χ).T_sq
   unfold stress
-  simp only [map_add, map_sub, map_smul, LinearMap.add_apply, prod_left, prod_right, T_tmul, T_vac,
+  simp only [map_add, map_sub, map_smul, LinearMap.add_apply, prod_tmul_vac_left, prod_vac_tmul_right, T_tmul, T_vac,
     prod_neg_one_vac, TensorProduct.tmul_zero, TensorProduct.zero_tmul, add_zero, zero_add,
     TensorProduct.sub_tmul, TensorProduct.tmul_sub, TensorProduct.add_tmul, TensorProduct.tmul_add,
     TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', hs, hs']
-  match_scalars <;> (try simp only [half, third, sigma₃]) <;> algebra
+  match_scalars <;> (try simp only [ratHalf, ratThird, sigma₃]) <;> algebra
 
 /-! ### Coassociativity -/
 
@@ -160,7 +159,7 @@ theorem coprod_coassoc (ψ₁ ψ₂ ψ₃ : R) :
       TensorProduct.add_tmul, TensorProduct.tmul_add, TensorProduct.sub_tmul,
       TensorProduct.tmul_sub, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', tensorAssoc_tmul,
       vac_tensor, TensorProduct.tmul_zero, TensorProduct.zero_tmul, add_zero, zero_add]
-    match_scalars <;> simp only [half] <;> algebra
+    match_scalars <;> simp only [ratHalf] <;> algebra
   · simp only [hom_comp_apply, castLevel_spin3]
     rw [coprod_spin3, coprod_spin3]
     simp only [map_add, map_sub, map_smul, tensorHom_tmul, hom_id_apply,
@@ -168,7 +167,7 @@ theorem coprod_coassoc (ψ₁ ψ₂ ψ₃ : R) :
       T_vac, TensorProduct.add_tmul, TensorProduct.tmul_add, TensorProduct.sub_tmul,
       TensorProduct.tmul_sub, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', tensorAssoc_tmul,
       vac_tensor, TensorProduct.tmul_zero, TensorProduct.zero_tmul, add_zero, zero_add]
-    match_scalars <;> simp only [half, third] <;> algebra
+    match_scalars <;> simp only [ratHalf, ratThird] <;> algebra
 
 /-- In free bosons the coproduct is the splitting of `N₁ + N₂` bosons into two groups. -/
 theorem fockPair_coprod (ε₁ ε₂ : Rˣ) (N₁ N₂ : ℕ) :

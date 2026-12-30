@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Yangian.Shifted.SerreSequence
 
-import W1Infinity.Yangian.Shifted.Raising
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
@@ -38,6 +37,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {A : Type*} [Ring A] [Algebra R A]
@@ -59,7 +60,7 @@ theorem IsSerre.lie_two_adIter_eq (h : IsSerre R a) (k : ℕ) :
     have hs := h.lie_one_lie_two_adIter k
     rw [ih, lie_smul, smul_smul, show ⁅a 1, adIter (a 1) k ⁅a 2, a 0⁆⁆ = adIter (a 1) (k + 1) ⁅a 2, a 0⁆ from rfl]
       at hs
-    refine eq_of_natCast_smul_eq (R := R) (n := k + 1) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := k + 1) (by omega) ?_
     push_cast
     rw [← hs, smul_smul]
     congr 1

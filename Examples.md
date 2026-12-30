@@ -1,8 +1,9 @@
-# WInfinity
+# Longer examples
 
-This Lean library constructs $W_{1+\infty}$ over a commutative $\mathbb Q$-algebra,
+The library `W1Infinity` constructs $W_{1+\infty}$ over a commutative $\mathbb Q$-algebra,
 separates its Heisenberg factor at invertible level, and relates its modules to the
-affine Yangian of $\mathfrak{gl}_1$. The root Lean import is `W1Infinity`.
+affine Yangian of $\mathfrak{gl}_1$. Its root import is `W1Infinity`. The other two
+libraries have [guides](README.md#choose-a-starting-point) of their own.
 The examples below use smaller imports.
 
 ## Building and checking
@@ -23,25 +24,25 @@ a command such as `lake build W1Infinity.Yangian.Shifted.Image`.
 ## Choosing an import
 
 Read the arrows from prerequisite to result. Each arrow follows one or more Lean imports.
-The diagrams show selected paths. Prefix a label with `W1Infinity.` to get the import name.
+The diagrams show selected paths. The labels are the names to import.
 
 ```mermaid
 flowchart TD
-    W["Definition"] --> C["Coproduct"]
-    C --> S["Correlators.SphereReconstruction"]
-    S --> Q["Calogero.Reconstruction"]
-    C --> A["Yangian.Action"]
-    Y["Yangian.AffineYangian"] --> A
-    Y --> M["Yangian.Shifted.Modes"]
-    M --> T["Yangian.M2Action"]
+    W["W1Infinity.Definition"] --> C["W1Infinity.Coproduct"]
+    C --> S["W1Infinity.Correlators.SphereReconstruction"]
+    S --> Q["W1Infinity.Calogero.Reconstruction"]
+    C --> A["W1Infinity.Yangian.Action"]
+    Y["W1Infinity.Yangian.AffineYangian"] --> A
+    Y --> M["W1Infinity.Yangian.Shifted.Modes"]
+    M --> T["W1Infinity.Yangian.M2Action"]
     A --> T
-    A --> V["Boxes.VacuumBasis"]
-    P["Boxes.PlanePartitionModel"] --> V
-    V --> I["Boxes.Ideals"]
-    I --> K["KacDeterminant.Factorization"]
-    I --> L["BRST.LimitRealization"]
-    L --> H["BRST.Hook.Triality"]
-    B["BRST.Cohomology.Main"] --> H
+    A --> V["W1Infinity.Boxes.VacuumBasis"]
+    P["W1Infinity.Boxes.PlanePartitionModel"] --> V
+    V --> I["W1Infinity.Boxes.Ideals"]
+    I --> K["W1Infinity.KacDeterminant.Factorization"]
+    I --> L["W1Infinity.BRST.LimitRealization"]
+    L --> H["W1Infinity.BRST.Hook.Triality"]
+    B["VertexAlgebraTools.GeneralLinear.Reduction"] --> H
 ```
 
 For the shifted generators alone, use [Modes](W1Infinity/Yangian/Shifted/Modes.lean).
@@ -58,27 +59,27 @@ give a bijection of the index sets. Equality of superdimensions alone would lose
 two counts. For example, adding one even and one odd index preserves their difference.
 
 ```lean
-import W1Infinity.BRST.Currents
+import VertexAlgebraTools.OperatorProducts.Commutants
 
-open W1Infinity.BRST
+open VertexAlgebraTools
 
 #check exists_equiv_of_count
 #check sdim_eq
 #check sdim_comp_equiv
 ```
 
-The [representation](W1Infinity/BRST/Representations/GlRelabel.lean) uses this
+The [representation](VertexAlgebraTools/Representations/Reindexing.lean) uses this
 bijection to rename the matrix units. The [coset fields](W1Infinity/BRST/Fields.lean)
 use the same counts to form the two box labels.
 
 ```mermaid
 flowchart TD
-    C["BRST.Currents"] --> R["BRST.Representations.GlRelabel"]
-    M["BRST.Representations.GlMorphisms"] --> R
-    C --> F["BRST.Fields"]
-    P["Boxes.PlanePartition"] --> F
-    F --> G["BRST.GradedCurrents"]
-    E["BRST.CosetEven"] --> G
+    C["VertexAlgebraTools.OperatorProducts.Commutants"] --> R["VertexAlgebraTools.Representations.Reindexing"]
+    M["VertexAlgebraTools.Representations.Morphisms"] --> R
+    C --> F["W1Infinity.BRST.Fields"]
+    P["W1Infinity.Boxes.PlanePartition"] --> F
+    F --> G["W1Infinity.BRST.GradedCurrents"]
+    E["W1Infinity.BRST.CosetEven"] --> G
 ```
 
 ### Removing pairs of rows
@@ -89,13 +90,13 @@ uses the charge. The proof for the derivation uses reduction along a sublist.
 
 ```mermaid
 flowchart TD
-    R["BRST.LineOperators.OddElement.OddRows"] --> G["BRST.LineOperators.OddElement.OddGenerators"]
-    R --> M["BRST.LineOperators.OddElement.OddMatrices"]
-    C["BRST.LineOperators.OddElement.OddCohomology"] --> M
-    C --> S["BRST.LineOperators.OddElement.LettersSublist"]
-    S --> D["BRST.LineOperators.OddElement.OddDerivation"]
+    R["W1Infinity.BRST.LineOperators.OddElement.OddRows"] --> G["W1Infinity.BRST.LineOperators.OddElement.OddGenerators"]
+    R --> M["W1Infinity.BRST.LineOperators.OddElement.OddMatrices"]
+    C["VertexAlgebraTools.BRST.OddCharge"] --> M
+    C --> S["VertexAlgebraTools.BRST.OddChargeElimination"]
+    S --> D["W1Infinity.BRST.LineOperators.OddElement.OddDerivation"]
     G --> D
-    D --> F["BRST.LineOperators.OddElement.OddDifferential"]
+    D --> F["W1Infinity.BRST.LineOperators.OddElement.OddDifferential"]
     M --> F
 ```
 
@@ -109,14 +110,14 @@ The two-sided count enters later, when locating the image of the leading map.
 
 ```mermaid
 flowchart TD
-    I["BRST.SpectralFlow.Twist.IndexLists"] --> D["BRST.SpectralFlow.Twist.DualSubstitution"]
-    D --> L["BRST.SpectralFlow.Twist.TwistDualLetters"]
-    I --> T["BRST.SpectralFlow.Twist.TwistData"]
-    T --> C["BRST.SpectralFlow.Twist.ClosedLifts"]
-    C --> F["BRST.SpectralFlow.Twist.ClosedFree"]
-    F --> E["BRST.SpectralFlow.Twist.TwistLeadingEnergy"]
+    I["W1Infinity.BRST.SpectralFlow.Twist.IndexLists"] --> D["W1Infinity.BRST.SpectralFlow.Twist.DualSubstitution"]
+    D --> L["W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters"]
+    I --> T["W1Infinity.BRST.SpectralFlow.Twist.TwistData"]
+    T --> C["W1Infinity.BRST.SpectralFlow.Twist.ClosedLifts"]
+    C --> F["W1Infinity.BRST.SpectralFlow.Twist.ClosedFree"]
+    F --> E["W1Infinity.BRST.SpectralFlow.Twist.TwistLeadingEnergy"]
     L --> E
-    B["BRST.SpectralFlow.Count.BiCount"] --> E
+    B["W1Infinity.BRST.SpectralFlow.Count.BiCount"] --> E
 ```
 
 ### What does a dual word contribute?
@@ -138,7 +139,7 @@ import W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters
 
 open W1Infinity.BRST.Hook
 
-example {I : Type*} [Fintype I] {p : I → W1Infinity.VOA.Parity} {n α : ℕ}
+example {I : Type*} [Fintype I] {p : I → VertexAlgebraTools.Parity} {n α : ℕ}
     (k : Fin (rootPairs p α).length → ℕ) :
     (dualList (n := n) p α k).length = ∑ j, k j := by
   simpa [List.map_const', List.sum_replicate] using
@@ -174,13 +175,13 @@ open W1Infinity.BRST.Hook
 
 ```mermaid
 flowchart TD
-    D["BRST.SpectralFlow.Twist.TwistDualLetters"] --> M["BRST.SpectralFlow.Twist.TwistAbsorptionMonomial"]
-    D --> R["BRST.SpectralFlow.Twist.TwistAbsorptionRank"]
-    D --> E["BRST.SpectralFlow.Twist.TwistLeadingEnergy"]
-    M --> L["BRST.SpectralFlow.Twist.TwistAbsorptionLists"]
-    N["BRST.SpectralFlow.Twist.TwistNeg"] --> L
-    L --> I["BRST.SpectralFlow.Twist.TwistAbsorptionIndex"]
-    R --> C["BRST.SpectralFlow.Twist.TwistAbsorptionCongruence"]
+    D["W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters"] --> M["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionMonomial"]
+    D --> R["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionRank"]
+    D --> E["W1Infinity.BRST.SpectralFlow.Twist.TwistLeadingEnergy"]
+    M --> L["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionLists"]
+    N["W1Infinity.BRST.SpectralFlow.Twist.TwistNeg"] --> L
+    L --> I["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionIndex"]
+    R --> C["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionCongruence"]
     C --> I
 ```
 
@@ -207,12 +208,12 @@ with the absorption calculation.
 
 ```mermaid
 flowchart TD
-    M["BRST.SpectralFlow.Count.BiModes"] --> B["BRST.SpectralFlow.Count.BiCount"]
-    M --> R["BRST.SpectralFlow.Twist.TwistAbsorptionRank"]
-    S["BRST.SpectralFlow.LeadingTerms.FlowSubstitution"] --> R
-    D["BRST.SpectralFlow.Twist.TwistDualLetters"] --> R
-    B --> A["BRST.SpectralFlow.Twist.TwistAbsorption"]
-    A --> C["BRST.SpectralFlow.Twist.TwistAbsorptionCongruence"]
+    M["W1Infinity.BRST.SpectralFlow.Count.BiModes"] --> B["W1Infinity.BRST.SpectralFlow.Count.BiCount"]
+    M --> R["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionRank"]
+    S["W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowSubstitution"] --> R
+    D["W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters"] --> R
+    B --> A["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorption"]
+    A --> C["W1Infinity.BRST.SpectralFlow.Twist.TwistAbsorptionCongruence"]
     R --> C
 ```
 
@@ -284,7 +285,7 @@ Yangian element. Neither example needs a field.
 ```lean
 import W1Infinity.Yangian.M2BaseChange
 
-open W1Infinity W1Infinity.Yangian Polynomial
+open VertexAlgebraTools W1Infinity GeneratingFunctions W1Infinity.Yangian Polynomial
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (a b : R)
 
@@ -320,7 +321,7 @@ particular module requires a separate argument.
 ```lean
 import W1Infinity.Boxes.PlanePartitionModel
 
-open W1Infinity
+open VertexAlgebraTools W1Infinity
 
 example {K : Type*} [Field K] [Algebra ℚ K] {a b : K}
     (h : LinearIndependent ℚ ![a, b]) (ψ : K) :
@@ -334,7 +335,7 @@ For the geometry of three Young diagrams, start with
 [leg cuts](W1Infinity/Boxes/LegCuts.lean) and
 [diagonal slices](W1Infinity/Boxes/FlowSlices.lean).
 For invariant subspaces of a family of diagonal operators, use
-[joint eigenbases](W1Infinity/Boxes/JointEigenbasis.lean).
+[joint eigenbases](VertexAlgebraTools/Algebra/JointEigenbases.lean).
 
 ## Can the vacuum basis be chosen polynomially in the level?
 
@@ -352,7 +353,7 @@ $K$-algebra and all its $K$-points. Uniqueness here uses the polynomial ring.
 ```lean
 import W1Infinity.Boxes.LevelFamily
 
-open W1Infinity W1Inf Polynomial
+open VertexAlgebraTools W1Infinity GeneratingFunctions W1Infinity.W1Inf Polynomial
 
 example {K : Type*} [Field K] [Algebra ℚ K] {a b : K}
     (h : LinearIndependent ℚ ![a, b]) (v : W1Inf K[X] (C a) (C b) X) (π : PlanePartition) :
@@ -387,7 +388,7 @@ is automatic and every pair occurs at any fixed nonzero level.
 ```lean
 import W1Infinity.WInftyClassification
 
-open W1Infinity W1Inf
+open VertexAlgebraTools W1Infinity W1Inf
 
 example {K : Type*} [Field K] [Algebra ℚ K] [IsAlgClosed K] (ψ : Kˣ) (c : K) :
     ∃ a b : K, centralCharge a b (ψ : K) - 1 = c ∧ normalizedMu a b ψ = 0 :=
@@ -412,5 +413,5 @@ basis data. The classification of members of the family alone does not give reco
 | Which factors occur in the vacuum Gram determinant? | [Factorization](W1Infinity/KacDeterminant/Factorization.lean) determines the support. The formula leaves multiplicities unspecified. |
 | When is the full algebra simple? | [Vacuum radical](W1Infinity/NullVectors.lean) and [generic simplicity](W1Infinity/Generic.lean). Over rings with zero divisors the weightwise criterion needs multiplication by the specialized discriminant to be injective. |
 | What does the sphere formula determine? | [Reconstruction](W1Infinity/Correlators/SphereReconstruction.lean) and [uniqueness](W1Infinity/Correlators/SphereUniqueness.lean) |
-| Which operators commute with a Calogero Hamiltonian? | [Uniqueness](W1Infinity/Calogero/Uniqueness.lean), [correlators of Miura operators](W1Infinity/Calogero/SphereCorrelators.lean) and [reconstruction](W1Infinity/Calogero/Reconstruction.lean) |
-| What does relative BRST reduction recover? | [Cohomology](W1Infinity/BRST/Cohomology/Main.lean), [conformal triality](W1Infinity/BRST/Hook/Triality.lean) and [line modules](W1Infinity/BRST/LineOperators/LineTriality.lean) |
+| Which operators commute with a Calogero Hamiltonian? | [DifferentialOperators.CalogeroUniqueness](VertexAlgebraTools/DifferentialOperators/CalogeroUniqueness.lean), [correlators of Miura operators](W1Infinity/Calogero/SphereCorrelators.lean) and [reconstruction](W1Infinity/Calogero/Reconstruction.lean) |
+| What does relative BRST reduction recover? | [Cohomology](VertexAlgebraTools/GeneralLinear/Reduction.lean), [conformal triality](W1Infinity/BRST/Hook/Triality.lean) and [line modules](W1Infinity/BRST/LineOperators/LineTriality.lean) |

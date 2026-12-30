@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.GradedCurrents
 public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
 
 /-!
@@ -8,7 +7,7 @@ public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
 
 Let `ρ` be a representation of `𝔤𝔩(M|L)` with a weight basis. The matter algebra with letters
 `MatterExt Ψ ρ = V^Ψ(𝔤𝔩(M|L))[ρ] ⊗ Sb` contains the matter module `V^Ψ_ρ ⊗ Sb`. This file shows that the action of the
-total currents of `𝔤𝔩(M|L)` on it is graded in the sense of `Cohomology.GlSuper.Graded`, if the basis of `ρ` is finite.
+total currents of `𝔤𝔩(M|L)` on it is graded in the sense of `GeneralLinear.Graded`, if the basis of `ρ` is finite.
 
 * `matterExtCurrents_letter`: the zero mode of the total current of `E_ii` multiplies the vector `m_j ⊗ 1` by the weight
   `wt_j(i)`.
@@ -25,9 +24,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.VOA.CosetInvariants VertexSuperAlgebra LinearOPE
-open W1Infinity.Algebra hiding invFact
-open Cohomology.GlSuper (Graded)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (Graded)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {p : I → Parity} (Ψ : K)
@@ -68,7 +66,8 @@ private theorem toTensor_totalCurrent (x : I × I) :
   change _ = matterIncl Ψ ρ (totalCurrent p Ψ x)
   rw [map_add, VertexAlgHom.map_prod, toTensor_inl, toTensor_inr, toTensor_inr, totalCurrent, map_add, matterIncl_tmul,
     matterIncl_tmul, extendHom_gen, VertexAlgHom.map_vac]
-  exact congrArg (_ + ·) ((tensorInrHom (𝕜 := K) (V := ρ.Ext (Ψ - sdim K p) 1) (W := Pairs K p)).map_prod (-1) _ _).symm
+  exact congrArg (_ + ·) ((tensorInrHom (𝕜 := K) (V := ρ.Ext (Ψ - sdim K p) 1) (W := FreePairs K p)).map_prod (-1) _
+    _).symm
 
 /-- The total currents have the weight one. -/
 theorem matterExtCurrents_mem (x : I × I) : (matterExtCurrents Ψ ρ).X x ∈ matterExtWt Ψ ρ 2 := by

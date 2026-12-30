@@ -1,10 +1,10 @@
 module
 
+public import VertexAlgebraTools.Modules.InsertionProducts
 public import W1Infinity.Yangian.ModeValues
 public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.Yangian.ModeTensor
-import W1Infinity.Yangian.ModuleCurrents
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -43,9 +43,10 @@ branes. For one point this is condition (3.2) of Gaiotto and Rapčák, arXiv:201
 Here `∑ (m+1) x₁^{-m-2} x₂^m = (x₁-x₂)⁻²` in the region `|x₁| > |x₂|`. So there is a pair potential between two left
 actions and, with the opposite sign, between two right actions, and none between a left and a right action.
 
-*Proof.* In `[E, O₁]O₂ + O₁[E, O₂]` move the modes `J_m` that stand between `O₁` and `O₂` to the right, and the modes
-`J₋ₘ₋₂` to the left. The commutators give `left₁ left₂ - right₁ left₂` and `right₁ left₂ - right₁ right₂`. The mixed
-terms cancel.
+This is a case of the general theorem on operators whose commutators come from a coproduct, in
+`VertexAlgebraTools.Modules.Insertions`: on tensor products `E` acts by
+`E ⊗ 1 + 1 ⊗ E + 2σ₃ ∑_{m ≥ 0} (m+1) J_m ⊗ J₋ₘ₋₂` (`energyCoproduct`, `actsByCoproduct`). The translation is
+`isInsertion_iff_general`.
 
 **Correlators** (`IsInsertion.correlator`): between a vector that is annihilated by `E` and by `J_m`, `m ≥ 0`, and a
 functional that vanishes on the images of `E` and of `J₋ₘ₋₂`, `m ≥ 0`, the sum of the kinetic term and of the potential
@@ -61,7 +62,7 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
-open W1Infinity.VOA W1Inf Filter
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf Filter
 open scoped TensorProduct
 open Finset (range)
 
@@ -123,67 +124,93 @@ structure IsInsertion (d : LineData R P) (O : P →ₗ[R] M →ₗ[R] N) : Prop 
       (O (d.potential m f) v - (2 * sigma₃ ε₁ ε₂) • (modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) (O (d.left m f) v) -
         O (d.right (-(m : ℤ) - 2) f) (modeJ ε₁ ε₂ ψ M m v)))
 
-/-- The product `O₁(x₁)O₂(x₂)`: on `f₁ ⊗ f₂` it is the composition of `O₁ f₁` and `O₂ f₂`. -/
-def compOp (O : P →ₗ[R] N →ₗ[R] N') (O' : Q →ₗ[R] M →ₗ[R] N) : P ⊗[R] Q →ₗ[R] M →ₗ[R] N' :=
-  TensorProduct.lift ((LinearMap.llcomp R M N N').compl₁₂ O O')
+/-! ### The general notion -/
+
+/-- The data of a line as data of the general notion, with one current and one operator. The signs of the actions are
+those of the commutators with the current. -/
+def LineData.toGeneral (d : LineData R P) : VertexAlgebraTools.LineData R Unit Unit P where
+  left _ n := -d.left n
+  right _ n := -d.right n
+  kinetic _ := d.kinetic
+  potential _ m := ((m : R) + 1) • d.potential m
 
 omit [Algebra ℚ R] in
-/-- The product of two operators, integrated against `f ⊗ g`, is a composition. -/
-@[simp] theorem compOp_tmul (O : P →ₗ[R] N →ₗ[R] N') (O' : Q →ₗ[R] M →ₗ[R] N) (f : P) (g : Q) (v : M) :
-    compOp O O' (f ⊗ₜ g) v = O f (O' g v) := rfl
+/-- **The coproduct of `energyOp`**: `E ⊗ 1 + 1 ⊗ E + 2σ ∑_{m ≥ 0} (m+1) J_m ⊗ J₋ₘ₋₂`. -/
+def energyCoproduct (σ : R) : CoproductData R Unit Unit Unit where
+  coeff _ m _ := 2 * σ * ((m : R) + 1)
+  lower _ _ := ()
+  raise _ _ := ()
+  shift := 2
+
+variable (M) in
+/-- The modes of the current and `energyOp` on a module. -/
+def modeOperators : ModeOperators R Unit Unit M where
+  current _ := modeJ ε₁ ε₂ ψ M
+  charge _ := energyOp ε₁ ε₂ ψ M
 
 variable {ε₁ ε₂ ψ}
 
-omit [Algebra ℚ R] in
-/-- Two finite sums are added term by term. -/
-private theorem sum_combine {G : Type*} [AddCommGroup G] {a b c : G} {A B C : ℕ → G} {k : ℕ}
-    (h : ∀ m, A m + B m = C m) : a + b + ∑ m ∈ range k, A m + c + ∑ m ∈ range k, B m =
-      a + (c + b) + ∑ m ∈ range k, C m := by
-  simp only [← h, Finset.sum_add_distrib]
-  abel
+/-- The condition for the current is the one of the general notion. -/
+theorem current_iff_general {d : LineData R P} {O : P →ₗ[R] M →ₗ[R] N} (n : ℤ) (f : P) (v : M) :
+    modeJ ε₁ ε₂ ψ N n (O f v) = O f (modeJ ε₁ ε₂ ψ M n v) - (O (d.left n f) v - O (d.right n f) v) ↔
+      modeJ ε₁ ε₂ ψ N n (O f v) =
+        O f (modeJ ε₁ ε₂ ψ M n v) + (O (d.toGeneral.left () n f) v - O (d.toGeneral.right () n f) v) := by
+  have h : O (d.toGeneral.left () n f) v - O (d.toGeneral.right () n f) v = -(O (d.left n f) v - O (d.right n f) v) :=
+    by
+    simp only [LineData.toGeneral, LinearMap.neg_apply, map_neg]
+    abel
+  rw [h, ← sub_eq_add_neg]
+
+/-- The condition for `energyOp` is the one of the general notion. -/
+theorem energy_iff_general {d : LineData R P} {O : P →ₗ[R] M →ₗ[R] N} (f : P) (v : M) :
+    (∀ᶠ k : ℕ in atTop, energyOp ε₁ ε₂ ψ N (O f v) = O f (energyOp ε₁ ε₂ ψ M v) + O (d.kinetic f) v +
+      ∑ m ∈ range k, ((m : R) + 1) • (O (d.potential m f) v - (2 * sigma₃ ε₁ ε₂) •
+        (modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) (O (d.left m f) v) - O (d.right (-(m : ℤ) - 2) f) (modeJ ε₁ ε₂ ψ M m v)))) ↔
+    ∀ᶠ k : ℕ in atTop, energyOp ε₁ ε₂ ψ N (O f v) =
+      O f (energyOp ε₁ ε₂ ψ M v) + O (d.toGeneral.kinetic () f) v + ∑ m ∈ range k,
+        (O (d.toGeneral.potential () m f) v + ∑ s : Unit, (energyCoproduct (sigma₃ ε₁ ε₂)).coeff () m s •
+          (modeJ ε₁ ε₂ ψ N (-(m : ℤ) - ((2 : ℕ) : ℤ)) (O (d.toGeneral.left () m f) v) -
+            O (d.toGeneral.right () (-(m : ℤ) - ((2 : ℕ) : ℤ)) f) (modeJ ε₁ ε₂ ψ M m v))) := by
+  refine eventually_congr (Eventually.of_forall fun k => iff_of_eq (congrArg _ (congrArg _
+    (Finset.sum_congr rfl fun m _ => ?_))))
+  simp only [LineData.toGeneral, energyCoproduct, LinearMap.smul_apply, LinearMap.neg_apply, map_smul, map_neg,
+    Nat.cast_ofNat, Finset.univ_unique, Finset.sum_singleton]
+  module
+
+/-- **Insertions are insertions in the general sense**, for the coproduct of `energyOp`. -/
+theorem isInsertion_iff_general {d : LineData R P} {O : P →ₗ[R] M →ₗ[R] N} : IsInsertion ε₁ ε₂ ψ d O ↔
+    VertexAlgebraTools.IsInsertion (energyCoproduct (sigma₃ ε₁ ε₂)) (modeOperators ε₁ ε₂ ψ M) (modeOperators ε₁ ε₂ ψ N)
+      d.toGeneral O :=
+  ⟨fun h => ⟨fun _ n f v => (current_iff_general n f v).mp (h.current n f v),
+    fun _ f v => (energy_iff_general f v).mp (h.energy f v)⟩,
+    fun h => ⟨fun n f v => (current_iff_general n f v).mpr (h.current () n f v),
+      fun f v => (energy_iff_general f v).mpr (h.charge () f v)⟩⟩
 
 omit [Algebra ℚ R] in
-/-- Finite sums on both sides are compared term by term. -/
-private theorem sum_combine_tensor {G : Type*} [AddCommGroup G] {a b c : G} {A B C D : ℕ → G} {k : ℕ}
-    (h : ∀ m, A m + B m = C m + D m) : a + b + ∑ m ∈ range k, A m + c + ∑ m ∈ range k, B m =
-      a + c + ∑ m ∈ range k, C m + b + ∑ m ∈ range k, D m := by
-  have e := Finset.sum_congr (rfl : range k = range k) fun m _ => h m
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at e
-  linear_combination (norm := abel) e
+/-- The data of a product of two lines agree with those of the general notion. -/
+theorem LineData.toGeneral_prod (σ : R) (d : LineData R P) (d' : LineData R Q) :
+    (d.prod σ d').toGeneral = d.toGeneral.prod (energyCoproduct σ) d'.toGeneral := by
+  simp only [LineData.toGeneral, LineData.prod, VertexAlgebraTools.LineData.prod, energyCoproduct, Finset.univ_unique,
+    Finset.sum_singleton, VertexAlgebraTools.LineData.mk.injEq]
+  refine ⟨funext fun _ => funext fun n => ?_, funext fun _ => funext fun n => ?_, trivial,
+    funext fun _ => funext fun m =>
+    TensorProduct.ext' fun f g => ?_⟩
+  · rw [neg_add, LinearMap.rTensor_neg, LinearMap.lTensor_neg]
+  · rw [neg_add, LinearMap.rTensor_neg, LinearMap.lTensor_neg]
+  · simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.rTensor_tmul,
+      LinearMap.lTensor_tmul, TensorProduct.map_tmul, LinearMap.neg_apply, TensorProduct.neg_tmul,
+      TensorProduct.tmul_neg, neg_neg, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', Nat.cast_ofNat]
+    module
+
+/-! ### Products and tensor products -/
 
 /-- **Products of insertions are insertions.** The left actions of the two factors attract each other by the potential
 of the Calogero Hamiltonian, and so do the right actions. There is no potential between a left and a right action. -/
 theorem IsInsertion.comp {d : LineData R P} {d' : LineData R Q} {O : P →ₗ[R] N →ₗ[R] N'} {O' : Q →ₗ[R] M →ₗ[R] N}
     (h : IsInsertion ε₁ ε₂ ψ d O) (h' : IsInsertion ε₁ ε₂ ψ d' O') :
-    IsInsertion ε₁ ε₂ ψ (d.prod (sigma₃ ε₁ ε₂) d') (compOp O O') where
-  current n f v := by
-    induction f using TensorProduct.inductionOn with
-    | add f g hf hg =>
-      simp only [map_add, LinearMap.add_apply, hf, hg]
-      abel
-    | tmul f g =>
-      simp only [LineData.prod, LinearMap.add_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, map_add,
-        compOp_tmul, h.current, h'.current, map_sub]
-      abel
-  energy f v := by
-    induction f using TensorProduct.inductionOn with
-    | add f g hf hg =>
-      filter_upwards [hf, hg] with k hf hg
-      simp only [map_add, LinearMap.add_apply, hf, hg, smul_add, smul_sub, Finset.sum_add_distrib,
-        Finset.sum_sub_distrib]
-      abel
-    | tmul f g =>
-      filter_upwards [h.energy f (O' g v), h'.energy g v] with k hk hk'
-      -- move the modes that stand between the two operators
-      have hr : ∀ m : ℕ, modeJ ε₁ ε₂ ψ N m (O' g v) = _ := fun m => h'.current m g v
-      have hl : ∀ (m : ℕ) (w : N), O f (modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) w) = modeJ ε₁ ε₂ ψ N' (-(m : ℤ) - 2) (O f w) +
-          (O (d.left (-(m : ℤ) - 2) f) w - O (d.right (-(m : ℤ) - 2) f) w) := fun m w => by
-        rw [h.current]; abel
-      rw [compOp_tmul, compOp_tmul, hk, hk']
-      simp only [LineData.prod, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-        LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, TensorProduct.map_tmul, map_add, map_sub, map_smul, map_sum,
-        compOp_tmul, hr, hl]
-      exact sum_combine fun m => by module
+    IsInsertion ε₁ ε₂ ψ (d.prod (sigma₃ ε₁ ε₂) d') (compOp O O') := by
+  rw [isInsertion_iff_general, LineData.toGeneral_prod]
+  exact (isInsertion_iff_general.mp h).comp (isInsertion_iff_general.mp h')
 
 /-- **Change of the test functions.** If a map `T : Q → P` is compatible with the data, then `O ∘ T` is an insertion. -/
 theorem IsInsertion.comap {d : LineData R P} {d' : LineData R Q} {O : P →ₗ[R] M →ₗ[R] N}
@@ -218,24 +245,6 @@ variable {χ : R} {S : Type*} [AddCommGroup S] [Module R S]
 
 attribute [local instance] tensorModule
 
-/-- The operator `O ⊗ 1` on the tensor product with a module `S`. -/
-def rTensorOp (O : P →ₗ[R] M →ₗ[R] N) (S : Type*) [AddCommGroup S] [Module R S] :
-    P →ₗ[R] M ⊗[R] S →ₗ[R] N ⊗[R] S := (LinearMap.rTensorHom S).comp O
-
-/-- The operator `1 ⊗ O` on the tensor product with a module `S`. -/
-def lTensorOp (O : P →ₗ[R] M →ₗ[R] N) (S : Type*) [AddCommGroup S] [Module R S] :
-    P →ₗ[R] S ⊗[R] M →ₗ[R] S ⊗[R] N := (LinearMap.lTensorHom S).comp O
-
-omit [Algebra ℚ R] in
-/-- The operator `O ⊗ 1` on a pure tensor. -/
-@[simp] theorem rTensorOp_tmul (O : P →ₗ[R] M →ₗ[R] N) (f : P) (v : M) (s : S) :
-    rTensorOp O S f (v ⊗ₜ s) = O f v ⊗ₜ s := rfl
-
-omit [Algebra ℚ R] in
-/-- The operator `1 ⊗ O` on a pure tensor. -/
-@[simp] theorem lTensorOp_tmul (O : P →ₗ[R] M →ₗ[R] N) (f : P) (v : M) (s : S) :
-    lTensorOp O S f (s ⊗ₜ v) = s ⊗ₜ O f v := rfl
-
 /-- `energyOp` on a pure tensor, for all large partial sums. -/
 theorem eventually_energyOp_tmul [VertexModule R (W1Inf R ε₁ ε₂ χ) S] (x : M) (y : S) : ∀ᶠ k : ℕ in atTop,
     energyOp ε₁ ε₂ (ψ + χ) (M ⊗[R] S) (x ⊗ₜ y) = energyOp ε₁ ε₂ ψ M x ⊗ₜ y + x ⊗ₜ energyOp ε₁ ε₂ χ S y +
@@ -246,61 +255,33 @@ theorem eventually_energyOp_tmul [VertexModule R (W1Inf R ε₁ ε₂ χ) S] (x 
   filter_upwards [eventually_ge_atTop (max a b)] with k hk
   exact energyOp_tmul ε₁ ε₂ ψ χ (fun m hm => ha m (by omega)) fun m hm => hb m (by omega)
 
+variable (M S) in
+/-- The modes of the current and `energyOp` act on tensor products by the coproduct `energyCoproduct`. -/
+theorem actsByCoproduct [VertexModule R (W1Inf R ε₁ ε₂ χ) S] :
+    ActsByCoproduct (energyCoproduct (sigma₃ ε₁ ε₂)) (modeOperators ε₁ ε₂ ψ M) (modeOperators ε₁ ε₂ χ S)
+      (modeOperators ε₁ ε₂ (ψ + χ) (M ⊗[R] S)) where
+  current _ n x y := modeJ_tmul ε₁ ε₂ ψ χ x y n
+  charge _ x y := by
+    filter_upwards [eventually_energyOp_tmul (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (χ := χ) x y] with k hk
+    refine hk.trans (congrArg _ ?_)
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [energyCoproduct, modeOperators, Finset.univ_unique, Finset.sum_singleton, Nat.cast_ofNat]
+    rw [smul_smul]
+
 /-- **Every level, for lines that end from the left.** If `O` is an insertion without a right action, then `O ⊗ 1` is an
 insertion with the same data at the level `ψ + χ`, for every module of level `χ` in the second factor. -/
 theorem IsInsertion.rTensor [VertexModule R (W1Inf R ε₁ ε₂ χ) S] {d : LineData R P} {O : P →ₗ[R] M →ₗ[R] N}
-    (h : IsInsertion ε₁ ε₂ ψ d O) (hd : d.right = 0) : IsInsertion ε₁ ε₂ (ψ + χ) d (rTensorOp O S) where
-  current n f v := by
-    induction v using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      simp only [map_add, hx, hy]
-      abel
-    | tmul x y =>
-      simp only [modeJ_tmul, rTensorOp_tmul, map_add, h.current, TensorProduct.sub_tmul]
-      abel
-  energy f v := by
-    induction v using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      filter_upwards [hx, hy] with k hx hy
-      simp only [map_add, hx, hy, smul_add, smul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      abel
-    | tmul x y =>
-      filter_upwards [h.energy f x, eventually_energyOp_tmul (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (χ := χ) x y,
-        eventually_energyOp_tmul (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ) (χ := χ) (O f x) y] with k h1 h2 h3
-      have hr : ∀ m : ℕ, modeJ ε₁ ε₂ ψ N m (O f x) = _ := fun m => h.current m f x
-      simp only [rTensorOp_tmul, h2, h3, h1, hr, hd, Pi.zero_apply, LinearMap.zero_apply, map_zero, sub_zero,
-        map_add, map_smul, map_sum, TensorProduct.add_tmul, TensorProduct.sub_tmul, TensorProduct.sum_tmul,
-        modeJ_tmul, ← TensorProduct.smul_tmul', Finset.smul_sum]
-      exact sum_combine_tensor fun m => by module
+    (h : IsInsertion ε₁ ε₂ ψ d O) (hd : d.right = 0) : IsInsertion ε₁ ε₂ (ψ + χ) d (rTensorOp O S) :=
+  isInsertion_iff_general.mpr ((isInsertion_iff_general.mp h).rTensor
+    (funext fun _ => funext fun n => by simp [LineData.toGeneral, hd]) (actsByCoproduct M S) (actsByCoproduct N S))
 
 /-- **Every level, for lines that end from the right.** If `O` is an insertion without a left action, then `1 ⊗ O` is an
 insertion with the same data at the level `χ + ψ`, for every module of level `χ` in the first factor. -/
 theorem IsInsertion.lTensor [VertexModule R (W1Inf R ε₁ ε₂ χ) S] {d : LineData R P} {O : P →ₗ[R] M →ₗ[R] N}
-    (h : IsInsertion ε₁ ε₂ ψ d O) (hd : d.left = 0) : IsInsertion ε₁ ε₂ (χ + ψ) d (lTensorOp O S) where
-  current n f v := by
-    induction v using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      simp only [map_add, hx, hy]
-      abel
-    | tmul x y =>
-      simp only [modeJ_tmul, lTensorOp_tmul, map_add, h.current, TensorProduct.tmul_sub]
-      abel
-  energy f v := by
-    induction v using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      filter_upwards [hx, hy] with k hx hy
-      simp only [map_add, hx, hy, smul_add, smul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      abel
-    | tmul x y =>
-      filter_upwards [h.energy f y, eventually_energyOp_tmul (ε₁ := ε₁) (ε₂ := ε₂) (ψ := χ) (χ := ψ) x y,
-        eventually_energyOp_tmul (ε₁ := ε₁) (ε₂ := ε₂) (ψ := χ) (χ := ψ) x (O f y)] with k h1 h2 h3
-      have hl : ∀ m : ℕ, modeJ ε₁ ε₂ ψ N (-(m : ℤ) - 2) (O f y) = _ := fun m => h.current (-(m : ℤ) - 2) f y
-      simp only [lTensorOp_tmul, h2, h3, h1, hl, hd, Pi.zero_apply, LinearMap.zero_apply, map_zero, zero_sub,
-        map_add, map_smul, map_sum, TensorProduct.tmul_add, TensorProduct.tmul_sub, TensorProduct.tmul_sum,
-        TensorProduct.tmul_neg, modeJ_tmul, TensorProduct.tmul_smul, Finset.smul_sum]
-      rw [← add_assoc, ← add_assoc, add_comm _ (x ⊗ₜ[R] O f (energyOp ε₁ ε₂ ψ M y)), add_right_comm _ _ (_ ⊗ₜ[R] _),
-        add_right_comm _ (energyOp ε₁ ε₂ χ S x ⊗ₜ[R] O f y) (∑ m ∈ range k, _)]
-      exact sum_combine_tensor fun m => by module
+    (h : IsInsertion ε₁ ε₂ ψ d O) (hd : d.left = 0) : IsInsertion ε₁ ε₂ (χ + ψ) d (lTensorOp O S) :=
+  isInsertion_iff_general.mpr ((isInsertion_iff_general.mp h).lTensor
+    (funext fun _ => funext fun n => by simp [LineData.toGeneral, hd]) (actsByCoproduct S M) (actsByCoproduct S N))
 
 end Tensor
 

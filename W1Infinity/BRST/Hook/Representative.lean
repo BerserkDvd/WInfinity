@@ -2,11 +2,7 @@ module
 
 public import W1Infinity.BRST.Hook.ReductionCurrents
 
-import W1Infinity.BRST.CharacterProjection
-import W1Infinity.BRST.Hook.ComplexRank
-import W1Infinity.BRST.CreationOperators
-import W1Infinity.VertexAlgebra.Basic
-import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.OperatorProducts.CharacterProjection
 
 /-!
 # The calculation of the representatives of the classes in the reduction
@@ -49,9 +45,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (GhostFields)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -161,11 +156,11 @@ private theorem hookCurr_mem_ghostIdeal (x : Row n I × Row n I) (k : ℤ) {v : 
   refine (Submodule.span_le (p := (ghostIdeal p q Ψ).comap (prod (𝕜 := K) k (hookCurr p q Ψ x)))).mpr ?_ hv
   have hx := (hookCurr_hasOPE p q Ψ).homog x
   rintro _ ⟨a, m, w, hm, rfl | rfl⟩
-  · have h := modes_comm hx ((hookGhosts p q Ψ).b_par a) (prod_nonneg_symm ((hookGhosts p q Ψ).b_par a) hx
+  · have h := super_modes_comm hx ((hookGhosts p q Ψ).b_par a) (super_prod_nonneg_symm ((hookGhosts p q Ψ).b_par a) hx
       (b_hookCurr p q Ψ a x)) k m w
     rw [SetLike.mem_coe, Submodule.mem_comap, h]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, m, _, hm, Or.inl rfl⟩)
-  · have h := modes_comm hx ((hookGhosts p q Ψ).c_par a) (prod_nonneg_symm ((hookGhosts p q Ψ).c_par a) hx
+  · have h := super_modes_comm hx ((hookGhosts p q Ψ).c_par a) (super_prod_nonneg_symm ((hookGhosts p q Ψ).c_par a) hx
       (c_hookCurr p q Ψ a x)) k m w
     rw [SetLike.mem_coe, Submodule.mem_comap, h]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, m, _, hm, Or.inr rfl⟩)
@@ -180,9 +175,10 @@ private theorem E_mem_ghostIdeal (j i : Pos I q) {m : ℤ} (hm : m ≤ 0) (v : H
 /-- The creation operators of a hatted current and of the current itself agree up to a vector of this space. -/
 private theorem hat_sub_mem_ghostIdeal (x : Row n I × Row n I) {m : ℤ} (hm : m ≤ 0) (v : HookComplex p q Ψ) :
     prod (𝕜 := K) m (hat p q Ψ x) v - prod (𝕜 := K) m (hookCurr p q Ψ x) v ∈ ghostIdeal p q Ψ := by
-  rw [hat, map_add, LinearMap.add_apply, add_sub_cancel_left, map_smul, LinearMap.smul_apply, Cohomology.prod_sum_left]
+  rw [hat, map_add, LinearMap.add_apply, add_sub_cancel_left, map_smul, LinearMap.smul_apply,
+    VertexAlgebraTools.prod_sum_left]
   refine Submodule.smul_mem _ _ (sum_mem fun i _ => ?_)
-  rw [Cohomology.prod_sum_left]
+  rw [VertexAlgebraTools.prod_sum_left]
   exact sum_mem fun j _ => by
     rw [map_smul, LinearMap.smul_apply]
     exact Submodule.smul_mem _ _ (E_mem_ghostIdeal p q Ψ j i hm v)
@@ -242,7 +238,8 @@ private theorem bIdeal_sup : bIdeal p q Ψ ⊔ ⨆ k : ℕ, Module.End.eigenspac
         · have hx := (hookCurr_hasOPE p q Ψ).homog x
           refine (Submodule.span_le (p := (bIdeal p q Ψ).comap (prod (𝕜 := K) m (hookCurr p q Ψ x)))).mpr ?_ hw
           rintro _ ⟨a, k, w, hk, rfl⟩
-          rw [SetLike.mem_coe, Submodule.mem_comap, modes_comm hx (F.b_par a) (prod_nonneg_symm (F.b_par a) hx
+          rw [SetLike.mem_coe, Submodule.mem_comap,
+            super_modes_comm hx (F.b_par a) (super_prod_nonneg_symm (F.b_par a) hx
             (b_hookCurr p q Ψ a x))]
           exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, k, _, hk, rfl⟩)
       · rw [complexHom_c]
@@ -251,7 +248,7 @@ private theorem bIdeal_sup : bIdeal p q Ψ ⊔ ⨆ k : ℕ, Module.End.eigenspac
         rintro _ ⟨e, k, w, hk, rfl⟩
         have h0 := F.cb a e 0
         rw [Nat.cast_zero] at h0
-        rw [SetLike.mem_coe, Submodule.mem_comap, Cohomology.comm_one (F.c_par a) (F.b_par e) fun j hj => by
+        rw [SetLike.mem_coe, Submodule.mem_comap, VertexAlgebraTools.comm_one (F.c_par a) (F.b_par e) fun j hj => by
           rw [F.cb, ite_eq_right (by omega)], h0]
         refine add_mem (Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, k, _, hk, rfl⟩)) ?_
         split_ifs
@@ -317,7 +314,7 @@ theorem toComplex (v : NegAlgebra p q Ψ) : π (Hook.toComplex p q Ψ v) = v := 
 /-- The map annihilates the vectors of nonzero ghost number. -/
 private theorem num (v : HookComplex p q Ψ) : π ((hookGhosts p q Ψ).num v) = 0 := by
   refine hπ.ghostIdeal_le ?_
-  rw [GhostFields.num, LinearMap.neg_apply, GhostFields.numState, Cohomology.prod_sum_left]
+  rw [GhostFields.num, LinearMap.neg_apply, GhostFields.numState, VertexAlgebraTools.prod_sum_left]
   exact neg_mem (sum_mem fun a _ => E_mem_ghostIdeal p q Ψ a a le_rfl v)
 
 /-- **The map annihilates the exact vectors.** -/
@@ -331,13 +328,14 @@ theorem Q (y : HookComplex p q Ψ) : π ((hookMatter p q Ψ).Q y) = 0 := by
       rintro _ ⟨a, m, w, hm, rfl⟩
       have h1 : π (prod (𝕜 := K) m (M.tot a) w) = 0 := by
         have h2 : prod (𝕜 := K) m ((hookGhosts p q Ψ).J a) w ∈ LinearMap.ker π := hπ.ghostIdeal_le (by
-          rw [GhostFields.J, GhostFields.matrixCurrent, map_smul, LinearMap.smul_apply, Cohomology.prod_sum_left]
+          rw [GhostFields.J, GhostFields.matrixCurrent, map_smul, LinearMap.smul_apply,
+            VertexAlgebraTools.prod_sum_left]
           refine Submodule.smul_mem _ _ (sum_mem fun i _ => ?_)
-          rw [Cohomology.prod_sum_left]
+          rw [VertexAlgebraTools.prod_sum_left]
           exact sum_mem fun j _ => by
             rw [map_smul, LinearMap.smul_apply]
             exact Submodule.smul_mem _ _ (E_mem_ghostIdeal p q Ψ j i hm.le w))
-        rw [Cohomology.MatterCurrents.tot, map_add, LinearMap.add_apply, map_add, LinearMap.mem_ker.mp h2, add_zero]
+        rw [MatterCurrents.tot, map_add, LinearMap.add_apply, map_add, LinearMap.mem_ker.mp h2, add_zero]
         change π (prod (𝕜 := K) m (hookCurr p q Ψ a.1 + character K a.1 • vac (𝕜 := K)) w) = 0
         rw [map_add, LinearMap.add_apply, map_add, hπ.curr_pos a m w hm, map_smul, LinearMap.smul_apply, map_smul]
         by_cases h3 : m = -1

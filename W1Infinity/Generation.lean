@@ -27,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 open MvPolynomial (X C pderiv esymm psum rename)
 
@@ -131,7 +130,7 @@ section Units
 
 variable (ε₁ ε₂ : Rˣ) (N : ℕ)
 
-theorem symbol_iter_T {φ : R} (r : ℕ) (v : MultiHeisenbergVOA R N φ) :
+theorem symbol_iter_T {φ : R} (r : ℕ) (v : FreeBosons R N φ) :
     symbol (((T (𝕜 := R))^[r]) v) = if r = 0 then symbol v else 0 := by
   cases r with
   | zero => rfl
@@ -287,8 +286,8 @@ theorem gen_mem_of_closed (s : ℕ) : gen ε₁ ε₂ ψ s ∈ A := by
   have hTJ := T_mem_of_closed hvac hprod hJ
   have h1 : gen ε₁ ε₂ ψ 1 ∈ A := by
     have e : gen ε₁ ε₂ ψ 1 = stress ε₁ ε₂ ψ +
-        (half R * (ε₁ * ε₂)) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) +
-        (half R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := R) (J ε₁ ε₂ ψ) := by
+        (ratHalf R * (ε₁ * ε₂)) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) +
+        (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := R) (J ε₁ ε₂ ψ) := by
       unfold stress; abel
     rw [e]
     exact add_mem (add_mem hT (A.smul_mem _ (hprod _ _ _ hJ hJ))) (A.smul_mem _ hTJ)
@@ -299,11 +298,11 @@ theorem gen_mem_of_closed (s : ℕ) : gen ε₁ ε₂ ψ s ∈ A := by
     · exact h1
     · have e : gen ε₁ ε₂ ψ 2 = spin3 ε₁ ε₂ ψ +
           (ε₁ * ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (gen ε₁ ε₂ ψ 1) -
-          (third R * (ε₁ * ε₂) ^ 2) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ)
+          (ratThird R * (ε₁ * ε₂) ^ 2) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ)
             (prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ)) +
-          (half R * (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
-          (half R * sigma₃ ε₁ ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (T (𝕜 := R) (J ε₁ ε₂ ψ)) +
-          (half R * third R * ((sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
+          (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
+          (ratHalf R * sigma₃ ε₁ ε₂) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (T (𝕜 := R) (J ε₁ ε₂ ψ)) +
+          (ratHalf R * ratThird R * ((sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂) *
             (sigma₃ ε₁ ε₂ * ψ + 2 * eps₃ ε₁ ε₂))) • T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ)) := by
         unfold spin3; abel
       change gen ε₁ ε₂ ψ 2 ∈ A

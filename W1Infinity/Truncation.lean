@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.FreeBosons
-public import W1Infinity.VertexAlgebra.BosonEquiv
+public import VertexAlgebraTools.FreeBosons.Normalization
 
 import Mathlib.Tactic.NormNum
 
@@ -24,8 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
@@ -33,7 +32,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ : Rˣ) (N : ℕ)
 
 theorem miura_eq_zero {s : ℕ} (hs : N < s) :
     miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N s = 0 := by
-  rw [← scaleBoson_miuraU_eq, MultiHeisenbergVOA.miuraU_eq_zero_of_lt _ _ _ hs, map_zero, smul_zero]
+  rw [← scaleBoson_miuraU_eq, FreeBosons.miuraU_eq_zero_of_lt _ _ _ hs, map_zero, smul_zero]
 
 /-- The generators of spin larger than `N` vanish in `N` free bosons. -/
 theorem toFock_gen_eq_zero {s : ℕ} (hs : N ≤ s) : toFock ε₁ ε₂ N (gen (ε₁ : R) ε₂ _ s) = 0 := by
@@ -51,7 +50,7 @@ theorem toFock_basis_eq_zero {m : WMonomial} (hm : ¬ inFilt N m) :
   refine ((isVertexHom_of_hom (toFock ε₁ ε₂ N)).map_derivWord
     (gen (ε₁ : R) ε₂ (N * level₃ ε₁ ε₂)) (wMonList m)).trans ?_
   generalize wMonList m = l at hl
-  have hT : ∀ r : ℕ, ((T (𝕜 := R))^[r]) (0 : MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) = 0 := by
+  have hT : ∀ r : ℕ, ((T (𝕜 := R))^[r]) (0 : FreeBosons R N (level₃ ε₁ ε₂)) = 0 := by
     intro r
     induction r with
     | zero => rfl
@@ -112,7 +111,7 @@ theorem toFock_eq_zero_iff (x : W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) 
     rw [h m (Finset.mem_filter.mp hm).2, zero_smul]
 
 /-- The algebra `W_N` (with its `U(1)` current): the image in `N` free bosons. -/
-def wN : VertexSubalgebra R (MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) :=
+def wN : VertexSubalgebra R (FreeBosons R N (level₃ ε₁ ε₂)) :=
   VertexSubalgebra.map (toFock ε₁ ε₂ N) (VertexSubalgebra.top _)
 
 /-- `W_N` is spanned by the monomials in `u₁, …, u_N` and their derivatives. -/
@@ -146,8 +145,8 @@ abbrev finiteMiura := wLSubalgebra (alphaOf ε₁ ε₂) N
 
 /-- The free-boson change of normalization `Jᵢ ↦ ε₂ jᵢ` used by the finite quotient. -/
 def finiteRescaling :
-    VertexAlgEquiv R (MultiHeisenbergVOA R N (alphaOf ε₁ ε₂ + 1))
-      (MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) :=
+    VertexAlgEquiv R (FreeBosons R N (alphaOf ε₁ ε₂ + 1))
+      (FreeBosons R N (level₃ ε₁ ε₂)) :=
   bosonRescaleEquiv N ε₂ (alphaOf_add_one ε₁ ε₂)
 
 /-- The map to the finite algebra before changing the normalization of its currents. -/

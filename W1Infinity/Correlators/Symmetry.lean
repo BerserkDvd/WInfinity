@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.Correlators.Matchings
 public import W1Infinity.Correlators.Miura
 
 import Mathlib.Tactic.LinearCombination
@@ -20,8 +19,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock W1Infinity.Configuration VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Relabeling of families -/
 
@@ -110,9 +108,9 @@ theorem lowerAt_relabel (σ : Equiv.Perm (Fin n)) (i : Fin n) (G : (Fin n → �
 variable {der : Fin n → A →+ A} {q : A}
 
 theorem stepAt_relabel (σ : Equiv.Perm (Fin n)) (χ : Fin n → Bool) (i : Fin n) (G : (Fin n → ℕ) → A) :
-    stepAt (fun i => der (σ i)) q (fun i => χ (σ i)) i (relabel σ G) =
-      relabel σ (stepAt der q χ (σ i) G) := by
-  unfold stepAt
+    firstOrderStepAt (fun i => der (σ i)) q (fun i => χ (σ i)) i (relabel σ G) =
+      relabel σ (firstOrderStepAt der q χ (σ i) G) := by
+  unfold firstOrderStepAt
   split
   · exact lowerAt_relabel σ i G
   · funext s
@@ -120,10 +118,10 @@ theorem stepAt_relabel (σ : Equiv.Perm (Fin n)) (χ : Fin n → Bool) (i : Fin 
     rfl
 
 theorem steps_relabel (σ : Equiv.Perm (Fin n)) (χ : Fin n → Bool) (G : (Fin n → ℕ) → A) :
-    ∀ l : List (Fin n), steps (fun i => der (σ i)) q (fun i => χ (σ i)) l (relabel σ G) =
-      relabel σ (steps der q χ (l.map σ) G)
+    ∀ l : List (Fin n), firstOrderSteps (fun i => der (σ i)) q (fun i => χ (σ i)) l (relabel σ G) =
+      relabel σ (firstOrderSteps der q χ (l.map σ) G)
   | [] => rfl
-  | i :: l => by rw [steps_cons, steps_relabel σ χ G l, stepAt_relabel, List.map_cons, steps_cons]
+  | i :: l => by rw [firstOrderSteps_cons, steps_relabel σ χ G l, stepAt_relabel, List.map_cons, firstOrderSteps_cons]
 
 /-- Lowering two indices commutes. -/
 theorem lowerAt_comm (i j : Fin n) (G : (Fin n → ℕ) → A) :
@@ -147,8 +145,9 @@ theorem lowerAt_derivAt (i j : Fin n) (G : (Fin n → ℕ) → A) :
 
 include hder hq in
 theorem stepAt_comm (χ : Fin n → Bool) (i j : Fin n) (G : (Fin n → ℕ) → A) :
-    stepAt der q χ i (stepAt der q χ j G) = stepAt der q χ j (stepAt der q χ i G) := by
-  unfold stepAt
+    firstOrderStepAt der q χ i (firstOrderStepAt der q χ j G) =
+      firstOrderStepAt der q χ j (firstOrderStepAt der q χ i G) := by
+  unfold firstOrderStepAt
   by_cases h1 : χ i = true <;> by_cases h2 : χ j = true
   · rw [ite_eq_left h1, ite_eq_left h2]; exact lowerAt_comm i j G
   · rw [ite_eq_left h1, ite_eq_right h2]; exact lowerAt_derivAt i j G
@@ -162,11 +161,12 @@ theorem stepAt_comm (χ : Fin n → Bool) (i j : Fin n) (G : (Fin n → ℕ) →
 include hder hq in
 /-- If the `∂ᵢ` commute with each other and with multiplication by `q`, the order of the steps does not matter. -/
 theorem steps_perm (χ : Fin n → Bool) (G : (Fin n → ℕ) → A) {l l' : List (Fin n)} (h : l.Perm l') :
-    steps der q χ l G = steps der q χ l' G := by
+    firstOrderSteps der q χ l G = firstOrderSteps der q χ l' G := by
   induction h with
   | nil => rfl
-  | cons i _ ih => rw [steps_cons, steps_cons, ih]
-  | swap i j l => rw [steps_cons, steps_cons, steps_cons, steps_cons, stepAt_comm hder hq]
+  | cons i _ ih => rw [firstOrderSteps_cons, firstOrderSteps_cons, ih]
+  | swap i j l =>
+      rw [firstOrderSteps_cons, firstOrderSteps_cons, firstOrderSteps_cons, firstOrderSteps_cons, stepAt_comm hder hq]
   | trans _ _ ih ih' => exact ih.trans ih'
 
 include hder hq in
@@ -236,7 +236,7 @@ theorem sphereCor_perm (ε₁ ε₂ ψ : R) (σ : Equiv.Perm (Fin n)) (s : Fin n
   let f : ConfigRing n R →+* ConfigRing n R := (ConfigRing.permAct (𝕜 := R) σ).toRingEquiv.toRingHom
   have hf : ∀ r : R, f (algebraMap R _ r) = algebraMap R _ (RingHom.id R r) := fun r =>
     (ConfigRing.permAct (𝕜 := R) σ).commutes r
-  have h1 := map_wickPow f (der := ratD) (der' := fun i => ratD (σ i))
+  have h1 := map_wickPow f (der := ratDeriv) (der' := fun i => ratDeriv (σ i))
     (fun i a => ConfigRing.permAct_pderiv σ i a) (RingHom.id R) (algebraMap R (ConfigRing n R))
     (algebraMap R (ConfigRing n R)) hf (fun i j => ConfigRing.invDiff0 i j ^ 2)
     (algebraMap R _ (ε₁ * ε₂)) (algebraMap R _ (eps₃ ε₁ ε₂)) (lamOf ε₁ ε₂ ψ) (fun i => s (σ i))

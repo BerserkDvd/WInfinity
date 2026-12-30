@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.CoproductLowSpin
 public import W1Infinity.Spin3Stress
 
 import Mathlib.Tactic.FieldSimp
@@ -23,8 +22,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -96,26 +94,27 @@ theorem combo_five (α β : R) :
   have b3 : prod (𝕜 := R) 3 (stress ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) = 0 := stress_current ε₁ ε₂ ψ (by norm_num)
   have b4 : prod (𝕜 := R) 4 (stress ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) = 0 := stress_current ε₁ ε₂ ψ (by norm_num)
   have c1 : prod (𝕜 := R) 5 (spin3 ε₁ ε₂ ψ) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) = 0 := by
-    rw [prod_T_right, a1, n4, (spin3_four_stress ε₁ ε₂ ψ).1, map_zero, smul_zero, add_zero]
+    rw [VertexAlgebraTools.prod_T_right, a1, n4, (spin3_four_stress ε₁ ε₂ ψ).1, map_zero, smul_zero, add_zero]
   have c2 : prod (𝕜 := R) 5 (spin3 ε₁ ε₂ ψ) (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) = 0 := by
-    simp only [prod_T_right, n4, n3, a2, a3, a4, map_zero, smul_zero, add_zero]
+    simp only [VertexAlgebraTools.prod_T_right, n4, n3, a2, a3, a4, map_zero, smul_zero, add_zero]
   have c3 : prod (𝕜 := R) 5 (T (𝕜 := R) (stress ε₁ ε₂ ψ)) (spin3 ε₁ ε₂ ψ) = 0 := by
     rw [prod_T_left, n4, (spin3_four_stress ε₁ ε₂ ψ).2, smul_zero]
   have c4 : prod (𝕜 := R) 5 (T (𝕜 := R) (stress ε₁ ε₂ ψ)) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) =
       (-10 * centralCharge ε₁ ε₂ ψ) • vac (𝕜 := R) := by
-    rw [prod_T_left, prod_T_right, n4, n3, b1, stress_three, map_zero, zero_add, smul_smul, smul_smul]
+    rw [prod_T_left, VertexAlgebraTools.prod_T_right, n4, n3, b1, stress_three, map_zero, zero_add, smul_smul,
+      smul_smul]
     congr 1
-    have h2 := two_mul_half (R := R)
+    have h2 := two_mul_ratHalf (R := R)
     push_cast
     linear_combination (-10 * centralCharge ε₁ ε₂ ψ) * h2
   have c5 : prod (𝕜 := R) 5 (T (𝕜 := R) (stress ε₁ ε₂ ψ)) (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) =
       0 := by
-    simp only [prod_T_left, prod_T_right, n4, n3, n2, b2, b3, b4, map_zero, smul_zero, add_zero]
+    simp only [prod_T_left, VertexAlgebraTools.prod_T_right, n4, n3, n2, b2, b3, b4, map_zero, smul_zero, add_zero]
   have c6 : prod (𝕜 := R) 5 (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) (spin3 ε₁ ε₂ ψ) = 0 := by
     simp only [prod_T_left, n4, n3, current_three_spin3, smul_zero]
   have c7 : prod (𝕜 := R) 5 (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) (T (𝕜 := R) (stress ε₁ ε₂ ψ)) =
       0 := by
-    simp only [prod_T_left, prod_T_right, n4, n3, n2, current_three_stress, current_two_stress,
+    simp only [prod_T_left, VertexAlgebraTools.prod_T_right, n4, n3, n2, current_three_stress, current_two_stress,
       map_zero, smul_zero, add_zero]
   have c8 : prod (𝕜 := R) 5 (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ)))
       (T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) = (120 * ψ) • vac (𝕜 := R) := by
@@ -143,7 +142,7 @@ theorem vacCoeff₂_prod {a c : W1Inf R ε₁ ε₂ ψ} {b d : W1Inf R ε₁ ε�
     (hr' : n - 1 - r = r') :
     vacCoeff₂ ε₁ ε₂ ψ χ (prod (𝕜 := R) n (a ⊗ₜ[R] b) (c ⊗ₜ[R] d)) =
       vacCoeff R ε₁ ε₂ ψ (prod (𝕜 := R) r a c) * vacCoeff R ε₁ ε₂ χ (prod (𝕜 := R) r' b d) := by
-  obtain ⟨A, B, hA, hB⟩ := exists_bounds (R := R) n a c b d
+  obtain ⟨A, B, hA, hB⟩ := exists_prod_tmul_bounds (R := R) n a c b d
   rw [prod_tmul n a c b d hA hB, map_sum]
   have h0 : ∀ k : ℤ, k ≠ r → vacCoeff₂ ε₁ ε₂ ψ χ
       (prod (𝕜 := R) k a c ⊗ₜ[R] prod (𝕜 := R) (n - 1 - k) b d) = 0 := fun k hk => by
@@ -154,14 +153,14 @@ theorem vacCoeff₂_prod {a c : W1Inf R ε₁ ε₂ ψ} {b d : W1Inf R ε₁ ε�
   · rw [hB r (by simp only [Finset.mem_Icc, not_and, not_le] at hn; exact hn h), map_zero]
 
 theorem coprod_spin3_split : coprod ε₁ ε₂ ψ χ (spin3 ε₁ ε₂ (ψ + χ)) =
-    (spin3 ε₁ ε₂ ψ + (-(half R * sigma₃ ε₁ ε₂ * χ)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
-      (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
+    (spin3 ε₁ ε₂ ψ + (-(ratHalf R * sigma₃ ε₁ ε₂ * χ)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
+      (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
         T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ))) ⊗ₜ vac (𝕜 := R) +
-    vac (𝕜 := R) ⊗ₜ (spin3 ε₁ ε₂ χ + (half R * sigma₃ ε₁ ε₂ * ψ) • T (𝕜 := R) (stress ε₁ ε₂ χ) +
-      (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
+    vac (𝕜 := R) ⊗ₜ (spin3 ε₁ ε₂ χ + (ratHalf R * sigma₃ ε₁ ε₂ * ψ) • T (𝕜 := R) (stress ε₁ ε₂ χ) +
+      (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
         T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ χ))) +
-    (half R * sigma₃ ε₁ ε₂) • (J ε₁ ε₂ ψ ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ)) +
-    (-(half R * sigma₃ ε₁ ε₂)) • (T (𝕜 := R) (J ε₁ ε₂ ψ) ⊗ₜ[R] J ε₁ ε₂ χ) := by
+    (ratHalf R * sigma₃ ε₁ ε₂) • (J ε₁ ε₂ ψ ⊗ₜ[R] T (𝕜 := R) (J ε₁ ε₂ χ)) +
+    (-(ratHalf R * sigma₃ ε₁ ε₂)) • (T (𝕜 := R) (J ε₁ ε₂ ψ) ⊗ₜ[R] J ε₁ ε₂ χ) := by
   rw [coprod_spin3]
   simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, TensorProduct.tmul_smul,
     ← TensorProduct.smul_tmul']
@@ -171,11 +170,11 @@ variable (ε₁ ε₂ ψ χ)
 
 /-- **The functional equation for `V₍₅₎V`.** -/
 theorem spin3Pair_add : spin3Pair ε₁ ε₂ (ψ + χ) = spin3Pair ε₁ ε₂ ψ + spin3Pair ε₁ ε₂ χ -
-    10 * (half R * sigma₃ ε₁ ε₂ * χ) ^ 2 * centralCharge ε₁ ε₂ ψ -
-    10 * (half R * sigma₃ ε₁ ε₂ * ψ) ^ 2 * centralCharge ε₁ ε₂ χ +
-    120 * (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) ^ 2 * ψ +
-    120 * (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) ^ 2 * χ -
-    4 * (half R * sigma₃ ε₁ ε₂) ^ 2 * ψ * χ := by
+    10 * (ratHalf R * sigma₃ ε₁ ε₂ * χ) ^ 2 * centralCharge ε₁ ε₂ ψ -
+    10 * (ratHalf R * sigma₃ ε₁ ε₂ * ψ) ^ 2 * centralCharge ε₁ ε₂ χ +
+    120 * (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) ^ 2 * ψ +
+    120 * (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) ^ 2 * χ -
+    4 * (ratHalf R * sigma₃ ε₁ ε₂) ^ 2 * ψ * χ := by
   have h := congrArg (fun x => vacCoeff₂ ε₁ ε₂ ψ χ (coprod ε₁ ε₂ ψ χ x))
     (spin3_five_eq ε₁ ε₂ (ψ + χ))
   rw [VertexAlgHom.map_prod, map_smul, VertexAlgHom.map_vac, coprod_spin3_split, map_smul,
@@ -191,19 +190,19 @@ theorem spin3Pair_add : spin3Pair ε₁ ε₂ (ψ + χ) = spin3Pair ε₁ ε₂ 
     add_mem (add_mem (spin3_mem_wt ε₁ ε₂ ψ) (Submodule.smul_mem _ _ (T_mem_wt (stress_mem_wt ε₁ ε₂ ψ))))
       (Submodule.smul_mem _ _ (T_mem_wt (hTj ψ)))
   have hv := fun ψ : R => vac_mem_wt (R := R) (ε₁ := ε₁) (ε₂ := ε₂) (ψ := ψ)
-  have hL := combo_five ε₁ ε₂ ψ (-(half R * sigma₃ ε₁ ε₂ * χ))
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ)))
-  have hL' := hcombo ψ (-(half R * sigma₃ ε₁ ε₂ * χ))
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ)))
-  have hR := combo_five ε₁ ε₂ χ (half R * sigma₃ ε₁ ε₂ * ψ)
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ)))
-  have hR' := hcombo χ (half R * sigma₃ ε₁ ε₂ * ψ)
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ)))
-  set L := spin3 ε₁ ε₂ ψ + (-(half R * sigma₃ ε₁ ε₂ * χ)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
+  have hL := combo_five ε₁ ε₂ ψ (-(ratHalf R * sigma₃ ε₁ ε₂ * χ))
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ)))
+  have hL' := hcombo ψ (-(ratHalf R * sigma₃ ε₁ ε₂ * χ))
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ)))
+  have hR := combo_five ε₁ ε₂ χ (ratHalf R * sigma₃ ε₁ ε₂ * ψ)
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ)))
+  have hR' := hcombo χ (ratHalf R * sigma₃ ε₁ ε₂ * ψ)
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ)))
+  set L := spin3 ε₁ ε₂ ψ + (-(ratHalf R * sigma₃ ε₁ ε₂ * χ)) • T (𝕜 := R) (stress ε₁ ε₂ ψ) +
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (χ * (χ - ψ))) •
       T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ ψ)) with hLdef
-  set R' := spin3 ε₁ ε₂ χ + (half R * sigma₃ ε₁ ε₂ * ψ) • T (𝕜 := R) (stress ε₁ ε₂ χ) +
-    (half R * half R * third R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
+  set R' := spin3 ε₁ ε₂ χ + (ratHalf R * sigma₃ ε₁ ε₂ * ψ) • T (𝕜 := R) (stress ε₁ ε₂ χ) +
+    (ratHalf R * ratHalf R * ratThird R * sigma₃ ε₁ ε₂ ^ 2 * (ψ * (ψ - χ))) •
       T (𝕜 := R) (T (𝕜 := R) (J ε₁ ε₂ χ)) with hRdef
   -- products with the vacuum
   have v0 : ∀ {ψ : R} (n : ℤ) (x : W1Inf R ε₁ ε₂ ψ), n ≠ -1 →
@@ -282,9 +281,9 @@ variable (a b : ℚˣ)
 
 theorem ratInv_rat (n : ℕ) : ratInv ℚ n = (n : ℚ)⁻¹ := rfl
 
-theorem half_rat : half ℚ = 1 / 2 := rfl
+theorem half_rat : ratHalf ℚ = 1 / 2 := rfl
 
-theorem third_rat : third ℚ = 1 / 3 := rfl
+theorem third_rat : ratThird ℚ = 1 / 3 := rfl
 
 theorem level₃_rat : level₃ a b = -((a : ℚ)⁻¹ * (b : ℚ)⁻¹) := by unfold level₃; push_cast; rfl
 
@@ -294,10 +293,10 @@ theorem spin3Pair_one : spin3Pair (a : ℚ) b (level₃ a b) = spin3Norm (a : �
       2 / 3 * (level₃ a b)⁻¹ := by
     have h := congrArg (toFock a b 1) (spin3_five_eq (a : ℚ) b (((1 : ℕ) : ℚ) * level₃ a b))
     rw [VertexAlgHom.map_prod, map_smul, VertexAlgHom.map_vac, toFock_one_spin3, map_smul, map_smul,
-      LinearMap.smul_apply, (isCurrent_boson (level₃ a b : ℚ) (0 : Fin 1)).cube_five_cube] at h
-    have h' := congrArg MultiHeisenbergVOA.counit h
-    rw [map_smul, map_smul, map_smul, map_smul, MultiHeisenbergVOA.vac_eq,
-      MultiHeisenbergVOA.counit_vac, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, mul_one,
+      LinearMap.smul_apply, (boson_current (level₃ a b : ℚ) (0 : Fin 1)).cube_five_cube] at h
+    have h' := congrArg FreeBosons.counit h
+    rw [map_smul, map_smul, map_smul, map_smul, FreeBosons.vac_eq,
+      FreeBosons.counit_vac, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, mul_one,
       mul_one] at h'
     rw [← h', third_rat]
     have ha := a.ne_zero

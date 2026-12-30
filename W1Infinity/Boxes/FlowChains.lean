@@ -1,8 +1,7 @@
 module
 
-public import W1Infinity.Boxes.YoungDiagrams
+public import VertexAlgebraTools.Algebra.YoungDiagrams
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Order.Fin.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -33,6 +32,7 @@ columns of `ν` in the opposite order.
 
   where `r_w ⊆ r_{w+1}` for `w ∈ G`, and `r_{w+1} ⊆ r_w` for `w ∉ G`.
 * `FlowChain.weight`: the weight `∑_w w (|r_w| - |r_{w+1}|) + ∑_i (i + 1) (|s_i| - |s_{i+1}|)`.
+* `FlowChains G l m D E w c`: the chains of the weight `w` such that the cell `c` does not belong to `r_0`.
 
 In `W1Infinity.Boxes.FlowLegs` the chains for the gaps of `g` are compared with the plane partitions.
 -/
@@ -40,6 +40,8 @@ In `W1Infinity.Boxes.FlowLegs` the chains for the gaps of `g` are compared with 
 @[expose] public section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 /-! ### The Young diagram of a flow -/
 
@@ -187,5 +189,9 @@ negative. -/
 def FlowChain.weight {G : Finset ℕ} {l m : YoungDiagram} {D E : ℕ} (F : FlowChain G l m D E) : ℤ :=
   ∑ w : Fin D, (w : ℤ) * ((F.right w.castSucc).card - (F.right w.succ).card) +
     ∑ i : Fin E, ((i : ℤ) + 1) * ((F.left i.castSucc).card - (F.left i.succ).card)
+
+/-- **The chains of the weight `w`** for which the cell `c` does not belong to the diagram `r_0`. -/
+abbrev FlowChains (G : Finset ℕ) (l m : YoungDiagram) (D E : ℕ) (w : ℤ) (c : ℕ × ℕ) : Type :=
+  {F : FlowChain G l m D E // F.weight = w ∧ c ∉ F.right 0}
 
 end W1Infinity

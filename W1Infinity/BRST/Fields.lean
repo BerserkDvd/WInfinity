@@ -1,6 +1,7 @@
 module
 
-public import W1Infinity.BRST.Weights
+public import W1Infinity.BRST.TotalCurrents
+public import VertexAlgebraTools.OperatorProducts.ProductWeights
 public import W1Infinity.Boxes.PlanePartition
 
 /-!
@@ -35,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### Labels and levels -/
@@ -95,7 +96,7 @@ def matterV' (p : I → Parity) (Ψ : R) (A : I × I → W) (ψ : I ⊕ I → W)
     (3 * Ψ) • ∑ a, ∑ b, (A (a, a) ⊙ ∂ (y b) ⊙ x b - A (a, a) ⊙ y b ⊙ ∂ (x b)) +
     (2 * Ψ) • ∑ a, ∑ b, ∑ c, (sg R p a b * sg R p a c * sg R p b c) • y a ⊙ y b ⊙ y c ⊙ x a ⊙ x b ⊙ x c +
     (3 * Ψ * (2 + d - Ψ)) • ∑ a, ∑ b, sg R p a b • (∂ (y a) ⊙ y b ⊙ x a ⊙ x b - y a ⊙ y b ⊙ ∂ (x a) ⊙ x b) +
-    (oneHalf R * (Ψ * (2 + 3 * d + d ^ 2 - 3 * Ψ - 3 * d * Ψ + 2 * Ψ ^ 2))) •
+    (ratHalf R * (Ψ * (2 + 3 * d + d ^ 2 - 3 * Ψ - 3 * d * Ψ + 2 * Ψ ^ 2))) •
       ∑ a, (∂ (∂ (y a)) ⊙ x a - (4 : R) • ∂ (y a) ⊙ ∂ (x a) + y a ⊙ ∂ (∂ (x a))) +
     (∑ a, ∑ b, ∂ (A (a, a)) ⊙ A (b, b) - d • ∑ a, ∑ b, sg R p b b • ∂ (A (a, b)) ⊙ A (b, a))
 
@@ -113,7 +114,7 @@ def lineJ (ε₂ e : R) (h y x : W) : W := e • (ε₂ • y ⊙ x - h)
 
 /-- `T` for one index of the parity `q`. -/
 def lineT (q : Parity) (ε₁ ε₂ e : R) (h y x : W) : W :=
-  (oneHalf R * e) • (sgn R q • h ⊙ h - (2 * ε₂ * sgn R q) • h ⊙ y ⊙ x - (ε₁ * ε₂ * sgn R q) • y ⊙ y ⊙ x ⊙ x -
+  (ratHalf R * e) • (sgn R q • h ⊙ h - (2 * ε₂ * sgn R q) • h ⊙ y ⊙ x - (ε₁ * ε₂ * sgn R q) • y ⊙ y ⊙ x ⊙ x -
     (ε₂ ^ 2 + (1 + sgn R q) * (ε₁ * ε₂)) • (∂ y ⊙ x - y ⊙ ∂ x))
 
 /-- `V` for one index of the parity `q`. -/
@@ -123,7 +124,7 @@ def lineV (q : Parity) (ε₁ ε₂ e : R) (h y x : W) : W :=
     (6 * (1 + sgn R q) * (ε₁ * ε₂) + 6 * sgn R q * ε₂ ^ 2) • (h ⊙ ∂ y ⊙ x - h ⊙ y ⊙ ∂ x) +
     (2 * sgn R q * (ε₁ ^ 2 * ε₂)) • y ⊙ y ⊙ y ⊙ x ⊙ x ⊙ x +
     ((6 * sgn R q + 3) * (ε₁ ^ 2 * ε₂) + 3 * sgn R q * (ε₁ * ε₂ ^ 2)) • (∂ y ⊙ y ⊙ x ⊙ x - y ⊙ y ⊙ ∂ x ⊙ x) +
-    (oneHalf R * (3 * (1 + sgn R q) * (ε₁ ^ 2 * ε₂ + ε₁ * ε₂ ^ 2) + 2 * ε₂ ^ 3)) •
+    (ratHalf R * (3 * (1 + sgn R q) * (ε₁ ^ 2 * ε₂ + ε₁ * ε₂ ^ 2) + 2 * ε₂ ^ 3)) •
       (∂ (∂ y) ⊙ x - (4 : R) • ∂ y ⊙ ∂ x + y ⊙ ∂ (∂ x)))
 
 end Line
@@ -165,8 +166,8 @@ def oneV' (p : I → Parity) (Ψ : R) (F : Option I × Option I → W) : W :=
     (4 * (Ψ - 1)) • u ⊙ u ⊙ u - (12 * (Ψ - 1)) • ∑ a, u ⊙ P a ⊙ Q a - (6 * d * (Ψ - 1)) • ∂ u ⊙ u +
     (6 * (Ψ - 1)) • ∑ a, (u ⊙ ∂ (A a a) - ∂ u ⊙ A a a) +
     (6 * (Ψ - 1) * (1 + d - Ψ)) • ∑ a, (P a ⊙ ∂ (Q a) - ∂ (P a) ⊙ Q a) +
-    (oneHalf R * (2 * d * (Ψ - 1) * (1 - d - Ψ))) • ∂ (∂ u) +
-    (oneHalf R * (2 * (Ψ - 1) * (Ψ - 1 + d))) • ∑ a, ∂ (∂ (A a a)) -
+    (ratHalf R * (2 * d * (Ψ - 1) * (1 - d - Ψ))) • ∂ (∂ u) +
+    (ratHalf R * (2 * (Ψ - 1) * (Ψ - 1 + d))) • ∑ a, ∂ (∂ (A a a)) -
     (12 * (Ψ - 1)) • ∑ a, ∑ b, sg R p b b • P a ⊙ Q b ⊙ A b a
 
 end One
@@ -180,12 +181,12 @@ variable {W' : Type*} [AddCommGroup W'] [Module R W'] [VertexSuperAlgebra R W']
 /-- The derivative of a vector of the first factor of a tensor product. -/
 theorem T_tmul_vac (a : W) :
     T (𝕜 := R) (a ⊗ₜ[R] vac (𝕜 := R) (V := W')) = T (𝕜 := R) a ⊗ₜ[R] vac (𝕜 := R) :=
-  ((CosetInvariants.tensorInlHom (𝕜 := R) (V := W) (W := W')).map_T a).symm
+  ((VertexAlgebraTools.tensorInlHom (𝕜 := R) (V := W) (W := W')).map_T a).symm
 
 /-- The derivative of a vector of the second factor of a tensor product. -/
 theorem T_vac_tmul (b : W') :
     T (𝕜 := R) (vac (𝕜 := R) (V := W) ⊗ₜ[R] b) = vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) b :=
-  ((CosetInvariants.tensorInrHom (𝕜 := R) (V := W) (W := W')).map_T b).symm
+  ((VertexAlgebraTools.tensorInrHom (𝕜 := R) (V := W) (W := W')).map_T b).symm
 
 end Tensor
 
@@ -240,7 +241,8 @@ structure IsWeightFamily (w : ℕ → Submodule R W) : Prop where
 
 /-- The vectors of the weights `n/2` in the vertex superalgebra of a list of operator products `D`. In units of `1/2`
 the translation operator has the weight `2`. -/
-theorem LinearOPE.Weight.isWeightFamily {K G : Type*} [Field K] [Algebra ℚ K] {D : LinearOPE K G} (u : Weight D)
+theorem _root_.VertexAlgebraTools.LinearOPE.Weight.isWeightFamily {K G : Type*} [Field K] [Algebra ℚ K]
+    {D : LinearOPE K G} (u : Weight D)
     (hu : u.scale = 2) : IsWeightFamily fun n => u.wtSpace n where
   prod hx hy hc := u.prod_mem_wtSpace hx hy (by rw [hc]; push_cast; ring)
   T hx hc := by
@@ -325,7 +327,7 @@ def matterPair (p : I → Parity) (Ψ : K) (a : I ⊕ I) : Matter p Ψ :=
 /-- The total current of `𝔤𝔩(N|L)` in terms of the currents and the pairs: `D_ab = A_ab + y_a x_b`. -/
 theorem totalCurrent_eq (p : I → Parity) (Ψ : K) (x : I × I) : totalCurrent p Ψ x =
     matterCurr p Ψ x + prod (𝕜 := K) (-1) (matterPair p Ψ (.inr x.1)) (matterPair p Ψ (.inl x.2)) :=
-  congrArg (_ + ·) ((CosetInvariants.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := Pairs K p)).map_prod (-1) _ _)
+  congrArg (_ + ·) ((VertexAlgebraTools.tensorInrHom (𝕜 := K) (V := VGl p Ψ) (W := FreePairs K p)).map_prod (-1) _ _)
 
 /-- The current `J` of the coset for `N = M`. -/
 def cosetJ (p : I → Parity) (Ψ : K) : Matter p Ψ :=
@@ -339,15 +341,6 @@ def cosetT (p : I → Parity) (Ψ : K) : Matter p Ψ :=
 /-- The field `V` of spin three of the coset for `N = M`. -/
 def cosetV (p : I → Parity) (Ψ : K) : Matter p Ψ :=
   (6 * (Ψ * (Ψ - 1)))⁻¹ • matterV' K p Ψ (matterCurr p Ψ) (matterPair p Ψ)
-
-/-- The parities for `𝔤𝔩(M+1|L)`: the additional index is even. -/
-def oneParity (p : I → Parity) : Option I → Parity := fun o => o.elim Parity.even p
-
-omit [Algebra ℚ K] [DecidableEq I] in
-/-- The superdimension of `𝔤𝔩(M+1|L)` is `1 + (M - L)`. -/
-theorem sdim_oneParity (p : I → Parity) : sdim K (oneParity p) = 1 + sdim K p := by
-  rw [sdim, Fintype.sum_option]
-  exact congrArg (· + sdim K p) (sgn_even K)
 
 /-- The currents of `𝔤𝔩(M|L)` in `V^Ψ(𝔤𝔩(M+1|L))`. They have the level `Ψ - 1`. -/
 theorem oneCurr_hasOPE (p : I → Parity) (Ψ : K) :
@@ -389,15 +382,15 @@ def copJ (j : W) (j' : W') : W ⊗[R] W' := j ⊗ₜ vac (𝕜 := R) + vac (𝕜
 
 /-- The coproduct of the conformal vector, where `s = σ₃` and `ψ`, `χ` are the levels of the two factors. -/
 def copT (s ψ χ : R) (j t : W) (j' t' : W') : W ⊗[R] W' :=
-  t ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ t' + (oneHalf R * s * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) j') -
-    (oneHalf R * s * χ) • (T (𝕜 := R) j ⊗ₜ[R] vac (𝕜 := R))
+  t ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ t' + (ratHalf R * s * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) j') -
+    (ratHalf R * s * χ) • (T (𝕜 := R) j ⊗ₜ[R] vac (𝕜 := R))
 
 /-- The coproduct of the field of spin three, where `s = σ₃` and `ψ`, `χ` are the levels of the two factors. -/
 def copV (s ψ χ : R) (j t v : W) (j' t' v' : W') : W ⊗[R] W' :=
   v ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ v' +
-    (oneHalf R * s) • (j ⊗ₜ[R] T (𝕜 := R) j' - T (𝕜 := R) j ⊗ₜ[R] j') +
-    (oneHalf R * s * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) t') -
-    (oneHalf R * s * χ) • (T (𝕜 := R) t ⊗ₜ[R] vac (𝕜 := R)) +
+    (ratHalf R * s) • (j ⊗ₜ[R] T (𝕜 := R) j' - T (𝕜 := R) j ⊗ₜ[R] j') +
+    (ratHalf R * s * ψ) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) t') -
+    (ratHalf R * s * χ) • (T (𝕜 := R) t ⊗ₜ[R] vac (𝕜 := R)) +
     (algebraMap ℚ R (1 / 12) * s ^ 2 * (χ * (χ - ψ))) • (T (𝕜 := R) (T (𝕜 := R) j) ⊗ₜ[R] vac (𝕜 := R)) +
     (algebraMap ℚ R (1 / 12) * s ^ 2 * (ψ * (ψ - χ))) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (T (𝕜 := R) j'))
 

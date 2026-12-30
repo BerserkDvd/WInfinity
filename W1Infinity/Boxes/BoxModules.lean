@@ -1,12 +1,10 @@
 module
 
 public import W1Infinity.Boxes.BoxExtension
-public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.LegWeights
-public import W1Infinity.VertexAlgebra.Submodule
-public import W1Infinity.Yangian.Divisors
 public import W1Infinity.Yangian.Homomorphisms
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -14,7 +12,6 @@ import W1Infinity.Boxes.CyclicTensor
 import W1Infinity.Boxes.RationalWeights
 import W1Infinity.Boxes.SkewSystems
 import W1Infinity.Boxes.TensorLevels
-import W1Infinity.Yangian.SingularVectors
 
 /-!
 # The modules of all plane partitions with given asymptotic Young diagrams
@@ -60,7 +57,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf Polynomial
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Polynomial
 open VertexModule (IsIrreducible IsSubmodule IsHom)
 open scoped TensorProduct
 
@@ -76,14 +73,14 @@ variable {K : Type*} [Field K] {ε₁ ε₂ : K}
 with the shifted function `ψ'(u + σ₃ψ)` of the vacuum module of level `χ`, `ψ'(u) = (u + σ₃χ)/u`, is the function
 `(u + σ₃(ψ + χ)) R(u)`. -/
 theorem mulSeq_divisorSeq_vacSeq (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ χ : K) (Z P : Multiset K) :
-    Yangian.mulSeq (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P)
-      (Yangian.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (Yangian.vacSeq χ)) = divisorSeq ε₁ ε₂ (ψ + χ) Z P := by
-  refine Yangian.psiSeries_injective hσ ?_
-  have h := congrArg (Yangian.psiSeries (sigma₃ ε₁ ε₂)) (Yangian.mulSeq_vacSeq hσ ψ χ)
-  rw [Yangian.series_mulSeq, Yangian.psiSeries_vacSeq, Yangian.psiSeries_vacSeq] at h
-  rw [Yangian.series_mulSeq, psiSeries_divisorSeq hσ, psiSeries_divisorSeq hσ]
+    GeneratingFunctions.mulSeq (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P)
+      (GeneratingFunctions.shiftSeq (-(sigma₃ ε₁ ε₂ * ψ)) (Yangian.vacSeq χ)) = divisorSeq ε₁ ε₂ (ψ + χ) Z P := by
+  refine GeneratingFunctions.psiSeries_injective hσ ?_
+  have h := congrArg (GeneratingFunctions.psiSeries (sigma₃ ε₁ ε₂)) (Yangian.mulSeq_vacSeq hσ ψ χ)
+  rw [GeneratingFunctions.series_mulSeq, Yangian.psiSeries_vacSeq, Yangian.psiSeries_vacSeq] at h
+  rw [GeneratingFunctions.series_mulSeq, psiSeries_divisorSeq hσ, psiSeries_divisorSeq hσ]
   linear_combination ((Z.map fun z => 1 - PowerSeries.C z * PowerSeries.X).prod *
-    (P.map Yangian.invOneSub).prod) * h
+    (P.map GeneratingFunctions.invOneSub).prod) * h
 
 /-- **Generic levels.** For every number `s` there is a level `χ` such that neither `σ₃χ` nor `s + σ₃χ` belongs to the
 lattice `ℤε₁ + ℤε₂`, which contains the weights `h_b` of the boxes. One can take `σ₃χ = ε₁/3` or `σ₃χ = 2ε₁/3`. -/
@@ -161,11 +158,7 @@ theorem isIrreducible_generated_tmul_vac {ψ χ : K} {M : Type*} [AddCommGroup M
     exact RationalModules.hasZerosPoles_ite _ _
   · -- the zero of the vacuum module is not equivalent to a pole of the function of the legs
     rw [show highestPsi ε₁ ε₂ ψ ω = _ from hω] at hq ⊢
-    have h3 := (hd.mem_hankelIdeal_iff_dvd hσ).mp hq
-    rw [mul_assoc] at h3
-    refine (hd.mem_hankelIdeal_iff_dvd hσ).mpr (IsCoprime.dvd_of_dvd_mul_left
-      ((irreducible_X_sub_C _).coprime_iff_not_dvd.mpr fun h => ?_).symm h3)
-    rw [dvd_iff_isRoot, ← mem_roots (monic_multisetProd_X_sub_C _).ne_zero, roots_multiset_prod_X_sub_C] at h
+    refine hd.mem_hankelIdeal_of_X_sub_C_mul hσ (fun h => ?_) hq
     obtain ⟨b, -, hb⟩ := Multiset.mem_map.mp h
     refine h2 b (-m) (-n) ?_
     rw [hb]
@@ -201,7 +194,7 @@ theorem exists_legsStates : ∃ a : Multiset K → K → K, ∀ ψ : K,
       legsSeq ε₁ ε₂ (ψ₀ + κ) Λ := fun κ => by
     refine (Q.psi_tensor (PointedModule.vacuum ε₁ ε₂ κ)).trans ?_
     rw [show Q.psi = _ from hQψ, legsSeq, legsSeq, ← mulSeq_divisorSeq_vacSeq hσ]
-    exact congrArg (fun p => Yangian.mulSeq _ _ (Yangian.shiftSeq _ p)) (hvacψ κ)
+    exact congrArg (fun p => GeneratingFunctions.mulSeq _ _ (GeneratingFunctions.shiftSeq _ p)) (hvacψ κ)
   have hΩ0 : ∀ κ : K, Ω κ ≠ 0 := fun κ => RationalModules.tmul_ne_zero hv0 vac_ne_zero
   -- the submodules that they generate
   have hU : ∀ κ : K, IsSubmodule K (W1Inf K ε₁ ε₂ (ψ₀ + κ))
@@ -315,17 +308,15 @@ theorem exists_isStates_legsState : ∃ c : Multiset K → K → K,
 extensions `T` of the legs, that is, by the plane partitions with the asymptotic Young diagrams `Λ`. -/
 def legsBasis : Module.Basis (SkewPartition (legs Λ)) K (legsModule hε ψ Λ).carrier :=
   .mk (v := fun T => legsState hε ψ Λ (T.weights ε₁ ε₂)) (by
-    have _ : CharZero K := algebraRat.charZero K
     obtain ⟨c, hx⟩ := exists_isStates_legsState hε ψ Λ
-    exact (hx.linearIndependent (sigma₃_ne_zero_of_independent hε)).comp
-      (fun T : SkewPartition (legs Λ) => ⟨T.weights ε₁ ε₂, SkewModel.weights_mem fun _ _ => trivial⟩) fun T T' h =>
-        SkewPartition.weights_injective hε (congrArg Subtype.val h)) (by
+    exact (SkewModel.linearIndependent hx).comp (fun T => ⟨T, fun _ _ => trivial⟩) fun _ _ h =>
+      congrArg Subtype.val h) (by
     obtain ⟨c, hx⟩ := exists_isStates_legsState hε ψ Λ
     rw [← generated_legsModule, (legsModule hε ψ Λ).isHighestWeight.generated_eq_iSup_raised, ← legsState_zero]
     refine iSup_le fun n => ?_
-    rw [Yangian.BoxModel.raised_eq_span hx.e hx.a_ne_zero]
+    rw [SkewModel.raised_eq_span hx]
     refine Submodule.span_mono ?_
-    rintro _ ⟨_, ⟨⟨T, hT, rfl⟩, -⟩, rfl⟩
+    rintro _ ⟨T, -, rfl⟩
     exact ⟨T, rfl⟩)
 
 /-- The vector `x_T` is the state with the weights of the boxes of `T`. -/
@@ -350,15 +341,8 @@ theorem raised_legsModule (n : ℕ) :
     Yangian.raised (yangianE ε₁ ε₂ ψ (legsModule hε ψ Λ).carrier) (legsModule hε ψ Λ).vector n =
       Submodule.span K (legsBasis hε ψ Λ '' {T | T.size = n}) := by
   obtain ⟨c, hx⟩ := exists_isStates_legsState hε ψ Λ
-  rw [← legsState_zero, Yangian.BoxModel.raised_eq_span hx.e hx.a_ne_zero]
-  congr 1
-  ext z
-  constructor
-  · rintro ⟨_, ⟨⟨T, -, rfl⟩, hn⟩, rfl⟩
-    exact ⟨T, (SkewPartition.card_weights ε₁ ε₂ T).symm.trans hn, legsBasis_apply hε ψ Λ T⟩
-  · rintro ⟨T, hT, rfl⟩
-    exact ⟨_, ⟨SkewModel.weights_mem fun _ _ => trivial, (SkewPartition.card_weights ε₁ ε₂ T).trans hT⟩,
-      (legsBasis_apply hε ψ Λ T).symm⟩
+  rw [← legsState_zero, SkewModel.raised_eq_span hx]
+  exact congrArg _ (Set.ext fun z => by simp [legsBasis_apply])
 
 /-- **The conformal weights.** The operator `L₀` acts on `x_T` by the number `h_Λ + |T|`, where `|T|` is the number of
 the boxes of `T` outside of the legs, and `h_Λ` is the number `legsWeight ε₁ ε₂ ψ Λ`. -/

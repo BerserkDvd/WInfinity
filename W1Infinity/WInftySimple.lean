@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Generic
-public import W1Infinity.OneBoson
 public import W1Infinity.WInfty
 
 import W1Infinity.Correlators.AddBoson
@@ -21,8 +20,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -46,7 +44,7 @@ theorem coe_mem_rad {x : (wInfty ε₁ ε₂ ψ).carrier} (hx : x ∈ rad (vacCo
   induction t using TensorProduct.inductionOn with
   | add s t hs ht => rw [map_add, LinearMap.add_apply, map_add, map_add, hs, ht, add_zero]
   | tmul h c =>
-    obtain ⟨A, B, hA, hB⟩ := exists_bounds (R := K) n h (vac (𝕜 := K)) c x
+    obtain ⟨A, B, hA, hB⟩ := exists_prod_tmul_bounds (R := K) n h (vac (𝕜 := K)) c x
     rw [prod_tmul n h (vac (𝕜 := K)) c x hA hB, map_sum, map_sum]
     refine Finset.sum_eq_zero fun r _ => ?_
     rw [functional_decouplingHom hJ (fun r v => vacCoeff_create r v)]

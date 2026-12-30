@@ -1,7 +1,7 @@
 module
 
-public import W1Infinity.Operators.Monicity
-public import W1Infinity.Operators.Configuration
+public import VertexAlgebraTools.DifferentialOperators.Monicity
+public import VertexAlgebraTools.DifferentialOperators.SeveralPoints
 public import W1Infinity.Operators.Contractions
 
 /-!
@@ -19,11 +19,11 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.Algebra PsiDS
+open VertexAlgebraTools PsiDS
 
 variable {𝕜 : Type*} [CommRing 𝕜] {n : ℕ}
 
-open W1Infinity.Fock W1Infinity.Configuration
+open W1Infinity.Fock
 
 /-- The Wick operator directly in the algebra of pseudodifferential operators. -/
 def wickOperator (n : ℕ) (c : 𝕜) : MultivarPsiDO n 𝕜 :=
@@ -33,7 +33,7 @@ def wickOperator (n : ℕ) (c : 𝕜) : MultivarPsiDO n 𝕜 :=
 variable [Algebra ℚ 𝕜]
 
 /-- The empty matching gives the full derivative product with coefficient one. -/
-theorem wickOperator_isMonic (c : 𝕜) : IsMonicL0 (wickOperator n c) := by
+theorem wickOperator_isMonic (c : 𝕜) : IsMonic (wickOperator n c) := by
   apply monic_of_permutations _ (one_mem_matchingSet _)
   simp [matchingCoeff]
 

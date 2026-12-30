@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Yangian.Lax
 
-import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -37,8 +36,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions
 open Finset (range)
 open PowerSeries (C X coeff)
 
@@ -378,10 +376,10 @@ variable {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M
 theorem laxRho_linear (h0 : ∀ n : ℤ, U 0 n = if n = 0 then 1 else 0) (k i j : ℕ) (v : M) {n : ℤ}
     (hn : (i : ℤ) - j = n) :
     ∑ s ∈ range (k + 1), coeff k (miuraWeight a lam s j) •
-      ((-(n : R)) • U (s + 1) n v + (a * (n * (s + half R * (n - 1)))) • U s n v) =
+      ((-(n : R)) • U (s + 1) n v + (a * (n * (s + ratHalf R * (n - 1)))) • U s n v) =
       ((j : R) - i) • laxRho a lam U (k + 1) i j v -
-        (a * lam * (j - i) + half R * a * (j * (j - 1) - i * (i - 1))) • laxRho a lam U k i j v := by
-  have h2 := two_mul_half (R := R)
+        (a * lam * (j - i) + ratHalf R * a * (j * (j - 1) - i * (i - 1))) • laxRho a lam U k i j v := by
+  have h2 := two_mul_ratHalf (R := R)
   have hn' : (n : R) = (i : R) - j := by rw [← hn]; push_cast; rfl
   have z : (n : R) • U 0 n v = 0 := by
     rw [h0]
@@ -403,8 +401,8 @@ theorem laxRho_linear (h0 : ∀ n : ℤ, U 0 n = if n = 0 then 1 else 0) (k i j 
   rw [hr, laxRho_apply, hn, Finset.smul_sum, ← Finset.sum_sub_distrib, ← sub_eq_zero, ← Finset.sum_sub_distrib, ← hG]
   refine Finset.sum_congr rfl fun s _ => ?_
   have c1 := coeff_succ_miuraWeight_succ a lam k s j
-  have c2 : a * ((n : R) * (s + half R * (n - 1))) =
-      -(a * lam * (j - i) + half R * a * (j * (j - 1) - i * (i - 1))) - (n : R) * (a * (j + lam - s)) := by
+  have c2 : a * ((n : R) * (s + ratHalf R * (n - 1))) =
+      -(a * lam * (j - i) + ratHalf R * a * (j * (j - 1) - i * (i - 1))) - (n : R) * (a * (j + lam - s)) := by
     rw [hn']; linear_combination (-((i : R) - j) * a * j) * h2
   simp only [G]
   rw [c1, c2]
@@ -444,7 +442,7 @@ theorem laxRho_quadratic (A : Module.End R M) (k i j m : ℕ) (v w : M) :
 /-- **The Lax equation** for the matrix elements of the Miura operator. -/
 theorem MiuraModes.lax (h : MiuraModes a b lam J t U) (k i j : ℕ) (v : M) :
     ⁅t, laxRho a lam U k i j⁆ v = ((j : R) - i) • laxRho a lam U (k + 1) i j v -
-      (a * lam * (j - i) + half R * a * (j * (j - 1) - i * (i - 1))) • laxRho a lam U k i j v -
+      (a * lam * (j - i) + ratHalf R * a * (j * (j - 1) - i * (i - 1))) • laxRho a lam U k i j v -
         b • finiteSum fun m : ℕ => ((m : R) + 1) • (J (-((m : ℤ) + 1)) (laxRho a lam U k (i + (m + 1)) j v) -
           laxRho a lam U k i (j + (m + 1)) (J (m + 1) v)) := by
   obtain ⟨N₁, hN₁⟩ := Smooth.exists_bound h.smooth_U (k + 1) v
@@ -466,7 +464,7 @@ theorem MiuraModes.lax (h : MiuraModes a b lam J t U) (k i j : ℕ) (v : M) :
         exact Finset.sum_congr rfl fun s _ => by rw [lie_smul, LinearMap.smul_apply]
     _ = ∑ s ∈ range (k + 1), coeff k (miuraWeight a lam s j) •
           ((-(((i : ℤ) - j : ℤ) : R)) • U (s + 1) ((i : ℤ) - j) v +
-            (a * ((((i : ℤ) - j : ℤ) : R) * (s + half R * ((((i : ℤ) - j : ℤ) : R) - 1)))) • U s ((i : ℤ) - j) v) -
+            (a * ((((i : ℤ) - j : ℤ) : R) * (s + ratHalf R * ((((i : ℤ) - j : ℤ) : R) - 1)))) • U s ((i : ℤ) - j) v) -
         b • ∑ s ∈ range (k + 1), coeff k (miuraWeight a lam s j) • finiteSum (g s) := by
         rw [Finset.smul_sum, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun s _ => ?_

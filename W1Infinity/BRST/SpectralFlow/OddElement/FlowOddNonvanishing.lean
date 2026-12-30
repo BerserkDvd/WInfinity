@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.BRST.LineOperators.OddElement.OddNonvanishing
-public import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
 public import W1Infinity.BRST.SpectralFlow.OddElement.FlowOddLeading
+
+import W1Infinity.BRST.SpectralFlow.Count.FlowNonvanishing
 
 /-!
 # Homomorphisms between line spaces with a flow for different numbers of indices
@@ -45,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### The restriction of the index set and changes of the modes -/

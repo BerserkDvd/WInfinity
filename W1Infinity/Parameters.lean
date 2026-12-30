@@ -26,6 +26,9 @@ def sigma₂ (ε₁ ε₂ : R) : R := ε₁ * ε₂ + ε₂ * eps₃ ε₁ ε₂
 /-- `σ₃ = ε₁ε₂ε₃`. -/
 def sigma₃ (ε₁ ε₂ : R) : R := ε₁ * ε₂ * eps₃ ε₁ ε₂
 
+/-- `λ = -ε₁ε₂ψ`, the number of free bosons of the third kind. -/
+def lamOf (ε₁ ε₂ ψ : R) : R := -(ε₁ * ε₂ * ψ)
+
 variable {S : Type*} [CommRing S] (f : R →+* S)
 
 /-- The third root commutes with change of scalars. -/

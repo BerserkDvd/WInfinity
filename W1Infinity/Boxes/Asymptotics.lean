@@ -3,7 +3,6 @@ module
 public import Mathlib.Combinatorics.Young.YoungDiagram
 public import W1Infinity.Boxes.SkewPartition
 
-import Mathlib.Order.WellQuasiOrder
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring

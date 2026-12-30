@@ -1,10 +1,9 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLines
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
-public import W1Infinity.Boxes.Bounded
 
 import W1Infinity.BRST.LineOperators.Weights.LineLegs
+import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
 
 /-!
 # The line spaces with the twist are bounded by plane partitions with three legs
@@ -32,7 +31,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J J' : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} (hq : (q : ℕ) = 0) {Ψ : K} (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) {g : Fin n → ℕ}

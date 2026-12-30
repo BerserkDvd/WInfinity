@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.CoproductLowSpin
 public import W1Infinity.OneBoson
-public import W1Infinity.VertexAlgebra.Closure
+public import VertexAlgebraTools.Constructions.Generators
 
 import Mathlib.Tactic.Algebra.Basic
 import Mathlib.Tactic.FieldSimp
@@ -37,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 namespace W1Inf
@@ -68,7 +67,7 @@ theorem miura_rank_one (p q φ : K) (s : ℕ) : miura p q φ 1 (s + 2) = 0 := by
   rw [miura_succ_succ, miura_rank_zero, miura_rank_zero, map_zero, map_zero, map_zero, smul_zero,
     smul_zero, add_zero, sub_zero]
 
-theorem toFock_one_J : toFock a b 1 (J (a : K) b _) = MultiHeisenbergVOA.J 0 := by
+theorem toFock_one_J : toFock a b 1 (J (a : K) b _) = FreeBosons.J 0 := by
   rw [toFock_J, miura_one_succ (mul_level₃ a b), miura_rank_zero, map_zero]
   abel
 
@@ -88,8 +87,8 @@ theorem inv_level₃ : (level₃ a b : K)⁻¹ = -(a * b) := by
   linear_combination h
 
 theorem toFock_one_stress : toFock a b 1 (stress (a : K) b _) =
-    (half K * (level₃ a b)⁻¹) •
-      prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) := by
+    (ratHalf K * (level₃ a b)⁻¹) •
+      prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0) := by
   have h := sigma₃_level₃ a b
   unfold stress
   rw [map_sub, map_sub, map_smul, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T, toFock_one_J,
@@ -99,21 +98,21 @@ theorem toFock_one_stress : toFock a b 1 (stress (a : K) b _) =
   ring
 
 theorem toFock_one_spin3 : toFock a b 1 (spin3 (a : K) b _) =
-    (third K * (level₃ a b)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
-      (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) := by
+    (ratThird K * (level₃ a b)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (FreeBosons.J 0)
+      (prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) := by
   have h := sigma₃_level₃ a b
-  have hs := (isCurrent_boson (level₃ a b : K) (0 : Fin 1)).T_sq
+  have hs := (boson_current (level₃ a b : K) (0 : Fin 1)).T_sq
   unfold spin3
   rw [map_sub, map_sub, map_sub, map_add, map_sub, map_smul, map_smul, map_smul, map_smul, map_smul,
     VertexAlgHom.map_prod, VertexAlgHom.map_prod, VertexAlgHom.map_prod, VertexAlgHom.map_prod,
     VertexAlgHom.map_T, VertexAlgHom.map_T, VertexAlgHom.map_T, VertexAlgHom.map_T,
     toFock_one_stress, toFock_one_J, toFock_one_gen, toFock_one_gen, map_smul, hs, Nat.cast_one,
     one_mul, h, neg_add_cancel, zero_mul, mul_zero, zero_smul, map_zero, smul_zero, inv_level₃]
-  have h2 := two_mul_half (R := K)
+  have h2 := two_mul_ratHalf (R := K)
   match_scalars
   · ring
   · unfold sigma₃
-    linear_combination (half K * (a : K) * b * eps₃ (a : K) b) * h2
+    linear_combination (ratHalf K * (a : K) * b * eps₃ (a : K) b) * h2
 
 end One
 
@@ -125,12 +124,12 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {η₁ η₂ φ : K} (hφ : φ �
   (hc : centralCharge η₁ η₂ φ = 1)
 
 /-- One boson, at the level `1 * φ`. -/
-def altOne : VertexAlgHom K (W1Inf K η₁ η₂ (((1 : ℕ) : K) * φ)) (MultiHeisenbergVOA K 1 φ) :=
+def altOne : VertexAlgHom K (W1Inf K η₁ η₂ (((1 : ℕ) : K) * φ)) (FreeBosons K 1 φ) :=
   (oneBoson hφ hc).comp (castLevel η₁ η₂ (by rw [Nat.cast_one, one_mul]))
 
 /-- `n + 1` bosons, from the coproduct and the one-boson quotient. -/
 def altFock : (n : ℕ) →
-    VertexAlgHom K (W1Inf K η₁ η₂ (((n + 1 : ℕ) : K) * φ)) (MultiHeisenbergVOA K (n + 1) φ)
+    VertexAlgHom K (W1Inf K η₁ η₂ (((n + 1 : ℕ) : K) * φ)) (FreeBosons K (n + 1) φ)
   | 0 => altOne hφ hc
   | n + 1 => (bosonJoin (n + 1) 1 φ).comp ((tensorHom (altFock n) (altOne hφ hc)).comp
       ((coprod η₁ η₂ (((n + 1 : ℕ) : K) * φ) (((1 : ℕ) : K) * φ)).comp
@@ -146,18 +145,18 @@ theorem altFock_succ_apply (n : ℕ) (x : W1Inf K η₁ η₂ (((n + 1 + 1 : ℕ
         (show ((n + 1 + 1 : ℕ) : K) * φ = ((n + 1 : ℕ) : K) * φ + ((1 : ℕ) : K) * φ by
           push_cast; ring) x))) := rfl
 
-theorem altOne_J : altOne hφ hc (J η₁ η₂ _) = MultiHeisenbergVOA.J 0 := by
+theorem altOne_J : altOne hφ hc (J η₁ η₂ _) = FreeBosons.J 0 := by
   unfold altOne
   rw [hom_comp_apply, castLevel_gen, oneBoson_J]
 
-theorem altOne_stress : altOne hφ hc (stress η₁ η₂ _) = (half K * φ⁻¹) •
-    prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0) := by
+theorem altOne_stress : altOne hφ hc (stress η₁ η₂ _) = (ratHalf K * φ⁻¹) •
+    prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0) := by
   unfold altOne
   rw [hom_comp_apply, castLevel_stress, oneBoson_stress]
 
-theorem altOne_spin3 : altOne hφ hc (spin3 η₁ η₂ _) = (third K * φ⁻¹ ^ 2) •
-    prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0)
-      (prod (𝕜 := K) (-1) (MultiHeisenbergVOA.J 0) (MultiHeisenbergVOA.J 0)) := by
+theorem altOne_spin3 : altOne hφ hc (spin3 η₁ η₂ _) = (ratThird K * φ⁻¹ ^ 2) •
+    prod (𝕜 := K) (-1) (FreeBosons.J 0)
+      (prod (𝕜 := K) (-1) (FreeBosons.J 0) (FreeBosons.J 0)) := by
   unfold altOne
   rw [hom_comp_apply, castLevel_spin3, oneBoson_spin3]
 
@@ -247,17 +246,7 @@ theorem map_lowSpin {S : Type*} [CommRing S] [Algebra ℚ S] {ε₁ ε₂ ψ : R
 /-- **A homomorphism from `W_{1+∞}` to a vertex superalgebra is determined by the images of `J`, `T`, `V`.** -/
 theorem hom_ext_lowSpin {V : Type*} [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] {ε₁ ε₂ ψ : R}
     {f g : VertexAlgHom R (W1Inf R ε₁ ε₂ ψ) V} (h : ∀ i, f (lowSpin ε₁ ε₂ ψ i) = g (lowSpin ε₁ ε₂ ψ i)) :
-    f = g := by
-  have h1 : vertexClosure R (Set.range (lowSpin ε₁ ε₂ ψ)) ≤ LinearMap.eqLocus f.toLinearMap g.toLinearMap := by
-    refine vertexClosure_le ⟨?_, ?_, fun n x y hx hy => ?_⟩
-    · exact f.map_vac.trans g.map_vac.symm
-    · rintro _ ⟨i, rfl⟩; exact h i
-    · change f x = g x at hx
-      change f y = g y at hy
-      change f (prod (𝕜 := R) n x y) = g (prod (𝕜 := R) n x y)
-      rw [f.map_prod, g.map_prod, hx, hy]
-  rw [vertexClosure_lowSpin] at h1
-  exact VertexAlgHom.ext fun x => h1 Submodule.mem_top
+    f = g := hom_ext_of_closure (vertexClosure_lowSpin ε₁ ε₂ ψ) h
 
 end LowSpin
 
@@ -291,10 +280,10 @@ theorem eq_zero_of_mem_pairs (y : Univ) (hy : ((0 : W1Inf Par η₁ η₂ Par.ψ
     unfold centralCharge
     rw [hs2, hs3]
   let f : W1Inf Par η₁ η₂ Par.ψ →ₛₗ[paramHom (a : ℚ) b (((n + 1 : ℕ) : ℚ) * level₃ a b)]
-      MultiHeisenbergVOA ℚ (n + 1) (level₃ a b) :=
+      FreeBosons ℚ (n + 1) (level₃ a b) :=
     (altFock (level₃_ne_zero a b) hc n).toLinearMap ∘ₛₗ map _ rfl rfl (paramHom_ψ _ _ _)
   let f' : Univ →ₛₗ[paramHom (a : ℚ) b (((n + 1 : ℕ) : ℚ) * level₃ a b)]
-      MultiHeisenbergVOA ℚ (n + 1) (level₃ a b) :=
+      FreeBosons ℚ (n + 1) (level₃ a b) :=
     (toFock a b (n + 1)).toLinearMap ∘ₛₗ ofUniv _ _ _
   have hf : IsVertexHom f := (isVertexHom_of_hom _).comp (map_isVertexHom _ _ _ _)
   have hf' : IsVertexHom f' := (isVertexHom_of_hom _).comp (ofUniv_isVertexHom _ _ _)
@@ -362,10 +351,10 @@ theorem homOfSigma_lowSpin {η₁ η₂ : Par} (h₂ : sigma₂ η₁ η₂ = si
 /-! ### Permutations of the three parameters -/
 
 theorem sigma₂_eq_sum (ε : Fin 3 → R) (hε : ∑ i, ε i = 0) :
-    sigma₂ (ε 0) (ε 1) = -(half R * ∑ i, ε i ^ 2) := by
+    sigma₂ (ε 0) (ε 1) = -(ratHalf R * ∑ i, ε i ^ 2) := by
   rw [Fin.sum_univ_three] at hε ⊢
   have h : ε 2 = -ε 0 - ε 1 := by linear_combination hε
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   unfold sigma₂ eps₃
   rw [h]
   linear_combination (ε 0 ^ 2 + ε 1 ^ 2 + ε 0 * ε 1) * h2

@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.CompositeFour
 public import W1Infinity.BRST.LineCalculus
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -43,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Line
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE W1Inf IndexCalculus IndexCalculus.Poly
 
 /-! ### Computations -/
 
@@ -339,14 +340,14 @@ include he
 
 /-- **`T = T' + JJ/(2e)`** for one even index, `e = 1/(ε₂ε₃)`. -/
 theorem lineT_even : lineT .even (-ε₂ - ε₃) ε₂ e 𝔥 𝔶 𝔵 =
-    redT hφ + (half K * e⁻¹) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵) := by
+    redT hφ + (ratHalf K * e⁻¹) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵) := by
   have _ : CharZero K := algebraRat.charZero K
   obtain ⟨h2, h3⟩ := mul_ne_zero_iff.mp (right_ne_zero_of_mul_eq_one he)
   obtain rfl := eq_inv_of_mul_eq_one_left he
   have h := lineVal_eq hφ lineTF
   eval_line [] at h
-  have c1 : oneHalf K = 1 / 2 := by simp [oneHalf]
-  rw [lineT, lineJ_eq hφ, sgn_even, redT, c1, half_field]
+  have c1 : ratHalf K = 1 / 2 := by simp [ratHalf]
+  rw [lineT, lineJ_eq hφ, sgn_even, redT, c1]
   simp only [map_smul, LinearMap.smul_apply]
   linear_combination (norm := skip) (1 / 2 * (ε₂ * ε₃)⁻¹) • h
   match_scalars <;> field_simp <;> ring
@@ -354,16 +355,16 @@ theorem lineT_even : lineT .even (-ε₂ - ε₃) ε₂ e 𝔥 𝔶 𝔵 =
 /-- **`V = (ε₃ - ε₂) W₀ + (2/e) J T' + JJJ/(3e²)`** for one even index, `e = 1/(ε₂ε₃)`. -/
 theorem lineV_even : lineV .even (-ε₂ - ε₃) ε₂ e 𝔥 𝔶 𝔵 = (ε₃ - ε₂) • redW hφ +
       (2 * e⁻¹) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (redT hφ) +
-      (third K * e⁻¹ ^ 2) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵)
+      (ratThird K * e⁻¹ ^ 2) • prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵)
         (prod (𝕜 := K) (-1) (lineJ ε₂ e 𝔥 𝔶 𝔵) (lineJ ε₂ e 𝔥 𝔶 𝔵)) := by
   have _ : CharZero K := algebraRat.charZero K
   obtain ⟨h2, h3⟩ := mul_ne_zero_iff.mp (right_ne_zero_of_mul_eq_one he)
   obtain rfl := eq_inv_of_mul_eq_one_left he
   have h := lineVal_eq hφ lineVF
   eval_line [] at h
-  have c1 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have c1 : ratHalf K = 1 / 2 := by simp [ratHalf]
   have c2 : algebraMap ℚ K (1 / 6) = 1 / 6 := by simp
-  have c3 : third K = 1 / 3 := by simp [third]
+  have c3 : ratThird K = 1 / 3 := by simp [ratThird]
   rw [lineV, lineJ_eq hφ, sgn_even, redT, redW, c1, c2, c3]
   simp only [map_smul, LinearMap.smul_apply]
   linear_combination (norm := skip) (1 / 6 * (ε₂ * ε₃)⁻¹) • h

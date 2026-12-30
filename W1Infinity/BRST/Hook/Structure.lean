@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.Hook.Elimination
 public import W1Infinity.BRST.Hook.Vanishing
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 
 /-!
@@ -31,29 +29,13 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
 
 /-! ### Representatives without the ghosts `b` -/
-
-omit [Algebra ℚ K] in
-/-- If a sum of eigenvectors `x i ∈ S i` with different eigenvalues is an eigenvector, then it belongs to one of the
-spaces `S i`. -/
-private theorem mem_of_mem_iSup {V ι : Type*} [AddCommGroup V] [Module K V] {f : Module.End K V} {μ : ι → K}
-    (hμ : Function.Injective μ) {S : ι → Submodule K V} (hS : ∀ i, S i ≤ eigenspace f (μ i)) {x : V}
-    (hx : x ∈ ⨆ i, S i) {i : ι} (hi : x ∈ eigenspace f (μ i)) : x ∈ S i := by
-  have h1 : ⨆ i, S i ≤ S i ⊔ ⨆ (j) (_ : j ≠ i), S j := iSup_le fun j => by
-    by_cases e : j = i
-    · exact e ▸ le_sup_left
-    · exact (le_iSup₂ (f := fun j (_ : j ≠ i) => S j) j e).trans le_sup_right
-  obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp (h1 hx)
-  have h2 : z ∈ eigenspace f (μ i) := by have := sub_mem hi (hS i hy); rwa [add_sub_cancel_left] at this
-  have h3 := ((f.eigenspaces_iSupIndep.comp hμ) i).le_bot ⟨h2, (iSup₂_mono fun j _ => hS j) hz⟩
-  rw [(Submodule.mem_bot K).mp h3, add_zero]
-  exact hy
 
 /-- **Representatives without the ghosts `b`.** Let `x` be a vector with the ghost number `m` for which `Qx` belongs to
 the subalgebra of the hatted currents and the ghosts `c`. Then `x` is the sum of a vector of this subalgebra with `m`
@@ -62,17 +44,16 @@ theorem exists_representative {x : HookComplex p q Ψ} {m : ℤ} (hm : (hookGhos
     (hx : (hookMatter p q Ψ).Q x ∈ LinearMap.range (extToComplex p q Ψ).toLinearMap) :
     ∃ u ∈ extGhost p q Ψ m, ∃ y, (hookGhosts p q Ψ).num y = ((m - 1 : ℤ) : K) • y ∧
       x = extToComplex p q Ψ u + (hookMatter p q Ψ).Q y := by
-  have : CharZero K := algebraRat.charZero K
   -- the sums of this form with the ghost number `m`
   set S : ℤ → Submodule K (HookComplex p q Ψ) := fun m => (extGhost p q Ψ m).map (extToComplex p q Ψ).toLinearMap ⊔
     (eigenspace (hookGhosts p q Ψ).num ((m - 1 : ℤ) : K)).map (hookMatter p q Ψ).Q
   have h : x ∈ S m := by
-    refine mem_of_mem_iSup (f := (hookGhosts p q Ψ).num) (μ := fun m : ℤ => (m : K)) (S := S) Int.cast_injective
+    refine mem_of_mem_iSup_of_le (S := S) (VertexAlgebraTools.iSupIndep_eigenspace (f := (hookGhosts p q Ψ).num))
       (fun m => sup_le ?_ ?_) ?_ (mem_eigenspace_iff.mpr hm)
     · rintro _ ⟨u, hu, rfl⟩
       exact mem_eigenspace_iff.mpr (mem_extGhost_iff.mp hu)
     · rintro _ ⟨y, hy, rfl⟩
-      rw [mem_eigenspace_iff, Cohomology.MatterCurrents.num_Q, mem_eigenspace_iff.mp hy, map_smul]
+      rw [mem_eigenspace_iff, MatterCurrents.num_Q, mem_eigenspace_iff.mp hy, map_smul]
       push_cast
       module
     · obtain ⟨u, y, rfl⟩ := exists_eq_add_Q p q Ψ hx
@@ -125,7 +106,7 @@ theorem toComplex_mem_cocycles {v : NegAlgebra p q Ψ} (hv : v ∈ (hookClosed p
 /-- **The class `[v]` of a closed vector** `v` of the affine algebra of `𝔭` in the reduction. -/
 def hookClass : VertexAlgHom K (hookClosed p q Ψ).carrier (HookReduction p q Ψ) :=
   ((hookMatter p q Ψ).cohomologyClass ∅).comp
-    (Cohomology.subalgebraHom (toComplex p q Ψ) fun _ => toComplex_mem_cocycles)
+    (VertexAlgebraTools.subalgebraHom (toComplex p q Ψ) fun _ => toComplex_mem_cocycles)
 
 /-- **The structure of the reduction**, for every level `Ψ`: the homomorphism `v ↦ [v]` is an isomorphism from the
 algebra of the closed vectors in the affine algebra of `𝔭` to the reduction. -/

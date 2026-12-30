@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistDiagonalLast
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistTight
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistCuts
 public import W1Infinity.Boxes.LegTypeNontight
@@ -8,7 +7,7 @@ public import W1Infinity.Boxes.LegTypeNontight
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.LineOperators.LineTheorem
 import W1Infinity.BRST.SpectralFlow.Columns.FlowBoson
-import W1Infinity.BRST.SpectralFlow.FlowTheorem
+import W1Infinity.BRST.SpectralFlow.Twist.TwistDiagonalLast
 
 /-!
 # The diagonal labels through the lowest vectors
@@ -69,7 +68,7 @@ universe u
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsHom)
 open scoped TensorProduct
 
@@ -94,7 +93,7 @@ end W1Infinity
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
 
@@ -116,7 +115,7 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I I₀ J J₀ J₁ J₂ J' : Type} [Fintype I] [DecidableEq I] [Fintype I₀]
@@ -149,20 +148,22 @@ theorem lastTwist_lowestTwist_ne_zero {t : J →₀ K} (ht : IsTwistTop ρ t) (h
     (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁) _
     (commute_towerE_twistData (g := g ∘ Fin.castSucc) Ψ ρ₂ hq)
   refine Twisting.mem_iSup_range_of_towerDiv_one_eq_zero
-    (Ds := (twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    (Ds := (twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+      (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
     (X := (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂))
     (b := fun ai : _ × ι' => (c ai.1 ⊗ₜ b' ai.2 :
       ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)).carrier))
     hc hf.1 hf.2 ?_
   -- the twist of the projection maps `e^{-1} [x]` to `e'^{-1} π([x])`
-  refine (Twisting.towerMap_towerDiv (LastRel (p₀ := p₀) (Ψ := Ψ)) (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
-    ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+  refine (ModeLocalization.towerMap_towerDiv (LastRel (p₀ := p₀) (Ψ := Ψ))
+    (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
+    ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
     (flowBundled q.castSucc g Ψ ρ)
     ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂))
     (lastBase Ψ h hg) (fun _ _ hab m v => lastBase_act Ψ h hg hab m v) (forall₂_lastRel_twistData Ψ h hq) 1
     (closedFlowClass q.castSucc g Ψ ρ ⟨lowestClosed (castSucc_eq_zero hq) Ψ ρ (g q.castSucc) t,
       lowestClosed_mem (castSucc_eq_zero hq) Ψ ρ hg ht⟩)).symm.trans ?_
-  refine (Twisting.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc))
+  refine (ModeLocalization.twistTensorEquiv (twistData p q Ψ hq (g ∘ Fin.castSucc))
     (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁) (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)).injective ?_
   rw [map_zero]
   exact hz

@@ -54,8 +54,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -300,7 +299,7 @@ theorem exists_bound {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ ψ : 
     ∃ K : ℕ, (∀ i : ℕ, K ≤ i → modeJ ε₁ ε₂ ψ M (i + 1) v = 0) ∧
       ∀ r ≤ s, ∀ i : ℕ, K ≤ i → modeMiura ε₁ ε₂ ψ M r (n + (i + 1)) v = 0 := by
   obtain ⟨N₀, h₀⟩ := smooth_modeJ ε₁ ε₂ ψ M v
-  obtain ⟨N, hN⟩ := Yangian.Smooth.exists_bound (smooth_modeMiura ε₁ ε₂ ψ M) (s + 1) v
+  obtain ⟨N, hN⟩ := Smooth.exists_bound (smooth_modeMiura ε₁ ε₂ ψ M) (s + 1) v
   exact ⟨N₀ + n.natAbs + N, fun i hi => h₀ _ (by omega), fun r hr i hi => hN r (by omega) _ (by omega)⟩
 
 end ModuleMiura
@@ -399,12 +398,12 @@ theorem sigma₃_smul_lie_bilocal_act (hx : ∀ m : ℤ, (ε₁ * ε₂) • eps
   have ht : ∀ m : ℕ, ⁅((m : R) + 1) • (modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) * modeJ ε₁ ε₂ ψ M (m + 1)), X⁆ v =
       ((m : R) + 1) • (modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) (⁅modeJ ε₁ ε₂ ψ M (m + 1), X⁆ v) +
           ⁅modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)), X⁆ (modeJ ε₁ ε₂ ψ M (m + 1) v)) := fun m => by
-    rw [smul_lie, Yangian.mul_lie_eq]
+    rw [smul_lie, VertexAlgebraTools.mul_lie_eq]
     rfl
   have h0 : ∀ m : ℕ, K ≤ m → ⁅modeJ ε₁ ε₂ ψ M (m + 1), X⁆ v = 0 := fun m hm => by
     rw [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, hJ' m hm, hJ m hm, map_zero, sub_zero]
   unfold Yangian.bilocal
-  rw [Yangian.locSum_lie, Yangian.locSum_eq_sum _ _ (N := K) fun m hm => by
+  rw [VertexAlgebraTools.locSum_lie, VertexAlgebraTools.locSum_eq_sum _ _ (N := K) fun m hm => by
     rw [ht, h0 m hm, hJ m hm, map_zero, map_zero, add_zero, smul_zero], Finset.smul_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   have h1 := congrArg (fun f : Module.End R M => modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) (f v)) (hx (m + 1))
@@ -424,7 +423,7 @@ theorem Spin3Products.lie_yangianT (h : Spin3Products x y c s) (hw : x ∈ wt R 
         c • ∑ k ∈ range s, phiCoeff ε₁ ε₂ ψ s (m : R) (k + 1) • modeMiura ε₁ ε₂ ψ M (s - (k + 1)) (n + m)) (v : M) :
     ⁅yangianT ε₁ ε₂ ψ M, VertexModule.act (R := R) (M := M) (n + s - 1) x⁆ v =
       (-(n : R)) • VertexModule.act (R := R) (n + s) y v +
-      (-eps₃ ε₁ ε₂ * (n * (s + half R * (n - 1)))) • VertexModule.act (R := R) (n + s - 1) x v -
+      (-eps₃ ε₁ ε₂ * (n * (s + ratHalf R * (n - 1)))) • VertexModule.act (R := R) (n + s - 1) x v -
       c • finiteSum fun m : ℕ => ((m : R) + 1) •
         (modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)) (modeMiura ε₁ ε₂ ψ M s (n + (m + 1)) v) -
           ∑ k ∈ Finset.range (s + 1),
@@ -463,12 +462,12 @@ theorem Spin3Products.lie_yangianT (h : Spin3Products x y c s) (hw : x ∈ wt R 
           modeMiura ε₁ ε₂ ψ M (s - k) (n - (m + 1)) (modeJ ε₁ ε₂ ψ M (m + 1) v) = Q m + B m := fun m => by
       rw [Finset.sum_range_succ', genChoose_zero_right, pow_zero, descPoch_zero, one_mul, one_mul, one_smul]
       rfl
-    have h2' := two_mul_half (R := R)
+    have h2' := two_mul_ratHalf (R := R)
     have hσ : sigma₃ ε₁ ε₂ * ψ = -eps₃ ε₁ ε₂ * lamOf ε₁ ε₂ ψ := by
       unfold sigma₃ lamOf
       ring
     simp only [hQ, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    change half R • (_ - c • ∑ m ∈ range K, ((m : R) + 1) • ((2 : R) • (A m - B m) + (P m - Q m)) +
+    change ratHalf R • (_ - c • ∑ m ∈ range K, ((m : R) + 1) • ((2 : R) • (A m - B m) + (P m - Q m)) +
       c • ∑ m ∈ range K, ((m : R) + 1) • (P m + Q m) - _) =
         _ - c • ∑ m ∈ range K, ((m : R) + 1) • (A m - (Q m + B m))
     rw [hS, hσ]

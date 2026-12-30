@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.LiftDifferential
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -35,14 +34,14 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit Closed
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit Closed
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
 
 local infixr:75 " ⊙ " => prod (𝕜 := K) (V := HookComplex p q Ψ) (-1)
 local notation "∂" => T (𝕜 := K) (V := HookComplex p q Ψ)
-local notation "Q" => Cohomology.MatterCurrents.Q (hookMatter p q Ψ)
+local notation "Q" => MatterCurrents.Q (hookMatter p q Ψ)
 local notation "E" => currB p q Ψ
 local notation "R" => currR p q Ψ
 local notation "C" => ghostB p q Ψ
@@ -51,11 +50,11 @@ local notation "CL" => ghostL p q Ψ
 omit [DecidableEq I] in
 /-- the coefficient of the derivative in the contribution of two neighbouring columns to `V` -/
 private theorem coeff_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) {i : ℕ} (hi : i + 1 < n) : (pairDim p q i : K) / 2 +
-    oneHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 2) n, columnLevel p q Ψ j -
+    ratHalf K * -(Ψ * (Ψ - 1)) * (∑ j ∈ Finset.Ico (i + 2) n, columnLevel p q Ψ j -
       ∑ j ∈ Finset.range i, columnLevel p q Ψ j) = liftCoeff p q Ψ i := by
   have _ : CharZero K := algebraRat.charZero K
   have h2 : Ψ - 1 ≠ 0 := sub_ne_zero.mpr h1
-  have h3 : oneHalf K = 1 / 2 := by simp [oneHalf]
+  have h3 : ratHalf K = 1 / 2 := by simp [ratHalf]
   rw [Finset.sum_Ico_eq_sub _ (by omega : i + 2 ≤ n), sum_columnLevel, sum_columnLevel, sum_columnLevel,
     ite_eq_left q.2, h3, liftCoeff, pairDim]
   push_cast

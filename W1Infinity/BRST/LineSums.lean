@@ -1,11 +1,10 @@
 module
 
 public import W1Infinity.BRST.BosonFields
-public import W1Infinity.BRST.LineSystems
 public import W1Infinity.BRST.OneIndex
-public import W1Infinity.Boxes.CornerCoproduct
 
-import Mathlib.Algebra.BigOperators.Fin
+import W1Infinity.Boxes.CornerCoproduct
+import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -44,7 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.LevelLimit
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### Triples of fields -/
 
@@ -62,15 +61,15 @@ def line (q : Parity) (ε₁ ε₂ e : R) (h y x : W) : Fin 3 → W :=
 /-- The fields `j`, `c jj/2`, `c² jjj/3` for a current `j`. If the level of `j` is `κ` and `c = 1/κ`, these are the
 images of `J`, `T`, `V` in one free boson. -/
 def boson (c : R) (j : W) : Fin 3 → W :=
-  ![j, (oneHalf R * c) • j ⊙ j, (algebraMap ℚ R (1 / 3) * c ^ 2) • j ⊙ j ⊙ j]
+  ![j, (ratHalf R * c) • j ⊙ j, (algebraMap ℚ R (1 / 3) * c ^ 2) • j ⊙ j ⊙ j]
 
 /-- The coproduct formula for two commuting triples `(J, T, V)` in the same algebra. Here `s = σ₃`, and `ψ`, `χ` are the
 levels. -/
 def join (s ψ χ : R) (t t' : Fin 3 → W) : Fin 3 → W :=
   ![t 0 + t' 0,
-    t 1 + t' 1 + (oneHalf R * s * ψ) • ∂ (t' 0) - (oneHalf R * s * χ) • ∂ (t 0),
-    t 2 + t' 2 + (oneHalf R * s) • (t 0 ⊙ ∂ (t' 0) - ∂ (t 0) ⊙ t' 0) + (oneHalf R * s * ψ) • ∂ (t' 1) -
-      (oneHalf R * s * χ) • ∂ (t 1) + (algebraMap ℚ R (1 / 12) * s ^ 2 * (χ * (χ - ψ))) • ∂ (∂ (t 0)) +
+    t 1 + t' 1 + (ratHalf R * s * ψ) • ∂ (t' 0) - (ratHalf R * s * χ) • ∂ (t 0),
+    t 2 + t' 2 + (ratHalf R * s) • (t 0 ⊙ ∂ (t' 0) - ∂ (t 0) ⊙ t' 0) + (ratHalf R * s * ψ) • ∂ (t' 1) -
+      (ratHalf R * s * χ) • ∂ (t 1) + (algebraMap ℚ R (1 / 12) * s ^ 2 * (χ * (χ - ψ))) • ∂ (∂ (t 0)) +
       (algebraMap ℚ R (1 / 12) * s ^ 2 * (ψ * (ψ - χ))) • ∂ (∂ (t' 0))]
 
 /-- The fields `J`, `T`, `V` for `n` indices with the parities `p`: the sum of the indices in the sense of the
@@ -102,20 +101,20 @@ private theorem map_line (q : Parity) (ε₁ ε₂ e : R) (h y x : W) (i : Fin 3
     Φ (line q ε₁ ε₂ e h y x i) = line q (σ ε₁) (σ ε₂) (σ e) (Φ h) (Φ y) (Φ x) i := by
   fin_cases i
   · simp [line, lineJ, hΦ.map_prod]
-  · simp [line, lineT, hΦ.map_prod, hΦ.map_T, oneHalf, map_sgn, map_ofNat σ]
-  · simp [line, lineV, hΦ.map_prod, hΦ.map_T, oneHalf, map_sgn, map_ofNat σ]
+  · simp [line, lineT, hΦ.map_prod, hΦ.map_T, ratHalf, map_sgn, map_ofNat σ]
+  · simp [line, lineV, hΦ.map_prod, hΦ.map_T, ratHalf, map_sgn, map_ofNat σ]
 
 /-- The triple of a current is compatible with homomorphisms and base change. -/
 theorem map_boson (c : R) (j : W) (i : Fin 3) : Φ (boson c j i) = boson (σ c) (Φ j) i := by
-  fin_cases i <;> simp [boson, hΦ.map_prod, oneHalf]
+  fin_cases i <;> simp [boson, hΦ.map_prod, ratHalf]
 
 /-- The sum of two triples is compatible with homomorphisms and base change. -/
 theorem map_join (s ψ χ : R) (t t' : Fin 3 → W) (i : Fin 3) :
     Φ (join s ψ χ t t' i) = join (σ s) (σ ψ) (σ χ) (fun j => Φ (t j)) (fun j => Φ (t' j)) i := by
   fin_cases i
   · simp [join]
-  · simp [join, hΦ.map_T, oneHalf]
-  · simp [join, hΦ.map_prod, hΦ.map_T, oneHalf]
+  · simp [join, hΦ.map_T, ratHalf]
+  · simp [join, hΦ.map_prod, hΦ.map_T, ratHalf]
 
 /-- The triple for `n` indices is compatible with homomorphisms and base change. -/
 theorem map_lines (ε₁ ε₂ e : R) : ∀ (n : ℕ) (p : Fin n → Parity) (φ : Fin n ⊕ (Fin n ⊕ Fin n) → W) (i : Fin 3),
@@ -152,7 +151,7 @@ end Lift
 
 section Realization
 
-open W1Inf W1Infinity.Fock
+open GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 variable {F W : Type*} [Field F] [Algebra ℚ F] [AddCommGroup W] [Module F W] [VertexSuperAlgebra F W] {ε₁ ε₂ ψ χ : F}
@@ -170,20 +169,6 @@ section Even
 
 variable {A : Type*} [AddCommGroup A] [Module F A] [VertexAlgebra F A]
 
-/-- If a vertex subalgebra contains the images of generators of `V`, it contains the image of `V`. -/
-private theorem hom_mem {V ι : Type*} [AddCommGroup V] [Module F V] [VertexAlgebra F V] {u : ι → V}
-    (hu : vertexClosure F (Set.range u) = ⊤) (S : VertexSubalgebra F A) (f : VertexAlgHom F V A)
-    (h : ∀ i, f (u i) ∈ S.carrier) (x : V) : f x ∈ S.carrier := by
-  have h1 : vertexClosure F (Set.range u) ≤ S.carrier.comap f.toLinearMap := by
-    refine vertexClosure_le ⟨?_, ?_, fun n x y hx hy => ?_⟩
-    · change f (vac (𝕜 := F)) ∈ S.carrier
-      rw [f.map_vac]; exact S.vac_mem'
-    · rintro _ ⟨i, rfl⟩; exact h i
-    · change f (prod (𝕜 := F) n x y) ∈ S.carrier
-      rw [f.map_prod]; exact S.prod_mem' n hx hy
-  rw [hu] at h1
-  exact h1 Submodule.mem_top
-
 /-- Let `u` and `v` generate the vertex algebras `V` and `V'`. If the images of these generators under two homomorphisms
 commute, then the images of `V` and `V'` commute. -/
 theorem hom_comm {V V' ι ι' : Type*} [AddCommGroup V] [Module F V] [VertexAlgebra F V] [AddCommGroup V'] [Module F V']
@@ -191,9 +176,11 @@ theorem hom_comm {V V' ι ι' : Type*} [AddCommGroup V] [Module F V] [VertexAlge
     (hv : vertexClosure F (Set.range v) = ⊤) (f : VertexAlgHom F V A) (f' : VertexAlgHom F V' A)
     (h : ∀ i j (n : ℕ), prod (𝕜 := F) (n : ℤ) (f (u i)) (f' (v j)) = 0) (x : V) (y : V') (n : ℕ) :
     prod (𝕜 := F) (n : ℤ) (f x) (f' y) = 0 := by
-  have h1 : ∀ i (n : ℕ), prod (𝕜 := F) (n : ℤ) (f' y) (f (u i)) = 0 := fun i =>
-    W1Infinity.prod_nonneg_symm (hom_mem hv (commutantOf F (f (u i))) f' (h i) y)
-  exact W1Infinity.prod_nonneg_symm (hom_mem hu (commutantOf F (f' y)) f h1 x) n
+  have h1 : ∀ i (n : ℕ), prod (𝕜 := F) (n : ℤ) (f' y) (f (u i)) = 0 := fun i => VertexAlgebraTools.prod_nonneg_symm
+    (VertexAlgebraTools.hom_mem_of_closure hv (isVertexHom_of_hom f') (M := commutantOf F (f (u i)))
+      (Set.forall_mem_range.mpr (h i)) y)
+  exact VertexAlgebraTools.prod_nonneg_symm (VertexAlgebraTools.hom_mem_of_closure hu (isVertexHom_of_hom f)
+    (M := commutantOf F (f' y)) (Set.forall_mem_range.mpr h1) x) n
 
 /-- The values of the homomorphism `(f · f') ∘ Δ` on `J`, `T`, `V`, where `Δ` is the coproduct, `f` and `f'` are two
 homomorphisms with commuting images, and `(f · f')(x ⊗ y) = f(x)₍₋₁₎f'(y)`. -/
@@ -207,12 +194,12 @@ private theorem mulHom_coprod_lowSpin (f : VertexAlgHom F (W1Inf F ε₁ ε₂ �
     simp [mulHom_tmul, join, W1Inf.lowSpin, vac_neg_one, prod_neg_one_vac]
   · change mulHom f f' hc (coprod ε₁ ε₂ ψ χ (stress ε₁ ε₂ (ψ + χ))) = _
     rw [coprod_stress]
-    simp [mulHom_tmul, join, W1Inf.lowSpin, vac_neg_one, prod_neg_one_vac, half, oneHalf]
+    simp [mulHom_tmul, join, W1Inf.lowSpin, vac_neg_one, prod_neg_one_vac, ratHalf, ratHalf]
   · change mulHom f f' hc (coprod ε₁ ε₂ ψ χ (spin3 ε₁ ε₂ (ψ + χ))) = _
-    have e : half F * half F * third F = algebraMap ℚ F (1 / 12) := by
-      rw [half, third, ← map_mul, ← map_mul]; norm_num
+    have e : ratHalf F * ratHalf F * ratThird F = algebraMap ℚ F (1 / 12) := by
+      rw [ratHalf, ratThird, ← map_mul, ← map_mul]; norm_num
     rw [coprod_spin3, e]
-    simp [mulHom_tmul, join, W1Inf.lowSpin, vac_neg_one, prod_neg_one_vac, half, oneHalf]
+    simp [mulHom_tmul, join, W1Inf.lowSpin, vac_neg_one, prod_neg_one_vac, ratHalf, ratHalf]
 
 /-- If the kernels of `f` and `f'` contain the ideals of the boxes `b` and `b'`, then the kernel of `(f · f') ∘ Δ`
 contains the ideal of the box `b + b'`. -/
@@ -267,7 +254,7 @@ end Realization
 
 section Lines
 
-open W1Inf W1Infinity.Fock
+open GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 
 /-- The number of even indices is additive. -/
 private theorem evenCount_succ {n : ℕ} (p : Fin (n + 1) → Parity) : evenCount p =

@@ -15,6 +15,9 @@ The M2 algebra acts by exactly the shifted subalgebra at this level (`shiftedAct
 Adding the single operator `J₋₁` recovers the submodules and homomorphisms of vertex modules
 (`isSubmodule_iff_m2` and `isHom_iff_m2`). Indeed it is the action of `e₀`, which together with the
 M2 image generates the entire Yangian. Neither a field assumption nor a grading is needed.
+
+The elements `t₀,ₙ` and `t₂,₀` generate the M2 algebra. So a subspace is a submodule if it is stable under
+the modes `J_n`, `n ≥ -1`, and under `V₋₂ + σ₃ ∑_{m ≥ 0} (m+1) J₋ₘ₋₂ Jₘ` (`isSubmodule_of_energyOp`).
 -/
 
 @[expose] public section
@@ -23,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 open VertexModule (IsSubmodule IsHom)
 open Yangian.Shifted
 
@@ -85,6 +88,22 @@ theorem isSubmodule_iff_m2 {N : Submodule R M} : IsSubmodule R (W1Inf R ε₁ ε
     intro a
     have ha : a ∈ (preserving N).comap (yangianAction ε₁ ε₂ ψ M) := by rw [h]; exact Algebra.mem_top
     exact ha
+
+/-- **A criterion for submodules.** A subspace of a module of `W_{1+∞}` that is stable under the modes `J_n`, `n ≥ -1`,
+and under the operator `energyOp = V₋₂ + σ₃ ∑_{m ≥ 0} (m+1) J₋ₘ₋₂ Jₘ` is a submodule. The proof uses that `t₀,ₙ` and
+`t₂,₀` generate the M2 algebra. They act by `J_n`, `n ≥ 0`, and by `energyOp`. -/
+theorem isSubmodule_of_energyOp {N : Submodule R M} (hJ : ∀ n : ℤ, -1 ≤ n → ∀ v ∈ N, modeJ ε₁ ε₂ ψ M n v ∈ N)
+    (hE : ∀ v ∈ N, energyOp ε₁ ε₂ ψ M v ∈ N) : IsSubmodule R (W1Inf R ε₁ ε₂ ψ) N := by
+  refine isSubmodule_iff_m2.mpr ⟨hJ (-1) le_rfl, fun a => ?_⟩
+  have ha : (⊤ : Subalgebra R _) ≤ (preserving N).comap (m2Action ε₁ ε₂ ψ M) := by
+    rw [← M2.adjoin_eq_top]
+    refine Algebra.adjoin_le ?_
+    rintro _ (rfl | ⟨d, rfl⟩) v hv <;> change m2Action ε₁ ε₂ ψ M _ v ∈ N
+    · rw [m2Action_energy]
+      exact hE v hv
+    · rw [m2Action_vertical]
+      exact hJ d (by omega) v hv
+  exact ha Algebra.mem_top
 
 variable {M' : Type*} [AddCommGroup M'] [Module R M'] [VertexModule R (W1Inf R ε₁ ε₂ ψ) M'] {f : M →ₗ[R] M'}
 

@@ -1,16 +1,12 @@
 module
 
 public import W1Infinity.Boxes.BoxSubmodules
-public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.ExactAnnihilator
 import W1Infinity.Boxes.FaithfulTensor
-import W1Infinity.Boxes.FockModules
 import W1Infinity.Boxes.LegTypeTensor
-import W1Infinity.Yangian.RationalModules
 
 /-!
 # The annihilators of the quotients of the modules of plane partitions
@@ -46,7 +42,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf VertexSuperAlgebra
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf VertexSuperAlgebra
 open VertexModule (IsSubmodule IsHom annihilator)
 open scoped TensorProduct
 

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Boxes.DegenerateModules
 
-import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -36,7 +35,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open PowerSeries (C X)
 
 /-! ### Intersections of sets without the boxes above a given box -/
@@ -134,9 +133,9 @@ private theorem coeff_one_sub (a : R) : PowerSeries.coeff 1 (1 - C a * X) = -a �
 `c p₂ = x c p₁`. -/
 theorem HasZerosPoles.of_one {a x : R} (h : HasZerosPoles c p [(a, x)]) :
     c * p 0 = x - a ∧ c * p 1 = x * (c * p 0) ∧ c * p 2 = x * (c * p 1) := by
-  have e0 : PowerSeries.coeff 0 (Yangian.psiSeries c p) = 1 :=
-    (PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans (Yangian.constantCoeff_psiSeries c p)
-  have e := Yangian.coeff_succ_psiSeries c p
+  have e0 : PowerSeries.coeff 0 (GeneratingFunctions.psiSeries c p) = 1 :=
+    (PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans (GeneratingFunctions.constantCoeff_psiSeries c p)
+  have e := GeneratingFunctions.coeff_succ_psiSeries c p
   obtain ⟨f1, f⟩ := coeff_one_sub a
   rw [HasZerosPoles, List.map_singleton, List.map_singleton, List.prod_singleton,
     List.prod_singleton] at h
@@ -153,9 +152,9 @@ theorem HasZerosPoles.of_one {a x : R} (h : HasZerosPoles c p [(a, x)]) :
 theorem HasZerosPoles.of_two {a b x y : R} (h : HasZerosPoles c p [(a, x), (b, y)]) :
     c * p 1 = c * p 0 * (x + y) - x * y + a * b ∧ c * p 2 = c * p 1 * (x + y) - c * p 0 * (x * y) ∧
       c * p 3 = c * p 2 * (x + y) - c * p 1 * (x * y) := by
-  have e0 : PowerSeries.coeff 0 (Yangian.psiSeries c p) = 1 :=
-    (PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans (Yangian.constantCoeff_psiSeries c p)
-  have e := Yangian.coeff_succ_psiSeries c p
+  have e0 : PowerSeries.coeff 0 (GeneratingFunctions.psiSeries c p) = 1 :=
+    (PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans (GeneratingFunctions.constantCoeff_psiSeries c p)
+  have e := GeneratingFunctions.coeff_succ_psiSeries c p
   obtain ⟨f1, f⟩ := coeff_one_sub b
   rw [HasZerosPoles, List.map_cons, List.map_singleton, List.map_cons, List.map_singleton,
     List.prod_cons, List.prod_singleton, List.prod_cons, List.prod_singleton, mul_assoc] at h

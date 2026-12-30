@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.BRST.Representations.GlSmallerHook
-public import W1Infinity.BRST.Representations.GlTensorPowers
+public import VertexAlgebraTools.Representations.SmallerHook
+public import VertexAlgebraTools.Representations.TensorPowers
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LetterOperators
-public import W1Infinity.BRST.LineOperators.LeadingTerms.TensorOperators
+public import VertexAlgebraTools.Representations.TensorOperators
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
@@ -27,10 +27,10 @@ map from `σ` to `τ ⊗ F`. It is not zero, and this is still true after a rest
 
 *Proof.* Up to a change of the parities `ρ₀` is isomorphic to the dual `Y^*` of a subrepresentation `Y` of the tensor
 power `V^(⊗ |l|)`, and `σ` is isomorphic to a subrepresentation of the tensor power `(V^*)^(⊗ |m|)`
-(`GlTensorPowers`). For a tensor `u` in `V^(⊗ r)` there is an operator `y(u)` on `τ ⊗ F`. It is linear in `u`, and for
-`u = e_{a_r} ⊗ ⋯ ⊗ e_{a_1}` it is the product `y_{a_r}₍₋ᵣ₎ ⋯ y_{a_1}₍₋₁₎` (`powOp`). For a tensor `u` in
-`(V^*)^(⊗ r)` let `x(u)` be the same operator for the letters `x_a`. Let `e_j` be the basis of `Y`. The vector
-`C = ∑_j y(e_j)(e_j^* ⊗ 1)` in `τ ⊗ F` is invariant, so `Φ(s) = x(s) C` is an equivariant map.
+(`VertexAlgebraTools.Representations.TensorPowers`). For a tensor `u` in `V^(⊗ r)` there is an operator `y(u)` on
+`τ ⊗ F`. It is linear in `u`, and for `u = e_{a_r} ⊗ ⋯ ⊗ e_{a_1}` it is the product `y_{a_r}₍₋ᵣ₎ ⋯ y_{a_1}₍₋₁₎`
+(`powOp`). For a tensor `u` in `(V^*)^(⊗ r)` let `x(u)` be the same operator for the letters `x_a`. Let `e_j` be the
+basis of `Y`. The vector `C = ∑_j y(e_j)(e_j^* ⊗ 1)` in `τ ⊗ F` is invariant, so `Φ(s) = x(s) C` is an equivariant map.
 
 After the restriction of the index set `C` is the sum over the basis vectors `e_j` whose weights vanish for the
 indices `a ∉ e(I₀)`. The restrictions of the vectors `e_j^* ⊗ 1` are linearly independent, and different products of
@@ -45,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open GlRep (TensorIndex hasWeight_iff hasWeight_single vectorRep zeroAction)
 open scoped TensorProduct
 

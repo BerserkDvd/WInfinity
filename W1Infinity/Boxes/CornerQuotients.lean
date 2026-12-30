@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Boxes.CornerKernel
-public import W1Infinity.NullVectors
+public import VertexAlgebraTools.SimpleQuotients.Simplicity
 
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 
@@ -35,57 +35,13 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-
-/-! ### The homomorphism theorem -/
-
-section General
-
-variable {R V W U : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W] [AddCommGroup U] [Module R U] [VertexAlgebra R U]
-  {φ : VertexAlgHom R V W} {χ : VertexAlgHom R V U}
-
-/-- If `φ : V → W` is surjective and its kernel is contained in the kernel of `χ : V → U`, then `χ` factors through
-`φ`. -/
-theorem exists_hom_of_ker_le (hφ : Function.Surjective φ)
-    (h : LinearMap.ker φ.toLinearMap ≤ LinearMap.ker χ.toLinearMap) :
-    ∃ χ' : VertexAlgHom R W U, ∀ x, χ' (φ x) = χ x := by
-  let L : W →ₗ[R] U := (LinearMap.ker φ.toLinearMap).liftQ χ.toLinearMap h ∘ₗ
-    (φ.toLinearMap.quotKerEquivOfSurjective hφ).symm.toLinearMap
-  have hL : ∀ x, L (φ x) = χ x := fun x => congrArg ((LinearMap.ker φ.toLinearMap).liftQ χ.toLinearMap h)
-    (φ.toLinearMap.quotKerEquivRange_symm_apply_image x ⟨x, rfl⟩)
-  refine ⟨IsVertexHom.toHom (φ := L) ⟨?_, fun n a b => ?_⟩, hL⟩
-  · rw [← φ.map_vac, hL, χ.map_vac]
-  · obtain ⟨x, rfl⟩ := hφ a
-    obtain ⟨y, rfl⟩ := hφ b
-    rw [← φ.map_prod, hL, χ.map_prod, hL, hL]
-
-/-- Two surjective homomorphisms with the same kernel have isomorphic targets. -/
-theorem exists_equiv_of_ker_eq (hφ : Function.Surjective φ) (hχ : Function.Surjective χ)
-    (h : LinearMap.ker φ.toLinearMap = LinearMap.ker χ.toLinearMap) :
-    ∃ e : VertexAlgEquiv R W U, ∀ x, e (φ x) = χ x := by
-  obtain ⟨f, hf⟩ := exists_hom_of_ker_le hφ h.le
-  obtain ⟨g, hg⟩ := exists_hom_of_ker_le hχ h.ge
-  refine ⟨.ofHoms f g (fun y => ?_) fun y => ?_, hf⟩
-  · obtain ⟨x, rfl⟩ := hφ y
-    rw [hf, hg]
-  · obtain ⟨x, rfl⟩ := hχ y
-    rw [hg, hf]
-
-end General
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### Simple quotients -/
 
-/-- A vertex algebra `V` is simple if it has no ideals except zero and `V`. For `W_{1+∞}` this is the property
-`IsSimple`. Here an ideal is a subspace `I` that is stable under all operators `a₍ₙ₎` with `a ∈ V`. If the derivative is
-one of these operators, as for `W_{1+∞}` and its quotients, where it is `T₍₀₎`, then `I` is stable under the derivative,
-and by skew symmetry it contains the products `x₍ₙ₎a` with `x ∈ I` as well. So in this case the ideals are the two-sided
-ones. -/
-def IsSimpleVertexAlgebra (R V : Type*) [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-    [VertexAlgebra R V] : Prop :=
-  ∀ I : Submodule R V, (∀ (a : V) (n : ℤ) (x : V), x ∈ I → prod (𝕜 := R) n a x ∈ I) → I = ⊥ ∨ I = ⊤
-
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-- The preimage of an ideal under a homomorphism is an ideal. -/
 theorem isIdeal_comap {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {A : Type*} [AddCommGroup A] [Module R A]
@@ -101,26 +57,8 @@ theorem isIdeal_comap {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ :
 theorem isSimpleVertexAlgebra_iff_ker_eq_rad {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K} {A : Type*}
     [AddCommGroup A] [Module K A] [VertexAlgebra K A] [Nontrivial A] {φ : VertexAlgHom K (W1Inf K ε₁ ε₂ ψ) A}
     (hφ : Function.Surjective φ) :
-    IsSimpleVertexAlgebra K A ↔ LinearMap.ker φ.toLinearMap = rad (vacCoeff K ε₁ ε₂ ψ) := by
-  have hle := (isIdeal_ker φ).le_rad (vac_notMem_ker φ)
-  refine ⟨fun hA => hle.antisymm fun x hx => ?_, fun hk I hI => ?_⟩
-  · -- the image of the space of null vectors is an ideal of `A`, and it does not contain the vacuum
-    rcases hA ((rad (vacCoeff K ε₁ ε₂ ψ)).map φ.toLinearMap) (by
-      rintro a n _ ⟨y, hy, rfl⟩
-      obtain ⟨a, rfl⟩ := hφ a
-      exact ⟨_, rad_isIdeal ε₁ ε₂ ψ a n y hy, φ.map_prod n a y⟩) with h | h
-    · exact (Submodule.mem_bot K).mp (h ▸ Submodule.mem_map_of_mem hx)
-    · obtain ⟨y, hy, h1⟩ := h.ge (Submodule.mem_top (x := vac (𝕜 := K)))
-      have h2 := add_mem (hle (LinearMap.sub_mem_ker_iff.mpr (φ.map_vac.trans h1.symm))) hy
-      rw [sub_add_cancel] at h2
-      exact absurd h2 vac_notMem_rad
-  · -- the preimage of an ideal of `A` is `W_{1+∞}` or consists of null vectors
-    have hJ := isIdeal_comap φ hI
-    rw [← Submodule.map_comap_eq_of_surjective hφ I]
-    by_cases hvac : vac (𝕜 := K) ∈ I.comap φ.toLinearMap
-    · rw [hJ.eq_top hvac, Submodule.map_top, LinearMap.range_eq_top.mpr hφ]
-      exact .inr rfl
-    · exact .inl (le_bot_iff.mp (Submodule.map_le_iff_le_comap.mpr ((hJ.le_rad hvac).trans hk.ge)))
+    IsSimpleVertexAlgebra K A ↔ LinearMap.ker φ.toLinearMap = rad (vacCoeff K ε₁ ε₂ ψ) :=
+  VertexAlgebraTools.isSimpleVertexAlgebra_iff_of_le_rad vac_notMem_rad (fun _ hJ hvac => IsIdeal.le_rad hJ hvac) hφ
 
 /-! ### The corner algebra as a vertex algebra -/
 

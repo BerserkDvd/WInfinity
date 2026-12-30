@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.Basic
+public import VertexAlgebraTools.Algebra.LocallyFiniteSums
 public import W1Infinity.Yangian.Relations
 
 /-!
@@ -22,57 +22,10 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools
 open Finset (range)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
-
-/-! ### Locally finite sums of operators -/
-
-section LocallyFinite
-
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-
-/-- A sequence of operators of which only finitely many act nontrivially on a given vector. -/
-def LocFin (f : ℕ → Module.End R M) : Prop := ∀ v, ∃ N, ∀ n, N ≤ n → f n v = 0
-
-/-- The sum of a locally finite sequence of operators. -/
-def locSum (f : ℕ → Module.End R M) (h : LocFin f) : Module.End R M where
-  toFun v := finiteSum fun n => f n v
-  map_add' v w := by
-    simp only [map_add]
-    exact finiteSum_add (h v) (h w)
-  map_smul' c v := by
-    simp only [map_smul, RingHom.id_apply]
-    exact finiteSum_smul c (h v)
-
-/-- Evaluate a locally finite operator sum by summing the values on the given vector. -/
-theorem locSum_apply (f : ℕ → Module.End R M) (h : LocFin f) (v : M) :
-    locSum f h v = finiteSum fun n => f n v := rfl
-
-/-- Any cutoff beyond which the terms kill `v` computes the value of the sum on `v`. -/
-theorem locSum_eq_sum (f : ℕ → Module.End R M) (h : LocFin f) {v : M} {N : ℕ} (hN : ∀ n, N ≤ n → f n v = 0) :
-    locSum f h v = ∑ n ∈ range N, f n v := finiteSum_eq_sum_range hN
-
-/-- The modes with large index annihilate a given vector. -/
-def Smooth (X : ℤ → Module.End R M) : Prop := ∀ v, ∃ N : ℕ, ∀ n : ℤ, (N : ℤ) ≤ n → X n v = 0
-
-/-- A smooth right factor `X (m+1)` ensures local finiteness for arbitrary weights and left factors. -/
-theorem Smooth.locFin_comp {X : ℤ → Module.End R M} (h : Smooth X) (c : ℕ → R) (Y : ℕ → Module.End R M) :
-    LocFin fun m => c m • (Y m * X (m + 1)) := fun v => by
-  obtain ⟨N, hN⟩ := h v
-  refine ⟨N, fun n hn => ?_⟩
-  rw [LinearMap.smul_apply, mul_apply_eq_comp, hN _ (by omega), map_zero, smul_zero]
-
-/-- Finitely many smooth sequences have a common bound for the modes that do not annihilate a given vector. -/
-theorem Smooth.exists_bound {U : ℕ → ℤ → Module.End R M} (h : ∀ s, Smooth (U s)) (k : ℕ) (v : M) :
-    ∃ N : ℕ, ∀ s < k, ∀ n : ℤ, (N : ℤ) ≤ n → U s n v = 0 := by
-  choose N hN using fun s => h s v
-  refine ⟨(range k).sup N, fun s hs n hn => hN s n (le_trans ?_ hn)⟩
-  exact_mod_cast Finset.le_sup (f := N) (Finset.mem_range.mpr hs)
-
-end LocallyFinite
 
 /-! ### Modes of the fields of spins one, two and three -/
 
@@ -95,11 +48,11 @@ structure CurrentModes (σ₂ σ₃ ψ : R) (J L V : ℤ → Module.End R M) : P
 /-- `∑_{m ≥ 1} m J₋ₘ Jₘ`. -/
 def bilocal (J : ℤ → Module.End R M) (h : Smooth J) : Module.End R M :=
   locSum (fun m : ℕ => ((m : R) + 1) • (J (-((m : ℤ) + 1)) * J (m + 1)))
-    (h.locFin_comp (fun m => (m : R) + 1) fun m => J (-((m : ℤ) + 1)))
+    (h.isLocallyFinite_comp (fun m => (m : R) + 1) fun m => J (-((m : ℤ) + 1)))
 
 /-- The operator `t = (V₀ + σ₃ ∑_{m ≥ 1} m J₋ₘJₘ - σ₃ψ L₀ + (σ₃/6) J₀²)/2`. The generator `ψ₃` is `6t + 2σ₃ψ L₀`. -/
 def hamiltonian (σ₃ ψ : R) (J L V : ℤ → Module.End R M) (h : Smooth J) : Module.End R M :=
-  half R • (V 0 + σ₃ • bilocal J h - (σ₃ * ψ) • L 0 + (ratInv R 6 * σ₃) • (J 0 * J 0))
+  ratHalf R • (V 0 + σ₃ • bilocal J h - (σ₃ * ψ) • L 0 + (ratInv R 6 * σ₃) • (J 0 * J 0))
 
 end Modes
 
@@ -122,7 +75,7 @@ structure MiuraModes (a b lam : R) (J : ℤ → Module.End R M) (t : Module.End 
   /-- `[t, (t_s)ₙ] = -n (t_{s+1})ₙ + a n(s+(n-1)/2) (t_s)ₙ
   - b ∑_{m ≥ 1} m (J₋ₘ(t_s)ₙ₊ₘ - ∑_{k=0}^{s} C(-m,k) aᵏ [λ-s+k]ₖ (t_{s-k})ₙ₋ₘ Jₘ)`. -/
   lie_t : ∀ (s : ℕ) (n : ℤ) (v : M), ⁅t, U s n⁆ v =
-    (-(n : R)) • U (s + 1) n v + (a * (n * (s + half R * (n - 1)))) • U s n v -
+    (-(n : R)) • U (s + 1) n v + (a * (n * (s + ratHalf R * (n - 1)))) • U s n v -
       b • finiteSum fun m : ℕ => ((m : R) + 1) • (J (-((m : ℤ) + 1)) (U s (n + (m + 1)) v) -
         ∑ k ∈ range (s + 1), (genChoose (-((m : R) + 1)) k * a ^ k * descPoch (lam - s + k) k) •
           U (s - k) (n - (m + 1)) (J (m + 1) v))

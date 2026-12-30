@@ -42,9 +42,8 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (VertexSuperModule ModuleSign)
-open Twisting (BundledSignedModule twistTower)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
+open ModeLocalization (BundledSignedModule twistTower)
 
 namespace Hook
 
@@ -65,13 +64,13 @@ def twistFlowModule : BundledSignedModule K (HookReduction p q Ψ) :=
 
 /-- For the flow zero on the column `q` the module with the twist is the reduction itself. -/
 theorem twistFlowModule_of_eq_zero (h0 : g q = 0) : twistFlowModule q hq Ψ g ρ = flowBundled q g Ψ ρ := by
-  rw [twistFlowModule, twistData_eq_nil p q Ψ hq h0, Twisting.twistTower_nil]
+  rw [twistFlowModule, twistData_eq_nil p q Ψ hq h0, ModeLocalization.twistTower_nil]
 
 /-- **Without even indices the module with the twist is the reduction itself**: if all indices of `𝔤𝔩(M|L)` are odd,
 as for `M = 0`, the list of the twist data is empty. -/
 theorem twistFlowModule_of_odd (hp : ∀ a, p a ≠ Parity.even) : twistFlowModule q hq Ψ g ρ = flowBundled q g Ψ ρ := by
   have h : twistData p q Ψ hq g = [] := by simp [twistData, evenIndices, hp]
-  rw [twistFlowModule, h, Twisting.twistTower_nil]
+  rw [twistFlowModule, h, ModeLocalization.twistTower_nil]
 
 variable (μ : GlRep K p J')
 

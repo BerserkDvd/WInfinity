@@ -4,7 +4,6 @@ public import W1Infinity.BRST.Hook.HookVirasoro
 
 import W1Infinity.BRST.Hook.ComplexCurrents
 import W1Infinity.BRST.Hook.Representative
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -40,9 +39,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants (tensorInlHom)
-open Cohomology (GhostFields)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) {Ψ : K}

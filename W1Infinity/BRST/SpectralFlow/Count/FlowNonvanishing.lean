@@ -4,7 +4,6 @@ public import W1Infinity.BRST.LineOperators.LeadingTerms.LineNonvanishing
 public import W1Infinity.BRST.SpectralFlow.Count.LetterProducts
 public import W1Infinity.BRST.SpectralFlow.Count.RowCount
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -42,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE GlRep
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GlRep
 open scoped TensorProduct
 
 /-! ### Components of a definite weight -/
@@ -421,10 +420,7 @@ theorem exists_flowMaps_ne_bot {ρ : GlRep K (rowParity (n := n) p) J} {l m : Yo
       (mem_tensorIn_iff.mpr fun _ => Submodule.mem_top)
   · -- the map of the letters is injective
     refine eq_zero_of_tensorCoord fun i => fillMap_injective hN (g q) ?_
-    have h3 : ∀ z, tensorCoord i (Ξ z) = fillMap K p g N (g q) (tensorCoord i z) := fun z => by
-      induction z using TensorProduct.inductionOn with
-      | add y z hy hz => simp only [map_add, hy, hz]
-      | tmul u f => rw [TensorProduct.map_tmul, tensorCoord_tmul, tensorCoord_tmul, map_smul]; rfl
+    have h3 : tensorCoord i (Ξ (Φ j)) = fillMap K p g N (g q) (tensorCoord i (Φ j)) := evalFst_lTensor _ _ _
     rw [← h3, show Ξ (Φ j) = 0 from congrFun h' j, map_zero, map_zero]
 
 end Hook

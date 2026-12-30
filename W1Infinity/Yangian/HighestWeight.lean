@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.RingTheory.PowerSeries.Inverse
 public import W1Infinity.Yangian.GeneratorModes
 
-import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -53,8 +51,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions
 open Finset (range)
 open PowerSeries (C X coeff)
 
@@ -412,7 +409,7 @@ include ht in
 theorem lower_succ (s : ℕ) : W (s + 1) (-1) v = t (W s (-1) v) - τ • W s (-1) v + (a * s) • W s (-1) v +
     (b * ω s) • J (-1) v := by
   have e := h.lie_t s (-1) v
-  have h2 := two_mul_half (R := R)
+  have h2 := two_mul_ratHalf (R := R)
   rw [finiteSum_eq_single 0 fun m hm => ?_] at e
   · rw [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, ht, map_smul] at e
     simp only [Nat.cast_zero, zero_add, neg_add_cancel, miuraOf_zero_apply hv, map_smul, J_raise h hv one_pos, map_zero,

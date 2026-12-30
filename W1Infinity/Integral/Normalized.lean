@@ -1,10 +1,9 @@
 module
 
 public import W1Infinity.Integral.Divisibility
+public import W1Infinity.Parameters
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -30,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 section Defs
 
@@ -39,9 +37,6 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-- `α = ε₃/ε₁ = -1 - ε₂/ε₁`. -/
 def alphaOf (ε₁ ε₂ : Rˣ) : R := -1 - ε₂ * (ε₁⁻¹ : Rˣ)
-
-/-- `λ = -ε₁ε₂ψ`, the number of free bosons of the third kind. -/
-def lamOf (ε₁ ε₂ ψ : R) : R := -(ε₁ * ε₂ * ψ)
 
 /-- The factor `ε₁^s ε₂⁻¹` that rescales `U_{s+1}`. -/
 def genUnit (ε₁ ε₂ : Rˣ) (s : ℕ) : Rˣ := ε₁ ^ s * ε₂⁻¹
@@ -104,6 +99,9 @@ theorem eval_eval2Param (α l : R) (P : MvPolynomial (Fin 2) ℚ) :
 
 variable [IsDomain R]
 
+/-- Let `ε₁` and `ε₂` be units of an integral domain that contains `ℚ`. The structure constants of the rescaled
+generators (`normConst`) do not change if `ε₁` and `ε₂` are exchanged, for all products of monomials and every value `l`
+of the parameter `λ`. -/
 theorem normConst_symm (ε₁ ε₂ : Rˣ) (l : R) (n : ℤ) (m₁ m₂ m₃ : WMonomial) :
     normConst ε₁ ε₂ l n m₁ m₂ m₃ = normConst ε₂ ε₁ l n m₁ m₂ m₃ := by
   have : CharZero R := algebraRat.charZero R

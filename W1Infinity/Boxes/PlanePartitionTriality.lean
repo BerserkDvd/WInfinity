@@ -51,7 +51,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsSubmodule IsIrreducible)
 
 /-! ### Two actions with different parameters -/
@@ -105,8 +105,9 @@ theorem symm (h : IsRescaled t ε₁ ε₂ ψ ε₁' ε₂' ψ' U) : IsRescaled 
 theorem yangianT_eq (h : IsRescaled t ε₁ ε₂ ψ ε₁' ε₂' ψ' U) : yangianT ε₁' ε₂' ψ' U = t • yangianT ε₁ ε₂ ψ U := by
   have hB : t ^ 2 • Yangian.bilocal (modeJ ε₁' ε₂' ψ' U) (smooth_modeJ ε₁' ε₂' ψ' U) =
       Yangian.bilocal (modeJ ε₁ ε₂ ψ U) (smooth_modeJ ε₁ ε₂ ψ U) := LinearMap.ext fun x => by
-    rw [LinearMap.smul_apply, Yangian.bilocal, Yangian.bilocal, Yangian.locSum_apply, Yangian.locSum_apply,
-      ← finiteSum_smul _ (((smooth_modeJ ε₁' ε₂' ψ' U).locFin_comp (fun m => (m : K) + 1) fun m =>
+    rw [LinearMap.smul_apply, Yangian.bilocal, Yangian.bilocal, VertexAlgebraTools.locSum_apply,
+      VertexAlgebraTools.locSum_apply,
+        ← finiteSum_smul _ (((smooth_modeJ ε₁' ε₂' ψ' U).isLocallyFinite_comp (fun m => (m : K) + 1) fun m =>
         modeJ ε₁' ε₂' ψ' U (-((m : ℤ) + 1))) x)]
     refine congrArg _ (funext fun m => ?_)
     rw [← h.modeJ_eq, ← h.modeJ_eq, smul_mul_smul_comm]

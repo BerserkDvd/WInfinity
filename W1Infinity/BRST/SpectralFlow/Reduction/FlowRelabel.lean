@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.Relabel.LineIndependence
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLift
-public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
 
 /-!
 # The line spaces with a flow depend only on the numbers of the indices and on the Young diagrams
@@ -15,7 +14,7 @@ For the line spaces without a flow this is done in `LineIndependence`.
 * `map_flowAct`: linear maps between the modules `flowAct` for two sets of indices with the same superdimension, where
   the generators of the affine algebras of `𝔭` correspond by an injective map of the rows that preserves parities,
   columns and flows. If such a linear map intertwines the modes of the generators without a flow, then it intertwines
-  the modes of all elements for the modules with the flow. This is a case of `LinearOPE.Flow.map_module_act`.
+  the modes of all elements for the modules with the flow. This is a case of `LinearOPE.SpectralFlow.map_module_act`.
 * `flowLineRelabel`: **the isomorphism of the line spaces that belongs to a bijection `e : I' ≃ I` of the indices.**
   `flowLineChange`: the isomorphism that belongs to an isomorphism of the representation `ρ`. For the representation `σ`
   one can use `homPullEquiv`. For finite bases all three are homomorphisms of modules over every even vertex algebra
@@ -44,8 +43,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 namespace Hook
 
@@ -84,7 +82,8 @@ theorem map_flowAct {i : Neg I' q → Neg I q} (hi : ∀ x, (i x).1 = (j x.1.1, 
     {θ : NegExt q Ψ ρ' →ₗ[K] NegExt q Ψ ρ} (hθ : ∀ x m v, θ (prod (𝕜 := K) m (negIncl q Ψ ρ' (Voa.gen _ x)) v) =
       prod (𝕜 := K) m (negIncl q Ψ ρ (Voa.gen _ (i x))) (θ v)) (m : ℤ) (c : NegAlgebra p' q Ψ) (v : NegExt q Ψ ρ') :
     θ ((flowAct q g Ψ ρ').act m c v) = (flowAct q g Ψ ρ).act m (f c) (θ v) := by
-  refine Flow.map_module_act hf (fun x => ?_) (fun x => negFlow_const_eq_of_rows hj h₁ h₂ h₃ hd (hi x)) hθ m c v
+  refine LinearOPE.SpectralFlow.map_module_act hf (fun x => ?_)
+    (fun x => negFlow_const_eq_of_rows hj h₁ h₂ h₃ hd (hi x)) hθ m c v
   change rowFlow I g (i x).1.1 - rowFlow I g (i x).1.2 = rowFlow I' g x.1.1 - rowFlow I' g x.1.2
   rw [hi, h₃, h₃]
 
@@ -186,7 +185,8 @@ theorem negChange_mem_closedFlow {v : NegExt q Ψ ρ} (hv : v ∈ closedFlow q g
 algebra of `𝔭` with a flow. -/
 theorem negChange_flowAct (m : ℤ) (c : NegAlgebra p q Ψ) (v : NegExt q Ψ ρ) :
     negChange q Ψ h hh ((flowAct q g Ψ ρ).act m c v) = (flowAct q g Ψ ρ₁).act m c (negChange q Ψ h hh v) :=
-  Flow.map_module_act (f := VertexAlgHom.id (𝕜 := K) _) (i := id) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+  LinearOPE.SpectralFlow.map_module_act (f := VertexAlgHom.id (𝕜 := K) _) (i := id) (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl)
     (fun _ m v => negChange_prod q Ψ h hh _ m v) m c v
 
 end Change

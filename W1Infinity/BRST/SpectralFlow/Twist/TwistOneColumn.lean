@@ -4,7 +4,6 @@ public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistWeights
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -35,13 +34,13 @@ the singular vectors of `X` needs (`TwistSingularBasis`, `TwistSingularWords`, `
 
 *Proofs.* On `A` the energy is `flowLineEnergy` on the closed vectors, and the flowed mode `k` of `Ê_rs` is the
 unflowed mode `k + f_r - f_s`; for one column the gaps of the rows in `flowLineEnergy` are the flows `f_r`, so
-`[E, X₍ₖ₎] = -k X₍ₖ₎` (`flowEnergy_act_oneCurr`), and the relation passes to the tower (`Twisting.towerOp_comm_act`).
-The charge and the weights are zero modes of even currents, which act by derivations. `twistEnergy_eq_act` is
-`two_act_one_reductionStress` extended along the tower (`Twisting.towerOp_eq_of_eq_act`). The bound of `2E - C` is the
-bound of `exists_flowBasis_towerPow` on the basis `e^{-(k+1)} b_i` of `T(A)`, since every exponent adds
-`(k_j + 1)(2(α - m_j) + 1) ≥ 0`. The identity matrix acts on the Weyl module by the total charge `e` of the basis
-vectors of `ρ` (`sum_prod_neg_weyl`: the currents have the total weight zero), the flow adds the constants `κ_x`, and
-the scalar extends along the tower.
+`[E, X₍ₖ₎] = -k X₍ₖ₎` (`flowEnergy_act_oneCurr`), and the relation passes to the tower
+(`ModeLocalization.towerOp_comm_act`). The charge and the weights are zero modes of even currents, which act by
+derivations. `twistEnergy_eq_act` is `two_act_one_reductionStress` extended along the tower
+(`Twisting.towerOp_eq_of_eq_act`). The bound of `2E - C` is the bound of `exists_flowBasis_towerPow` on the basis
+`e^{-(k+1)} b_i` of `T(A)`, since every exponent adds `(k_j + 1)(2(α - m_j) + 1) ≥ 0`. The identity matrix acts on the
+Weyl module by the total charge `e` of the basis vectors of `ρ` (`sum_prod_neg_weyl`: the currents have the total weight
+zero), the flow adds the constants `κ_x`, and the scalar extends along the tower.
 -/
 
 @[expose] public section
@@ -52,7 +51,7 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 /-! ### The currents for one column -/
 
@@ -177,7 +176,7 @@ theorem flowEnergy_mul_oneCurr (x : Row 1 I × Row 1 I) (k : ℤ) :
 
 variable (Ψ α ρ) in
 /-- The module with the twist for one column. -/
-abbrev oneTwist : Twisting.BundledSignedModule K (HookReduction p (0 : Fin 1) Ψ) :=
+abbrev oneTwist : ModeLocalization.BundledSignedModule K (HookReduction p (0 : Fin 1) Ψ) :=
   twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ
 
 /-- **`[E_T, X₍ₖ₎] = -k X₍ₖ₎` on `T(A)`** for every current `X` of `𝔤𝔩(1+M|L)`. -/
@@ -185,7 +184,7 @@ theorem twistEnergy_act_oneCurr (x : Row 1 I × Row 1 I) (k : ℤ) (v : (oneTwis
     twistEnergy rfl Ψ ρ (isFlowShape_one α) ((oneTwist Ψ α ρ).mod.act k (oneCurr p Ψ x) v) =
       (oneTwist Ψ α ρ).mod.act k (oneCurr p Ψ x) (twistEnergy rfl Ψ ρ (isFlowShape_one α) v) -
         (k : K) • (oneTwist Ψ α ρ).mod.act k (oneCurr p Ψ x) v := by
-  have h2 := LinearMap.congr_fun (Twisting.towerOp_comm_act (twistData p (0 : Fin 1) Ψ rfl ![α])
+  have h2 := LinearMap.congr_fun (ModeLocalization.towerOp_comm_act (twistData p (0 : Fin 1) Ψ rfl ![α])
     (flowBundled (0 : Fin 1) ![α] Ψ ρ) (flowEnergy Ψ ρ (isFlowShape_one α)) _
     (fun _ hD => flowEnergy_mul_twistDatum Ψ ρ (isFlowShape_one α) rfl hD) (flowEnergy_mul_oneCurr x k)) v
   change twistEnergy rfl Ψ ρ (isFlowShape_one α) ((oneTwist Ψ α ρ).mod.act k (oneCurr p Ψ x) v) =
@@ -203,7 +202,8 @@ theorem twistCharge_act_oneCurr (x : Row 1 I × Row 1 I) (k : ℤ) (v : (oneTwis
 
 /-- **The weights and the currents on a module**: `[E_bb(0), X₍ₖ₎] = w_b(X) X₍ₖ₎`. -/
 theorem act_diag_act_oneCurr {M : Type*} [AddCommGroup M] [Module K M]
-    (S : Cohomology.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (b : I) (x : Row 1 I × Row 1 I) (k : ℤ)
+    (S : VertexAlgebraTools.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (b : I) (x : Row 1 I × Row 1 I)
+      (k : ℤ)
     (v : M) : S.act 0 (oneCurr p Ψ (.inr b, .inr b)) (S.act k (oneCurr p Ψ x) v) =
       S.act k (oneCurr p Ψ x) (S.act 0 (oneCurr p Ψ (.inr b, .inr b)) v) +
         (oneWt b x : K) • S.act k (oneCurr p Ψ x) v := by
@@ -249,7 +249,6 @@ end Energy
 
 section Bound
 
-open Cohomology.GlSuper (jointEigen)
 
 /-- **The joint eigenspaces for a basis of joint eigenvectors**, over a field of characteristic zero: the joint
 eigenspace of `(D, C)` for `(d, c)` is contained in the span of the basis vectors with these eigenvalues. -/
@@ -294,8 +293,8 @@ theorem exists_twistJointEigen_two_eq_bot (hΨ : ∀ r : ℚ, algebraMap ℚ K r
       jointEigen (twistEnergy hq Ψ ρ' hg) (twistCharge hq Ψ ρ') d c = ⊥ := by
   have : CharZero K := algebraRat.charZero K
   obtain ⟨ι, b, dd, cc, hb, hs, hbE, hbC, -, ⟨E₂, hE₂⟩, -⟩ := exists_flowBasis_towerPow hq Ψ ρ' hg hΨ
-  have hcomm : ∀ i j, Commute (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') i)
-      (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') j) := fun i j => by
+  have hcomm : ∀ i j, Commute (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') i)
+      (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') j) := fun i j => by
     rw [towerE_twistData, towerE_twistData]
     exact commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ' 0) (twistPair hq Ψ i).1.2 _ _
   let Pz : Fin (twistData p q Ψ hq g).length → ℤ := fun j => (g q : ℤ) - (twistPair hq Ψ j).2
@@ -306,9 +305,9 @@ theorem exists_twistJointEigen_two_eq_bot (hΨ : ∀ r : ℚ, algebraMap ℚ K r
     have := (twistPair_bounds hq Ψ j).2
     simp only [Pz]
     omega
-  set B := Twisting.twistTowerBasis hcomm hb hs
-  have hB : ∀ ki, B ki = Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') (ki.1 + 1) (b ki.2) :=
-    Twisting.twistTowerBasis_apply hcomm hb hs
+  set B := ModeLocalization.twistTowerBasis hcomm hb hs
+  have hB : ∀ ki, B ki = ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') (ki.1 + 1) (b ki.2) :=
+    ModeLocalization.twistTowerBasis_apply hcomm hb hs
   have hBE : ∀ ki, twistEnergy hq Ψ ρ' hg (B ki) = ((dd ki.2 + ∑ j, ((ki.1 j + 1 : ℕ) : ℤ) * Pz j : ℤ) : K) • B ki :=
     fun ki => by
       have h1 := towerOp_towerDiv_of_eigenvector (twistData p q Ψ hq g) (flowBundled q g Ψ ρ') (flowEnergy Ψ ρ' hg)
@@ -363,8 +362,8 @@ def oneTotal : HookReduction p (0 : Fin 1) Ψ := ∑ x : Row 1 I, oneCurr p Ψ (
 
 omit [Algebra ℚ K] in
 /-- The sum of the weights of a matrix unit is zero. -/
-private theorem sum_diagWt (x : Row 1 I × Row 1 I) : ∑ r : Row 1 I, Cohomology.GlSuper.diagWt r x = 0 := by
-  simp [Cohomology.GlSuper.diagWt, Finset.sum_sub_distrib]
+private theorem sum_diagWt (x : Row 1 I × Row 1 I) : ∑ r : Row 1 I, GeneralLinear.diagWt r x = 0 := by
+  simp [GeneralLinear.diagWt, Finset.sum_sub_distrib]
 
 /-- **The identity matrix on the Weyl module**: if all basis vectors of `ρ` have the total charge `e`, then
 `∑_r Ê_rr(0) = e` on the Weyl module. -/
@@ -399,7 +398,7 @@ theorem sum_prod_neg_weyl {e : ℤ} (he : ∀ j, ∑ r, ρ.wt j r = e) {v : NegE
       hw', map_smul, ← Finset.sum_smul]
     have h0 : ∑ r : Row 1 I, (genRowWt K (0 : Fin 1) ρ r (.inl a) : K) = 0 := by
       rw [← Int.cast_sum]
-      change ((∑ r : Row 1 I, Cohomology.GlSuper.diagWt r a.1 : ℤ) : K) = 0
+      change ((∑ r : Row 1 I, GeneralLinear.diagWt r a.1 : ℤ) : K) = 0
       rw [sum_diagWt, Int.cast_zero]
     rw [h0, zero_smul, add_zero]
 
@@ -455,7 +454,7 @@ theorem act_oneTotal_flow {e : ℤ} (he : ∀ j, ∑ r, ρ.wt j r = e) (c : flow
 
 /-- **The identity matrix commutes with all modes of the currents**, on every module. -/
 theorem act_oneTotal_mul {M : Type*} [AddCommGroup M] [Module K M]
-    (S : Cohomology.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (y : Row 1 I × Row 1 I) (k : ℤ) :
+    (S : VertexAlgebraTools.VertexSuperModule K (HookReduction p (0 : Fin 1) Ψ) M) (y : Row 1 I × Row 1 I) (k : ℤ) :
     S.act 0 (oneTotal p Ψ) * S.act k (oneCurr p Ψ y) = S.act k (oneCurr p Ψ y) * S.act 0 (oneTotal p Ψ) +
       (0 : K) • S.act k (oneCurr p Ψ y) := LinearMap.ext fun c => by
   rw [zero_smul, add_zero, mul_apply_eq_comp, mul_apply_eq_comp, S.even_zero_act proj_oneTotal,
@@ -483,25 +482,25 @@ theorem act_oneTotal_twist {e : ℤ} (he : ∀ j, ∑ r, ρ.wt j r = e) (v : (on
       (1 : K) • (flowBundled (0 : Fin 1) ![α] Ψ ρ).mod.act 0 (oneTotal p Ψ) +
         (0 : K) • (flowBundled (0 : Fin 1) ![α] Ψ ρ).mod.act 0 (oneTotal p Ψ) + (0 : K) • 1 :=
     LinearMap.ext fun c => by simp only [one_smul, zero_smul, add_zero]
-  suffices H : ∀ w : (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
-      (flowBundled (0 : Fin 1) ![α] Ψ ρ)).carrier, (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+  suffices H : ∀ w : (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+      (flowBundled (0 : Fin 1) ![α] Ψ ρ)).carrier, (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
         (flowBundled (0 : Fin 1) ![α] Ψ ρ)).mod.act 0 (oneTotal p Ψ) w =
           ((e : K) + ∑ x : Row 1 I, rowConst p (0 : Fin 1) ![α] Ψ x) • w from H v
   intro w
-  have e1 : Twisting.towerOp (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
+  have e1 : ModeLocalization.towerOp (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
       ((flowBundled (0 : Fin 1) ![α] Ψ ρ).mod.act 0 (oneTotal p Ψ)) (fun _ => 0) hD w =
-        (0 : K) • (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+        (0 : K) • (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
           (flowBundled (0 : Fin 1) ![α] Ψ ρ)).mod.act 0 (oneTotal p Ψ) w +
-        (0 : K) • (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+        (0 : K) • (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
           (flowBundled (0 : Fin 1) ![α] Ψ ρ)).mod.act 0 (oneTotal p Ψ) w +
         ((e : K) + ∑ x : Row 1 I, rowConst p (0 : Fin 1) ![α] Ψ x) • w :=
     LinearMap.congr_fun (Twisting.towerOp_eq_of_eq_act (twistData p (0 : Fin 1) Ψ rfl ![α])
       (flowBundled (0 : Fin 1) ![α] Ψ ρ) _ _ hD hA) w
-  have e2 : Twisting.towerOp (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
+  have e2 : ModeLocalization.towerOp (twistData p (0 : Fin 1) Ψ rfl ![α]) (flowBundled (0 : Fin 1) ![α] Ψ ρ)
       ((flowBundled (0 : Fin 1) ![α] Ψ ρ).mod.act 0 (oneTotal p Ψ)) (fun _ => 0) hD w =
-        (1 : K) • (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+        (1 : K) • (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
           (flowBundled (0 : Fin 1) ![α] Ψ ρ)).mod.act 0 (oneTotal p Ψ) w +
-        (0 : K) • (Twisting.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
+        (0 : K) • (ModeLocalization.twistTower (twistData p (0 : Fin 1) Ψ rfl ![α])
           (flowBundled (0 : Fin 1) ![α] Ψ ρ)).mod.act 0 (oneTotal p Ψ) w + (0 : K) • w :=
     LinearMap.congr_fun (Twisting.towerOp_eq_of_eq_act (twistData p (0 : Fin 1) Ψ rfl ![α])
       (flowBundled (0 : Fin 1) ![α] Ψ ρ) _ _ hD hA') w
@@ -522,7 +521,7 @@ end Total
 
 section Shifts
 
-open Cohomology.GlSuper (jointEigen moduleWtSpace)
+open GeneralLinear (moduleWtSpace)
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {p : I → Parity} {Ψ : K}
   {α : ℕ} {ρ : GlRep K (rowParity (n := 1) p) J} [Finite J]

@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.VertexAlgebra.Adjoint
+public import VertexAlgebraTools.SimpleQuotients.ContravariantForms
 public import W1Infinity.MiuraVacuum
 
 import Mathlib.Tactic.LinearCombination
@@ -26,8 +26,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### The form on polynomials -/
 
@@ -148,35 +147,35 @@ variable {K : Type*} [CommRing K] [Algebra ℚ K] {L : ℕ} {κ : K}
 
 /-- The underlying polynomial. -/
 def fockVal (K : Type*) [CommRing K] (L : ℕ) (κ : K) :
-    MultiHeisenbergVOA K L κ →ₗ[K] MvPolynomial (Fin L × ℕ) K where
+    FreeBosons K L κ →ₗ[K] MvPolynomial (Fin L × ℕ) K where
   toFun v := v.val
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- The contravariant form on the Fock space of `L` bosons of level `κ`. -/
 def fockForm (K : Type*) [CommRing K] (L : ℕ) (κ : K) :
-    MultiHeisenbergVOA K L κ →ₗ[K] MultiHeisenbergVOA K L κ →ₗ[K] K :=
+    FreeBosons K L κ →ₗ[K] FreeBosons K L κ →ₗ[K] K :=
   (polyForm L κ).compl₁₂ (fockVal K L κ) (fockVal K L κ)
 
 omit [Algebra ℚ K] in
-theorem fockForm_apply (v w : MultiHeisenbergVOA K L κ) : fockForm K L κ v w = polyForm L κ v.val w.val := rfl
+theorem fockForm_apply (v w : FreeBosons K L κ) : fockForm K L κ v w = polyForm L κ v.val w.val := rfl
 
-theorem fockForm_vac (w : MultiHeisenbergVOA K L κ) :
-    fockForm K L κ (vac (𝕜 := K)) w = MultiHeisenbergVOA.counit w := by
-  rw [fockForm_apply, MultiHeisenbergVOA.counit_apply, MvPolynomial.aeval_zero, Algebra.algebraMap_self_apply]
-  have e : (vac (𝕜 := K) : MultiHeisenbergVOA K L κ).val = MvPolynomial.monomial 0 1 := rfl
+theorem fockForm_vac (w : FreeBosons K L κ) :
+    fockForm K L κ (vac (𝕜 := K)) w = FreeBosons.counit w := by
+  rw [fockForm_apply, FreeBosons.counit_apply, MvPolynomial.aeval_zero, Algebra.algebraMap_self_apply]
+  have e : (vac (𝕜 := K) : FreeBosons K L κ).val = MvPolynomial.monomial 0 1 := rfl
   rw [e, polyForm_monomial, monNorm_zero, one_mul]
   rfl
 
 /-- The adjoint of `j₍ₙ₎` is `j₍₋ₙ₎`. -/
 theorem fockForm_J (i : Fin L) :
-    HasAdjoint (fockForm K L κ) (MultiHeisenbergVOA.J i) 1 := fun n x y => by
-  have key : ∀ (r : ℕ) (x y : MultiHeisenbergVOA K L κ),
-      fockForm K L κ (MultiHeisenbergVOA.aMode i (-1 - (r : ℤ)) x) y =
-        fockForm K L κ x (MultiHeisenbergVOA.aMode i ((r : ℤ) + 1) y) := fun r x y => by
-    rw [fockForm_apply, fockForm_apply, MultiHeisenbergVOA.aMode_neg_val, MultiHeisenbergVOA.aMode_pos_val,
+    HasAdjoint (fockForm K L κ) (FreeBosons.J i) 1 := fun n x y => by
+  have key : ∀ (r : ℕ) (x y : FreeBosons K L κ),
+      fockForm K L κ (FreeBosons.aMode i (-1 - (r : ℤ)) x) y =
+        fockForm K L κ x (FreeBosons.aMode i ((r : ℤ) + 1) y) := fun r x y => by
+    rw [fockForm_apply, fockForm_apply, FreeBosons.aMode_neg_val, FreeBosons.aMode_pos_val,
       polyForm_X_mul]
-  rw [MultiHeisenbergVOA.prod_J, MultiHeisenbergVOA.prod_J]
+  rw [FreeBosons.prod_J, FreeBosons.prod_J]
   have e : (2 : ℤ) * 1 - 2 - n = -n := by ring
   rw [e]
   rcases lt_trichotomy n 0 with hn | hn | hn
@@ -184,7 +183,7 @@ theorem fockForm_J (i : Fin L) :
     have e1 : -(-1 - (r : ℤ)) = r + 1 := by ring
     rw [key, e1]
   · subst hn
-    rw [neg_zero, MultiHeisenbergVOA.aMode_zero, LinearMap.zero_apply, LinearMap.zero_apply, map_zero, map_zero,
+    rw [neg_zero, FreeBosons.aMode_zero, LinearMap.zero_apply, LinearMap.zero_apply, map_zero, map_zero,
       LinearMap.zero_apply]
   · obtain ⟨r, rfl⟩ : ∃ r : ℕ, n = (r : ℤ) + 1 := ⟨(n - 1).toNat, by omega⟩
     have e1 : -((r : ℤ) + 1) = -1 - r := by ring
@@ -201,7 +200,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {p φ : R}
 
 /-- At `q = 0` the Miura fields are the elementary symmetric polynomials in the multiples `p Jᵢ` of the bosons. -/
 theorem fockU_eq_esymField (hp : p * φ = -1) (N s : ℕ) :
-    fockU p 0 φ N s = esymField p (List.ofFn fun i : Fin N => MultiHeisenbergVOA.J i) s := by
+    fockU p 0 φ N s = esymField p (List.ofFn fun i : Fin N => FreeBosons.J i) s := by
   induction N generalizing s with
   | zero =>
     cases s with
@@ -215,30 +214,30 @@ theorem fockU_eq_esymField (hp : p * φ = -1) (N s : ℕ) :
     cases s with
     | zero => rw [fockU_zero hp, esymField_zero]
     | succ s =>
-      have h1 : ∀ s, MultiHeisenbergVOA.embedSucc (fockU p 0 φ N s) =
-          esymField p (List.ofFn fun i : Fin N => MultiHeisenbergVOA.J i.succ) s := fun s => by
+      have h1 : ∀ s, FreeBosons.embedSucc (fockU p 0 φ N s) =
+          esymField p (List.ofFn fun i : Fin N => FreeBosons.J i.succ) s := fun s => by
         rw [ih, map_esymField, List.map_ofFn]
         congr 1
         congr 1
         funext i
-        exact MultiHeisenbergVOA.renameBosons_J _ _
+        exact FreeBosons.renameBosons_J _ _
       rw [fockU_succ_succ, neg_zero, zero_smul, add_zero,
-        add_comm (MultiHeisenbergVOA.embedSucc _), h1, h1, List.ofFn_succ]
+        add_comm (FreeBosons.embedSucc _), h1, h1, List.ofFn_succ]
       rfl
 
 /-- Different bosons commute. -/
 theorem boson_comm {N : ℕ} {i j : Fin N} (hij : i ≠ j) (k : ℕ) :
-    prod (𝕜 := R) (k : ℤ) (MultiHeisenbergVOA.J (κ := φ) i) (MultiHeisenbergVOA.J j) = 0 := by
-  rw [MultiHeisenbergVOA.prod_J]
+    prod (𝕜 := R) (k : ℤ) (FreeBosons.J (κ := φ) i) (FreeBosons.J j) = 0 := by
+  rw [FreeBosons.prod_J]
   rcases k with _ | r
-  · rw [Nat.cast_zero, MultiHeisenbergVOA.aMode_zero, LinearMap.zero_apply]
-  · apply MultiHeisenbergVOA.ext
+  · rw [Nat.cast_zero, FreeBosons.aMode_zero, LinearMap.zero_apply]
+  · apply FreeBosons.ext
     have e : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by push_cast; rfl
-    have e1 : (MultiHeisenbergVOA.J (κ := φ) j).val = MvPolynomial.X (j, 0) := by
-      have h := MultiHeisenbergVOA.aMode_neg_val (κ := φ) j 0 MultiHeisenbergVOA.vac
+    have e1 : (FreeBosons.J (κ := φ) j).val = MvPolynomial.X (j, 0) := by
+      have h := FreeBosons.aMode_neg_val (κ := φ) j 0 FreeBosons.vac
       rw [Nat.cast_zero, sub_zero] at h
       exact h.trans (mul_one _)
-    rw [e, MultiHeisenbergVOA.aMode_pos_val, e1, MvPolynomial.pderiv_X_of_ne, smul_zero]
+    rw [e, FreeBosons.aMode_pos_val, e1, MvPolynomial.pderiv_X_of_ne, smul_zero]
     · rfl
     · exact fun h => hij (congrArg Prod.fst h).symm
 
@@ -269,7 +268,7 @@ theorem toFock_eq_zero_of_mem_rad (N : ℕ) {x : W1Inf ℚ ((1 : ℚˣ) : ℚ) (
     (vertexClosure_tgen hu _) (fun s => by
       rw [toFock_tgen, hq]
       exact fockU_hasAdjoint (mul_level₃ 1 (-1)) N s) hx x
-  exact MultiHeisenbergVOA.ext (polyForm_definite hφ h)
+  exact FreeBosons.ext (polyForm_definite hφ h)
 
 /-- **At `(1, -1, N)` there are no null vectors of weight at most `N`.** -/
 theorem eq_zero_of_mem_rad_special (N : ℕ)

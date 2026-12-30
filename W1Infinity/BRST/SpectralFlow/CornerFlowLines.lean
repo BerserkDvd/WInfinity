@@ -1,8 +1,6 @@
 module
 
 public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.BRST.LineOperators.CornerLines
-public import W1Infinity.BRST.LineOperators.CornerPlanePartitions
 public import W1Infinity.BRST.SpectralFlow.ColumnChange
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
@@ -163,7 +161,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 

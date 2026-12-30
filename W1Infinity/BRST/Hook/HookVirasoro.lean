@@ -2,10 +2,8 @@ module
 
 public import W1Infinity.BRST.Hook.HookStress
 public import W1Infinity.BRST.Hook.ReductionCurrents
-public import W1Infinity.BRST.Cohomology.ShiftedStress
-public import W1Infinity.LowSpin
+public import VertexAlgebraTools.AffineAlgebras.ShiftedConformalVectors
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -40,10 +38,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants (tensorInlHom tensorInrHom tensorVirasoro)
-open Cohomology (GhostFields ghostFields exists_shifted virasoroOfInjective virasoroOfSurjective)
-open Cohomology.GlSuper (gl)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl)
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) {Ψ : K}
@@ -99,7 +95,7 @@ end Sums
 
 /-- **The vector `-∑ b_a ∂c^a` is a conformal vector** of the algebra of the ghosts of `𝔪`. The ghosts `b` have the
 weight one and the ghosts `c` the weight zero. -/
-def posGhostVirasoro : VirasoroElement K (Pairs K (posLie K p q).ghostPar) :=
+def posGhostVirasoro : VirasoroElement K (FreePairs K (posLie K p q).ghostPar) :=
   (ghostFields (posLie K p q)).virasoro (by
     refine zeroMode_eq_T (f := VertexAlgHom.id _) (ghostFields (posLie K p q)).Ω_even (fun a => ?_)
       Function.surjective_id
@@ -158,7 +154,7 @@ private theorem gradingCurrent_unshifted (h0 : Ψ ≠ 0) (m : ℕ) : prod (𝕜 
     (tensorInlHom (𝕜 := K) (glStress (rowParity (n := n) p) Ψ) + (hookGhosts p q Ψ).Ω) =
       if m = 1 then gradingCurrent p q Ψ else if m = 2 then
         -(∑ r, dynkin K r * posStr K p q (r, r)) • vac (𝕜 := K) else 0 := by
-  rw [gradingCurrent, Cohomology.prod_sum_left]
+  rw [gradingCurrent, VertexAlgebraTools.prod_sum_left]
   simp only [map_smul, LinearMap.smul_apply, hat_unshifted p q h0]
   by_cases h1 : m = 1
   · simp [h1]
@@ -172,7 +168,7 @@ private theorem gradingCurrent_self (m : ℕ) :
     prod (𝕜 := K) (m : ℤ) (gradingCurrent p q Ψ) (gradingCurrent p q Ψ) =
       if m = 1 then (∑ r, dynkin K r * ∑ s, dynkin K s * hatForm p q Ψ (r, r) (s, s)) • vac (𝕜 := K) else 0 := by
   conv_lhs => arg 1; arg 2; rw [gradingCurrent]
-  rw [Cohomology.prod_sum_left]
+  rw [VertexAlgebraTools.prod_sum_left]
   simp only [map_smul, LinearMap.smul_apply, hat_gradingCurrent, sub_self, zero_smul]
   by_cases h1 : m = 1
   · simp only [h1, one_ne_zero, ite_false, ite_true, smul_smul, ← Finset.sum_smul]

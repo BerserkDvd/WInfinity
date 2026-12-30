@@ -2,7 +2,9 @@ module
 
 public import W1Infinity.Boxes.BiChains
 public import W1Infinity.Boxes.BiGaps
+public import W1Infinity.Boxes.BoxExtension
 
+import W1Infinity.Boxes.FlowSizes
 import Mathlib.Order.Fin.Clamp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -43,9 +45,15 @@ for `c ≥ n + E` (`BiChain.slice`). The step from `κ_c` to `κ_{c+1}` belongs 
 `i = c - n` if `c ≥ n`. By `IsBiGaps` the step makes the slice smaller if and only if the diagonals `c` and `c + 1`
 leave `ν` in the same row. So the diagrams `κ_c` form a chain of slices (`BiChain.toSliceChain`), and its set of boxes
 `legs ∪ T` (`SliceChain.boxSet`) determines it (`SliceChain.boxSet_injective`). The box `(L, M, M + n)` is the cell
-`(M - p, L)` of the slice `κ_n = r_0`, because the diagonal `n` leaves `ν` in the row `p`. The number of the boxes is
-computed as in `FlowLegs`: summation by parts gives `∑_{-B ≤ c < B} |κ_c| = w + (B + n)|l| + (B - n)|m|`
-(`BiChain.sum_card_slice`), and `SliceChain.size_add` holds for every `ν`.
+`(M - p, L)` of the slice `κ_n = r_0`, because the diagonal `n` leaves `ν` in the row `p`.
+
+Let `B` be large. Summation by parts gives
+
+    ∑_{-B ≤ c < n} |κ_c| = ∑_{w < D} w (|r_w| - |r_{w+1}|) + (B + n)|l|,
+    ∑_{n ≤ c < B} |κ_c| = ∑_{i < E} (i + 1) (|s_i| - |s_{i+1}|) + (B - n)|m|.
+
+So `∑_{-B ≤ c < B} |κ_c| = w + (B + n)|l| + (B - n)|m|` (`BiChain.sum_card_slice`). This and the formula
+`SliceChain.size_add` for `|T|` give `|T| = w - w_Λ`.
 -/
 
 @[expose] public section
@@ -54,7 +62,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open Finset
+open VertexAlgebraTools Finset
 
 /-! ### Constant continuations of finite sequences -/
 

@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.Cohomology.TensorSubspaces
+public import VertexAlgebraTools.Constructions.TensorSubspaces
 public import W1Infinity.BRST.Fields
 
-import W1Infinity.BRST.Weyl.LettersElimination
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -36,8 +35,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology (tmulSpan tmul_mem_tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open Module.End (eigenspace mem_eigenspace_iff)
 open scoped TensorProduct
 
@@ -174,7 +172,8 @@ theorem isWeightFamily : IsWeightFamily fun n : ℕ => eigenspace E (n : K) wher
 end IsEnergy
 
 /-- **Conformal weights define an energy operator.** The weights are counted in units of `1/2`. -/
-theorem LinearOPE.Weight.isEnergy {G : Type*} {D : LinearOPE K G} (w : Weight D) (hs : w.scale = 2) :
+theorem _root_.VertexAlgebraTools.LinearOPE.Weight.isEnergy {G : Type*} {D : LinearOPE K G} (w : Weight D)
+    (hs : w.scale = 2) :
     IsEnergy (A := D.Voa) w.energy where
   map_proj q x := by
     have h : ∀ v : D.Voa, w.energy (Voa.parInv D v) = Voa.parInv D (w.energy v) := fun v => by
@@ -187,8 +186,8 @@ theorem LinearOPE.Weight.isEnergy {G : Type*} {D : LinearOPE K G} (w : Weight D)
         rw [Voa.parInv_op, map_smul, w.energy_op, w.energy_op, hv, map_add, map_smul, Voa.parInv_op, Voa.parInv_op,
           smul_add, smul_comm]
     rw [Voa.proj_eq]
-    change w.energy (oneHalf K • (x + sgn K q • Voa.parInv D x)) =
-      oneHalf K • (w.energy x + sgn K q • Voa.parInv D (w.energy x))
+    change w.energy (ratHalf K • (x + sgn K q • Voa.parInv D x)) =
+      ratHalf K • (w.energy x + sgn K q • Voa.parInv D (w.energy x))
     rw [map_smul, map_add, map_smul, h]
   map_prod n x y := by rw [w.energy_prod, hs]; rfl
   top := w.iSup_wtSpace
@@ -256,7 +255,7 @@ theorem HasEnergies.tensor {N₁ : Submodule K V} {N₂ : Submodule K W} (h₁ :
     HasEnergies (tensorSum E₁ E₂) (tmulSpan N₁ N₂) := by
   refine (tmulSpan_le_iSup h₁ h₂).trans (iSup_mono fun k => le_inf (iSup₂_le fun x _ => ?_)
     (iSup_le_eigenspace (fun _ => inf_le_right) (fun _ => inf_le_right) k))
-  exact Cohomology.tmulSpan_mono inf_le_left inf_le_left
+  exact VertexAlgebraTools.tmulSpan_mono inf_le_left inf_le_left
 
 /-- **Vectors of the energy zero in a tensor product.** Let `N₁` and `N₂` be spanned by eigenvectors of `E₁` and `E₂`
 with the eigenvalues `0, 1, 2, …`. A vector of `N₁ ⊗ N₂` that is annihilated by `E₁ ⊗ 1 + 1 ⊗ E₂` belongs to the tensor
@@ -276,7 +275,7 @@ theorem HasEnergies.mem_tmulSpan_zero [CharZero K] {N₁ : Submodule K V} {N₂ 
 for `E₁ ⊗ 1 + 1 ⊗ E₂` on the tensor product. -/
 theorem iSup_eigenspace_tensorSum (h₁ : ⨆ n : ℕ, eigenspace E₁ (n : K) = ⊤)
     (h₂ : ⨆ n : ℕ, eigenspace E₂ (n : K) = ⊤) : ⨆ n : ℕ, eigenspace (tensorSum E₁ E₂) (n : K) = ⊤ := by
-  rw [eq_top_iff, ← Cohomology.tmulSpan_top K V W]
+  rw [eq_top_iff, ← VertexAlgebraTools.tmulSpan_top K V W]
   exact (tmulSpan_le_iSup h₁.ge h₂.ge).trans
     (iSup_mono fun k => iSup_le_eigenspace (fun _ => le_rfl) (fun _ => le_rfl) k)
 
@@ -294,7 +293,7 @@ theorem tensorSum_prod_inl [Algebra ℚ K] [VertexSuperAlgebra K V] [VertexSuper
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy, smul_add]; abel
   | tmul v w =>
-    simp only [tensorSum_tmul, map_add, CosetInvariants.tensor_prod_vac_right_tmul, h₁.map_prod,
+    simp only [tensorSum_tmul, map_add, VertexAlgebraTools.tensor_prod_vac_right_tmul, h₁.map_prod,
       TensorProduct.add_tmul, TensorProduct.sub_tmul, ← TensorProduct.smul_tmul']
     abel
 
@@ -309,9 +308,9 @@ theorem tensorSum_zero_prod_inr [Algebra ℚ K] [VertexSuperAlgebra K V] [Vertex
       tensorSum E₁ (0 : Module.End K W) (prod (𝕜 := K) n (vac (𝕜 := K) ⊗ₜ b) (v ⊗ₜ w)) =
         prod (𝕜 := K) n (vac (𝕜 := K) ⊗ₜ b) (tensorSum E₁ (0 : Module.End K W) (v ⊗ₜ w)) := fun r v w hv => by
     have hv' : proj (𝕜 := K) r (E₁ v) = E₁ v := by rw [← h₁, hv]
-    rw [CosetInvariants.tensor_prod_vac_left_homog_tmul n hb hv, map_smul, tensorSum_tmul, tensorSum_tmul,
+    rw [VertexAlgebraTools.tensor_prod_vac_left_homog_tmul n hb hv, map_smul, tensorSum_tmul, tensorSum_tmul,
       LinearMap.zero_apply, LinearMap.zero_apply, TensorProduct.tmul_zero, add_zero, add_zero,
-      CosetInvariants.tensor_prod_vac_left_homog_tmul n hb hv']
+      VertexAlgebraTools.tensor_prod_vac_left_homog_tmul n hb hv']
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul v w =>

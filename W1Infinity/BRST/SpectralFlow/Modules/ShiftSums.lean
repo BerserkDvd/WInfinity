@@ -1,10 +1,9 @@
 module
 
-public import W1Infinity.VertexAlgebra.Submodule
+public import VertexAlgebraTools.Modules.Submodules
 public import W1Infinity.Yangian.SpectralShift
 
 import W1Infinity.Boxes.ShiftedModules
-import W1Infinity.Triality
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -34,18 +33,19 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### Homomorphisms -/
 
 /-- **Homomorphisms of shifted modules.** Let `h` be a current of an even vertex algebra `V` whose zero mode vanishes on
 `V` and whose positive modes are locally nilpotent on `V`. A homomorphism between two modules over `V` is also a
 homomorphism between the modules shifted by `h`. -/
-theorem VertexModule.IsHom.shift {R V M M' : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+theorem _root_.VertexAlgebraTools.VertexModule.IsHom.shift {R V M M' : Type*} [CommRing R] [Algebra ℚ R]
+    [AddCommGroup V] [Module R V]
     [VertexAlgebra R V] [AddCommGroup M] [Module R M] [VertexModule R V M] [AddCommGroup M'] [Module R M']
     [VertexModule R V M'] {f : M →ₗ[R] M'} (hf : VertexModule.IsHom R V f) {h : V} {κ : R}
-    (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsNil R h N x) :
+    (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsKilledByModes R h N x)
+      :
     letI := (VertexModule.shift hh h0 hnil : VertexModule R V M)
     letI := (VertexModule.shift hh h0 hnil : VertexModule R V M')
     VertexModule.IsHom R V f := fun n a v =>
@@ -91,8 +91,8 @@ theorem shiftModule_zero (n : ℤ) (x : W1Inf R ε₁ ε₂ ψ) (v : M) :
 theorem shiftModule_shiftModule (p p' : R) (n : ℤ) (x : W1Inf R ε₁ ε₂ ψ) (v : M) :
     (letI := shiftModule ε₁ ε₂ ψ M p; shiftModule ε₁ ε₂ ψ M p').act n x v =
       (shiftModule ε₁ ε₂ ψ M (p + p')).act n x v := by
-  have h2 := two_mul_half (R := R)
-  have h3 := three_mul_third (R := R)
+  have h2 := two_mul_ratHalf (R := R)
+  have h3 := three_mul_ratThird (R := R)
   refine act_eq_of_modes (S := letI := shiftModule ε₁ ε₂ ψ M p; shiftModule ε₁ ε₂ ψ M p')
     (S' := shiftModule ε₁ ε₂ ψ M (p + p')) (fun n => ?_) (fun n => ?_) (fun n => ?_) n x v
   · have h : (letI := shiftModule ε₁ ε₂ ψ M p; letI := shiftModule ε₁ ε₂ ψ M p'; modeJ ε₁ ε₂ ψ M n) =
@@ -103,9 +103,9 @@ theorem shiftModule_shiftModule (p p' : R) (n : ℤ) (x : W1Inf R ε₁ ε₂ ψ
     split_ifs <;> module
   · have h : (letI := shiftModule ε₁ ε₂ ψ M p; letI := shiftModule ε₁ ε₂ ψ M p'; modeL ε₁ ε₂ ψ M n) =
         modeL ε₁ ε₂ ψ M n + p • modeJ ε₁ ε₂ ψ M n +
-          (if n = 0 then half R * p ^ 2 * ψ else 0) • (1 : Module.End R M) +
+          (if n = 0 then ratHalf R * p ^ 2 * ψ else 0) • (1 : Module.End R M) +
             p' • (modeJ ε₁ ε₂ ψ M n + (if n = 0 then p * ψ else 0) • (1 : Module.End R M)) +
-              (if n = 0 then half R * p' ^ 2 * ψ else 0) • (1 : Module.End R M) :=
+              (if n = 0 then ratHalf R * p' ^ 2 * ψ else 0) • (1 : Module.End R M) :=
       (letI := shiftModule ε₁ ε₂ ψ M p; shift_modeL ε₁ ε₂ ψ M p' n).trans (by rw [shift_modeL, shift_modeJ])
     refine h.trans (Eq.trans ?_ (shift_modeL ε₁ ε₂ ψ M (p + p') n).symm)
     split_ifs
@@ -113,10 +113,10 @@ theorem shiftModule_shiftModule (p p' : R) (n : ℤ) (x : W1Inf R ε₁ ε₂ ψ
     · module
   · have h : (letI := shiftModule ε₁ ε₂ ψ M p; letI := shiftModule ε₁ ε₂ ψ M p'; modeV ε₁ ε₂ ψ M n) =
         modeV ε₁ ε₂ ψ M n + (2 * p) • modeL ε₁ ε₂ ψ M n + p ^ 2 • modeJ ε₁ ε₂ ψ M n +
-          (if n = 0 then third R * p ^ 3 * ψ else 0) • (1 : Module.End R M) + (2 * p') • (modeL ε₁ ε₂ ψ M n +
-            p • modeJ ε₁ ε₂ ψ M n + (if n = 0 then half R * p ^ 2 * ψ else 0) • (1 : Module.End R M)) +
+          (if n = 0 then ratThird R * p ^ 3 * ψ else 0) • (1 : Module.End R M) + (2 * p') • (modeL ε₁ ε₂ ψ M n +
+            p • modeJ ε₁ ε₂ ψ M n + (if n = 0 then ratHalf R * p ^ 2 * ψ else 0) • (1 : Module.End R M)) +
               p' ^ 2 • (modeJ ε₁ ε₂ ψ M n + (if n = 0 then p * ψ else 0) • (1 : Module.End R M)) +
-                (if n = 0 then third R * p' ^ 3 * ψ else 0) • (1 : Module.End R M) :=
+                (if n = 0 then ratThird R * p' ^ 3 * ψ else 0) • (1 : Module.End R M) :=
       (letI := shiftModule ε₁ ε₂ ψ M p; shift_modeV ε₁ ε₂ ψ M p' n).trans (by
         rw [shift_modeV, shift_modeL, shift_modeJ])
     refine h.trans (Eq.trans ?_ (shift_modeV ε₁ ε₂ ψ M (p + p') n).symm)
@@ -135,7 +135,8 @@ theorem isHom_shiftModule_neg {M' : Type*} [AddCommGroup M'] [Module R M'] [Vert
   intro n x v
   have h1 := letI := shiftModule ε₁ ε₂ ψ M' p
     hf.shift (ModuleShift.isCurrent_smul (-p) (isCurrent_J ε₁ ε₂ ψ))
-      (ModuleShift.prod_zero_smul (-p) (current_zero ε₁ ε₂ ψ)) (ModuleShift.exists_isNil_smul (-p) (exists_isNil ε₁ ε₂))
+      (ModuleShift.prod_zero_smul (-p) (current_zero ε₁ ε₂ ψ))
+        (ModuleShift.exists_isKilledByModes_smul (-p) (exists_isNil ε₁ ε₂))
       n x v
   refine h1.trans ((shiftModule_shiftModule p (-p) n x (f v)).trans ?_)
   rw [add_neg_cancel]

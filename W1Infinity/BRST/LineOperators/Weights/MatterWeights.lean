@@ -1,12 +1,11 @@
 module
 
-public import W1Infinity.BRST.Representations.CasimirType
+public import VertexAlgebraTools.Representations.CasimirValues
 public import W1Infinity.BRST.LineOperators.Weights.LineEnergy
 public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
 public import W1Infinity.Yangian.ModuleModes
 
 import W1Infinity.BRST.CornerQuotient
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 
@@ -49,10 +48,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.VOA.CosetInvariants (tensor_prod_vac_right_tmul tensor_prod_vac_left_even_tmul)
-open Cohomology (Currents tmulSpan)
-open Cohomology.GlSuper (glInverse two_mul_ne)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
+open GeneralLinear (glInverse two_mul_ne)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {p : I → Parity}
@@ -72,15 +69,15 @@ variable {Ψ ρ}
 
 /-- The image of a sum `u ⊗ 1 + 1 ⊗ t` in the matter algebra with letters acts on pure tensors by the sum of the actions
 on the two factors, if `t` is even. -/
-theorem matterIncl_prod_tmul (u : VGl p Ψ) {t : Pairs K p} (ht : proj (𝕜 := K) Parity.even t = t) (n : ℤ)
-    (a : ρ.Ext (Ψ - sdim K p) 1) (b : Pairs K p) :
+theorem matterIncl_prod_tmul (u : VGl p Ψ) {t : FreePairs K p} (ht : proj (𝕜 := K) Parity.even t = t) (n : ℤ)
+    (a : ρ.Ext (Ψ - sdim K p) 1) (b : FreePairs K p) :
     prod (𝕜 := K) n (matterIncl Ψ ρ (u ⊗ₜ vac (𝕜 := K) + vac (𝕜 := K) ⊗ₜ t)) (a ⊗ₜ b) =
       prod (𝕜 := K) n (extendHom (ρ.letters (Ψ - sdim K p) 1) u) a ⊗ₜ b + a ⊗ₜ prod (𝕜 := K) n t b := by
   rw [map_add, map_add, LinearMap.add_apply, matterIncl_tmul, matterIncl_tmul, tensor_prod_vac_right_tmul,
     VertexAlgHom.map_vac, tensor_prod_vac_left_even_tmul _ ht]
 
 /-- The total currents of the matrix units `E_aa` act on pure tensors by the sum of the actions on the two factors. -/
-theorem matterExtCurrents_prod_tmul (a : I) (n : ℤ) (u : ρ.Ext (Ψ - sdim K p) 1) (w : Pairs K p) :
+theorem matterExtCurrents_prod_tmul (a : I) (n : ℤ) (u : ρ.Ext (Ψ - sdim K p) 1) (w : FreePairs K p) :
     prod (𝕜 := K) n ((matterExtCurrents Ψ ρ).X (a, a)) (u ⊗ₜ w) =
       prod (𝕜 := K) n ((ρ.currents (Ψ - sdim K p) 1).X (a, a)) u ⊗ₜ w +
         u ⊗ₜ prod (𝕜 := K) n (bilinear K (Voa.gen (pairOPE K p)) (a, a)) w := by
@@ -128,7 +125,7 @@ theorem two_totalSugawara (h1 : Ψ ≠ 1) {c' : K} (hc' : ∀ v, σ.casimir v = 
       ((matterCurrents p Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1)))) (Φ j) = (c' * (Ψ - 1)⁻¹) • Φ j := by
   have h2 : matterIncl Ψ ρ ((matterCurrents p Ψ).Ω (levelInverse p (sub_ne_zero.mpr h1))) =
       (matterExtCurrents Ψ ρ).Ω (levelInverse p (sub_ne_zero.mpr h1)) := by
-    simp only [Currents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
+    simp only [AffineCurrents.Ω, map_sum, map_smul, VertexAlgHom.map_prod]
     rfl
   rw [h2]
   exact two_sugawara_homSpace hΦ _ hc' j

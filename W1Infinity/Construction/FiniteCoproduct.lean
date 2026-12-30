@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.Construction.FiniteMiura
-public import W1Infinity.VertexAlgebra.BosonCoassoc
-public import Mathlib.RingTheory.Flat.Basic
+public import VertexAlgebraTools.FreeBosons.Coassociativity
+
+import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # Splitting a finite Miura operator
@@ -24,37 +25,38 @@ noncomputable section
 
 namespace W1Infinity.FiniteMiura
 
-open W1Infinity.VOA W1Infinity.Fock W1Infinity.Algebra VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] (α : R) (L M : ℕ)
 
-/-- Realize the two finite algebras on consecutive blocks of bosons. -/
+/-- The homomorphism from `W_L ⊗ W_M` to `L + M` free bosons that puts the bosons of the two factors side by side. -/
 def join : VertexAlgHom R (FiniteMiura α L ⊗[R] FiniteMiura α M)
-    (MultiHeisenbergVOA R (L + M) (α + 1)) :=
+    (FreeBosons R (L + M) (α + 1)) :=
   (bosonJoin L M (α + 1)).comp (tensorHom (inclusion α L) (inclusion α M))
 
-/-- Tensoring the inclusions preserves injectivity since the bosons and the PBW module are free. -/
+/-- The homomorphism `join` is injective. -/
 theorem join_injective : Function.Injective (join α L M) := by
   let := Module.Free.of_basis (bosonBasis L (α + 1))
   let := Module.Free.of_basis (basis α M)
   exact (bosonJoin_injective L M (α + 1)).comp (TensorProduct.map_injective_of_flat_flat
     (inclusion α L).toLinearMap (inclusion α M).toLinearMap Subtype.val_injective Subtype.val_injective)
 
-/-- The coefficient of spin `s` in the product of the two ordered Miura operators. -/
+/-- The element `∑ (-1)^r C(L-a, r) α^r U_a ⊗ Tʳ U_b`, `a + b + r = s`, of `W_L ⊗ W_M`: the coefficient of spin `s` in
+the product of the two Miura operators. -/
 def productCoeff (s : ℕ) : FiniteMiura α L ⊗[R] FiniteMiura α M :=
   ∑ a ∈ Finset.range (s + 1), ∑ r ∈ Finset.range (s - a + 1),
     ((-1 : R) ^ r * genChoose ((L : R) - (a : R)) r * α ^ r) •
       (coeff α L a ⊗ₜ[R] ((T (𝕜 := R))^[r]) (coeff α M (s - a - r)))
 
-/-- In the ambient bosons the product formula is the Miura identity. -/
+/-- The image of `productCoeff` in `L + M` free bosons is their Miura field `U_s`. -/
 theorem join_productCoeff (s : ℕ) :
     join α L M (productCoeff α L M s) = inclusion α (L + M) (coeff α (L + M) s) := by
-  rw [inclusion_coeff, MultiHeisenbergVOA.miuraU_coproduct_eq]
+  rw [inclusion_coeff, FreeBosons.miuraU_coproduct_eq]
   simp only [productCoeff, map_sum, map_smul]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun r _ => ?_
   congr 1
-  change MultiHeisenbergVOA.joinLinear L M
+  change FreeBosons.joinLinear L M
     (inclusion α L (coeff α L a) ⊗ₜ[R]
       (inclusion α M).toLinearMap (((T (𝕜 := R))^[r]) (coeff α M (s - a - r)))) = _
   rw [(isVertexHom_of_hom (inclusion α M)).map_iter_T]
@@ -77,7 +79,7 @@ private theorem join_splitLinearMap (x : FiniteMiura α (L + M)) :
       (funext fun i : ℕ => join_productCoeff α L M (i + 1))
   exact DFunLike.congr_fun he x
 
-/-- The linear extension preserves the vacuum and all products by injectivity of joining. -/
+/-- The linear map `splitLinearMap` is a homomorphism of vertex algebras. -/
 theorem isHom_splitLinearMap : IsVertexHom (splitLinearMap α L M) where
   map_vac := by
     apply join_injective α L M
@@ -92,7 +94,7 @@ def coproduct :
     VertexAlgHom R (FiniteMiura α (L + M)) (FiniteMiura α L ⊗[R] FiniteMiura α M) :=
   (isHom_splitLinearMap α L M).toHom
 
-/-- Recombining the free fields after splitting gives the original realization. -/
+/-- The coproduct, followed by `join`, is the inclusion of `W_{L+M}` into the algebra of `L + M` free bosons. -/
 theorem join_coproduct (x : FiniteMiura α (L + M)) :
     join α L M (coproduct α L M x) = inclusion α (L + M) x :=
   join_splitLinearMap α L M x
@@ -104,12 +106,13 @@ theorem coproduct_injective : Function.Injective (coproduct α L M) := by
   rw [join_coproduct, join_coproduct] at he
   exact Subtype.ext he
 
-/-- Splitting sends the field of spin `s` to the coefficient of the product operator. -/
+/-- The coproduct of the Miura field: `Δ(U_s) = ∑ (-1)^r C(L-a, r) α^r U_a ⊗ Tʳ U_b`, `a + b + r = s`. -/
 theorem coproduct_coeff (s : ℕ) :
     coproduct α L M (coeff α (L + M) s) = productCoeff α L M s :=
   join_injective α L M ((join_coproduct α L M _).trans (join_productCoeff α L M s).symm)
 
-/-- The ambient boson splitting restricts to the finite coproduct. -/
+/-- The coproduct is the restriction of the isomorphism between `L + M` free bosons and the tensor product of `L` and
+`M` free bosons (`bosonSplit`). -/
 theorem inclusion_coproduct (x : FiniteMiura α (L + M)) :
     tensorHom (inclusion α L) (inclusion α M) (coproduct α L M x) =
       bosonSplit L M (α + 1) (inclusion α (L + M) x) := by
@@ -117,7 +120,7 @@ theorem inclusion_coproduct (x : FiniteMiura α (L + M)) :
   rw [joinLinear_bosonSplit]
   exact join_coproduct α L M x
 
-/-- Transport the finite algebra along an equality of ranks. -/
+/-- The identity as a homomorphism from `W_A` to `W_B` for equal numbers `A = B`. -/
 def castRank {A B : ℕ} (h : A = B) : VertexAlgHom R (FiniteMiura α A) (FiniteMiura α B) :=
   h ▸ VertexAlgHom.id (𝕜 := R) (FiniteMiura α A)
 
@@ -151,8 +154,8 @@ private theorem inclusion_assoc (x : (FiniteMiura α L ⊗[R] FiniteMiura α M) 
       tensorAssoc R _ _ _ (tensorHom (tensorHom (inclusion α L) (inclusion α M)) (inclusion α N) x) :=
   TensorProduct.map_map_assoc (inclusion α L).toLinearMap (inclusion α M).toLinearMap (inclusion α N).toLinearMap x
 
-/-- Splitting into three consecutive blocks gives the same map in either order.
-The two ways to parenthesize the rank and the tensor product are identified explicitly. -/
+/-- The coproduct is coassociative: the two ways to divide `L + M + N` bosons into three groups give the same
+homomorphism to `W_L ⊗ W_M ⊗ W_N`. -/
 theorem coproduct_coassoc :
     (tensorAssoc R _ _ _).comp ((tensorHom (coproduct α L M)
       (VertexAlgHom.id (𝕜 := R) (FiniteMiura α N))).comp (coproduct α (L + M) N)) =

@@ -26,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open scoped TensorProduct
 
 /-! ### Tensor products of homomorphisms -/
@@ -83,6 +83,8 @@ theorem ker_map_eq_of_ker_eq {f : V →ₗ[K] W} {f' : V' →ₗ[K] W'} {g : V �
 end Field
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 /-- **Coassociativity** for homomorphisms `φ_i : W(ψ_i) → A_i`: up to the associativity isomorphism of the tensor
 product `A₁ ⊗ A₂ ⊗ A₃` the homomorphisms `(φ₁ ⊗ (φ₂ ⊗ φ₃)Δ)Δ` and `((φ₁ ⊗ φ₂)Δ ⊗ φ₃)Δ` are equal. -/

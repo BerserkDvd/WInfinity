@@ -1,7 +1,6 @@
 module
 
-public import W1Infinity.Generation
-public import W1Infinity.VertexAlgebra.Submodule
+public import VertexAlgebraTools.Modules.Submodules
 public import W1Infinity.Yangian.Action
 
 import Mathlib.Tactic.LinearCombination
@@ -38,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA
+open VertexAlgebraTools
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -97,7 +96,7 @@ theorem isSubmodule_of_modes (hJ : ∀ n, modeJ ε₁ ε₂ ψ M n ∈ preservin
 /-- The locally finite sum `∑ m J₋ₘJₘ` preserves every subspace that the `J_n` preserve. -/
 theorem bilocal_mem (hJ : ∀ n, modeJ ε₁ ε₂ ψ M n ∈ preserving N) :
     Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) ∈ preserving N := fun v hv => by
-  rw [Yangian.bilocal, Yangian.locSum_apply]
+  rw [Yangian.bilocal, VertexAlgebraTools.locSum_apply]
   exact finiteSum_mem N fun m => N.smul_mem _ (hJ _ _ (hJ _ _ hv))
 
 /-- A subspace that is stable under `J₋₁`, `J₁` and `ψ₃` is a submodule. -/
@@ -146,7 +145,7 @@ theorem isSubmodule_of_mem (h₁ : modeJ ε₁ ε₂ ψ M (-1) ∈ preserving N)
         sigma₃ ε₁ ε₂ • Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) +
           (sigma₃ ε₁ ε₂ * ψ) • modeL ε₁ ε₂ ψ M 0 -
             (ratInv R 6 * sigma₃ ε₁ ε₂) • (modeJ ε₁ ε₂ ψ M 0 * modeJ ε₁ ε₂ ψ M 0) := by
-      rw [yangianT, Yangian.hamiltonian, smul_smul, two_mul_half, one_smul]
+      rw [yangianT, Yangian.hamiltonian, smul_smul, two_mul_ratHalf, one_smul]
       abel
     rw [e]
     exact (preserving N).sub_mem ((preserving N).add_mem ((preserving N).sub_mem ((preserving N).smul_mem ht _)
@@ -232,8 +231,10 @@ theorem FullyFaithful.map_yangianT (hf : IsHom R (W1Inf R ε₁ ε₂ ψ) f) (v 
   have hV : ∀ v, f (modeV ε₁ ε₂ ψ M 0 v) = modeV ε₁ ε₂ ψ M' 0 (f v) := fun v => hf _ _ v
   have hB : f (Yangian.bilocal (modeJ ε₁ ε₂ ψ M) (smooth_modeJ ε₁ ε₂ ψ M) v) =
       Yangian.bilocal (modeJ ε₁ ε₂ ψ M') (smooth_modeJ ε₁ ε₂ ψ M') (f v) := by
-    rw [Yangian.bilocal, Yangian.bilocal, Yangian.locSum_apply, Yangian.locSum_apply, map_finiteSum_add f
-      ((smooth_modeJ ε₁ ε₂ ψ M).locFin_comp (fun m => (m : R) + 1) (fun m => modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1))) v)]
+    rw [Yangian.bilocal, Yangian.bilocal, VertexAlgebraTools.locSum_apply, VertexAlgebraTools.locSum_apply,
+      map_finiteSum_add f
+      ((smooth_modeJ ε₁ ε₂ ψ M).isLocallyFinite_comp (fun m => (m : R) + 1) (fun m => modeJ ε₁ ε₂ ψ M (-((m : ℤ) + 1)))
+        v)]
     refine congrArg _ (funext fun m => ?_)
     simp only [LinearMap.smul_apply, mul_apply_eq_comp, map_smul, hJ]
   unfold yangianT Yangian.hamiltonian

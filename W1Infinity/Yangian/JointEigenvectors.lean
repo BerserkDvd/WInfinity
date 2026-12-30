@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.Yangian.HighestModule
 
-import W1Infinity.Foundation.Eigenspaces
+import VertexAlgebraTools.Algebra.Eigenvectors
 import W1Infinity.Yangian.Levels
 import W1Infinity.Yangian.RationalModules
 import Mathlib.Tactic.Ring
@@ -31,9 +31,13 @@ noncomputable section
 
 namespace W1Infinity
 
+open VertexAlgebraTools
+
 /-! ### Joint eigenvectors -/
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R} {M : Type*} [AddCommGroup M] [Module R M]
   [VertexModule R (W1Inf R ε₁ ε₂ ψ) M] {v : M}
@@ -49,14 +53,14 @@ theorem exists_isHighestWeight (hJ : modeJ ε₁ ε₂ ψ M 1 v = 0) {p : ℕ �
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
     rw [map_smul, show yangianF ε₁ ε₂ ψ M 0 v = -modeJ ε₁ ε₂ ψ M 1 v from rfl, hJ, neg_zero, smul_zero]
   have hN := isSubmodule_iSup_raisedFrom hS hf
-  have hL : modeL ε₁ ε₂ ψ M 0 v = (half R * p 2) • v := by
+  have hL : modeL ε₁ ε₂ ψ M 0 v = (ratHalf R * p 2) • v := by
     have h := hp 2
     rw [yangianPsi_two, LinearMap.smul_apply] at h
-    rw [mul_smul, ← h, smul_smul, mul_comm, two_mul_half, one_smul]
+    rw [mul_smul, ← h, smul_smul, mul_comm, two_mul_ratHalf, one_smul]
   -- the modes of a homogeneous state, applied to `v`
   have key : ∀ (s k : ℕ), modeGen ε₁ ε₂ ψ M s k v ∈ Submodule.span R {v} ∧ (k ≠ 0 → modeGen ε₁ ε₂ ψ M s k v = 0) :=
     fun s k => by
-      refine mem_of_mem_iSup_eigenspace (T := modeL ε₁ ε₂ ψ M 0) (h := half R * p 2)
+      refine mem_of_mem_iSup_eigenspace (T := modeL ε₁ ε₂ ψ M 0) (h := ratHalf R * p 2)
         (S := Yangian.raisedFrom (yangianE ε₁ ε₂ ψ M) (Submodule.span R {v}))
         (fun n x hx => modeL_zero_of_mem_raised hL n x hx)
         (hN _ _ _ (Submodule.mem_iSup_of_mem 0 (Submodule.mem_span_singleton_self v))) ?_

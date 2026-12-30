@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.Boxes.HeightFunction
 public import W1Infinity.Boxes.Ideals
-public import W1Infinity.VertexAlgebra.Annihilator
+public import VertexAlgebraTools.Modules.Annihilators
 public import W1Infinity.Yangian.Divisors
 
 import Mathlib.Tactic.FinCases
@@ -64,6 +64,8 @@ zeros `Z` and the poles `Q`": the cancellation in step 2, the statement on modul
 noncomputable section
 
 namespace W1Infinity
+
+open VertexAlgebraTools
 
 /-! ### The induction -/
 
@@ -176,7 +178,7 @@ end Induction
 
 namespace W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra RationalModules
+open VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf.RationalModules
 open VertexModule (IsIrreducible annihilator)
 
 universe u

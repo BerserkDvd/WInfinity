@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.Yangian.Relations
-public import W1Infinity.Foundation.RationalScalars
 public import Mathlib.RingTheory.PowerSeries.Basic
 
 import Mathlib.Tactic.LinearCombination
@@ -33,6 +32,8 @@ The computation is done in an algebra `B` over a commutative ring `K` with an el
 noncomputable section
 
 namespace W1Infinity.Yangian
+
+open VertexAlgebraTools
 
 open PowerSeries (X C coeff mk)
 open scoped PowerSeries

@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import W1Infinity.Yangian.MiuraLax
 
 import Mathlib.Tactic.LinearCombination
@@ -34,8 +33,7 @@ noncomputable section
 
 namespace W1Infinity.Yangian
 
-open W1Infinity.VOA
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions
 open Finset (range)
 open scoped TensorProduct
 
@@ -67,7 +65,7 @@ structure GeneratorModes [Algebra ℚ R] (a b ψ : R) (J : ℤ → Module.End R 
   - ∑_{m ≥ 1} m (J₋ₘ(t_{s+1})ₙ₊ₘ - ∑_{k=0}^{s+1} C(-m,k) aᵏ [λ-s-1+k]ₖ (t_{s+1-k})ₙ₋ₘ Jₘ)`: the terms with two operators
   contain the Miura fields, and no factor `b`. -/
   lie_t : ∀ (s : ℕ) (n : ℤ) (v : M), ⁅t, W s n⁆ v =
-    (-(n : R)) • W (s + 1) n v + (a * (n * ((s : R) + 1 + half R * (n - 1)))) • W s n v -
+    (-(n : R)) • W (s + 1) n v + (a * (n * ((s : R) + 1 + ratHalf R * (n - 1)))) • W s n v -
       finiteSum fun m : ℕ => ((m : R) + 1) • (J (-((m : ℤ) + 1)) (miuraOf b W (s + 1) (n + (m + 1)) v) -
         ∑ k ∈ range (s + 2), (genChoose (-((m : R) + 1)) k * a ^ k * descPoch (-(b * ψ) - (s + 1) + k) k) •
           miuraOf b W (s + 1 - k) (n - (m + 1)) (J (m + 1) v))
@@ -203,15 +201,6 @@ section BaseChange
 
 variable {R M : Type*} (S : Type*) [CommRing R] [AddCommGroup M] [Module R M] [CommRing S] [Algebra R S]
 
-/-- Smoothness is preserved by an extension of the base ring. -/
-theorem Smooth.baseChange {X : ℤ → Module.End R M} (h : Smooth X) : Smooth fun n => (X n).baseChange S := fun x => by
-  induction x using TensorProduct.inductionOn with
-  | tmul c v => exact (h v).imp fun N hN n hn => by rw [LinearMap.baseChange_tmul, hN n hn, TensorProduct.tmul_zero]
-  | add x y hx hy =>
-    obtain ⟨N₁, h₁⟩ := hx
-    obtain ⟨N₂, h₂⟩ := hy
-    exact ⟨N₁ + N₂, fun n hn => by rw [map_add, h₁ n (by omega), h₂ n (by omega), add_zero]⟩
-
 /-- Commutators are preserved by an extension of the base ring. -/
 theorem lie_baseChange (X Y : Module.End R M) :
     ⁅(X.baseChange S : Module.End S (S ⊗[R] M)), (Y.baseChange S : Module.End S (S ⊗[R] M))⁆ =
@@ -272,7 +261,7 @@ theorem GeneratorModes.baseChange (h : GeneratorModes a b ψ J t W) :
         ← algebraMap_smul (R := R) S] at e
       rw [lie_baseChange]
       refine e.trans ?_
-      simp only [map_neg, map_mul, map_add, map_sub, map_one, map_natCast, map_intCast, map_half, map_pow,
+      simp only [map_neg, map_mul, map_add, map_sub, map_one, map_natCast, map_intCast, map_ratHalf, map_pow,
         map_genChoose, map_descPoch, F, W', miuraOf_baseChange, LinearMap.baseChange_tmul, TensorProduct.mk_apply]
     | add x y hx hy =>
       have e : finiteSum (F (x + y)) = finiteSum (F x) + finiteSum (F y) := by

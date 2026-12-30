@@ -4,9 +4,7 @@ public import W1Infinity.Boxes.ModuleIsomorphisms
 public import W1Infinity.BRST.LineOperators.Relabel.LineIndependence
 public import W1Infinity.BRST.LineOperators.LineRepresentations
 
-import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
-import W1Infinity.BRST.OneIndex
 
 /-!
 # The family of the line spaces
@@ -46,8 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open Hook (hookLine hookLineAct hookCoset hookField hookLevel hookBox rowParity NegAlgebra)
 
 /-! ### The levels -/

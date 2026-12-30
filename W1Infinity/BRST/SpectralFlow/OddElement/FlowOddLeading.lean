@@ -37,7 +37,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE CosetBound
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE CosetBound
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I T : Type*} [DecidableEq I] [DecidableEq T] {n : ℕ} {p : I → Parity}
@@ -130,7 +130,7 @@ include hρ
 /-- **The leading terms and the reduction, with a flow.** Let all weights of `ρ` be at most zero. If the vector `x`
 reduces to `u`, then the leading terms of `u` are the images of the leading terms of `x` under the projection `κ`. -/
 theorem flowLeading_of_reduces {x : NegExt q Ψ ρ} {u : NegExt q Ψ (hookZeroPart ρ)}
-    (h : Reduces (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) x u) :
+    (h : ReducesModExact (negExtIncl q Ψ ρ) (negIncl q Ψ ρ (oddCurr T p q Ψ)) x u) :
     oddRestr ρ (flowLeading q g Ψ ρ x) = flowLeading q g Ψ (hookZeroPart ρ) u := by
   obtain ⟨y, rfl⟩ := h
   rw [map_add, map_add, oddRestr_zeroMode hρ (flowLeading_zeroMode q g Ψ ρ), add_zero, oddRestr_flowLeading_negExtIncl]

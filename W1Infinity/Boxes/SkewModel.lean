@@ -46,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open PartialFractions Yangian
+open VertexAlgebraTools PartialFractions GeneratingFunctions W1Infinity.Yangian
 open PowerSeries (C X)
 
 variable {K : Type*} [Field K]
@@ -68,6 +68,22 @@ theorem psiSeries_divisorSeq {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0
   cases n with
   | zero => simp [psiSeries, map_multiset_prod, invOneSub, Function.comp_def]
   | succ n => rw [coeff_succ_psiSeries, divisorSeq, mul_inv_cancel_left₀ hσ]
+
+/-- `∏_{p ∈ P} (1 - py) ψ(u)` is the product `(1 + σ₃ψy) ∏_{z ∈ Z} (1 - zy)` for the zeros `-σ₃ψ` and `z ∈ Z`, where
+`ψ(u)` is the function of the sequence `divisorSeq ε₁ ε₂ ψ Z P`. -/
+theorem prod_mul_psiSeries_divisorSeq {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) (Z P : Multiset K) :
+    (P.map fun p => 1 - C p * X).prod * psiSeries (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P) =
+      ((-(sigma₃ ε₁ ε₂ * ψ) ::ₘ Z).map fun z => 1 - C z * X).prod := by
+  rw [psiSeries_divisorSeq hσ, Multiset.map_cons, Multiset.prod_cons, map_neg]
+  linear_combination (1 + C (sigma₃ ε₁ ε₂ * ψ) * X) * (Z.map fun z => 1 - C z * X).prod *
+    prod_one_sub_mul_prod_invOneSub P
+
+/-- The function `(u + σ₃ψ) ∏_{z ∈ Z} (u - z)/∏_{p ∈ P} (u - p)` has the zeros `-σ₃ψ` and `z ∈ Z` and the poles
+`p ∈ P`. -/
+theorem hasDivisor_divisorSeq {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) {Z P : Multiset K}
+    (hc : Multiset.card P = Multiset.card Z + 1) :
+    GeneratingFunctions.HasDivisor (sigma₃ ε₁ ε₂) (divisorSeq ε₁ ε₂ ψ Z P) (-(sigma₃ ε₁ ε₂ * ψ) ::ₘ Z) P :=
+  ⟨by rw [Multiset.card_cons, hc], prod_mul_psiSeries_divisorSeq hσ ψ Z P⟩
 
 /-- Boxes of the weights `h ∈ Λ` give the additional zeros `h - εᵢ` and poles `h + εᵢ`. -/
 theorem boxPsi_divisorSeq {ε₁ ε₂ : K} (hσ : sigma₃ ε₁ ε₂ ≠ 0) (ψ : K) (Z P Λ : Multiset K) :

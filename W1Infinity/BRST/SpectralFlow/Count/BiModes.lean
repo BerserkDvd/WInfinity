@@ -18,6 +18,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
+open VertexAlgebraTools
+
 section Letters
 
 variable (I : Type u) {n k : ℕ} (g : Fin n → ℕ) (g' : Fin k → ℕ)

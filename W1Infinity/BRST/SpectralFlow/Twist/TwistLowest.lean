@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowestLetters
 
-import W1Infinity.BRST.Representations.GlCut
-import W1Infinity.BRST.Twisting.BosonFlow
-
 /-!
 # The modes of the currents on the lowest vector of the modules with the twist, and its line weight
 
@@ -23,9 +20,9 @@ top vector `t` of `ρ` (`IsTwistTop`) the lowest vector `w₀[t]` of `T(A)` is `
   block weight `w_Λ` of the legs (`flowLegsWeight_innerPart` of `TwistLowestLetters`).
 
 *Proof.* The modes: the double commutators `[e_i, [e_j, E_ab₍ₖ₎]]` vanish, so the Ore formula along the tower has only
-terms of the first order (`Twisting.twistTower_act_towerDiv_of_adOp`). Thus `E_ab₍ₖ₎ w₀[t]` is the class of `E_ab₍ₖ₎ x`,
-divided by `e^{(1,…,1)}`, minus the classes of `Ê_{a,r₀}(k - m) x` divided by `e^{(1,…,1) + δ_j}` for the data
-`j = (b, m)` (`act_reductionCurr_lowestTwist`); here `x` is the closed vector. On the word,
+terms of the first order (`ModeLocalization.twistTower_act_towerDiv_of_adOp`). Thus `E_ab₍ₖ₎ w₀[t]` is the class of
+`E_ab₍ₖ₎ x`, divided by `e^{(1,…,1)}`, minus the classes of `Ê_{a,r₀}(k - m) x` divided by `e^{(1,…,1) + δ_j}` for the
+data `j = (b, m)` (`act_reductionCurr_lowestTwist`); here `x` is the closed vector. On the word,
 `[Ê_ab(k), Ê_{c,r₀}(m)] = δ_bc Ê_{a,r₀}(k + m)` (`op_innerNeg_negWordOp_sub_mem`). The letter `Ê_{a,r₀}(k + m)` of such
 a term annihilates the word on `t` for `k + m ≥ 0`; for odd `a` it is another letter of the odd word, and the odd
 letters square to zero; for even `a` it is a letter of the twist, and its class has the exponent zero after the division
@@ -46,7 +43,7 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 /-! ### The modes of the currents on the lowest vector, and its line weight -/
 
@@ -97,19 +94,19 @@ theorem prod_reductionRoot_reductionCurr {u : I} (hu : p u = Parity.even) (a b :
 
 /-- **The operators of the twist data commute** on the reduction with the flow. -/
 theorem commute_towerE_twistData (i j : Fin (twistData p q Ψ hq g).length) :
-    Commute (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
-      (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
+    Commute (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) i)
+      (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j) := by
   rw [towerE_twistData, towerE_twistData]
   exact commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ 0) (twistPair hq Ψ i).1.2 _ _
 
 /-- **The commutator of an operator of the twist with a mode of a current of `𝔤𝔩(M|L)`**:
 `[Ê_{u,r₀}₍P₎, E_ab₍ₖ₎] = -δ_{b u} Ê_{a,r₀}₍P + k₎` for an even index `u`. -/
 theorem adOp_act_reductionRoot_reductionCurr {u : I} (hu : p u = Parity.even) (P : ℤ) (a b : I) (k : ℤ) :
-    Twisting.adOp ((flowModule q g Ψ ρ 0).act P (reductionRoot p q Ψ hq u))
+    ModeLocalization.adOp ((flowModule q g Ψ ρ 0).act P (reductionRoot p q Ψ hq u))
       ((flowModule q g Ψ ρ 0).act k (reductionCurr p q Ψ (a, b))) =
       if b = u then -(flowModule q g Ψ ρ 0).act (P + k) (reductionRoot p q Ψ hq a) else 0 := by
   refine LinearMap.ext fun v => ?_
-  rw [Twisting.adOp_act_apply (flowModule q g Ψ ρ 0) (proj_reductionRoot p Ψ hq hu),
+  rw [ModeLocalization.adOp_act_apply (flowModule q g Ψ ρ 0) (proj_reductionRoot p Ψ hq hu),
     finiteSum_eq_single 0 fun i hi => by
       rw [prod_reductionRoot_reductionCurr Ψ hq hu, ite_eq_right fun h => hi h.1, map_zero,
         LinearMap.zero_apply, smul_zero],
@@ -122,13 +119,13 @@ theorem adOp_act_reductionRoot_reductionCurr {u : I} (hu : p u = Parity.even) (P
 since the modes of the classes `Ê_{u,r₀}` commute. -/
 theorem adOp_adOp_act_reductionCurr {u u' : I} (hu : p u = Parity.even) (hu' : p u' = Parity.even) (P P' : ℤ)
     (a b : I) (k : ℤ) :
-    Twisting.adOp ((flowModule q g Ψ ρ 0).act P' (reductionRoot p q Ψ hq u'))
-      (Twisting.adOp ((flowModule q g Ψ ρ 0).act P (reductionRoot p q Ψ hq u))
+    ModeLocalization.adOp ((flowModule q g Ψ ρ 0).act P' (reductionRoot p q Ψ hq u'))
+      (ModeLocalization.adOp ((flowModule q g Ψ ρ 0).act P (reductionRoot p q Ψ hq u))
         ((flowModule q g Ψ ρ 0).act k (reductionCurr p q Ψ (a, b)))) = 0 := by
   rw [adOp_act_reductionRoot_reductionCurr Ψ ρ hq hu]
   split_ifs
-  · rw [map_neg, Twisting.adOp_apply, (commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ 0) hu' _ _).eq, sub_self,
-      _root_.neg_zero]
+  · rw [map_neg, ModeLocalization.adOp_apply, (commute_act_reductionRoot p Ψ hq (flowModule q g Ψ ρ 0) hu' _ _).eq,
+      sub_self, _root_.neg_zero]
   · exact map_zero _
 
 /-- The class `Ê_{a,r₀}` acts on the closed vectors by the unflowed mode: its flowed mode `m` is the mode `m - g q`. -/
@@ -157,35 +154,35 @@ variable (g) in
 /-- **The closed vectors whose class vanishes in `T(A)`** after the division by all operators of the twist. -/
 def twistNull : Submodule K (NegExt q Ψ ρ) where
   carrier := {r | ∃ h : r ∈ closedFlow q g Ψ ρ,
-    Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨r, h⟩) = 0}
+    ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨r, h⟩) = 0}
   add_mem' := by
     rintro x y ⟨hx, h1⟩ ⟨hy, h2⟩
     refine ⟨add_mem hx hy, ?_⟩
     have e : closedFlowClass q g Ψ ρ ⟨x + y, add_mem hx hy⟩ =
         closedFlowClass q g Ψ ρ ⟨x, hx⟩ + closedFlowClass q g Ψ ρ ⟨y, hy⟩ :=
       (closedFlowClass q g Ψ ρ).map_add ⟨x, hx⟩ ⟨y, hy⟩
-    calc Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+    calc ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
           (closedFlowClass q g Ψ ρ ⟨x + y, add_mem hx hy⟩) =
-        Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+        ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
           (closedFlowClass q g Ψ ρ ⟨x, hx⟩ + closedFlowClass q g Ψ ρ ⟨y, hy⟩) := congrArg _ e
-      _ = Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨x, hx⟩) +
-          Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨y, hy⟩) :=
-        Twisting.towerDiv_add _ _ _ _ _
+      _ = ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨x, hx⟩) +
+          ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ ⟨y, hy⟩) :=
+        ModeLocalization.towerDiv_add _ _ _ _ _
       _ = 0 := by rw [h1, h2, add_zero]
   zero_mem' := ⟨zero_mem _, by
     rw [show (⟨0, zero_mem _⟩ : closedFlow q g Ψ ρ) = 0 from rfl, map_zero]
-    exact (Twisting.towerDivLin _ _ 1).map_zero⟩
+    exact (ModeLocalization.towerDivLin _ _ 1).map_zero⟩
   smul_mem' := by
     rintro c x ⟨hx, h1⟩
     refine ⟨Submodule.smul_mem _ c hx, ?_⟩
     have e : closedFlowClass q g Ψ ρ ⟨c • x, Submodule.smul_mem _ c hx⟩ = c • closedFlowClass q g Ψ ρ ⟨x, hx⟩ :=
       (closedFlowClass q g Ψ ρ).map_smul c ⟨x, hx⟩
-    calc Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+    calc ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
           (closedFlowClass q g Ψ ρ ⟨c • x, Submodule.smul_mem _ c hx⟩) =
-        Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+        ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
           (c • closedFlowClass q g Ψ ρ ⟨x, hx⟩) := congrArg _ e
-      _ = c • Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
-          (closedFlowClass q g Ψ ρ ⟨x, hx⟩) := Twisting.towerDiv_smul _ _ _ _ _
+      _ = c • ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1
+          (closedFlowClass q g Ψ ρ ⟨x, hx⟩) := ModeLocalization.towerDiv_smul _ _ _ _ _
       _ = 0 := by rw [h1, smul_zero]
 
 /-- **The letters of the twist map the closed vectors into `twistNull`**: `e_j [w]` has the exponent zero at `j`
@@ -196,7 +193,7 @@ theorem op_twistLetter_mem_twistNull (j : Fin (twistData p q Ψ hq g).length) {w
       twistNull Ψ ρ g hq := by
   refine ⟨op_mem_closedFlow hq Ψ ρ (twistLetter_mem hq Ψ j) hw, ?_⟩
   rw [← towerE_closedFlowClass hq Ψ ρ j ⟨w, hw⟩]
-  exact Twisting.towerDiv_towerE _ _ (commute_towerE_twistData Ψ ρ hq) 1 _ j rfl
+  exact ModeLocalization.towerDiv_towerE _ _ (commute_towerE_twistData Ψ ρ hq) 1 _ j rfl
 
 omit [Algebra ℚ K] [DecidableEq I] in
 /-- **The letters of the word `∏_{c odd} ∏_{d ≤ α} Ê_{c,r₀}(-d)`**: the letters `Ê_{c,r₀}(m)` with `c` odd and
@@ -279,7 +276,7 @@ datum: for the pair `(u, m)` of the datum `j`, the class of `Ê_{a,r₀}(k - m) 
 theorem towerDiv_act_reductionRoot_lowestClosed (hg : IsFlowShape q g) {t : J →₀ K} (ht : IsTwistTop ρ t)
     (j : Fin (twistData p q Ψ hq g).length) (a : I) {k : ℤ} (hk : 0 ≤ k)
     (hne : ¬ (k = 0 ∧ a = (twistPair hq Ψ j).1.1)) :
-    Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+    ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
       ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + k) (reductionRoot p q Ψ hq a)
         (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩)) = 0 := by
   have hm := twistPair_bounds hq Ψ j
@@ -291,16 +288,17 @@ theorem towerDiv_act_reductionRoot_lowestClosed (hg : IsFlowShape q g) {t : J �
   have e0 := (closedFlowClass_act q g Ψ ρ ((g q : ℤ) - (twistPair hq Ψ j).2 + k)
     ⟨rootCurr p q Ψ a, rootCurr_mem p q Ψ hq a⟩ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩).symm
   rw [← hz] at e0
-  refine (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)) e0).trans ?_
+  refine (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1))
+    e0).trans ?_
   have hz' : (z : NegExt q Ψ ρ) = Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl (rootNeg q a))
       (k - (twistPair hq Ψ j).2) (lowestClosed hq Ψ ρ (g q) t) := by
     rw [hz, coe_closedFlowModule_act_rootCurr Ψ ρ hq,
       show (g q : ℤ) - (twistPair hq Ψ j).2 + k - g q = k - (twistPair hq Ψ j).2 by ring]
   -- the class of the zero vector
-  have hzero : z = 0 → Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+  have hzero : z = 0 → ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
       (closedFlowClass q g Ψ ρ z) = 0 := fun h => by
     rw [h, map_zero]
-    exact (Twisting.towerDivLin _ _ _).map_zero
+    exact (ModeLocalization.towerDivLin _ _ _).map_zero
   by_cases h0 : 0 ≤ k - (twistPair hq Ψ j).2
   · exact hzero (Subtype.ext (hz'.trans (op_rootNeg_negWordOp_letterMap Ψ ρ ht a h0 _ hL)))
   · have h0' := not_le.mp h0
@@ -326,8 +324,9 @@ theorem towerDiv_act_reductionRoot_lowestClosed (hg : IsFlowShape q g) {t : J �
           (.inl y.1) y.2 (lowestClosed hq Ψ ρ (g q) t)) e.symm))
       have h4 := (congrArg (closedFlowClass q g Ψ ρ) h3).trans (towerE_closedFlowClass hq Ψ ρ j'
         ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩).symm
-      refine (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)) h4).trans
-        (Twisting.towerDiv_towerE _ _ (commute_towerE_twistData Ψ ρ hq) _ _ j' ?_)
+      refine (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1))
+        h4).trans
+        (ModeLocalization.towerDiv_towerE _ _ (commute_towerE_twistData Ψ ρ hq) _ _ j' ?_)
       rw [Pi.add_apply, Pi.one_apply, Pi.single_eq_of_ne hjj, add_zero]
     · -- for odd `a` the letter is a letter of the word
       refine hzero (Subtype.ext (hz'.trans (op_rootNeg_negWordOp_eq_zero Ψ ρ hpa _ hL ?_ _)))
@@ -336,11 +335,11 @@ theorem towerDiv_act_reductionRoot_lowestClosed (hg : IsFlowShape q g) {t : J �
 /-- **The term of the Ore formula for `k = 0` and the index of the datum**: `e_j` cancels one denominator `e_j`. -/
 theorem towerDiv_act_reductionRoot_self (j : Fin (twistData p q Ψ hq g).length)
     (X : flowCohomology q g Ψ ρ 0) :
-    Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+    ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
       ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + 0)
         (reductionRoot p q Ψ hq (twistPair hq Ψ j).1.1) X) =
-      Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 X := by
-  have h := Twisting.towerDiv_add_single_towerE _ _ (commute_towerE_twistData Ψ ρ hq) 1 j X
+      ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 X := by
+  have h := ModeLocalization.towerDiv_add_single_towerE _ _ (commute_towerE_twistData Ψ ρ hq) 1 j X
   rw [towerE_twistData] at h
   rw [add_zero]
   exact h
@@ -395,21 +394,21 @@ is the class of `E_ab₍ₖ₎[x]` divided by `e^{(1,…,1)}`, minus the classes
 theorem act_reductionCurr_lowestTwist (hg : IsFlowShape q g) {t : J →₀ K} (ht : IsTwistTop ρ t)
     (a b : I) (k : ℤ) :
     (twistFlowModule q hq Ψ g ρ).mod.act k (reductionCurr p q Ψ (a, b)) (lowestTwist hq Ψ ρ hg ht) =
-      Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 ((flowModule q g Ψ ρ 0).act k
+      ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 ((flowModule q g Ψ ρ 0).act k
         (reductionCurr p q Ψ (a, b))
           (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩)) +
       ∑ j, if b = (twistPair hq Ψ j).1.1 then
-        -Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+        -ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
           ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + k) (reductionRoot p q Ψ hq a)
             (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩)) else 0 := by
-  have hA : ∀ j, Twisting.adOp (Twisting.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j)
+  have hA : ∀ j, ModeLocalization.adOp (ModeLocalization.towerE (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) j)
       ((flowBundled q g Ψ ρ).mod.act k (reductionCurr p q Ψ (a, b))) =
       if b = (twistPair hq Ψ j).1.1 then
         -(flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + k) (reductionRoot p q Ψ hq a) else 0 :=
     fun j => by
       rw [towerE_twistData]
       exact adOp_act_reductionRoot_reductionCurr Ψ ρ hq (twistPair hq Ψ j).1.2 _ a b k
-  have h := Twisting.twistTower_act_towerDiv_of_adOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k
+  have h := ModeLocalization.twistTower_act_towerDiv_of_adOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) k
     (reductionCurr p q Ψ (a, b)) (fun i j => by
       rw [towerE_twistData, towerE_twistData]
       exact adOp_adOp_act_reductionCurr Ψ ρ hq (twistPair hq Ψ j).1.2 (twistPair hq Ψ i).1.2 _ _ a b k) 1
@@ -418,16 +417,18 @@ theorem act_reductionCurr_lowestTwist (hg : IsFlowShape q g) {t : J →₀ K} (h
   rw [Pi.one_apply, Nat.cast_one, one_smul]
   have h2 := LinearMap.congr_fun (hA j)
     (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩)
-  refine (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)) h2).trans ?_
+  refine (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1))
+    h2).trans ?_
   split_ifs with hb
   · have e : (-(flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + k) (reductionRoot p q Ψ hq a))
         (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩) =
         -(flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + k) (reductionRoot p q Ψ hq a)
           (closedFlowClass q g Ψ ρ ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩) :=
       LinearMap.neg_apply _ _
-    exact (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)) e).trans
-      ((Twisting.towerDivLin _ _ _).map_neg _)
-  · exact (Twisting.towerDivLin _ _ _).map_zero
+    exact (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1))
+      e).trans
+      ((ModeLocalization.towerDivLin _ _ _).map_neg _)
+  · exact (ModeLocalization.towerDivLin _ _ _).map_zero
 
 /-- **The positive modes of the currents of `𝔤𝔩(M|L)` annihilate the lowest vector.** -/
 theorem act_pos_reductionCurr_lowestTwist [Finite J] (hg : IsFlowShape q g) {t : J →₀ K} (ht : IsTwistTop ρ t) (a b : I)
@@ -449,7 +450,7 @@ theorem act_pos_reductionCurr_lowestTwist [Finite J] (hg : IsFlowShape q g) {t :
   have h1 := op_innerNeg_negWordOp_sub_mem Ψ ρ a b k (oddRootWord hq p (g q)) hL (letterMap (negRep q Ψ ρ) t)
   rw [op_letterMap_pos _ _ hk, map_zero, smul_zero, sub_zero] at h1
   obtain ⟨h3, h4⟩ := innerRest_le_twistNull Ψ ρ hq hg ht hk.le (Or.inr hk.ne') h1
-  exact (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1)
+  exact (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1)
     (e0.trans (congrArg (closedFlowClass q g Ψ ρ) (Subtype.ext hz : _ = ⟨_, h3⟩)))).trans h4
 
 /-- **The zero modes of the currents `E_ab`, `a ≠ b`, on the lowest vector**: `E_ab₍₀₎ w₀[t] = ± w₀[E_ab t]`, with the
@@ -493,10 +494,10 @@ theorem act_zero_reductionCurr_lowestTwist_of_ne [Finite J] (hg : IsFlowShape q 
     abel
   have e1 := e0.trans (congrArg (closedFlowClass q g Ψ ρ) hz)
   rw [map_add, map_smul] at e1
-  refine (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) e1).trans ?_
-  refine (Twisting.towerDiv_add _ _ _ _ _).trans ?_
+  refine (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) e1).trans ?_
+  refine (ModeLocalization.towerDiv_add _ _ _ _ _).trans ?_
   rw [h4, add_zero]
-  exact Twisting.towerDiv_smul _ _ _ _ _
+  exact ModeLocalization.towerDiv_smul _ _ _ _ _
 
 /-- **The zero modes of the currents `E_aa` on the lowest vector**: `E_aa₍₀₎ w₀[t] = w₀[E_aa t]`. The letters `Ê_{a,r₀}`
 of the odd word add `α` for odd `a`, the flow adds `(-1)^{|a|} α`, and the denominators `e_{a,m}` subtract `α` for even
@@ -512,17 +513,18 @@ theorem act_zero_reductionCurr_lowestTwist_diag [Finite J] (hg : IsFlowShape q g
   set x : closedFlow q g Ψ ρ := ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩ with hx
   -- the terms of the Ore formula: `-w₀` for every datum `(a, m)`
   have hsum : (∑ j, if a = (twistPair hq Ψ j).1.1 then
-      -Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+      -ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
         ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + 0) (reductionRoot p q Ψ hq a)
           (closedFlowClass q g Ψ ρ x)) else 0) =
       -(((if p a = Parity.even then g q else 0 : ℕ) : K) •
-        Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)) := by
+        ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)) := by
     have e : ∀ j, (if a = (twistPair hq Ψ j).1.1 then
-        -Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
+        -ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (1 + Pi.single j 1)
           ((flowModule q g Ψ ρ 0).act ((g q : ℤ) - (twistPair hq Ψ j).2 + 0) (reductionRoot p q Ψ hq a)
             (closedFlowClass q g Ψ ρ x)) else 0) =
         if a = (twistPair hq Ψ j).1.1 then
-          -Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x) else 0 :=
+          -ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)
+            else 0 :=
       fun j => by
         split_ifs with hb
         · rw [hb, towerDiv_act_reductionRoot_self Ψ ρ hq j]
@@ -549,8 +551,10 @@ theorem act_zero_reductionCurr_lowestTwist_diag [Finite J] (hg : IsFlowShape q g
     rfl
   have e1 := e0.trans (congrArg (closedFlowClass q g Ψ ρ) hz)
   rw [map_add, map_smul] at e1
-  refine (congrArg₂ (· + ·) ((congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1)
-    e1).trans ((Twisting.towerDiv_add _ _ _ _ _).trans (congrArg₂ (· + ·) rfl (Twisting.towerDiv_smul _ _ _ _ _))))
+  refine (congrArg₂ (· + ·) ((congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1)
+    e1).trans
+      ((ModeLocalization.towerDiv_add _ _ _ _ _).trans
+        (congrArg₂ (· + ·) rfl (ModeLocalization.towerDiv_smul _ _ _ _ _))))
       rfl).trans ?_
   change lowestTwist hq Ψ ρ hg ht' + c • lowestTwist hq Ψ ρ hg ht +
     -(((if p a = Parity.even then g q else 0 : ℕ) : K) • lowestTwist hq Ψ ρ hg ht) = _
@@ -650,7 +654,7 @@ theorem twistEnergy_lowestTwist [Finite J] (hg : IsFlowShape q g) {t : J →₀ 
   set x : closedFlow q g Ψ ρ := ⟨lowestClosed hq Ψ ρ (g q) t, lowestClosed_mem hq Ψ ρ hg ht⟩ with hx
   have hE : closedFlowEnergy q g Ψ ρ x = ((μ + -((oddCount p * (g q * (g q - 1) / 2) : ℕ) : ℤ) : ℤ) : K) • x :=
     Subtype.ext hy
-  have h1 := Twisting.towerOp_towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (flowEnergy Ψ ρ hg)
+  have h1 := ModeLocalization.towerOp_towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (flowEnergy Ψ ρ hg)
     (fun D => -(D.P : K)) (fun _ hD => flowEnergy_mul_twistDatum Ψ ρ hg hq hD) 1 (closedFlowClass q g Ψ ρ x)
   have h2 : flowEnergy Ψ ρ hg (closedFlowClass q g Ψ ρ x) =
       ((μ + -((oddCount p * (g q * (g q - 1) / 2) : ℕ) : ℤ) : ℤ) : K) • closedFlowClass q g Ψ ρ x := by
@@ -659,13 +663,15 @@ theorem twistEnergy_lowestTwist [Finite J] (hg : IsFlowShape q g) {t : J →₀ 
       -(((twistData p q Ψ hq g).get j).P : K) = -(((evenCount p * (g q * (g q - 1) / 2) : ℕ) : ℤ) : K) := by
     simp only [Pi.one_apply, Nat.cast_one, one_mul, Finset.sum_neg_distrib]
     rw [← sum_twistData_P Ψ hq, Int.cast_sum]
-  change Twisting.towerOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (flowEnergy Ψ ρ hg) (fun D => -(D.P : K)) _
-    (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)) = _
+  change ModeLocalization.towerOp (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) (flowEnergy Ψ ρ hg) (fun D => -(D.P : K))
+    _
+    (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)) = _
   rw [h1, h3]
-  refine (congrArg₂ (· - ·) ((congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) h2).trans
-    (Twisting.towerDiv_smul _ _ _ _ _)) rfl).trans ?_
-  change _ - _ • Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x) =
-    _ • Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)
+  refine (congrArg₂ (· - ·)
+    ((congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) h2).trans
+    (ModeLocalization.towerDiv_smul _ _ _ _ _)) rfl).trans ?_
+  change _ - _ • ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x) =
+    _ • ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1 (closedFlowClass q g Ψ ρ x)
   rw [← sub_smul, twistShift]
   congr 1
   push_cast
@@ -685,8 +691,8 @@ theorem lowestTwist_add_smul (hg : IsFlowShape q g) {t t₁ t₂ : J →₀ K} (
     rw [h, map_add, map_smul, map_add, map_smul]
   have e1 := congrArg (closedFlowClass q g Ψ ρ) e
   rw [map_add, map_smul] at e1
-  exact (congrArg (Twisting.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) e1).trans
-    ((Twisting.towerDiv_add _ _ _ _ _).trans (congrArg₂ (· + ·) rfl (Twisting.towerDiv_smul _ _ _ _ _)))
+  exact (congrArg (ModeLocalization.towerDiv (twistData p q Ψ hq g) (flowBundled q g Ψ ρ) 1) e1).trans
+    ((ModeLocalization.towerDiv_add _ _ _ _ _).trans (congrArg₂ (· + ·) rfl (ModeLocalization.towerDiv_smul _ _ _ _ _)))
 
 end Reduction
 

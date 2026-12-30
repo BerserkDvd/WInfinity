@@ -4,7 +4,6 @@ public import W1Infinity.Construction.Interpolation.Expressions
 public import W1Infinity.Construction.Interpolation.Products
 public import W1Infinity.Construction.Interpolation.Rigidity
 public import Mathlib.LinearAlgebra.Matrix.Block
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 import Mathlib.Tactic.Ring
 
@@ -12,7 +11,7 @@ import Mathlib.Tactic.Ring
 # The structure constants of `W_{1+∞}` are polynomials: a proof by triangularity
 
 Let `U_m = evalMiuraPBW α L m` be the Miura monomial of a PBW monomial `m` in `L` free bosons of level `α + 1`: the
-ordered normal-ordered product of the derivatives `Tʳ U_{s+1}` of the Miura fields, one factor for every letter
+ordered product of the derivatives `Tʳ U_{s+1}` of the Miura fields, one factor for every letter
 `(s, r)` of `m`. Fix `n`, `m₁`, `m₂`, and let `w` be the weight of `(U_{m₁})₍ₙ₎U_{m₂}`. If `L` is at least the
 weights of `m₁` and `m₂` and at least `w`, the product is a unique combination `∑ c_m U_m` of the Miura monomials of
 weight `w`, with coefficients `c_m = wLProdCoord L n m₁ m₂ m` in `ℚ[α]`.
@@ -62,7 +61,7 @@ noncomputable section
 
 namespace W1Infinity.Construction
 
-open W1Infinity.Fock W1Infinity.VOA MvPolynomial
+open VertexAlgebraTools W1Infinity.Fock MvPolynomial
 
 /-! ### Setting the bosons of index `≥ w` to zero -/
 
@@ -115,25 +114,25 @@ theorem killBosons_C (c : ℚ) : killBosons h (C c) = C c := killCompl_C _ c
 
 /-- Setting bosons to zero commutes with the translation `T`, which keeps the index of every boson. -/
 theorem killBosons_T_poly (p : MvPolynomial (Fin L × ℕ) ℚ) :
-    killBosons h (MultiHeisenbergVOA.T_poly L p) = MultiHeisenbergVOA.T_poly w (killBosons h p) := by
+    killBosons h (FreeBosons.T_poly L p) = FreeBosons.T_poly w (killBosons h p) := by
   induction p using MvPolynomial.induction_on with
-  | C c => rw [MultiHeisenbergVOA.T_poly_C, map_zero, killBosons_C, MultiHeisenbergVOA.T_poly_C]
+  | C c => rw [FreeBosons.T_poly_C, map_zero, killBosons_C, FreeBosons.T_poly_C]
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p x hp =>
-    rw [MultiHeisenbergVOA.T_poly_mul, map_add, map_mul, map_mul, hp, map_mul, MultiHeisenbergVOA.T_poly_mul]
+    rw [FreeBosons.T_poly_mul, map_add, map_mul, map_mul, hp, map_mul, FreeBosons.T_poly_mul]
     congr 2
     -- `T` sends a variable of the boson `i` to a multiple of another variable of the same boson
     obtain ⟨i, r⟩ := x
     by_cases hi : i.val < w
     · obtain ⟨j, rfl⟩ : ∃ j : Fin w, Fin.castLE h j = i := ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
-      rw [MultiHeisenbergVOA.T_poly_X, map_smul, killBosons_X_castLE, killBosons_X_castLE,
-        MultiHeisenbergVOA.T_poly_X]
-    · rw [MultiHeisenbergVOA.T_poly_X, map_smul, killBosons_X_of_le h (by omega),
+      rw [FreeBosons.T_poly_X, map_smul, killBosons_X_castLE, killBosons_X_castLE,
+        FreeBosons.T_poly_X]
+    · rw [FreeBosons.T_poly_X, map_smul, killBosons_X_of_le h (by omega),
         killBosons_X_of_le h (by omega), map_zero, smul_zero]
 
 /-- Setting bosons to zero commutes with the powers of the translation `T`. -/
 theorem killBosons_iterate_T_poly (k : ℕ) (p : MvPolynomial (Fin L × ℕ) ℚ) :
-    killBosons h ((MultiHeisenbergVOA.T_poly L)^[k] p) = (MultiHeisenbergVOA.T_poly w)^[k] (killBosons h p) := by
+    killBosons h ((FreeBosons.T_poly L)^[k] p) = (FreeBosons.T_poly w)^[k] (killBosons h p) := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', killBosons_T_poly, ih]
@@ -265,9 +264,9 @@ every `L ≥ w`. -/
 theorem functional_killBosons_evalExpr (g : MvPolynomial (Fin w × ℕ) ℚ →ₗ[ℚ] ℚ) (E : PolyOrdExpr) (α : ℚ) :
     g (killBosons h (evalExpr E α L).val) = evalAL α L (exprPoly w g E) := by
   induction E with
-  | nil => rw [evalExpr_nil, MultiHeisenbergVOA.zero_val, map_zero, map_zero, exprPoly_nil, map_zero]
+  | nil => rw [evalExpr_nil, FreeBosons.zero_val, map_zero, map_zero, exprPoly_nil, map_zero]
   | cons t E ih =>
-    rw [evalExpr_cons, MultiHeisenbergVOA.add_val, map_add, map_add, ih, exprPoly_cons, map_add (evalAL α L)]
+    rw [evalExpr_cons, FreeBosons.add_val, map_add, map_add, ih, exprPoly_cons, map_add (evalAL α L)]
     congr 1
     rw [killBosons_evalTerm, map_sum, map_sum]
     refine Finset.sum_congr rfl fun f _ => ?_
@@ -364,9 +363,9 @@ theorem det_eq_one_of_blockUnitriangular {ι S : Type*} [Fintype ι] [DecidableE
 /-! ### The structure constants -/
 
 /-- The underlying polynomial of a finite sum of states of free bosons is the sum of the polynomials. -/
-theorem val_finsetSum {L : ℕ} {κ : ℚ} {ι : Type*} (s : Finset ι) (f : ι → MultiHeisenbergVOA ℚ L κ) :
+theorem val_finsetSum {L : ℕ} {κ : ℚ} {ι : Type*} (s : Finset ι) (f : ι → FreeBosons ℚ L κ) :
     (∑ i ∈ s, f i).val = ∑ i ∈ s, (f i).val :=
-  map_sum (MultiHeisenbergVOA.toPolyEquiv (L := L) (κ := κ)) f s
+  map_sum (FreeBosons.toPolyEquiv (L := L) (κ := κ)) f s
 
 /-- **The structure constants of `W_{1+∞}` are polynomials in `α` and `L`** (the statement of Gaiotto, Rapčák and
 Zhou, Proposition 4.4.3, at matrix rank one, proved by triangularity). For every `n` and all monomials `m₁`,
@@ -423,7 +422,7 @@ theorem structure_constants_polynomial (n : ℤ) (m₁ m₂ m₃ : WMonomial) :
     refine e.trans ?_
     rw [val_finsetSum, map_sum, map_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
-    rw [MultiHeisenbergVOA.smul_val, map_smul, map_smul, smul_eq_mul, hG L hLw α m m']
+    rw [FreeBosons.smul_val, map_smul, map_smul, smul_eq_mul, hG L hLw α m m']
   -- invert the unitriangular matrix
   let M := (evalAL α L).mapMatrix G
   have hM : M * (evalAL α L).mapMatrix G.adjugate = 1 := by

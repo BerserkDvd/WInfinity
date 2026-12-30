@@ -2,10 +2,9 @@ module
 
 public import W1Infinity.Degenerate.CurrentWeights
 
-import W1Infinity.VertexAlgebra.Annihilator
+import VertexAlgebraTools.Modules.Annihilators
 import W1Infinity.Yangian.IrreducibleModule
 import W1Infinity.Yangian.RationalModules
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Ring
 
 /-!
@@ -33,7 +32,7 @@ zero mode of `W_d` on `v`. The theorems are stated for these numbers.
 
 The null vectors of a module, the `x` with `χ(a₍ₙ₎x) = 0` for all `a` and `n`, do not contribute to correlators. For a
 module that is not irreducible, all correlators `χ(U₁(x₁) ⋯ Uₙ(xₙ) v)` with fields that generate the algebra determine
-the quotient by the null vectors (`VertexModule.exists_equiv_nullQuotient`).
+the quotient by the null vectors (`VertexModule.exists_nullQuotient_equiv_of_sameMatrixElements`).
 
 For `W_∞`, without the current, the simplest modules are the minimal representations of Gaberdiel and Gopakumar,
 arXiv:1205.2472, §3.1, which have only one state at level one. Hornfeck, arXiv:hep-th/9307170, §3, computed the charges
@@ -54,13 +53,15 @@ noncomputable section
 
 namespace W1Infinity.Degenerate
 
+open VertexAlgebraTools
+
 universe u
 
 /-! ### Existence of the modules at every level -/
 
 section Existence
 
-open W1Infinity.VOA W1Inf VertexSuperAlgebra
+open GeneratingFunctions W1Infinity.W1Inf VertexSuperAlgebra
 open VertexModule (IsHom IsIrreducible)
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R}
@@ -145,8 +146,7 @@ end Existence
 
 section Reconstruction
 
-open Calogero W1Infinity.VOA W1Inf
-open W1Infinity.Algebra hiding invFact
+open Calogero GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsHom IsIrreducible)
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {ε : Fin 3 → K} (hε : ∑ i, ε i = 0) {ψ : K} {M M' : Type*}

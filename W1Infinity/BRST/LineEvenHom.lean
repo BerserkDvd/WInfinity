@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.LineEven
 public import W1Infinity.Boxes.BosonModules
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -36,10 +37,11 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 /-- Vectors of a vertex subalgebra have the same operator products in the subalgebra. -/
-theorem LinearOPE.HasOPE.toSubalgebra {R G W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup W] [Module R W]
+theorem _root_.VertexAlgebraTools.LinearOPE.HasOPE.toSubalgebra {R G W : Type*} [CommRing R] [Algebra ℚ R]
+    [AddCommGroup W] [Module R W]
     [VertexSuperAlgebra R W] {D : LinearOPE R G} {φ : G → W} (h : HasOPE D φ) (S : VertexSubalgebra R W)
     (hS : ∀ a, φ a ∈ S.carrier) : HasOPE D fun a => (⟨φ a, hS a⟩ : S.carrier) where
   homog a := Subtype.ext (h.homog a)
@@ -70,7 +72,7 @@ theorem wInfinityOPE_reduced {ε₂ ε₃ : K} (hφ : HasOPE (linesOPE (fun _ : 
   have _ : CharZero K := algebraRat.charZero K
   have r2 : ratInv K 2 = 1 / 2 := by simp [ratInv]
   have r3 : ratInv K 3 = 1 / 3 := by simp [ratInv]
-  have c3 : third K = 1 / 3 := by simp [third]
+  have c3 : ratThird K = 1 / 3 := by simp [ratThird]
   obtain ⟨-, t1, t3, t⟩ := redT_redT hφ
   obtain ⟨-, u1, u⟩ := redT_redW hφ
   obtain ⟨w1, w3, w5, w⟩ := redW_redW hφ
@@ -92,7 +94,7 @@ theorem wInfinityOPE_reduced {ε₂ ε₃ : K} (hφ : HasOPE (linesOPE (fun _ : 
     (Subtype.ext ((key 4).trans ?_)) (Subtype.ext ((key 5).trans ?_)) (fun n hn => Subtype.ext ((key n).trans ?_))
     (Subtype.ext ?_) ρ
   · change _ = (3 / 2 * s ^ 2) •
-      ((8 * third K) • prod (𝕜 := K) (-1) (redT hφ) (redT hφ) - half K • T (𝕜 := K) (T (𝕜 := K) (redT hφ)))
+      ((8 * ratThird K) • prod (𝕜 := K) (-1) (redT hφ) (redT hφ) - ratHalf K • T (𝕜 := K) (T (𝕜 := K) (redT hφ)))
     rw [w1, half_field, c3]
     module
   · change _ = (2 * (3 / 2 * s ^ 2)) • redT hφ
@@ -154,8 +156,8 @@ variable {K : Type*} [Field K] [Algebra ℚ K] (ε₁ ε₂ : K) (ψ : Kˣ) (μ 
 weight three. -/
 private def compositeNull : W1Inf K ε₁ ε₂ (ψ : K) :=
   prod (𝕜 := K) 1 (primaryW ε₁ ε₂ ψ) (primaryW ε₁ ε₂ ψ) -
-    μ • ((8 * third K) • prod (𝕜 := K) (-1) (stressW ε₁ ε₂ ψ) (stressW ε₁ ε₂ ψ) -
-      half K • T (𝕜 := K) (T (𝕜 := K) (stressW ε₁ ε₂ ψ)))
+    μ • ((8 * ratThird K) • prod (𝕜 := K) (-1) (stressW ε₁ ε₂ ψ) (stressW ε₁ ε₂ ψ) -
+      ratHalf K • T (𝕜 := K) (T (𝕜 := K) (stressW ε₁ ε₂ ψ)))
 
 /-- This vector has the weight four. -/
 private theorem compositeNull_mem_wt : compositeNull ε₁ ε₂ ψ μ ∈ wt K ε₁ ε₂ (ψ : K) 4 := by
@@ -212,13 +214,13 @@ theorem exists_even_hom {K W : Type*} [Field K] [Algebra ℚ K] [AddCommGroup W]
   have hφ' := hφ.toSubalgebra (evenPart K W) hm
   obtain ⟨f, f1, f2, f3⟩ := exists_even_hom_reduced hψ hφ'
   -- `T` and `V` in terms of `J`, `T'` and `W`
-  have g2 : stress (-ε₂ - ε₃) ε₂ (ψ : K) = stressW _ _ ψ + (half K * (ψ : K)⁻¹) • prod (𝕜 := K) (-1) (J _ _ _)
+  have g2 : stress (-ε₂ - ε₃) ε₂ (ψ : K) = stressW _ _ ψ + (ratHalf K * (ψ : K)⁻¹) • prod (𝕜 := K) (-1) (J _ _ _)
       (J _ _ _) := by
     rw [stressW, Units.val_inv_eq_inv_val]
     module
   have g3 : spin3 (-ε₂ - ε₃) ε₂ (ψ : K) = primaryW _ _ ψ +
       (2 * (ψ : K)⁻¹) • prod (𝕜 := K) (-1) (J _ _ _) (stressW _ _ ψ) +
-      (third K * (ψ : K)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (J _ _ _) (prod (𝕜 := K) (-1) (J _ _ _) (J _ _ _)) := by
+      (ratThird K * (ψ : K)⁻¹ ^ 2) • prod (𝕜 := K) (-1) (J _ _ _) (prod (𝕜 := K) (-1) (J _ _ _) (J _ _ _)) := by
     rw [primaryW, Units.val_inv_eq_inv_val]
     module
   refine ⟨f, congrArg Subtype.val f1, ?_, ?_, fun hv hε => ?_⟩
@@ -233,7 +235,7 @@ theorem exists_even_hom {K W : Type*} [Field K] [Algebra ℚ K] [AddCommGroup W]
     · simp only [sigma₃, eps₃, boxWeight, Matrix.cons_val, Nat.cast_zero, zero_mul, Nat.cast_one, one_mul]
       linear_combination (-ε₂ - ε₃) * hψ
     · exact_mod_cast compositeNull_mem_wt _ _ _ _
-    · have c3 : third K = 1 / 3 := by simp [third]
+    · have c3 : ratThird K = 1 / 3 := by simp [ratThird]
       rw [compositeNull]
       simp only [map_sub, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T, f2, f3, LinearMap.smul_apply,
         (redW_redW hφ').1, half_field, c3]

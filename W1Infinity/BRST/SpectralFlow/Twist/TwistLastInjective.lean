@@ -1,10 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistBasis
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLastLowest
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistPlainInjective
+
+import W1Infinity.BRST.SpectralFlow.Twist.TwistPlainInjective
 
 /-!
 # The twist of the projection to the last column is injective modulo the twist data
@@ -16,8 +14,8 @@ algebra `R` of the operators `e_{u,m}` of the twist (`exists_flowBasis_towerPow`
 top local cohomology at these operators, and a map of free modules has an injective top local cohomology exactly if it
 is injective on the socle, that is modulo the ideal `R₊` of the `e_{u,m}`.
 
-* `Twisting.towerDiv_towerPow_eq_ite`, `Twisting.twistTowerBasis_repr_towerDiv`: the vectors `e^{-k} (e^m x)` of the
-  tower, and the coordinates of a vector `e^{-(N+1)} y` in the basis `e^{-(k+1)} (b i)`.
+* `Twisting.twistTowerBasis_repr_towerDiv`: the coordinates of a vector `e^{-(N+1)} y` in the basis `e^{-(k+1)} (b i)`
+  of the tower.
 * `Twisting.towerMap_injective`: **a map of the towers of two free modules is injective if the map is injective
   modulo the operators of the data**: `f(x) ∈ ∑_j e'_j Y` implies `x ∈ ∑_j e_j X`.
 * `Twisting.towerPow_inr_tmul`, `Twisting.commute_towerE_inr`, `Twisting.free_inr`: the data `1 ⊗ D` on a tensor
@@ -52,42 +50,9 @@ noncomputable section
 
 namespace W1Infinity.BRST.Twisting
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {V : Type*} [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-
-/-- **The vectors `e^{-k} (e^m x)` of a tower**: `e^{-k}(e^m x) = e^{-(k-m)} x` if `m < k`, and zero otherwise, if the
-operators of the data commute. -/
-theorem towerDiv_towerPow_eq_ite : ∀ (Ds : List (TwistDatum K V)) (X : BundledSignedModule K V),
-    (∀ i j, Commute (towerE Ds X i) (towerE Ds X j)) → ∀ (k m : Fin Ds.length → ℕ) (x : X.carrier),
-      towerDiv Ds X k (towerPow Ds X m x) = if ∀ j, m j < k j then towerDiv Ds X (k - m) x else 0
-  | [], X, _, k, m, x => by
-    rw [ite_eq_left (fun j => j.elim0)]
-    simp [towerPow, towerDiv]
-  | d :: Ds, X, hcomm, k, m, x => by
-    have hc : ∀ j, Commute (X.mod.act d.P d.u) (towerE Ds X j) := fun j => hcomm ⟨0, Nat.succ_pos _⟩ j.succ
-    rw [towerDiv_cons, towerPow_cons, mul_apply_eq_comp]
-    change towerDiv Ds (twistStep d X) _ (twDiv _ ((X.mod.act d.P d.u ^ _) _) _) = _
-    rw [twDiv_pow_apply]
-    by_cases h0 : m ⟨0, Nat.succ_pos _⟩ < k ⟨0, Nat.succ_pos _⟩
-    · rw [ite_eq_left h0]
-      have e1 : twDiv (X.mod.act d.P d.u) (towerPow Ds X (fun j => m j.succ) x)
-          (k ⟨0, Nat.succ_pos _⟩ - m ⟨0, Nat.succ_pos _⟩) =
-            towerPow Ds (twistStep d X) (fun j => m j.succ)
-              (twistStepDiv d X (k ⟨0, Nat.succ_pos _⟩ - m ⟨0, Nat.succ_pos _⟩) x) :=
-        (towerPow_twistStepDiv d Ds X hc _ _ x).symm
-      rw [e1, towerDiv_towerPow_eq_ite Ds (twistStep d X)
-        (fun i j => commute_towerE_twistStep d Ds X (hcomm i.succ j.succ))]
-      by_cases h : ∀ j : Fin Ds.length, m j.succ < k j.succ
-      · have h' : ∀ j : Fin (d :: Ds).length, m j < k j := fun j => Fin.cases h0 (fun j => h j) j
-        rw [ite_eq_left h, ite_eq_left h', towerDiv_cons]
-        rfl
-      · have h' : ¬ ∀ j : Fin (d :: Ds).length, m j < k j := fun h' => h fun j => h' j.succ
-        rw [ite_eq_right h, ite_eq_right h']
-        rfl
-    · have h' : ¬ ∀ j : Fin (d :: Ds).length, m j < k j := fun h' => h0 (h' _)
-      rw [ite_eq_right h0, ite_eq_right h']
-      exact map_zero (towerDivLin Ds (twistStep d X) _)
 
 section Injective
 
@@ -391,7 +356,7 @@ end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf W1Infinity.Fock
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
 
 universe u
@@ -412,10 +377,10 @@ include hΨ in
 projection is injective modulo the operators of the twist. -/
 theorem lastTwist_injective
     (hmod : ∀ x : flowCohomology q.castSucc g Ψ ρ 0, lastBase Ψ h hg x ∈
-      ⨆ j, LinearMap.range (Twisting.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
-        (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+      ⨆ j, LinearMap.range (ModeLocalization.towerE ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+        (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
           ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j) →
-      x ∈ ⨆ j, LinearMap.range (Twisting.towerE (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
+      x ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
         (flowBundled q.castSucc g Ψ ρ) j)) :
     Function.Injective (lastTwist Ψ h hq hg) := by
   obtain ⟨ι, b, -, -, hb, hs, -⟩ := exists_flowBasis_towerPow (castSucc_eq_zero hq) Ψ ρ hg hΨ
@@ -429,14 +394,15 @@ theorem lastTwist_injective
     (commute_towerE_twistData (g := g ∘ Fin.castSucc) Ψ ρ₂ hq)
   have h2 := Twisting.towerMap_injective (LastRel (p₀ := p₀) (Ψ := Ψ))
     (Ds := twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
-    (Ds' := (twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    (Ds' := (twistData p q Ψ hq (g ∘ Fin.castSucc)).map
+      (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
     (X := flowBundled q.castSucc g Ψ ρ)
     (Y := (flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂))
     (lastBase Ψ h hg) (fun _ _ hab m v => lastBase_act Ψ h hg hab m v) (forall₂_lastRel_twistData Ψ h hq)
     (b' := fun ai : _ × ι' => (c ai.1 ⊗ₜ b' ai.2 : ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor
       (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)).carrier))
     hc1 hb hs hc2 h1.1 h1.2 hmod
-  exact (Twisting.twistTensorEquiv _ _ _).injective.comp h2
+  exact (ModeLocalization.twistTensorEquiv _ _ _).injective.comp h2
 
 
 include hΨ hg in
@@ -446,10 +412,10 @@ projection of the letter split. If the projection `π(x) ∈ A₁ ⊗ A'` of a v
 sum of the images of the operators `1 ⊗ e_{u,m}` of the twist, then `x` lies in the sum of the images of the operators
 `e_{u,m}`. -/
 theorem mem_iSup_towerE_of_lastBase {l : YoungDiagram} (hρ : ρ.IsContravariant l) (hpr : pr ≠ 0)
-    (x : flowCohomology q.castSucc g Ψ ρ 0) (hx : lastBase Ψ h hg x ∈ ⨆ j, LinearMap.range (Twisting.towerE
-      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (Twisting.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
+    (x : flowCohomology q.castSucc g Ψ ρ 0) (hx : lastBase Ψ h hg x ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE
+      ((twistData p q Ψ hq (g ∘ Fin.castSucc)).map (ModeLocalization.TwistDatum.inr (HookReduction p₀ (0 : Fin 1) Ψ)))
         ((flowBundled (0 : Fin 1) ![g (Fin.last n)] Ψ ρ₁).tensor (flowBundled q (g ∘ Fin.castSucc) Ψ ρ₂)) j)) :
-    x ∈ ⨆ j, LinearMap.range (Twisting.towerE (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
+    x ∈ ⨆ j, LinearMap.range (ModeLocalization.towerE (twistData p q.castSucc Ψ (castSucc_eq_zero hq) g)
       (flowBundled q.castSucc g Ψ ρ) j) := by
   obtain ⟨v, rfl⟩ := (closedFlowEquiv Ψ ρ hg).surjective x
   rw [closedFlowEquiv_apply] at hx ⊢
@@ -469,8 +435,8 @@ theorem lastRep_injective (ρ₁ : GlRep K (rowParity (n := 1) p₀) J₁) (α :
 
 /-- The operators `σ^r` of a sign are injective. -/
 theorem sign_pow_injective {R V' M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V'] [Module R V']
-    [VertexSuperAlgebra R V'] [AddCommGroup M] [Module R M] {S : Cohomology.VertexSuperModule R V' M}
-    (σ : Cohomology.ModuleSign S) (r : Parity) : Function.Injective (σ.pow r) := by
+    [VertexSuperAlgebra R V'] [AddCommGroup M] [Module R M] {S : VertexAlgebraTools.VertexSuperModule R V' M}
+    (σ : VertexAlgebraTools.ModuleSign S) (r : Parity) : Function.Injective (σ.pow r) := by
   intro x y hxy
   have h := congrArg (σ.pow r) hxy
   rw [σ.pow_pow, σ.pow_pow] at h

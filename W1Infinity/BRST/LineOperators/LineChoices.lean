@@ -4,8 +4,6 @@ public import W1Infinity.BRST.LineOperators.CornerLines
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.CornerQuotient
-import W1Infinity.BRST.LineOperators.CornerLineModules
 import W1Infinity.BRST.LineOperators.LineTheorem
 import W1Infinity.Boxes.ModuleTriality
 
@@ -46,7 +44,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u v w
 

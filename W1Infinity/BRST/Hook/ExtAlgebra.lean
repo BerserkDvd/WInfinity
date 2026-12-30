@@ -1,9 +1,10 @@
 module
 
 public import W1Infinity.BRST.Hook.Reduction
-public import W1Infinity.BRST.SymbolsDegree
+public import VertexAlgebraTools.LeadingTerms.Degrees
 
-import W1Infinity.BRST.Symbols
+import VertexAlgebraTools.LeadingTerms.LinearComplexes
+
 
 /-!
 # The subcomplex of the hatted currents and the ghosts `c`
@@ -31,7 +32,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity) (q : Fin n) (Ψ : K)
 
@@ -173,7 +174,7 @@ theorem Q_extToComplex_mem (v : ExtAlgebra p q Ψ) :
       exact zero_mem _
     · change (hookMatter p q Ψ).Q (extToComplex p q Ψ v) ∈ img p q Ψ at hv
       change (hookMatter p q Ψ).Q (extToComplex p q Ψ (Voa.op _ a m v)) ∈ img p q Ψ
-      rw [← Voa.prod_gen, VertexAlgHom.map_prod, Cohomology.MatterCurrents.Q, prod_zero_deriv (𝕜 := K) _ m
+      rw [← Voa.prod_gen, VertexAlgHom.map_prod, MatterCurrents.Q, prod_zero_deriv (𝕜 := K) _ m
         (hookMatter p q Ψ).q_par (by rw [← VertexAlgHom.map_proj, Voa.gen_homog] : proj (𝕜 := K) _ _ = _)]
       exact add_mem (prod_mem_img p q Ψ (Q_gen_mem p q Ψ a) ⟨v, rfl⟩ m)
         (Submodule.smul_mem _ _ (prod_mem_img p q Ψ ⟨_, rfl⟩ hv m))
@@ -195,7 +196,7 @@ theorem num_extToComplex (v : ExtAlgebra p q Ψ) : (hookGhosts p q Ψ).num (extT
   refine Voa.linearMap_ext (f := (hookGhosts p q Ψ).num ∘ₗ (extToComplex p q Ψ).toLinearMap)
     (g := (extToComplex p q Ψ).toLinearMap ∘ₗ N) ?_ (fun a m v _ hv => ?_) v
   · change (hookGhosts p q Ψ).num (extToComplex p q Ψ (vac (𝕜 := K))) = extToComplex p q Ψ (N (Voa.vac _))
-    rw [VertexAlgHom.map_vac, Cohomology.GhostFields.num_vac, hN, degOp_vac, map_zero]
+    rw [VertexAlgHom.map_vac, GhostFields.num_vac, hN, degOp_vac, map_zero]
   · change (hookGhosts p q Ψ).num (extToComplex p q Ψ v) = extToComplex p q Ψ (N v) at hv
     change (hookGhosts p q Ψ).num (extToComplex p q Ψ (Voa.op _ a m v)) = extToComplex p q Ψ (N (Voa.op _ a m v))
     have ha : (hookGhosts p q Ψ).num (extToComplex p q Ψ (Voa.gen _ a)) =
@@ -205,7 +206,7 @@ theorem num_extToComplex (v : ExtAlgebra p q Ψ) : (hookGhosts p q Ψ).num (extT
       · exact ((hookData p q Ψ).num_hat x.1).trans (by simp [ghostDeg])
       · exact ((hookGhosts p q Ψ).num_c a).trans (by simp [ghostDeg])
     rw [hN, degOp_op, ← hN, map_add, map_smul, ← Voa.prod_gen, ← Voa.prod_gen, VertexAlgHom.map_prod,
-      VertexAlgHom.map_prod, Cohomology.GhostFields.num_prod, ha, hv, map_smul, LinearMap.smul_apply]
+      VertexAlgHom.map_prod, GhostFields.num_prod, ha, hv, map_smul, LinearMap.smul_apply]
 
 omit [Algebra ℚ K] in
 /-- There are no vectors with a negative number of ghosts. -/

@@ -37,8 +37,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### Images of currents -/
 
@@ -47,30 +46,16 @@ section Image
 variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] [AddCommGroup W]
   [Module R W] [VertexAlgebra R W] (f : VertexAlgHom R V W) {h : V} {κ : R}
 
-/-- **The image of a current** under a homomorphism of vertex algebras is a current of the same level. -/
-theorem IsCurrent.map (hh : IsCurrent (R := R) h κ) : IsCurrent (R := R) (f h) κ where
-  zero := by rw [← f.map_prod, hh.zero, map_zero]
-  one := by rw [← f.map_prod, hh.one, map_smul, f.map_vac]
-  ge_two k hk := by rw [← f.map_prod, hh.ge_two k hk, map_zero]
-
-/-- If all products of `N` positive modes of `h` annihilate `x`, then all products of `N` positive modes of `f(h)`
-annihilate `f(x)`. -/
-theorem IsNil.map {N : ℕ} {x : V} (hx : IsNil R h N x) : IsNil R (f h) N (f x) := by
-  have h1 : ∀ (l : List ℕ) (y : V), annWord R (f h) l (f y) = f (annWord R h l y) := fun l => by
-    induction l with
-    | nil => exact fun _ => rfl
-    | cons n l ih => intro y; rw [annWord_cons, annWord_cons, ← f.map_prod, ih]
-  exact fun l hl => by rw [h1, hx l hl, map_zero]
-
 /-- **The shift is functorial**, version for modules. Let `f` be a homomorphism of vertex algebras, let `h' = f(h)` be
 the image of the current `h`, and let `M` be a module over the target of `f`. Suppose that the zero modes of `h` and
 `h'` vanish on the two algebras and that their positive modes are locally nilpotent, so that both shifts are defined.
 One can shift `M` by the current `h'` and then restrict the action along `f`, or one can first restrict the action and
 then shift by `h`. The results agree. -/
-theorem VertexModule.comap_shift {M : Type*} [AddCommGroup M] [Module R M] [VertexModule R W M]
-    (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsNil R h N x)
+theorem _root_.VertexAlgebraTools.VertexModule.comap_shift {M : Type*} [AddCommGroup M] [Module R M]
+    [VertexModule R W M]
+    (hh : IsCurrent (R := R) h κ) (h0 : ∀ x : V, prod (𝕜 := R) 0 h x = 0) (hnil : ∀ x : V, ∃ N, IsKilledByModes R h N x)
     {h' : W} (hf : f h = h') {κ' : R} (hh' : IsCurrent (R := R) h' κ') (h0' : ∀ x : W, prod (𝕜 := R) 0 h' x = 0)
-    (hnil' : ∀ x : W, ∃ N, IsNil R h' N x) :
+    (hnil' : ∀ x : W, ∃ N, IsKilledByModes R h' N x) :
     (letI := (VertexModule.shift hh' h0' hnil' : VertexModule R W M); VertexModule.comap (M := M) f) =
       (letI := VertexModule.comap (M := M) f; VertexModule.shift hh h0 hnil) := by
   subst hf
@@ -88,7 +73,7 @@ end W1Infinity
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Inf Hook
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf Hook
 
 universe u
 
@@ -111,7 +96,7 @@ theorem prod_zero_brstField_zero (x : (brstCorner L M N Ψ).carrier) :
 
 /-- The positive modes of the field `J` are locally nilpotent on `Y_{L,M,N}[Ψ]`. -/
 theorem exists_isNil_brstField_zero (x : (brstCorner L M N Ψ).carrier) :
-    ∃ n, IsNil K (brstField L M N (ne_zero_of_irrational hΨ) (ne_one_of_irrational hΨ) 0) n x := by
+    ∃ n, IsKilledByModes K (brstField L M N (ne_zero_of_irrational hΨ) (ne_one_of_irrational hΨ) 0) n x := by
   obtain ⟨a, rfl⟩ := brstHom_surjective hΨ L M N x
   obtain ⟨n, hn⟩ := exists_isNil 1 (-Ψ) a
   exact ⟨n, brstHom_lowSpin hΨ L M N 0 ▸ hn.map (brstHom hΨ L M N)⟩
@@ -130,7 +115,7 @@ shift `u ↦ u - c` of the spectral parameter. In a statement on the shifted mod
 @[reducible] def brstShift : VertexModule K (brstCorner L M N Ψ).carrier U :=
   VertexModule.shift (ModuleShift.isCurrent_smul c (isCurrent_brstField_zero hΨ L M N))
     (ModuleShift.prod_zero_smul c (prod_zero_brstField_zero hΨ L M N))
-    (ModuleShift.exists_isNil_smul c (exists_isNil_brstField_zero hΨ L M N))
+    (ModuleShift.exists_isKilledByModes_smul c (exists_isNil_brstField_zero hΨ L M N))
 
 /-- **The shift for `Y_{L,M,N}[Ψ]` and the shift for `W_{1+∞}` agree**: the algebra `W_{1+∞}` acts on the shifted module
 `brstShift hΨ L M N c U` through `brstHom` by the action on `U`, shifted by the current `cJ` of `W_{1+∞}`. -/
@@ -187,7 +172,7 @@ theorem exists_equiv_brstShift_neg
   have h1 := letI := brstShift hΨ L M N c U
     he.shift (ModuleShift.isCurrent_smul (-c) (isCurrent_brstField_zero hΨ L M N))
       (ModuleShift.prod_zero_smul (-c) (prod_zero_brstField_zero hΨ L M N))
-      (ModuleShift.exists_isNil_smul (-c) (exists_isNil_brstField_zero hΨ L M N)) n x v
+      (ModuleShift.exists_isKilledByModes_smul (-c) (exists_isNil_brstField_zero hΨ L M N)) n x v
   refine Eq.trans (congrArg e ?_) h1
   refine Eq.trans ?_ (brstShift_brstShift hΨ c U (-c) n x v).symm
   rw [add_neg_cancel]

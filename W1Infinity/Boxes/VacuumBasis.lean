@@ -2,9 +2,10 @@ module
 
 public import W1Infinity.Boxes.LevelChange
 public import W1Infinity.Boxes.PlanePartitionModel
-public import W1Infinity.Character
 public import W1Infinity.Yangian.SingularVectors
+public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -22,7 +23,8 @@ algebra `W_{1+∞}` of level `ψ` as a module over itself. Let `h_b = b₁ε₁ 
   `(u + σ₃ψ)/u · ∏_{b ∈ π} φ(u - h_b)` (`yangianPsi_boxState`). The conformal weight is the number of boxes
   (`boxState_mem_wt`). The `e_j` add a box, with coefficients different from zero (`exists_yangianE_boxState`). The
   `f_j` remove a box, and the coefficient of `π - b` is zero if and only if `σ₃ψ + h_b = 0`
-  (`exists_yangianF_boxState`).
+  (`exists_yangianF_boxState`). The products of the coefficients for adding and for removing the same box are the
+  residues of the eigenvalue of `ψ(u)`, up to a factor (the crystal identity, `exists_crystal_boxState`).
 * `map_boxState`: a linear map between the vacuum modules of two levels that preserves the vacuum and commutes with the
   `e_j` maps the state of `π` to the state of `π`.
 * `eq_span_boxState`: a subspace that is stable under the `ψ_n` is spanned by the states that it contains.
@@ -56,9 +58,11 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools VertexSuperAlgebra
 
 namespace W1Inf
+
+open GeneratingFunctions
 
 open VertexModule (IsIrreducible)
 
@@ -346,47 +350,63 @@ theorem yangianPsi_boxState (n : ℕ) (π : PlanePartition) : yangianPsi ε₁ �
   obtain ⟨a, b, h⟩ := isStates hε ψ
   exact h.psi _ (weights_mem hε ψ π) n
 
-/-- The `e_j` add a box: with numbers `a π b ≠ 0`. -/
-theorem exists_yangianE_boxState : ∃ a : PlanePartition → Box → K, (∀ π, ∀ b ∈ π.addable, a π b ≠ 0) ∧
-    ∀ j π, yangianE ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
-      ∑ b ∈ π.addable, (boxWeight ε₁ ε₂ b ^ j * a π b) • boxState hε ψ (π.insertBox b) := by
+/-- **The crystal identity for the vacuum module.** The `e_j` add a box with numbers `a π b ≠ 0`, the `f_j` remove a box
+with numbers `c π b`, and `a(π,b) c(π+b,b) = -r_π(h_b)` with `r_π(s) = (s + σ₃ψ)/σ₃ · π.residue s`. Here `σ₃ r_π(s)` is
+the residue at `u = s` of the eigenvalue of `ψ(u)` on the state of `π`. -/
+theorem exists_crystal_boxState : ∃ a c : PlanePartition → Box → K, (∀ π, ∀ b ∈ π.addable, a π b ≠ 0) ∧
+    (∀ j π, yangianE ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
+      ∑ b ∈ π.addable, (boxWeight ε₁ ε₂ b ^ j * a π b) • boxState hε ψ (π.insertBox b)) ∧
+    (∀ j π, yangianF ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
+      ∑ b ∈ π.removable, (boxWeight ε₁ ε₂ b ^ j * c π b) • boxState hε ψ (π.eraseBox b)) ∧
+    ∀ π b, π.IsAddable b → a π b * c (π.insertBox b) b =
+      -((sigma₃ ε₁ ε₂)⁻¹ * (boxWeight ε₁ ε₂ b + sigma₃ ε₁ ε₂ * ψ) * π.residue ε₁ ε₂ (boxWeight ε₁ ε₂ b)) := by
   classical
   obtain ⟨a, c, h⟩ := isStates hε ψ
+  -- the weights of the boxes that can be added to or removed from `π`
   have hA : ∀ π : PlanePartition,
       (planePartitionModel hε ψ).add (π.weights ε₁ ε₂) = π.addable.image (boxWeight ε₁ ε₂) := fun π => by
     ext s
     simp only [planePartitionModel_add, Finset.mem_image, PlanePartition.mem_addable]
-  refine ⟨fun π b => a (π.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b), fun π b hb =>
-    h.a_ne_zero _ (weights_mem hε ψ π) _ (hA π ▸ Finset.mem_image_of_mem _ hb), fun j π => ?_⟩
-  rw [boxState, h.e _ (weights_mem hε ψ π), hA,
-    Finset.sum_image ((PlanePartition.boxWeight_injOn hε).mono Set.subset_union_left)]
-  exact Finset.sum_congr rfl fun b hb => by rw [boxState, (PlanePartition.mem_addable.mp hb).weights_insertBox]
-
-/-- The `f_j` remove a box: with numbers `c π b`, which vanish if and only if `σ₃ψ + h_b = 0`. -/
-theorem exists_yangianF_boxState : ∃ c : PlanePartition → Box → K,
-    (∀ π, ∀ b ∈ π.removable, c π b = 0 ↔ sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0) ∧
-    ∀ j π, yangianF ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
-      ∑ b ∈ π.removable, (boxWeight ε₁ ε₂ b ^ j * c π b) • boxState hε ψ (π.eraseBox b) := by
-  classical
-  obtain ⟨a, c, h⟩ := isStates hε ψ
   have hR : ∀ π : PlanePartition,
       (planePartitionModel hε ψ).rem (π.weights ε₁ ε₂) = π.removable.image (boxWeight ε₁ ε₂) := fun π => by
     ext s
     simp only [planePartitionModel_rem, Finset.mem_image, PlanePartition.mem_removable]
-  refine ⟨fun π b => c (π.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b), fun π b hb => ?_, fun j π => ?_⟩
-  · -- `a(π - b, h_b) c(π, h_b)` is the residue at `h_b`, up to the sign
-    have hb' := PlanePartition.mem_removable.mp hb
-    have hm := (planePartitionModel_add hε ψ _ _).mpr ⟨b, hb'.isAddable, rfl⟩
-    have hπ := weights_mem hε ψ (π.eraseBox b)
-    beta_reduce
-    rw [← hb'.cons_weights_eraseBox, ← mul_eq_zero_iff_left (h.a_ne_zero _ hπ _ hm), h.mul_eq _ hπ _ hm, neg_eq_zero,
-      res_eq_zero_iff hε ψ]
+  refine ⟨fun π b => a (π.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b), fun π b => c (π.weights ε₁ ε₂) (boxWeight ε₁ ε₂ b),
+    fun π b hb => h.a_ne_zero _ (weights_mem hε ψ π) _ (hA π ▸ Finset.mem_image_of_mem _ hb),
+    fun j π => ?_, fun j π => ?_, fun π b hb => ?_⟩
+  · rw [boxState, h.e _ (weights_mem hε ψ π), hA,
+      Finset.sum_image ((PlanePartition.boxWeight_injOn hε).mono Set.subset_union_left)]
+    exact Finset.sum_congr rfl fun b hb => by rw [boxState, (PlanePartition.mem_addable.mp hb).weights_insertBox]
   · rw [boxState, h.f _ (weights_mem hε ψ π), hR,
       Finset.sum_image ((PlanePartition.boxWeight_injOn hε).mono Set.subset_union_right)]
     refine Finset.sum_congr rfl fun b hb => ?_
     have e : (π.weights ε₁ ε₂).erase (boxWeight ε₁ ε₂ b) = (π.eraseBox b).weights ε₁ ε₂ := by
       rw [← (PlanePartition.mem_removable.mp hb).cons_weights_eraseBox, Multiset.erase_cons_head]
     rw [e, boxState]
+  · -- the crystal identity is the field `mul_eq` of the system of states
+    have hm := (planePartitionModel_add hε ψ _ _).mpr ⟨b, hb, rfl⟩
+    beta_reduce
+    rw [hb.weights_insertBox, h.mul_eq _ (weights_mem hε ψ π) _ hm, planePartitionModel_res]
+
+/-- The `e_j` add a box: with numbers `a π b ≠ 0`. -/
+theorem exists_yangianE_boxState : ∃ a : PlanePartition → Box → K, (∀ π, ∀ b ∈ π.addable, a π b ≠ 0) ∧
+    ∀ j π, yangianE ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
+      ∑ b ∈ π.addable, (boxWeight ε₁ ε₂ b ^ j * a π b) • boxState hε ψ (π.insertBox b) :=
+  let ⟨a, _, ha, hE, _⟩ := exists_crystal_boxState hε ψ
+  ⟨a, ha, hE⟩
+
+/-- The `f_j` remove a box: with numbers `c π b`, which vanish if and only if `σ₃ψ + h_b = 0`. -/
+theorem exists_yangianF_boxState : ∃ c : PlanePartition → Box → K,
+    (∀ π, ∀ b ∈ π.removable, c π b = 0 ↔ sigma₃ ε₁ ε₂ * ψ + boxWeight ε₁ ε₂ b = 0) ∧
+    ∀ j π, yangianF ε₁ ε₂ ψ (W1Inf K ε₁ ε₂ ψ) j (boxState hε ψ π) =
+      ∑ b ∈ π.removable, (boxWeight ε₁ ε₂ b ^ j * c π b) • boxState hε ψ (π.eraseBox b) := by
+  obtain ⟨a, c, ha, -, hF, h⟩ := exists_crystal_boxState hε ψ
+  refine ⟨c, fun π b hb => ?_, hF⟩
+  have hb' := PlanePartition.mem_removable.mp hb
+  have h1 := h _ b hb'.isAddable
+  rw [hb'.insertBox_eraseBox, ← planePartitionModel_res hε ψ] at h1
+  rw [← mul_eq_zero_iff_left (ha _ b (PlanePartition.mem_addable.mpr hb'.isAddable)), h1, neg_eq_zero,
+    res_eq_zero_iff hε ψ]
 
 /-- The states of different plane partitions are linearly independent. -/
 theorem linearIndependent_boxState : LinearIndependent K (boxState hε ψ) := by
@@ -422,7 +442,7 @@ the states with nonzero coefficients, because different states have different se
 theorem boxState_mem_of_sum_mem {ι : Type*} {s : Finset ι} {g : ι → PlanePartition} (hg : Set.InjOn g s) {c : ι → K}
     (h : ∑ i ∈ s, c i • boxState hε ψ (g i) ∈ N) {i : ι} (hi : i ∈ s) (hc : c i ≠ 0) : boxState hε ψ (g i) ∈ N :=
   have _ : CharZero K := algebraRat.charZero K
-  (N.smul_mem_iff hc).mp (Yangian.BoxModel.smul_mem_of_sum_mem (fun i _ n => yangianPsi_boxState hε ψ n (g i))
+  (N.smul_mem_iff hc).mp (VertexAlgebraTools.smul_mem_of_sum_mem (fun i _ n => yangianPsi_boxState hε ψ n (g i))
     (fun _ hi _ hj e => hg hi hj (PlanePartition.weights_injective hε
       (Yangian.boxPsi_injective (sigma₃_ne_zero_of_independent hε) _ e))) hN subset_rfl h i hi)
 

@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.Calculus.ZeroCriterion
 public import W1Infinity.BRST.MatterFields
 public import W1Infinity.BRST.OneFields
 
@@ -26,8 +25,8 @@ vector `ω` of the matter algebra.
 
 * `oneT'_eq`: `2Ψ(Ψ-1) T = (Ψ-1) C(F) - Ψ C(A)`.
 
-*Proof.* The identities are checked with the calculus for operator products (`W1Infinity.BRST.Calculus.ZeroCriterion`).
-Both
+*Proof.* The identities are checked with the calculus for operator products
+(`VertexAlgebraTools.IndexCalculus.ZeroCriterion`). Both
 sides are written as formulas of the calculus, with sums over the indices, and the normal form of their difference is
 zero. The coefficients are polynomials in `Ψ` and in the superdimension `d`. So one calculation is sufficient for all
 `N` and `L`.
@@ -39,7 +38,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Calc Calc.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus W1Infinity.Calc IndexCalculus.Poly
 
 /-! ### The vectors -/
 

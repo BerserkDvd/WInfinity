@@ -1,7 +1,6 @@
 module
 
-public import W1Infinity.Yangian.Commutator
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import VertexAlgebraTools.Algebra.IteratedCommutators
 
 import Mathlib.Tactic.FinCases
 
@@ -30,6 +29,8 @@ relations, applied to the sequence `a_j + ε a_{j+1}`, gives the image of the id
 noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

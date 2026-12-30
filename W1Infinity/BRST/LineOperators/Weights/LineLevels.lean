@@ -2,10 +2,9 @@ module
 
 public import W1Infinity.Boxes.Slices
 public import W1Infinity.BRST.Hook.Reduction
-public import W1Infinity.BRST.Representations.GlMorphisms
+public import VertexAlgebraTools.Representations.Morphisms
 
-import W1Infinity.BRST.Representations.GlExistence
-import W1Infinity.BRST.Representations.GlRelabel
+import VertexAlgebraTools.Representations.Existence
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -31,7 +30,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA LinearOPE W1Inf
+open VertexAlgebraTools LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 /-! ### The box outside of the legs -/
 
@@ -42,7 +41,8 @@ variable {K : Type*} [Field K] {I J J' : Type*} [Fintype I] [DecidableEq I] {p :
 /-- **The hook condition**: the diagram `l` of a representation of `𝔤𝔩(M|L)` of contravariant type `l` does not contain
 the cell `(M, L)`. This is `GlRep.IsContravariant.inHook` in terms of the numbers `evenCount p = M`, `oddCount p = L`.
 -/
-theorem GlRep.IsContravariant.notMem {ρ : GlRep K p J} {l : YoungDiagram} (h : ρ.IsContravariant l) :
+theorem _root_.VertexAlgebraTools.GlRep.IsContravariant.notMem {ρ : GlRep K p J} {l : YoungDiagram}
+    (h : ρ.IsContravariant l) :
     (evenCount p, oddCount p) ∉ l := h.inHook
 
 /-- For representations `ρ`, `σ` of `𝔤𝔩(M|L)` of contravariant types `l`, `m` the box `(L, M, M)` does not belong to the
@@ -61,7 +61,8 @@ theorem count_rowParity (p : I → Parity) (n : ℕ) : evenCount (Hook.rowParity
   · rw [h2, zero_add]
 
 /-- The diagram of a representation of `𝔤𝔩(M+n|L)` of contravariant type `l` does not contain the cell `(M + n, L)`. -/
-theorem GlRep.IsContravariant.notMem_rows {n : ℕ} {ρ : GlRep K (Hook.rowParity (n := n) p) J} {l : YoungDiagram}
+theorem _root_.VertexAlgebraTools.GlRep.IsContravariant.notMem_rows {n : ℕ} {ρ : GlRep K (Hook.rowParity (n := n) p) J}
+    {l : YoungDiagram}
     (h : ρ.IsContravariant l) : (evenCount p + n, oddCount p) ∉ l := by
   have h1 := h.notMem
   rwa [(count_rowParity p n).1, (count_rowParity p n).2] at h1

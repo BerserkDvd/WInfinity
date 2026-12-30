@@ -1,10 +1,6 @@
 module
 
-public import W1Infinity.Boxes.BosonModules
 public import W1Infinity.Boxes.PlanePartitionModules
-
-import W1Infinity.Boxes.PlanePartitionModel
-import W1Infinity.Yangian.Homomorphisms
 
 /-!
 # Quotients of `W_{1+∞}` as modules over themselves
@@ -28,7 +24,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra W1Inf BoxSet
+open VertexAlgebraTools VertexSuperAlgebra GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 universe u
 

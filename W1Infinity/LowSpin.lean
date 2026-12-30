@@ -1,8 +1,9 @@
 module
 
 public import W1Infinity.BosonStress
-public import W1Infinity.Parameters
 
+import VertexAlgebraTools.Constructions.GeneratedImages
+import VertexAlgebraTools.Conformal.Modes
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -28,8 +29,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 section Params
 
@@ -62,8 +62,8 @@ variable (ε₁ ε₂ ψ : R)
 
 /-- The conformal vector `u₂ - (ε₁ε₂/2) J₍₋₁₎J - ((σ₃ψ + ε₃)/2) TJ`. -/
 def stress : W1Inf R ε₁ ε₂ ψ :=
-  gen ε₁ ε₂ ψ 1 - (half R * (ε₁ * ε₂)) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) -
-    (half R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := R) (J ε₁ ε₂ ψ)
+  gen ε₁ ε₂ ψ 1 - (ratHalf R * (ε₁ * ε₂)) • prod (𝕜 := R) (-1) (J ε₁ ε₂ ψ) (J ε₁ ε₂ ψ) -
+    (ratHalf R * (sigma₃ ε₁ ε₂ * ψ + eps₃ ε₁ ε₂)) • T (𝕜 := R) (J ε₁ ε₂ ψ)
 
 end Defs
 
@@ -76,7 +76,7 @@ variable {S : Type*} [CommRing S] [Algebra ℚ S] {ε₁ ε₂ ψ : R} {ε₁' �
   have h := map_isVertexHom f h₁ h₂ h₃
   unfold stress
   rw [map_sub, map_sub, map_smulₛₗ, map_smulₛₗ, h.map_prod, h.map_T, map_gen, map_gen]
-  simp only [map_mul, map_add, map_half, map_sigma₃, map_eps₃, h₁, h₂, h₃]
+  simp only [map_mul, map_add, map_ratHalf, map_sigma₃, map_eps₃, h₁, h₂, h₃]
 
 /-- `σ₃` is not zero in the ring of universal parameters. -/
 theorem sigma₃_univ_ne_zero : sigma₃ Par.e₁ Par.e₂ ≠ 0 := fun h => by
@@ -100,10 +100,10 @@ theorem toFock_stress : toFock ε₁ ε₂ N (stress (ε₁ : R) ε₂ (N * leve
   rw [map_sub, map_sub, map_smul, map_smul, VertexAlgHom.map_prod, VertexAlgHom.map_T, toFock_J,
     toFock_gen]
   have h := mul_level₃ ε₁ ε₂
-  have e : half R * eps₃ (ε₁ : R) ε₂ * ((N : R) - 1) =
-      -(half R * (sigma₃ (ε₁ : R) ε₂ * (N * level₃ ε₁ ε₂) + eps₃ (ε₁ : R) ε₂)) := by
+  have e : ratHalf R * eps₃ (ε₁ : R) ε₂ * ((N : R) - 1) =
+      -(ratHalf R * (sigma₃ (ε₁ : R) ε₂ * (N * level₃ ε₁ ε₂) + eps₃ (ε₁ : R) ε₂)) := by
     unfold sigma₃
-    linear_combination (half R * eps₃ (ε₁ : R) ε₂ * N) * h
+    linear_combination (ratHalf R * eps₃ (ε₁ : R) ε₂ * N) * h
   rw [e, neg_smul, ← sub_eq_add_neg]
   rfl
 
@@ -127,12 +127,8 @@ theorem current_zero (x : W1Inf R ε₁ ε₂ ψ) : prod (𝕜 := R) 0 (J ε₁ 
     intro s
     have h := congrArg (ofUniv ε₁ ε₂ ψ) (hU s)
     rwa [(ofUniv_isVertexHom _ _ _).map_prod, map_gen, map_gen, map_zero] at h
-  have hle : allWords R (gen ε₁ ε₂ ψ) ≤ LinearMap.ker (prod (𝕜 := R) 0 (J ε₁ ε₂ ψ)) := by
-    refine allWords_le ?_ fun i r y hy => ?_
-    · rw [LinearMap.mem_ker, prod_vac_nonneg _ _ (le_refl 0)]
-    · rw [LinearMap.mem_ker] at hy ⊢
-      rw [prod_zero_leibniz, hg, hy, map_zero, LinearMap.zero_apply, map_zero, add_zero]
-  exact LinearMap.mem_ker.mp (hle (allWords_gen ε₁ ε₂ ψ ▸ Submodule.mem_top))
+  exact VertexAlgebraTools.prod_zero_of_closure (VertexAlgebraTools.vertexClosure_eq_top (allWords_gen ε₁ ε₂ ψ))
+    (Set.forall_mem_range.mpr hg) x
 
 /-- **Products with the current**: `J₍ⱼ₊₁₎ u_{s+1}` for `j < s`. -/
 theorem current_gen {s j : ℕ} (hj : j < s) :
@@ -272,23 +268,23 @@ theorem stress_current {k : ℤ} (hk : 2 ≤ k) :
 
 /-- `T₍₃₎T = c/2`. -/
 theorem stress_three : prod (𝕜 := R) 3 (stress ε₁ ε₂ ψ) (stress ε₁ ε₂ ψ) =
-    (half R * centralCharge ε₁ ε₂ ψ) • vac (𝕜 := R) := by
+    (ratHalf R * centralCharge ε₁ ε₂ ψ) • vac (𝕜 := R) := by
   have hU : prod (𝕜 := Par) 3 (stress Par.e₁ Par.e₂ Par.ψ) (stress Par.e₁ Par.e₂ Par.ψ) =
-      (half Par * centralCharge Par.e₁ Par.e₂ Par.ψ) • vac (𝕜 := Par) := by
+      (ratHalf Par * centralCharge Par.e₁ Par.e₂ Par.ψ) • vac (𝕜 := Par) := by
     refine eq_of_fock fun a b N => ?_
     rw [(ofUniv_isVertexHom _ _ _).map_prod, map_smulₛₗ, (ofUniv_isVertexHom _ _ _).map_vac,
       map_stress, VertexAlgHom.map_prod, map_smul, VertexAlgHom.map_vac, toFock_stress]
     refine (bosonStress_three (q := eps₃ (a : ℚ) b) (mul_level₃ a b) N).trans ?_
     congr 1
-    rw [map_mul, map_half, map_centralCharge, paramHom_e₁, paramHom_e₂, paramHom_ψ]
+    rw [map_mul, map_ratHalf, map_centralCharge, paramHom_e₁, paramHom_e₂, paramHom_ψ]
     have hl := mul_level₃ a b
     unfold centralCharge sigma₂ sigma₃ eps₃
     set φ := level₃ a b
-    linear_combination (half ℚ * ((N : ℚ) + (-(a : ℚ) - b) ^ 2 * (N : ℚ) ^ 3 * φ *
+    linear_combination (ratHalf ℚ * ((N : ℚ) + (-(a : ℚ) - b) ^ 2 * (N : ℚ) ^ 3 * φ *
       ((a : ℚ) * b * φ - 1))) * hl
   have h := congrArg (ofUniv ε₁ ε₂ ψ) hU
   rwa [(ofUniv_isVertexHom _ _ _).map_prod, map_smulₛₗ, (ofUniv_isVertexHom _ _ _).map_vac,
-    map_stress, map_mul, map_half, map_centralCharge, paramHom_e₁, paramHom_e₂, paramHom_ψ] at h
+    map_stress, map_mul, map_ratHalf, map_centralCharge, paramHom_e₁, paramHom_e₂, paramHom_ψ] at h
 
 /-- `T₍₂₎T = 0`. -/
 theorem stress_two : prod (𝕜 := R) 2 (stress ε₁ ε₂ ψ) (stress ε₁ ε₂ ψ) = 0 := by
@@ -306,7 +302,7 @@ theorem stress_two : prod (𝕜 := R) 2 (stress ε₁ ε₂ ψ) (stress ε₁ ε
     rw [this, smul_zero]
   rw [finiteSum_eq_sum_range hN, Finset.sum_range_succ, Finset.sum_range_one] at h1
   have e1 : prod (𝕜 := R) (2 + ((1 : ℕ) : ℤ)) (stress ε₁ ε₂ ψ) (stress ε₁ ε₂ ψ) =
-      (half R * centralCharge ε₁ ε₂ ψ) • vac (𝕜 := R) := stress_three ε₁ ε₂ ψ
+      (ratHalf R * centralCharge ε₁ ε₂ ψ) • vac (𝕜 := R) := stress_three ε₁ ε₂ ψ
   have s0 : intSign R (2 + 1 + ((0 : ℕ) : ℤ)) = -1 := by simp [intSign]
   rw [e1, s0] at h1
   simp only [Function.iterate_zero_apply, Function.iterate_one, map_smul, T_vac, smul_zero,

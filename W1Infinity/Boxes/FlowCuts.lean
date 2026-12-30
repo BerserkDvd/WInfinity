@@ -42,7 +42,7 @@ statements the flow consists of the numbers `g_0 ≤ ⋯ ≤ g_n`, so `ν` has a
 
 namespace W1Infinity
 
-open BoxSet
+open VertexAlgebraTools BoxSet
 
 variable {l m : YoungDiagram}
 
@@ -52,26 +52,6 @@ variable {l m : YoungDiagram}
 theorem mem_threeLegs_iff {ν : YoungDiagram} {b : Box} : b ∈ (legs ![ν, l, m.transpose]).boxes ↔
     (b 1, b 2) ∈ ν ∨ (b 2, b 0) ∈ l ∨ (b 1, b 0) ∈ m := by
   simp [mem_legs_iff]
-
-/-- **The outer legs** of the legs `(ν, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `ν` is cut at the cell
-`(b, c)`, the diagram `l` at the cell `(c, a)`, and `m` at the cell `(b, a)`. -/
-theorem outerLegs_threeLegs (ν l m : YoungDiagram) (a b c : ℕ) : outerLegs ![ν, l, m.transpose] ![a, b, c] =
-    ![outerPart ν b c, outerPart l c a, (outerPart m b a).transpose] := by
-  refine funext fun i => ?_
-  fin_cases i
-  · rfl
-  · rfl
-  · exact outerPart_transpose m _ _
-
-/-- **The inner legs** of the legs `(ν, l, mᵗ)` for the cut at the box `(a, b, c)`: the diagram `ν` is cut at the cell
-`(b, c)`, the diagram `l` at the cell `(c, a)`, and `m` at the cell `(b, a)`. -/
-theorem innerLegs_threeLegs (ν l m : YoungDiagram) (a b c : ℕ) : innerLegs ![ν, l, m.transpose] ![a, b, c] =
-    ![innerPart ν b c, innerPart l c a, (innerPart m b a).transpose] := by
-  refine funext fun i => ?_
-  fin_cases i
-  · rfl
-  · rfl
-  · exact innerPart_transpose m _ _
 
 /-! ### The Young diagram of a flow -/
 

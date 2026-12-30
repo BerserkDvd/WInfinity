@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Foundation.RationalScalars
+public import VertexAlgebraTools.Algebra.RationalScalars
 public import Mathlib.Algebra.Lie.OfAssociative
 
 import Mathlib.Tactic.LinearCombination
@@ -47,6 +47,8 @@ noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
 
+open VertexAlgebraTools
+
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {B : Type*} [Ring B] [Algebra R B]
@@ -92,11 +94,6 @@ variable {E : B} {v : ℕ → B}
 /-- The first column of the family is the sequence `v`: `raise R E v 0 m = v m`. -/
 theorem raise_zero (m : ℕ) : raise R E v 0 m = v m := rfl
 
-/-- A nonzero natural number can be cancelled in a module over a `ℚ`-algebra: `n x = n y` implies `x = y`. -/
-theorem eq_of_natCast_smul_eq {M : Type*} [AddCommGroup M] [Module R M] {n : ℕ} (hn : n ≠ 0)
-    {x y : M} (h : (n : R) • x = (n : R) • y) : x = y :=
-  sub_eq_zero.mp (eq_zero_of_natCast_smul (R := R) hn (by rw [smul_sub, h, sub_self]))
-
 /-- `2(m+1) · 1/(2(m+1)) = 1`. -/
 theorem two_mul_ratInv (m : ℕ) : (2 * ((m : R) + 1)) * ratInv R (2 * (m + 1)) = 1 := by
   rw [ratInv, show (2 * ((m : R) + 1)) = algebraMap ℚ R ((2 * (m + 1) : ℕ) : ℚ) by
@@ -114,7 +111,7 @@ theorem nat_smul_raise (n m : ℕ) :
 /-- `u₂,₀ = E` if `[[E, v₂], E] = -8E`. -/
 theorem raise_two_zero_of (hw : ⁅⁅E, v 2⁆, E⁆ = -((8 : R) • E)) : raise R E v 2 0 = E := by
   -- `8 u₂,₀ = [E, [E, v₂]] = -[[E, v₂], E] = 8E`
-  refine eq_of_natCast_smul_eq (R := R) (n := 8) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 8) (by norm_num) ?_
   have h1 := nat_smul_raise (R := R) (E := E) (v := v) 1 0
   have h2 := nat_smul_raise (R := R) (E := E) (v := v) 0 1
   have h3 : ((8 : ℕ) : R) • raise R E v 2 0 = ⁅E, ⁅E, v 2⁆⁆ := by
@@ -139,7 +136,7 @@ theorem M2Seed.lie_E_one_zero : ⁅raise R E v 1 0, E⁆ = 0 := by
 
 /-- `[u₁,₁, E] = -2E`. -/
 theorem M2Seed.lie_E_one_one : ⁅raise R E v 1 1, E⁆ = -((2 : R) • E) := by
-  refine eq_of_natCast_smul_eq (R := R) (n := 4) (by norm_num) ?_
+  refine eq_of_natCast_smul (R := R) (n := 4) (by norm_num) ?_
   have h2 := nat_smul_raise (R := R) (E := E) (v := v) 0 1
   rw [← smul_lie, show ((4 : ℕ) : R) = ((2 * (1 + 1) : ℕ) : R) by norm_num, h2, raise_zero, h.weight_E]
   module
@@ -157,7 +154,7 @@ theorem M2Seed.low_zero_zero (n m : ℕ) : ⁅raise R E v 0 0, raise R E v n m�
   induction n generalizing m with
   | zero => exact h.comm 0 (by norm_num) m
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, nat_smul_raise, leibniz_lie, h.lie_E_zero_zero, zero_lie, ih, lie_zero, add_zero, smul_zero]
 
 /-- **`(1, 0)`**: `[u₁,₀, u_{n,m}] = m u_{n,m-1}`. -/
@@ -166,7 +163,7 @@ theorem M2Seed.low_one_zero (n m : ℕ) :
   have h1 := nat_smul_raise (R := R) (E := E) (v := v) 0 0
   induction n generalizing m with
   | zero =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (0 + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (0 + 1)) (by omega) ?_
     rw [← smul_lie, h1, raise_zero, raise_zero, raise_zero]
     cases m with
     | zero =>
@@ -178,7 +175,7 @@ theorem M2Seed.low_one_zero (n m : ℕ) :
       push_cast
       ring_nf
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, nat_smul_raise, leibniz_lie, h.lie_E_one_zero, zero_lie, zero_add, ih, lie_smul]
     cases m with
     | zero => rw [h.top, smul_zero, Nat.cast_zero, zero_smul, smul_zero]
@@ -193,12 +190,12 @@ theorem M2Seed.low_one_one (n m : ℕ) :
   induction n generalizing m with
   | zero =>
     -- `4 [u₁,₁, v_m] = [[E, v₂], v_m] = 4m v_m`
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (1 + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (1 + 1)) (by omega) ?_
     rw [← smul_lie, nat_smul_raise, raise_zero, raise_zero, h.weight, smul_smul]
     push_cast
     ring_nf
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     rw [← lie_smul, nat_smul_raise, leibniz_lie, h.lie_E_one_one, neg_lie, smul_lie, ih, lie_smul, smul_comm,
       ← nat_smul_raise]
     push_cast
@@ -210,7 +207,7 @@ theorem M2Seed.low_zero_one (n m : ℕ) :
   induction n generalizing m with
   | zero => rw [raise_zero, raise_zero, h.comm 1 (by norm_num), Nat.cast_zero, neg_zero, zero_smul]
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     have h1 := nat_smul_raise (R := R) (E := E) (v := v) 0 0
     -- `[u₀,₁, E] = -2 u₁,₀`
     have hE : ⁅raise R E v 0 1, E⁆ = -((2 : R) • raise R E v 1 0) := by
@@ -230,7 +227,7 @@ theorem M2Seed.low_zero_two (n m : ℕ) :
   induction n generalizing m with
   | zero => rw [raise_zero, raise_zero, h.comm 2 (by norm_num), Nat.cast_zero, mul_zero, neg_zero, zero_smul]
   | succ n ih =>
-    refine eq_of_natCast_smul_eq (R := R) (n := 2 * (m + 1)) (by omega) ?_
+    refine eq_of_natCast_smul (R := R) (n := 2 * (m + 1)) (by omega) ?_
     have h2 := nat_smul_raise (R := R) (E := E) (v := v) 0 1
     -- `[u₀,₂, E] = -4 u₁,₁`
     have hE : ⁅raise R E v 0 2, E⁆ = -((4 : R) • raise R E v 1 1) := by

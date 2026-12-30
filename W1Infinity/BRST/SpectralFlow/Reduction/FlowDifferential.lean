@@ -4,7 +4,7 @@ public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
 import W1Infinity.BRST.Hook.ComplexCurrents
-import W1Infinity.BRST.Weyl.PerturbedElimination
+import VertexAlgebraTools.WeylModules.PerturbedElimination
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 
@@ -51,7 +51,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -72,7 +72,7 @@ theorem flowQ_eq_add (v : ComplexExt q Ψ ρ) : flowQ q g Ψ ρ v = complexExtQ 
       Voa.op _ (.inl (.inr (.inl a))) m v := fun a m => by
     rw [← Voa.prod_gen, ← complexIncl_ghost]; rfl
   rw [complexExtQ_eq, flowQ, LinearMap.add_apply, add_assoc, flowCharacterQ, characterQ, characterVector, map_sum,
-    Cohomology.prod_sum_left]
+    VertexAlgebraTools.prod_sum_left]
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_smul, h, smul_sub, Finset.sum_sub_distrib]
   rw [add_sub_cancel]
 

@@ -9,6 +9,18 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Moving an adjacent pair to the first two positions
+
+Let `k` and `k + 1` be two neighbours among the numbers `0, 1, …, L - 1`, which label `L` free bosons. This file defines
+one bijection.
+
+* `adjPairEquiv L k hk` maps `2 + (L - 2)` positions to the `L` labels. It sends the positions `0` and `1` to `k` and
+  `k + 1`, and the other positions to the other labels, in increasing order: the position `n` goes to `n - 2` if
+  `2 ≤ n < k + 2`, and to `n` if `n ≥ k + 2`. The argument `hk` is the inequality `k + 1 < L`, which implies `L ≥ 2`.
+
+The inverse bijection moves the bosons `k` and `k + 1` to the first two places. So the algebra of `L` bosons can be
+written as the tensor product of the algebra of this pair and the algebra of the other `L - 2` bosons
+(`W1Infinity.Construction.Pairs`). `W1Infinity.Construction.PairJets` and `W1Infinity.Construction.FixedRank` use the
+bijection for polynomials in the modes of the bosons. The file itself contains no statement on bosons.
 -/
 
 @[expose] public section
@@ -17,8 +29,9 @@ noncomputable section
 
 namespace W1Infinity.Fock
 
-/-- Explicit bijection `adjPairEquiv L k hk : Fin (2 + (L - 2)) ≃ Fin L` sending
-`0 ↦ k`, `1 ↦ k + 1`, and mapping the remaining `L - 2` slots bijectively to `Fin L \ {k, k+1}`. -/
+/-- The bijection from `2 + (L - 2)` positions to the labels `0, …, L - 1` of the bosons that sends the positions `0`
+and `1` to `k` and `k + 1`, and the other positions to the other labels, in increasing order: the position `n` goes
+to `n - 2` if `2 ≤ n < k + 2`, and to `n` if `n ≥ k + 2`. The argument `hk` is the inequality `k + 1 < L`. -/
 def adjPairEquiv (L k : ℕ) (hk : k + 1 < L) : Fin (2 + (L - 2)) ≃ Fin L where
   toFun n :=
     if h0 : n.1 = 0 then ⟨k, by omega⟩

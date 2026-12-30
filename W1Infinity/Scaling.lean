@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Coproduct
 public import W1Infinity.Spin3
-public import Mathlib.RingTheory.Localization.FractionRing
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -29,8 +28,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 section CastRational
 
@@ -305,8 +303,8 @@ theorem scaling_stress : scaling ε₁ ε₂ ψ t (stress ((t : R) * ε₁) ((t 
     pow_one, mul_inv_cancel, Units.val_one, one_smul]
   match_scalars
   · ring
-  · linear_combination (-half R * ε₁ * ε₂ * (((t⁻¹ : Rˣ) : R) * t + 1)) * h
-  · linear_combination (half R * (ε₁ * ε₂ * (ε₁ + ε₂) * ψ * t ^ 2 + ε₁ + ε₂)) * h
+  · linear_combination (-ratHalf R * ε₁ * ε₂ * (((t⁻¹ : Rˣ) : R) * t + 1)) * h
+  · linear_combination (ratHalf R * (ε₁ * ε₂ * (ε₁ + ε₂) * ψ * t ^ 2 + ε₁ + ε₂)) * h
 
 /-- The rescaling of the parameters maps the field `V` of spin three to `tV`. -/
 theorem scaling_spin3 : scaling ε₁ ε₂ ψ t (spin3 ((t : R) * ε₁) ((t : R) * ε₂) ψ) =
@@ -321,10 +319,10 @@ theorem scaling_spin3 : scaling ε₁ ε₂ ψ t (spin3 ((t : R) * ε₁) ((t : 
   match_scalars
   · linear_combination (t : R) * h
   · linear_combination (-(ε₁ * ε₂ * t)) * h
-  · linear_combination (third R * (ε₁ * ε₂) ^ 2 * t * ((((t⁻¹ : Rˣ) : R) * t) ^ 2 + ((t⁻¹ : Rˣ) : R) * t + 1)) * h
+  · linear_combination (ratThird R * (ε₁ * ε₂) ^ 2 * t * ((((t⁻¹ : Rˣ) : R) * t) ^ 2 + ((t⁻¹ : Rˣ) : R) * t + 1)) * h
   · ring
-  · linear_combination (half R * (ε₁ * ε₂ * (ε₁ + ε₂)) * t * (((t⁻¹ : Rˣ) : R) * t + 1)) * h
-  · linear_combination (-(half R * third R * ((ε₁ * ε₂ * (ε₁ + ε₂) * (t ^ 2 * ψ) + (ε₁ + ε₂)) *
+  · linear_combination (ratHalf R * (ε₁ * ε₂ * (ε₁ + ε₂)) * t * (((t⁻¹ : Rˣ) : R) * t + 1)) * h
+  · linear_combination (-(ratHalf R * ratThird R * ((ε₁ * ε₂ * (ε₁ + ε₂) * (t ^ 2 * ψ) + (ε₁ + ε₂)) *
       (ε₁ * ε₂ * (ε₁ + ε₂) * (t ^ 2 * ψ) + 2 * (ε₁ + ε₂))) * t)) * h
 
 end General

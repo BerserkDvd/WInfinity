@@ -1,9 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowestVector
-
-import W1Infinity.BRST.Representations.GlCut
-import W1Infinity.BRST.Twisting.BosonFlow
+public import W1Infinity.Boxes.FlowLegs
 
 /-!
 # The letters of the odd word of the lowest vector, and the weight of the diagonal legs
@@ -35,7 +33,7 @@ universe u
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE Hook
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 /-! ### The letters of the odd word -/
 

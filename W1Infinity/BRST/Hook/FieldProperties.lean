@@ -36,7 +36,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE LevelLimit
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE LevelLimit
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
@@ -216,7 +216,7 @@ private theorem inner_pairSum (x : I × I) {i j : ℕ} (hi : (q : ℕ) ≤ i) (h
 private theorem inner_mul_entC (x : I × I) (i j : ℕ) (m : ℕ) :
     prod (𝕜 := K) (m : ℤ) (innerCurr p q Ψ x) (entC p q Ψ (i + 1) i ⊙ entC p q Ψ j j) =
       if j = q then (if m = 1 ∧ x.1 = x.2 then sgn K (p x.1) • entC p q Ψ (i + 1) i else 0) else 0 := by
-  rw [modes_comm ((innerCurr_hasOPE p q Ψ).homog x) (entC_homog p q Ψ (i + 1) i) (fun k => by
+  rw [super_modes_comm ((innerCurr_hasOPE p q Ψ).homog x) (entC_homog p q Ψ (i + 1) i) (fun k => by
     rw [inner_entC p q Ψ x (Nat.le_succ i), ite_eq_right fun e => absurd e.2.2.1 (Nat.succ_ne_self i)]),
     Parity.koszulSign_even_right, one_smul, inner_entC p q Ψ x le_rfl]
   by_cases h1 : m = 1 ∧ x.1 = x.2 <;> by_cases h2 : j = q

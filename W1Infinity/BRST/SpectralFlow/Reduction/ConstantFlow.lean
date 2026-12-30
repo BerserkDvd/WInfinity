@@ -1,11 +1,10 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Modules.FlowCurrent
+public import VertexAlgebraTools.Modules.SpectralFlowByCurrent
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 public import W1Infinity.Yangian.SpectralShift
 
 import W1Infinity.BRST.Hook.ColumnStress
-import W1Infinity.BRST.Hook.HatLie
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -44,9 +43,9 @@ So
     k ∑_i Ê_ii = -kΨJ + k/(Ψ-1) ∑_{a ∈ I} Ê_aa.
 
 The elements of the coset commute with the second term on the right side. So the nonnegative modes of the current
-`k ∑_i Ê_ii` act on the coset like those of `-kΨJ`, and `FlowCurrent` gives the result. The currents `Ê_ia` and `Ê_ai`
-have the charges `k` and `-k`, so in the affine algebra of `𝔭` the flow is not a shift by a current with a vanishing
-zero mode. The elements of the coset have the charge zero.
+`k ∑_i Ê_ii` act on the coset like those of `-kΨJ`, and `VertexAlgebraTools.Modules.SpectralFlowByCurrent` gives the
+result. The currents `Ê_ia` and `Ê_ai` have the charges `k` and `-k`, so in the affine algebra of `𝔭` the flow is not a
+shift by a current with a vanishing zero mode. The elements of the coset have the charge zero.
 -/
 
 @[expose] public section
@@ -55,8 +54,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE W1Inf
-open Cohomology (VertexSuperModule)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (g : Fin n → ℕ) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
@@ -142,8 +140,8 @@ theorem negFlow_module_add (g' : Fin n → ℕ) :
     · rw [← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun s _ => by rw [rowFlow_add, Int.cast_add, add_mul]
     · rw [add_zero]
-  rw [LinearOPE.Flow.module_gen, LinearOPE.Flow.module_gen, LinearOPE.Flow.module_gen, h1, h2, ← add_assoc m,
-    add_assoc (S.act _ _ _)]
+  rw [LinearOPE.SpectralFlow.module_gen, LinearOPE.SpectralFlow.module_gen, LinearOPE.SpectralFlow.module_gen, h1, h2,
+    ← add_assoc m, add_assoc (S.act _ _ _)]
   refine congrArg₂ (· + ·) rfl ?_
   -- a generator with a constant has the charge zero
   by_cases hx : x.1.1 = x.1.2
@@ -169,7 +167,7 @@ theorem negFlow_const_act_innerCurr (k : ℕ) (x : I × I) (m : ℤ) (v : M) :
     ((negFlow p q (fun _ => k) Ψ).module S).act m (innerCurr p q Ψ x) v = S.act m (innerCurr p q Ψ x) v +
       if m = 0 ∧ x.1 = x.2 then ((k : K) * sgn K (p x.1)) • v else 0 := by
   obtain ⟨a, b⟩ := x
-  rw [innerCurr, neg_eq_gen p q Ψ (z := (.inr a, .inr b)) (sub_self _).le, LinearOPE.Flow.module_gen]
+  rw [innerCurr, neg_eq_gen p q Ψ (z := (.inr a, .inr b)) (sub_self _).le, LinearOPE.SpectralFlow.module_gen]
   refine congrArg₂ (· + ·) ?_ ?_
   · change S.act (m + (0 - 0)) _ v = _
     rw [sub_zero, add_zero]
@@ -256,7 +254,7 @@ theorem negFlow_const_act_hom {M : Type*} [AddCommGroup M] [Module K M] (S : Ver
     (ModuleShift.isCurrent_smul (-(k * Ψ)) (isCurrent_J ε₁ ε₂ ψ))
     (ModuleShift.prod_zero_smul (-(k * Ψ)) (current_zero ε₁ ε₂ ψ)) ((hookCoset p q Ψ).valHom.comp φ)
     (prod_flowCurrent_hom q h0 h1 φ hJ k)
-    (ModuleShift.exists_isNil_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))) m x v
+    (ModuleShift.exists_isKilledByModes_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))) m x v
 
 /-- **Flows that differ by a constant, on the affine algebra of `𝔭` with letters.** Let `Ψ ≠ 0, 1`, and let `W_{1+∞}`
 act through a homomorphism `φ` to the coset that maps `J` to the field `J` of the coset. The action for the flow `g + k`
@@ -284,7 +282,7 @@ theorem isHom_flowLine_add (k : ℕ) (σ : GlRep K p J') [Finite J'] :
   let S := flowLineAct q g ρ φ σ
   have hc := ModuleShift.isCurrent_smul (-(k * Ψ)) (isCurrent_J ε₁ ε₂ ψ)
   have hz := ModuleShift.prod_zero_smul (-(k * Ψ)) (current_zero ε₁ ε₂ ψ)
-  have hn := ModuleShift.exists_isNil_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))
+  have hn := ModuleShift.exists_isKilledByModes_smul (-(k * Ψ)) (exists_isNil ε₁ ε₂ (ψ := ψ))
   let ev : flowLine q g Ψ ρ σ →ₗ[K] NegExt q Ψ ρ := LinearMap.proj j ∘ₗ Submodule.subtype _
   exact (map_finiteSum ev (ModuleShift.exists_act_shiftCoeff hc hz hn x m
     (LinearEquiv.ofEq _ _ (flowLine_add q g Ψ ρ k σ) Φ))).symm

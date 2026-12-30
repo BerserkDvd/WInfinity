@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.Cohomology.Complex
-public import W1Infinity.BRST.Cohomology.Gl
+public import VertexAlgebraTools.BRST.Complex
 public import W1Infinity.BRST.GradedCurrents
-public import W1Infinity.BRST.Hook.HattedCurrents
+public import VertexAlgebraTools.BRST.DrinfeldSokolovCurrents
 
 import Mathlib.Tactic.Ring
 
@@ -40,9 +39,8 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.VOA.CosetInvariants LinearOPE
-open Cohomology (SuperLie GhostFields MatterCurrents ghostFields)
-open Cohomology.GlSuper (gl glCurrents glBracket_apply)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (gl glCurrents glBracket_apply)
 open scoped TensorProduct
 
 variable {I : Type*} {n : ℕ}
@@ -89,12 +87,12 @@ theorem deg_of_ne_zero {a b c : Row n I × Row n I} (h : (gl K (rowParity (n := 
 omit [DecidableEq I] in
 /-- A sum over `𝔪` is a sum over all matrix units, if the other terms vanish. -/
 theorem sum_pos {M : Type*} [AddCommMonoid M] (g : Row n I × Row n I → M) (h : ∀ x, ¬ 0 < deg q x → g x = 0) :
-    ∑ l : Pos I q, g l.1 = ∑ x, g x := Hatted.sum_pos g h
+    ∑ l : Pos I q, g l.1 = ∑ x, g x := DrinfeldSokolov.sum_pos g h
 
 variable (K) in
 /-- **The nilpotent subalgebra** `𝔪` of the matrix units of positive degree. -/
 def posLie : SuperLie (Pos I q) K :=
-  Hatted.posPart (gl K (rowParity (n := n) p)) (deg q) fun _ _ _ => deg_of_ne_zero p q
+  DrinfeldSokolov.posPart (gl K (rowParity (n := n) p)) (deg q) fun _ _ _ => deg_of_ne_zero p q
 
 /-- The Killing form of the nilpotent subalgebra vanishes. -/
 private theorem posLie_killing (a b : Pos I q) : (posLie K p q).killing a b = 0 := by
@@ -143,7 +141,7 @@ section Complex
 variable {K : Type*} [Field K] [Algebra ℚ K] (p : I → Parity) (q : Fin n) (Ψ : K)
 
 /-- **The BRST complex of `𝔪`**: `V^Ψ(𝔤𝔩(M+n|L)) ⊗ ghosts(𝔪)`. -/
-abbrev HookComplex : Type _ := VGl (rowParity (n := n) p) Ψ ⊗[K] Pairs K (posLie K p q).ghostPar
+abbrev HookComplex : Type _ := VGl (rowParity (n := n) p) Ψ ⊗[K] FreePairs K (posLie K p q).ghostPar
 
 /-- The ghosts of `𝔪` in the complex. -/
 def hookGhosts : GhostFields (posLie K p q) (HookComplex p q Ψ) := (ghostFields (posLie K p q)).map tensorInrHom
@@ -160,12 +158,12 @@ theorem hookCurr_hasOPE :
 /-- The ghosts `b` commute with the currents `E_x`. -/
 theorem b_hookCurr (a : Pos I q) (x : Row n I × Row n I) (m : ℕ) :
     prod (𝕜 := K) (m : ℤ) ((hookGhosts p q Ψ).b a) (hookCurr p q Ψ x) = 0 :=
-  Cohomology.prod_inr_inl ((ghostFields (posLie K p q)).b_par a) _ m
+  VertexAlgebraTools.prod_inr_inl ((ghostFields (posLie K p q)).b_par a) _ m
 
 /-- The ghosts `c` commute with the currents `E_x`. -/
 theorem c_hookCurr (a : Pos I q) (x : Row n I × Row n I) (m : ℕ) :
     prod (𝕜 := K) (m : ℤ) ((hookGhosts p q Ψ).c a) (hookCurr p q Ψ x) = 0 :=
-  Cohomology.prod_inr_inl ((ghostFields (posLie K p q)).c_par a) _ m
+  VertexAlgebraTools.prod_inr_inl ((ghostFields (posLie K p q)).c_par a) _ m
 
 /-- The constants in the currents of `𝔪` do not contribute to the products. -/
 private theorem prod_add_vac {m : ℤ} (hm : 0 ≤ m) (u v : HookComplex p q Ψ) (a b : K) :

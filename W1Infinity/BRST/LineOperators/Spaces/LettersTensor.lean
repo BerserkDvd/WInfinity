@@ -1,9 +1,7 @@
 module
 
-public import W1Infinity.BRST.Cohomology.TensorSubspaces
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
-public import W1Infinity.BRST.LineOperators.Relabel.Reindexing
-public import W1Infinity.BRST.TensorHom
+public import VertexAlgebraTools.WeylModules.Reindexing
 
 /-!
 # Letters and tensor products
@@ -39,11 +37,16 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra W1Infinity.VOA.CosetInvariants LinearOPE
-open Cohomology (tmulSpan tmul_mem_tmulSpan)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
-namespace LinearOPE
+end W1Infinity.BRST
+
+namespace VertexAlgebraTools.LinearOPE
+
+open W1Infinity W1Infinity.BRST VertexSuperAlgebra
+
+open scoped TensorProduct
 
 /-! ### Letters for the first factor -/
 
@@ -172,10 +175,10 @@ theorem map_letterTensorHom_weyl :
     rw [← Voa.prod_gen, VertexAlgHom.map_prod]
     rcases x with a | b
     · rw [letterTensorHom_inl]
-      exact Cohomology.inl_mem_stab (W := D₂.Voa) (M := ⊤) (a := Voa.gen (D₁.extend ρ) (.inl a))
+      exact VertexAlgebraTools.inl_mem_stab (W := D₂.Voa) (M := ⊤) (a := Voa.gen (D₁.extend ρ) (.inl a))
         (fun m v hv => by rw [Voa.prod_gen]; exact op_mem_weyl ρ a m hv) m _ hv'
     · rw [letterTensorHom_inr]
-      exact Cohomology.inr_mem_stab (V := (D₁.extend ρ).Voa) (N := weyl ρ) (M := ⊤) (Voa.gen_homog D₂ b)
+      exact VertexAlgebraTools.inr_mem_stab (V := (D₁.extend ρ).Voa) (N := weyl ρ) (M := ⊤) (Voa.gen_homog D₂ b)
         (fun q v hv => proj_mem_weyl ρ q hv) (fun _ _ _ => Submodule.mem_top) m _ hv'
   · -- the vectors `m_j ⊗ w`
     have h3 : ∀ (j : J) (w : D₂.Voa), letterVec ρ j ⊗ₜ[R] w ∈ P := fun j w => by
@@ -183,7 +186,7 @@ theorem map_letterTensorHom_weyl :
         refine Voa.eq_top_of_mem _ ?_ fun b m w hw => ?_
         · exact ⟨letterVec _ j, letterVec_mem_weyl _ j, letterTensorHom_letter ρ D₂ j⟩
         · change letterVec ρ j ⊗ₜ[R] Voa.op D₂ b m w ∈ P
-          rw [← Voa.prod_gen, Cohomology.tmul_prod (Voa.gen_homog D₂ b) (Voa.gen_homog (D₁.extend ρ) (.inr j))]
+          rw [← Voa.prod_gen, VertexAlgebraTools.tmul_prod (Voa.gen_homog D₂ b) (Voa.gen_homog (D₁.extend ρ) (.inr j))]
           exact P.smul_mem _ (h2 b m _ hw)
       exact (h ▸ Submodule.mem_top : w ∈ P.comap (TensorProduct.mk R (D₁.extend ρ).Voa D₂.Voa (letterVec ρ j)))
     refine Submodule.span_le.mpr ?_
@@ -196,7 +199,13 @@ theorem map_letterTensorHom_weyl :
 
 end Sum
 
-end LinearOPE
+end VertexAlgebraTools.LinearOPE
+
+namespace W1Infinity.BRST
+
+open VertexAlgebraTools LinearOPE VertexSuperAlgebra
+
+open scoped TensorProduct
 
 /-! ### The Drinfeld–Sokolov complex -/
 
@@ -209,7 +218,7 @@ variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [Decida
 product of the affine vertex superalgebra `V^Ψ(𝔤𝔩(M+n|L))` with the letters of `ρ` and of the algebra of the ghosts of
 `𝔪`. -/
 def complexExtTensor : VertexAlgHom K (ComplexExt q Ψ ρ)
-    (ρ.Ext (Ψ - sdim K (rowParity (n := n) p)) 1 ⊗[K] Pairs K (posLie K p q).ghostPar) :=
+    (ρ.Ext (Ψ - sdim K (rowParity (n := n) p)) 1 ⊗[K] FreePairs K (posLie K p q).ghostPar) :=
   letterTensorHom (ρ.letters (Ψ - sdim K (rowParity (n := n) p)) 1) (pairOPE K (posLie K p q).ghostPar)
 
 /-- The homomorphism from the BRST complex with letters to the tensor product is bijective. -/

@@ -84,7 +84,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 
 /-- The permuted legs for the cyclic permutation `1 ↦ 2 ↦ 3 ↦ 1`: `(Λ₂, Λ₃, Λ₁)`. -/
 theorem permLegs_finRotate (Λ : Fin 3 → YoungDiagram) : permLegs (finRotate 3) Λ = ![Λ 1, Λ 2, Λ 0] :=

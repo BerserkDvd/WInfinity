@@ -36,14 +36,14 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook.Closed
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} (p : I → Parity)
   (q : Fin n) (Ψ : K)
 
 local infixr:75 " ⊙ " => prod (𝕜 := K) (V := HookComplex p q Ψ) (-1)
 local notation "∂" => T (𝕜 := K) (V := HookComplex p q Ψ)
-local notation "Q" => Cohomology.MatterCurrents.Q (hookMatter p q Ψ)
+local notation "Q" => MatterCurrents.Q (hookMatter p q Ψ)
 local notation "E" => currB p q Ψ
 local notation "R" => currR p q Ψ
 local notation "L" => currL p q Ψ

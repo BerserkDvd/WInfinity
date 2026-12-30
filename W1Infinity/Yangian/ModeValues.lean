@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.Yangian.Action
 public import W1Infinity.Yangian.Axes
-public import W1Infinity.Yangian.LowRelations
-public import W1Infinity.Yangian.Intertwine
 
 /-!
 # The elements of the affine Yangian that the algebra of M2 branes uses, on modules of `W_{1+∞}`
@@ -40,11 +38,13 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Inf
+open VertexAlgebraTools W1Inf
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace Yangian
+
+open GeneratingFunctions
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
@@ -75,15 +75,15 @@ theorem yangianAction_psi_one : yangianAction ε₁ ε₂ ψ M (Yangian.AffineYa
 
 /-- **`ad_{f₁}^m f₀ = -m! J_{m+1}`** on every module of `W_{1+∞}`. -/
 theorem adIter_yangianF_one (m : ℕ) :
-    Yangian.adIter (yangianF ε₁ ε₂ ψ M 1) m (yangianF ε₁ ε₂ ψ M 0) =
+    VertexAlgebraTools.adIter (yangianF ε₁ ε₂ ψ M 1) m (yangianF ε₁ ε₂ ψ M 0) =
       -((m.factorial : R) • modeJ ε₁ ε₂ ψ M ((m : ℤ) + 1)) := by
   induction m with
   | zero =>
-    simp only [Yangian.adIter, Nat.factorial_zero, Nat.cast_one, one_smul, Nat.cast_zero, zero_add]
+    simp only [VertexAlgebraTools.adIter, Nat.factorial_zero, Nat.cast_one, one_smul, Nat.cast_zero, zero_add]
     rfl
   | succ m ih =>
     -- `f₁ = -L₁` and `[L₁, J_{m+1}] = -(m+1) J_{m+2}`
-    rw [Yangian.adIter, ih, yangianF_one, lie_neg, neg_lie, neg_neg, lie_smul, lie_modeL_modeJ, smul_smul,
+    rw [VertexAlgebraTools.adIter, ih, yangianF_one, lie_neg, neg_lie, neg_neg, lie_smul, lie_modeL_modeJ, smul_smul,
       Nat.factorial_succ]
     push_cast
     rw [show (1 : ℤ) + ((m : ℤ) + 1) = (m : ℤ) + 1 + 1 by ring, ← neg_smul]
@@ -93,8 +93,8 @@ theorem adIter_yangianF_one (m : ℕ) :
 /-- **`t₀,ₘ₊₁ ↦ w1Mode m ↦ J_{m+1}`.** -/
 theorem yangianAction_w1Mode (m : ℕ) :
     yangianAction ε₁ ε₂ ψ M (Yangian.w1Mode ε₁ ε₂ m) = modeJ ε₁ ε₂ ψ M ((m : ℤ) + 1) := by
-  rw [Yangian.w1Mode, map_neg, map_smul, Yangian.map_adIter, yangianAction_f, yangianAction_f, adIter_yangianF_one,
-    smul_neg, neg_neg, smul_smul]
+  rw [Yangian.w1Mode, map_neg, map_smul, VertexAlgebraTools.map_adIter, yangianAction_f, yangianAction_f,
+    adIter_yangianF_one, smul_neg, neg_neg, smul_smul]
   have hf : (algebraMap ℚ R ((m.factorial : ℚ)⁻¹)) * (m.factorial : R) = 1 := by
     rw [← map_natCast (algebraMap ℚ R), ← map_mul, inv_mul_cancel₀ (by exact_mod_cast m.factorial_ne_zero), map_one]
   rw [hf, one_smul]

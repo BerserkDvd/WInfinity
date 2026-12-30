@@ -6,7 +6,7 @@ public import W1Infinity.Boxes.TensorSubmodules
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import W1Infinity.Boxes.AddBox
-import W1Infinity.Boxes.JointEigenbasis
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.TensorProjection
 
@@ -45,7 +45,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open Yangian (boxPsi)
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 open scoped TensorProduct

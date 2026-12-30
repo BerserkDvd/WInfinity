@@ -2,6 +2,9 @@ module
 
 public import W1Infinity.LowSpin
 
+import VertexAlgebraTools.Conformal.Weights
+import W1Infinity.WeightGrading
+
 /-!
 # Homomorphisms that preserve the stress tensor preserve the weights
 
@@ -9,7 +12,7 @@ The conformal weight in `W_{1+∞}` is the eigenvalue of `L₀ = T₍₁₎`. Th
 base ring: a vector `y` with `L₀y = d y` has the weight `d` (`mem_wt_of_stress_one`). So a homomorphism between two
 algebras `W_{1+∞}` that maps the stress tensor to the stress tensor preserves the conformal weights
 (`map_mem_wt_of_stress`) and the vacuum functional (`vacCoeff_map_of_stress`). The triality isomorphisms and the
-duality have this property.
+duality have this property. For any vertex algebra with a conformal vector see `VertexAlgebraTools.Conformal.Weights`.
 -/
 
 @[expose] public section
@@ -18,7 +21,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ ε₁' ε₂' ψ' : R}
 
@@ -36,27 +39,15 @@ theorem coeff_stress_one (y : W1Inf R ε₁ ε₂ ψ) (m : WMonomial) :
 
 /-- A vector with `L₀y = d y` has the weight `d`. -/
 theorem mem_wt_of_stress_one {d : ℕ} {y : W1Inf R ε₁ ε₂ ψ}
-    (h : prod (𝕜 := R) 1 (stress ε₁ ε₂ ψ) y = (d : R) • y) : y ∈ wt R ε₁ ε₂ ψ d := by
-  refine mem_wt.mpr fun m hm => ?_
-  have h1 := congrArg (fun z : W1Inf R ε₁ ε₂ ψ => z.coeff m) h
-  simp only [coeff_smul, Finsupp.smul_apply, smul_eq_mul] at h1
-  rw [coeff_stress_one] at h1
-  by_contra hne
-  -- the difference of the weights is a nonzero integer, hence a unit
-  have hu : IsUnit ((wMonWeight m : R) - d) := by
-    rcases lt_or_gt_of_ne (show wMonWeight m ≠ d by omega) with hlt | hlt
-    · rw [show (wMonWeight m : R) - d = -((d - wMonWeight m : ℕ) : R) by rw [Nat.cast_sub hlt.le]; ring]
-      exact (isUnit_natCast_of_pos (by omega)).neg
-    · rw [show (wMonWeight m : R) - d = ((wMonWeight m - d : ℕ) : R) by rw [Nat.cast_sub hlt.le]]
-      exact isUnit_natCast_of_pos (by omega)
-  exact hm (hu.mul_right_eq_zero.mp (by rw [sub_mul, h1, sub_self]))
+    (h : prod (𝕜 := R) 1 (stress ε₁ ε₂ ψ) y = (d : R) • y) : y ∈ wt R ε₁ ε₂ ψ d :=
+  (weightGrading_isCompatible R ε₁ ε₂ ψ).mem_wt_iff.mpr (h.trans (by rw [Int.cast_natCast]))
 
 /-- A homomorphism that maps the stress tensor to the stress tensor preserves the conformal weights. -/
 theorem map_mem_wt_of_stress {φ : VertexAlgHom R (W1Inf R ε₁ ε₂ ψ) (W1Inf R ε₁' ε₂' ψ')}
     (hφ : φ (stress ε₁ ε₂ ψ) = stress ε₁' ε₂' ψ') {d : ℕ} {x : W1Inf R ε₁ ε₂ ψ} (hx : x ∈ wt R ε₁ ε₂ ψ d) :
-    φ x ∈ wt R ε₁' ε₂' ψ' d := by
-  refine mem_wt_of_stress_one ?_
-  rw [← hφ, ← VertexAlgHom.map_prod, stress_one ε₁ ε₂ ψ hx, map_smul]
+    φ x ∈ wt R ε₁' ε₂' ψ' d :=
+  (weightGrading_isCompatible R ε₁ ε₂ ψ).map_mem_wt (weightGrading_isCompatible R ε₁' ε₂' ψ')
+    (φ := φ.toLinearMap) (fun n a b => VertexAlgHom.map_prod φ n a b) hφ hx
 
 /-- A homomorphism that maps the stress tensor to the stress tensor preserves the vacuum coefficient. -/
 theorem vacCoeff_map_of_stress {φ : VertexAlgHom R (W1Inf R ε₁ ε₂ ψ) (W1Inf R ε₁' ε₂' ψ')}

@@ -1,15 +1,14 @@
 module
 
 public import W1Infinity.FockForm
-public import W1Infinity.VertexAlgebra.Generated
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import VertexAlgebraTools.Algebra.Determinants
+public import VertexAlgebraTools.Constructions.GeneratedSubalgebras
+public import VertexAlgebraTools.SimpleQuotients.Quotients
 
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.Algebra.Eigenvectors
+import VertexAlgebraTools.SimpleQuotients.Simplicity
+import W1Infinity.WeightGrading
 
 /-!
 # Null vectors of `W_{1+∞}`
@@ -31,51 +30,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
-
-/-- If linear forms on `K^I` separate points, some of them have a nonzero determinant. -/
-theorem exists_det_ne_zero {K I W : Type*} [Field K] [Fintype I] [DecidableEq I] (F : W → I → K)
-    (h : ∀ x : I → K, (∀ w, ∑ i, F w i * x i = 0) → x = 0) :
-    ∃ c : I → W, (Matrix.of fun i j => F (c i) j).det ≠ 0 := by
-  -- the vectors `F w` span
-  have hspan : Submodule.span K (Set.range F) = ⊤ := by
-    by_contra hne
-    obtain ⟨f, hf, hf'⟩ := Submodule.exists_dual_map_eq_bot_of_lt_top (lt_top_iff_ne_top.mpr hne)
-      inferInstance
-    refine hf (LinearMap.ext fun y => ?_)
-    have h1 : (fun i => f (Pi.single i 1)) = 0 := h _ fun w => by
-      have h2 : f (F w) = 0 := by
-        have h3 : f (F w) ∈ (Submodule.span K (Set.range F)).map f :=
-          ⟨F w, Submodule.subset_span ⟨w, rfl⟩, rfl⟩
-        rwa [hf', Submodule.mem_bot] at h3
-      rw [LinearMap.pi_apply_eq_sum_univ f (F w)] at h2
-      refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) h2
-      rw [smul_eq_mul]
-      congr 2
-      funext j
-      simp [Pi.single_apply, eq_comm]
-    rw [LinearMap.pi_apply_eq_sum_univ f y, LinearMap.zero_apply]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    have h2 := congrFun h1 i
-    have e : (fun j => if i = j then (1 : K) else 0) = Pi.single i 1 := by
-      funext j
-      simp [Pi.single_apply, eq_comm]
-    rw [e]
-    change y i • f (Pi.single i 1) = 0
-    rw [show f (Pi.single i 1) = 0 from h2, smul_zero]
-  obtain ⟨f, hf, -, hli⟩ := Submodule.exists_fun_fin_finrank_span_eq K (Set.range F)
-  have hcard : Module.finrank K (Submodule.span K (Set.range F)) = Fintype.card I := by
-    rw [hspan, finrank_top, Module.finrank_fintype_fun_eq_card]
-  let e : I ≃ Fin (Module.finrank K (Submodule.span K (Set.range F))) :=
-    Fintype.equivOfCardEq (by rw [Fintype.card_fin, hcard])
-  choose c hc using hf
-  refine ⟨fun i => c (e i), ?_⟩
-  have h1 : LinearIndependent K (Matrix.of fun i j => F (c (e i)) j).row := by
-    have e1 : (Matrix.of fun i j => F (c (e i)) j).row = f ∘ e := funext fun i => hc (e i)
-    rw [e1]
-    exact hli.comp e e.injective
-  exact ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_row_iff_isUnit.mp h1)).ne_zero
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 namespace W1Inf
 
@@ -159,7 +114,7 @@ theorem special_separates (d : ℕ) (c : WtIndex d → ℚ)
 open Classical in
 /-- The rows of the discriminant in weight `d`. -/
 def discRow (d : ℕ) : WtIndex d → WMonomial × ℤ :=
-  Classical.choose (exists_det_ne_zero (fun w (j : WtIndex d) =>
+  Classical.choose (VertexAlgebraTools.exists_det_ne_zero (fun w (j : WtIndex d) =>
     pairing ℚ ((1 : ℚˣ) : ℚ) ((-1 : ℚˣ) : ℚ) (d * level₃ 1 (-1)) w j.1) (special_separates d))
 
 open Classical in
@@ -182,7 +137,7 @@ theorem discriminant_ne_zero (d : ℕ) : discriminant d ≠ 0 := fun h => by
   classical
   have h1 := paramHom_discriminant (ε₁ := ((1 : ℚˣ) : ℚ)) (ε₂ := ((-1 : ℚˣ) : ℚ)) (ψ := d * level₃ 1 (-1)) d
   rw [h, map_zero] at h1
-  exact Classical.choose_spec (exists_det_ne_zero (fun w (j : WtIndex d) =>
+  exact Classical.choose_spec (VertexAlgebraTools.exists_det_ne_zero (fun w (j : WtIndex d) =>
     pairing ℚ ((1 : ℚˣ) : ℚ) ((-1 : ℚˣ) : ℚ) (d * level₃ 1 (-1)) w j.1) (special_separates d)) h1.symm
 
 /-- **No null vectors of weight `d`** at parameters where the discriminant is not a zero divisor. -/
@@ -269,52 +224,27 @@ theorem rad_isIdeal {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₂ ψ : R
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K}
 
+/-- `L₀ = T₍₁₎` multiplies the vectors of weight `d` by `d`. -/
 theorem stress_one_int {d : ℤ} {x : W1Inf K ε₁ ε₂ ψ} (hx : x ∈ wt K ε₁ ε₂ ψ d) :
-    prod (𝕜 := K) 1 (stress ε₁ ε₂ ψ) x = (d : K) • x := by
-  by_cases hd : 0 ≤ d
-  · obtain ⟨e, rfl⟩ := Int.eq_ofNat_of_zero_le hd
-    have h := stress_one ε₁ ε₂ ψ hx
-    rw [h, Int.cast_natCast]
-  · rw [eq_zero_of_wt_neg (by omega) hx, map_zero, smul_zero]
+    prod (𝕜 := K) 1 (stress ε₁ ε₂ ψ) x = (d : K) • x := (weightGrading_isCompatible K ε₁ ε₂ ψ).mode_zero hx
 
 /-- If a subspace is stable under `L₀`, it contains the component of weight zero of each of its elements. -/
 theorem wtProj_zero_mem {I : Submodule K (W1Inf K ε₁ ε₂ ψ)}
     (hI : ∀ x ∈ I, prod (𝕜 := K) 1 (stress ε₁ ε₂ ψ) x ∈ I) {x : W1Inf K ε₁ ε₂ ψ} (hx : x ∈ I) :
     wtProj 0 x ∈ I := by
-  classical
   have _ : CharZero K := algebraRat.charZero K
-  -- remove the other components one by one
-  have key : ∀ (S : Finset ℤ), 0 ∉ S → ∀ (y₀ : W1Inf K ε₁ ε₂ ψ) (y : ℤ → W1Inf K ε₁ ε₂ ψ),
-      y₀ ∈ wt K ε₁ ε₂ ψ 0 → (∀ d, y d ∈ wt K ε₁ ε₂ ψ d) → y₀ + ∑ d ∈ S, y d ∈ I → y₀ ∈ I := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty => intro _ y₀ y _ _ h; rwa [Finset.sum_empty, add_zero] at h
-    | insert a S ha ih =>
-      intro h0 y₀ y hy₀ hy h
-      have ha0 : (a : K) ≠ 0 := Int.cast_ne_zero.mpr fun h' => h0 (h' ▸ Finset.mem_insert_self a S)
-      have h1 : -(a : K) • y₀ + ∑ d ∈ S, ((d : K) - a) • y d ∈ I := by
-        have h2 := sub_mem (hI _ h) (Submodule.smul_mem I (a : K) h)
-        rw [map_add, map_sum, stress_one_int hy₀, Finset.sum_congr rfl fun d _ => stress_one_int (hy d),
-          Finset.sum_insert ha, Finset.sum_insert ha, Int.cast_zero, zero_smul] at h2
-        have e : ∑ d ∈ S, ((d : K) - a) • y d = ∑ d ∈ S, (d : K) • y d - (a : K) • ∑ d ∈ S, y d := by
-          rw [Finset.smul_sum, ← Finset.sum_sub_distrib]
-          exact Finset.sum_congr rfl fun d _ => sub_smul _ _ _
-        rw [e]
-        convert h2 using 1
-        module
-      have h3 := ih (fun h' => h0 (Finset.mem_insert_of_mem h')) (-(a : K) • y₀) (fun d => ((d : K) - a) • y d)
-        (Submodule.smul_mem _ _ hy₀) (fun d => Submodule.smul_mem _ _ (hy d)) h1
-      have h4 := Submodule.smul_mem I (-(a : K))⁻¹ h3
-      rwa [smul_smul, inv_mul_cancel₀ (neg_ne_zero.mpr ha0), one_smul] at h4
-  obtain ⟨S, h1, h2⟩ := wt_decomp x
-  refine key (S.erase 0) (Finset.notMem_erase 0 S) _ (fun d => wtProj d x) (wtProj_mem 0 x)
-    (fun d => wtProj_mem d x) ?_
-  have h3 : wtProj 0 x + ∑ d ∈ S.erase 0, wtProj d x = x := by
-    conv_rhs => rw [h2]
-    by_cases h0 : (0 : ℤ) ∈ S
-    · exact Finset.add_sum_erase S (fun d => wtProj d x) h0
-    · rw [h1 0 h0, zero_add, Finset.erase_eq_of_notMem h0]
-  rwa [h3]
+  -- the subspace is the sum of its homogeneous components
+  have h1 : I ≤ ⨆ d, I ⊓ wt K ε₁ ε₂ ψ d := VertexAlgebraTools.le_iSup_inf
+    (D := fun _ : Unit => prod (𝕜 := K) 1 (stress ε₁ ε₂ ψ)) (μ := fun (d : ℤ) _ => (d : K))
+    (fun _ _ h => Int.cast_injective (congrFun h ())) (fun _ _ hy _ => stress_one_int hy)
+    (isInternal_wt K ε₁ ε₂ ψ).submodule_iSup_eq_top fun _ => hI
+  have h2 : (⨆ d, I ⊓ wt K ε₁ ε₂ ψ d) ≤ I.comap (wtProj 0) := iSup_le fun d y hy => by
+    by_cases hd : 0 = d
+    · rw [Submodule.mem_comap, hd, wtProj_of_mem hy.2]
+      exact hy.1
+    · rw [Submodule.mem_comap, wtProj_of_mem_ne hd hy.2]
+      exact zero_mem _
+  exact h2 (h1 hx)
 
 /-- The vacuum functional vanishes on subspaces that are stable under `L₀` and do not contain the vacuum. -/
 theorem vacCoeff_eq_zero_of_mem {I : Submodule K (W1Inf K ε₁ ε₂ ψ)}
@@ -346,7 +276,8 @@ theorem vac_notMem_rad : vac (𝕜 := K) ∉ rad (vacCoeff K ε₁ ε₂ ψ) := 
   exact one_ne_zero h1
 
 variable (K ε₁ ε₂ ψ) in
-/-- The algebra is simple: there are no ideals except zero and everything. -/
+/-- The algebra is simple: there are no ideals except zero and everything. For `W_{1+∞}` this is the property
+`IsSimpleVertexAlgebra` of a vertex algebra. -/
 def IsSimple : Prop := ∀ I : Submodule K (W1Inf K ε₁ ε₂ ψ), IsIdeal I → I = ⊥ ∨ I = ⊤
 
 /-- **`W_{1+∞}` is simple if and only if it has no null vectors.** -/
@@ -389,20 +320,9 @@ abbrev toSimpleQuotient : VertexAlgHom R (W1Inf R ε₁ ε₂ ψ) (SimpleQuotien
 theorem simpleQuotient_simple {K : Type*} [Field K] [Algebra ℚ K] {ε₁ ε₂ ψ : K}
     (I : Submodule K (SimpleQuotient K ε₁ ε₂ ψ))
     (hI : ∀ (a : SimpleQuotient K ε₁ ε₂ ψ) (n : ℤ) (x : SimpleQuotient K ε₁ ε₂ ψ), x ∈ I →
-      prod (𝕜 := K) n a x ∈ I) : I = ⊥ ∨ I = ⊤ := by
-  have hs : Function.Surjective (toSimpleQuotient K ε₁ ε₂ ψ) := VertexIdeal.quot_surjective _
-  have hJ : IsIdeal (I.comap (toSimpleQuotient K ε₁ ε₂ ψ).toLinearMap) := fun a n x hx => by
-    change toSimpleQuotient K ε₁ ε₂ ψ (prod (𝕜 := K) n a x) ∈ I
-    rw [VertexAlgHom.map_prod]
-    exact hI _ _ _ hx
-  by_cases hvac : vac (𝕜 := K) ∈ I.comap (toSimpleQuotient K ε₁ ε₂ ψ).toLinearMap
-  · refine Or.inr (eq_top_iff.mpr fun y _ => ?_)
-    obtain ⟨x, rfl⟩ := hs y
-    have h : x ∈ I.comap (toSimpleQuotient K ε₁ ε₂ ψ).toLinearMap := hJ.eq_top hvac ▸ Submodule.mem_top
-    exact h
-  · refine Or.inl (eq_bot_iff.mpr fun y hy => (Submodule.mem_bot K).mpr ?_)
-    obtain ⟨x, rfl⟩ := hs y
-    exact (VertexIdeal.quot_eq_zero _).mpr (hJ.le_rad hvac hy)
+      prod (𝕜 := K) n a x ∈ I) : I = ⊥ ∨ I = ⊤ :=
+  VertexAlgebraTools.nullQuotient_simple (weightGrading_cftType K ε₁ ε₂ ψ) (fun _ hd _ hx => vacCoeff_of_wt hd hx)
+    vacCoeff_T hI
 
 end Quotient
 
@@ -419,9 +339,9 @@ variable {R : Type u} [CommRing R] [Algebra ℚ R] {W : Type v} [AddCommGroup W]
 subalgebra generated by the `t s` the functional vanishes on derivatives, and the quotient of this subalgebra by its
 null vectors is isomorphic to the quotient of `W_{1+∞}` by its null vectors, with `tgen s ↦ t s`. -/
 def GeneratesSimpleQuotient (ε₁ ε₂ ψ : R) (ω : W →ₗ[R] R) (t : ℕ → W) : Prop :=
-  ∃ (hω : ∀ w, (ω.comp (generated R t).carrier.subtype) (T (𝕜 := R) w) = 0)
+  ∃ (hω : ∀ w, (ω.comp (VertexSubalgebra.generated R t).carrier.subtype) (T (𝕜 := R) w) = 0)
     (e : VertexAlgEquiv R (SimpleQuotient R ε₁ ε₂ ψ) (NullQuotient hω)),
-    ∀ s, e (toSimpleQuotient R ε₁ ε₂ ψ (tgen ε₁ ε₂ ψ s)) = (nullIdeal hω).quot (generatedGen t s)
+    ∀ s, e (toSimpleQuotient R ε₁ ε₂ ψ (tgen ε₁ ε₂ ψ s)) = (nullIdeal hω).quot (VertexSubalgebra.generator t s)
 
 end Reconstruction
 

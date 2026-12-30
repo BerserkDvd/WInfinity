@@ -1,8 +1,8 @@
 module
 
 public import W1Infinity.NullVectors
-public import W1Infinity.VertexAlgebra.Stress
 
+import VertexAlgebraTools.Conformal.Modes
 import W1Infinity.Yangian.RationalModules
 
 /-!
@@ -32,8 +32,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools GeneratingFunctions VertexSuperAlgebra
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ψ : R}
 

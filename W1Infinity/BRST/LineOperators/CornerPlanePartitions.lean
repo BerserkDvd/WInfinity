@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.CornerFields
 public import W1Infinity.Boxes.PlanePartitionModules
 
-import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import W1Infinity.Boxes.CornerModules
@@ -11,7 +10,6 @@ import W1Infinity.Boxes.CornerVacuum
 import W1Infinity.Boxes.PlanePartitionFaithful
 import W1Infinity.Boxes.PlanePartitionLabels
 import W1Infinity.Boxes.StructureTheorem
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Modules of plane partitions of `Y_{L,M,N}[Ψ]`
@@ -79,7 +77,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 
 universe u
 

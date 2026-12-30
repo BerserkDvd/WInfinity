@@ -37,7 +37,7 @@ $P_{{:JJ:}}(\omega)=\omega_0^2$. This calculation works even at level zero.
 ```lean
 import W1Infinity.Yangian.ZeroModes
 
-open W1Infinity W1Inf W1Infinity.VOA VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity W1Inf VertexSuperAlgebra
 
 example {K : Type*} [Field K] [Algebra ℚ K] (a b ψ : K) (ω : ℕ → K) :
     zeroMode a b ψ ω

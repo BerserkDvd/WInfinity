@@ -1,15 +1,12 @@
 module
 
 public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.Yangian.TensorAction
 
-import Mathlib.RingTheory.Flat.Basic
 import W1Infinity.Boxes.ExactAnnihilator
 import W1Infinity.Boxes.LegTypeTensor
 import W1Infinity.Boxes.LowestTensors
 import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.StructureTheorem
-import W1Infinity.Yangian.IrreducibleModule
 
 /-!
 # Modules of plane partitions from restriction maps, for all boxes
@@ -62,7 +59,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf BoxSet
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf BoxSet
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 open scoped TensorProduct
 

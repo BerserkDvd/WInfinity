@@ -3,7 +3,6 @@ module
 public import W1Infinity.Yangian.M2Vacuum
 
 import W1Infinity.ParameterRoots
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 
 /-!
 # The mode omitted by the shifted affine Yangian
@@ -27,7 +26,7 @@ noncomputable section
 
 namespace W1Infinity.W1Inf
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open Yangian.Shifted Polynomial
 
 attribute [local instance] VertexModule.adjoint
@@ -90,7 +89,7 @@ end W1Infinity.W1Inf
 
 namespace W1Infinity.Yangian.Shifted
 
-open AffineYangian Polynomial
+open VertexAlgebraTools GeneratingFunctions AffineYangian Polynomial
 
 attribute [local instance] VertexModule.adjoint
 

@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.BRST.Cohomology.InvariantFamilies
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplitLetters
 
 import Mathlib.Tactic.Abel
@@ -34,9 +33,7 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open W1Infinity.VOA.CosetInvariants
-open Cohomology (signTwist signTwist_of_homog)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
 /-! ### The differential of a tensor product -/
@@ -407,7 +404,7 @@ omit [Algebra ℚ K] [Finite J₁] [Finite J₂] h in
 private theorem letterPair_mapPair_single (f : (J₁ →₀ K) →ₗ[K] (J₁ →₀ K)) (g : (J₂ →₀ K) →ₗ[K] (J₂ →₀ K))
     (j : J₁ × J₂) : letterPair (extRep q₁ Ψ ρ₁) (extRep q₂ Ψ ρ₂) (mapPair f g (Finsupp.single j 1)) =
       letterMap _ (f (Finsupp.single j.1 1)) ⊗ₜ[K] letterMap _ (g (Finsupp.single j.2 1)) := by
-  rw [← tmulMap_pair, ← mapPair_pair, pair_single, mul_one]
+  rw [← tmulMap_coordTensor, ← mapPair_coordTensor, coordTensor_single, mul_one]
 
 omit h in
 /-- The differential of a pair of letters. The two sums belong to the two factors. -/

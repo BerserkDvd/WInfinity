@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.UniquenessU1
 
-import W1Infinity.VertexAlgebra.SymbolIdentity
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -35,8 +34,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
 
@@ -65,7 +63,7 @@ private theorem w_TTτ (n : ℤ) : prod (𝕜 := R) n w (T (𝕜 := R) (T (𝕜 
 
 /-- `w₍₋₁₎τ = τ₍₋₁₎w + ∂²w/2`. -/
 private theorem w_mul_τ : prod (𝕜 := R) (-1) w τ =
-    prod (𝕜 := R) (-1) τ w + half R • T (𝕜 := R) (T (𝕜 := R) w) := by
+    prod (𝕜 := R) (-1) τ w + ratHalf R • T (𝕜 := R) (T (𝕜 := R) w) := by
   have e := h.mode_int (-1) (-1) (vac (𝕜 := R))
   have e1 : T (𝕜 := R) (T (𝕜 := R) w) = (2 : R) • prod (𝕜 := R) (-3) w (vac (𝕜 := R)) := by
     rw [← prod_vac_neg_one (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w)), prod_T_left, prod_T_left]
@@ -75,7 +73,7 @@ private theorem w_mul_τ : prod (𝕜 := R) (-1) w τ =
   push_cast
   match_scalars
   · ring
-  · linear_combination -two_mul_half (R := R)
+  · linear_combination -two_mul_ratHalf (R := R)
 
 /-- `w₍₋₂₎τ = τ₍₋₁₎∂w`. -/
 private theorem w_mul_τ' : prod (𝕜 := R) (-2) w τ = prod (𝕜 := R) (-1) τ (T (𝕜 := R) w) := by
@@ -90,14 +88,14 @@ private theorem w_mul_τ' : prod (𝕜 := R) (-2) w τ = prod (𝕜 := R) (-1) �
 operator products of `W_∞` with the constants `μ` and `ρ`, where `ρ` is arbitrary. -/
 theorem wInfinityOPE_of_composite (hc : c = -2) {μ : R}
     (h1 : prod (𝕜 := R) 1 w w =
-      μ • ((8 * third R) • prod (𝕜 := R) (-1) τ τ - half R • T (𝕜 := R) (T (𝕜 := R) τ)))
+      μ • ((8 * ratThird R) • prod (𝕜 := R) (-1) τ τ - ratHalf R • T (𝕜 := R) (T (𝕜 := R) τ)))
     (h3 : prod (𝕜 := R) 3 w w = (2 * μ) • τ) (h4 : prod (𝕜 := R) 4 w w = 0)
     (h5 : prod (𝕜 := R) 5 w w = (ratInv R 3 * (μ * c)) • vac (𝕜 := R))
     (h6 : ∀ n : ℕ, 6 ≤ n → prod (𝕜 := R) (n : ℤ) w w = 0)
     (hr : (8 : R) • prod (𝕜 := R) (-1) τ (T (𝕜 := R) w) - (12 : R) • prod (𝕜 := R) (-1) (T (𝕜 := R) τ) w =
       T (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w))) (ρ : R) : WInfinityOPE R c μ ρ τ w := by
-  have r2 := two_mul_half (R := R)
-  have r3 := three_mul_third (R := R)
+  have r2 := two_mul_ratHalf (R := R)
+  have r3 := three_mul_ratThird (R := R)
   have r5 := mul_ratInv R (n := 5) (by omega)
   have r15 := mul_ratInv R (n := 15) (by omega)
   push_cast at r5 r15
@@ -105,8 +103,8 @@ theorem wInfinityOPE_of_composite (hc : c = -2) {μ : R}
   have w0 := h.w_zero
   -- the products of `w` with `w₍₁₎w`
   have key : ∀ n : ℕ, prod (𝕜 := R) (n : ℤ) w (prod (𝕜 := R) 1 w w) =
-      μ • ((8 * third R) • prod (𝕜 := R) (n : ℤ) w (prod (𝕜 := R) (-1) τ τ) -
-        half R • prod (𝕜 := R) (n : ℤ) w (T (𝕜 := R) (T (𝕜 := R) τ))) := fun n => by
+      μ • ((8 * ratThird R) • prod (𝕜 := R) (n : ℤ) w (prod (𝕜 := R) (-1) τ τ) -
+        ratHalf R • prod (𝕜 := R) (n : ℤ) w (T (𝕜 := R) (T (𝕜 := R) τ))) := fun n => by
     rw [h1, map_smul, map_sub, map_smul, map_smul]
   have k3 : prod (𝕜 := R) 3 w (prod (𝕜 := R) 1 w w) = (31 * μ) • w := by
     have e := key 3
@@ -119,7 +117,7 @@ theorem wInfinityOPE_of_composite (hc : c = -2) {μ : R}
     match_scalars
     linear_combination (40 * μ) * r3 - (9 * μ) * r2
   have k1 : prod (𝕜 := R) 1 w (prod (𝕜 := R) 1 w w) =
-      μ • ((16 : R) • prod (𝕜 := R) (-1) τ w + half R • T (𝕜 := R) (T (𝕜 := R) w)) := by
+      μ • ((16 : R) • prod (𝕜 := R) (-1) τ w + ratHalf R • T (𝕜 := R) (T (𝕜 := R) w)) := by
     have e := key 1
     have e1 : ((1 : ℕ) : ℤ) - 2 = -1 := by norm_num
     have e2 : ((1 : ℕ) : ℤ) - 1 = 0 := by norm_num
@@ -130,9 +128,9 @@ theorem wInfinityOPE_of_composite (hc : c = -2) {μ : R}
     push_cast
     match_scalars
     · linear_combination (16 * μ) * r3
-    · linear_combination (8 * μ * half R) * r3
+    · linear_combination (8 * μ * ratHalf R) * r3
   have k0 : prod (𝕜 := R) 0 w (prod (𝕜 := R) 1 w w) =
-      μ • ((32 * third R) • prod (𝕜 := R) (-1) τ (T (𝕜 := R) w) - T (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w))) := by
+      μ • ((32 * ratThird R) • prod (𝕜 := R) (-1) τ (T (𝕜 := R) w) - T (𝕜 := R) (T (𝕜 := R) (T (𝕜 := R) w))) := by
     have e := key 0
     have e1 : ((0 : ℕ) : ℤ) - 2 = -2 := by norm_num
     rw [h.w_ττ, w_TTτ, e1, h.w_mul_τ', Nat.cast_zero, w0] at e
@@ -153,7 +151,7 @@ theorem wInfinityOPE_of_composite (hc : c = -2) {μ : R}
     rw [key, h.w_ττ, w_TTτ, e1, e2, h.w_ge (n := m + 4) (by omega), h.w_ge (n := m + 2) (by omega),
       h.w_ge (n := m + 3) (by omega)]
     simp only [map_zero, smul_zero, add_zero, sub_zero]
-  · have t3 : third R = 5 * ratInv R 15 := by linear_combination (5 * ratInv R 15) * r3 - third R * r15
+  · have t3 : ratThird R = 5 * ratInv R 15 := by linear_combination (5 * ratInv R 15) * r3 - ratThird R * r15
     have t5 : ratInv R 5 = 3 * ratInv R 15 := by linear_combination (3 * ratInv R 15) * r5 - ratInv R 5 * r15
     rw [k0, k1, hc, map_smul, map_add, map_smul, map_smul, T_prod, t3, t5]
     linear_combination (norm := skip) (8 * ratInv R 15 * μ - 12 * ratInv R 15 * ρ) • hr

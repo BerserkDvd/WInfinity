@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.BRST.LineOperators.LeadingTerms.CreationLift
+public import VertexAlgebraTools.WeylModules.Coinvariants
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineLift
 public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterBound
-public import W1Infinity.BRST.LineOperators.Spaces.MatterGraded
+
+import W1Infinity.BRST.LineOperators.Spaces.MatterGraded
 
 /-!
 # Every equivariant map is a leading part, `N = M`
@@ -36,8 +37,8 @@ noncomputable section
 
 namespace W1Infinity.BRST
 
-open W1Infinity.VOA W1Infinity.Algebra VertexSuperAlgebra LinearOPE
-open Cohomology.GlSuper (isShift_glForm)
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE
+open GeneralLinear (isSugawaraForm_glForm)
 open scoped TensorProduct
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J J' : Type*} [DecidableEq I] {p : I → Parity}
@@ -53,7 +54,7 @@ theorem pairLetters_surjective : Function.Surjective (pairLetters K p) := by
 
 variable (K p) in
 /-- **The polynomials as elements of the algebra of the free pairs**: the inverse of the map `pairLetters`. -/
-def lettersPair : LineFree K 0 p →ₗ[K] Pairs K p :=
+def lettersPair : LineFree K 0 p →ₗ[K] FreePairs K p :=
   (LinearEquiv.ofBijective (pairLetters K p) ⟨pairLetters_injective, pairLetters_surjective⟩).symm.toLinearMap
 
 /-- The map `lettersPair` is a right inverse of `pairLetters`. -/
@@ -76,7 +77,7 @@ theorem matterTop_tmul (u : J →₀ K) (f : LineFree K 0 p) :
 theorem matterTop_mem (z : (J →₀ K) ⊗[K] LineFree K 0 p) : matterTop Ψ ρ z ∈ matterModule Ψ ρ := by
   induction z using TensorProduct.inductionOn with
   | add z z' h h' => rw [map_add]; exact add_mem h h'
-  | tmul u f => exact Cohomology.tmul_mem_tmulSpan (ρ.top_mem_weylModule Ψ u) Submodule.mem_top
+  | tmul u f => exact VertexAlgebraTools.tmul_mem_tmulSpan (ρ.top_mem_weylModule Ψ u) Submodule.mem_top
 
 variable {Ψ ρ}
 
@@ -141,7 +142,7 @@ include hΨ
 the representations `ρ` and `σ` of `𝔤𝔩(M|L)` be finite. The map `Φ ↦ θ ∘ Φ` from the elements of the line weight `w` of
 the line space to the equivariant maps of the weight `w` from `σ` to `ρ ⊗ F` is bijective. -/
 theorem matterLineLeading_bijective (w : ℤ) : Function.Bijective (matterLineLeading ρ σ hΨ w) :=
-  (isLeadingMap_matterLeading Ψ ρ hΨ).homLeading_bijective σ (sub_one_irrational hΨ) (isShift_glForm K p (Ψ - 1))
+  (isLeadingMap_matterLeading Ψ ρ hΨ).homLeading_bijective σ (sub_one_irrational hΨ) (isSugawaraForm_glForm K p (Ψ - 1))
     (matterExtGraded Ψ ρ) (fun _ => matterIncl_mem_stab Ψ ρ _) (isWeightOperator_matterLineEnergy Ψ ρ)
     (matterTop_mem Ψ ρ) matterExtCurrents_matterTop matterLineEnergy_matterTop (fun _ => eq_zero_of_matterTop_mem) w
 

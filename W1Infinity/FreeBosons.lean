@@ -3,7 +3,6 @@ module
 public import W1Infinity.Compare
 
 import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -28,8 +27,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 
 /-! ### The Miura recursion -/
 
@@ -39,14 +37,14 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-- The fields `u_s = miura p q φ N s` in the expansion `(q∂ - p j₀) ⋯ (q∂ - p j_{N-1}) = p ∑ₛ (-1)^s u_s (q∂)^{N-s}`
 for `N` bosons of level `φ` with `p φ = -1`. The entry `s = 0` is `1/p = -φ`. Here `p = ε₁ε₂` and `q = ε₃`. -/
-def miura (p q φ : R) : (N : ℕ) → ℕ → MultiHeisenbergVOA R N φ
+def miura (p q φ : R) : (N : ℕ) → ℕ → FreeBosons R N φ
   | _, 0 => -(φ • vac (𝕜 := R))
   | 0, _ + 1 => 0
   | N + 1, s + 1 =>
-    MultiHeisenbergVOA.embedSucc (miura p q φ N (s + 1)) +
-      p • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-        (MultiHeisenbergVOA.embedSucc (miura p q φ N s)) -
-      q • T (𝕜 := R) (MultiHeisenbergVOA.embedSucc (miura p q φ N s))
+    FreeBosons.embedSucc (miura p q φ N (s + 1)) +
+      p • prod (𝕜 := R) (-1) (FreeBosons.J 0)
+        (FreeBosons.embedSucc (miura p q φ N s)) -
+      q • T (𝕜 := R) (FreeBosons.embedSucc (miura p q φ N s))
 
 variable (p q φ : R)
 
@@ -56,10 +54,10 @@ theorem miura_rank_zero (s : ℕ) : miura p q φ 0 (s + 1) = 0 := rfl
 
 theorem miura_succ_succ (N s : ℕ) :
     miura p q φ (N + 1) (s + 1) =
-      MultiHeisenbergVOA.embedSucc (miura p q φ N (s + 1)) +
-        p • prod (𝕜 := R) (-1) (MultiHeisenbergVOA.J 0)
-          (MultiHeisenbergVOA.embedSucc (miura p q φ N s)) -
-        q • T (𝕜 := R) (MultiHeisenbergVOA.embedSucc (miura p q φ N s)) := rfl
+      FreeBosons.embedSucc (miura p q φ N (s + 1)) +
+        p • prod (𝕜 := R) (-1) (FreeBosons.J 0)
+          (FreeBosons.embedSucc (miura p q φ N s)) -
+        q • T (𝕜 := R) (FreeBosons.embedSucc (miura p q φ N s)) := rfl
 
 end Miura
 
@@ -93,48 +91,48 @@ theorem lamOf_level₃ (ε₁ ε₂ : Rˣ) (N : ℕ) : lamOf (ε₁ : R) ε₂ (
   linear_combination (-(N : R)) * mul_level₃ ε₁ ε₂
 
 /-- Rescaling the bosons commutes with adding a boson. -/
-theorem scaleBoson_embedSucc {L : ℕ} (u κ κ' : R) (v : MultiHeisenbergVOA R L κ) :
-    scaleBoson u κ κ' (MultiHeisenbergVOA.embedSucc v) =
-      MultiHeisenbergVOA.embedSucc (scaleBoson u κ κ' v) := by
-  apply MultiHeisenbergVOA.ext
-  rw [scaleBoson_val, MultiHeisenbergVOA.embedSucc_apply, MultiHeisenbergVOA.embedSucc_apply,
-    MultiHeisenbergVOA.renameBosons_val, MultiHeisenbergVOA.renameBosons_val, scaleBoson_val]
+theorem scaleBoson_embedSucc {L : ℕ} (u κ κ' : R) (v : FreeBosons R L κ) :
+    scaleBoson u κ κ' (FreeBosons.embedSucc v) =
+      FreeBosons.embedSucc (scaleBoson u κ κ' v) := by
+  apply FreeBosons.ext
+  rw [scaleBoson_val, FreeBosons.embedSucc_apply, FreeBosons.embedSucc_apply,
+    FreeBosons.renameBosons_val, FreeBosons.renameBosons_val, scaleBoson_val]
   exact scaleBoson_embedSucc_val v.val
 
 theorem scaleBoson_miuraU_eq (ε₁ ε₂ : Rˣ) (N s : ℕ) :
     ((ε₁ : R) ^ s * ((ε₁⁻¹ * ε₂⁻¹ : Rˣ) : R)) •
       scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-        (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N s) =
+        (FreeBosons.miuraU (alphaOf ε₁ ε₂) N s) =
       miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N s := by
   have hκ := alphaOf_add_one ε₁ ε₂
   have hvac : ∀ N : ℕ, scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-      (MultiHeisenbergVOA.vac : MultiHeisenbergVOA R N _) = vac (𝕜 := R) :=
+      (FreeBosons.vac : FreeBosons R N _) = vac (𝕜 := R) :=
     fun N => (scaleBoson_isVertexHom hκ).map_vac
   have h0 : ∀ N : ℕ, ((ε₁ : R) ^ 0 * ((ε₁⁻¹ * ε₂⁻¹ : Rˣ) : R)) •
       scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
-        (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N 0) =
+        (FreeBosons.miuraU (alphaOf ε₁ ε₂) N 0) =
       miura (ε₁ * ε₂ : R) (-ε₁ - ε₂) (level₃ ε₁ ε₂) N 0 := by
     intro N
-    rw [MultiHeisenbergVOA.miuraU_zero_spin, hvac, miura_zero, pow_zero, one_mul]
+    rw [FreeBosons.miuraU_zero_spin, hvac, miura_zero, pow_zero, one_mul]
     unfold level₃
     rw [neg_smul, neg_neg]
   induction N generalizing s with
   | zero =>
     cases s with
     | zero => exact h0 0
-    | succ s => rw [MultiHeisenbergVOA.miuraU_zero_rank, map_zero, smul_zero, miura_rank_zero]
+    | succ s => rw [FreeBosons.miuraU_zero_rank, map_zero, smul_zero, miura_rank_zero]
   | succ N ih =>
     cases s with
     | zero => exact h0 _
     | succ s =>
       have hh := scaleBoson_isVertexHom (L := N + 1) hκ
       have e1 := hh.map_T
-        (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N s))
+        (FreeBosons.embedSucc (FreeBosons.miuraU (alphaOf ε₁ ε₂) N s))
       have e2 := scaleBoson_mode hκ (0 : Fin (N + 1)) (-1)
-        (MultiHeisenbergVOA.embedSucc (MultiHeisenbergVOA.miuraU (alphaOf ε₁ ε₂) N s))
+        (FreeBosons.embedSucc (FreeBosons.miuraU (alphaOf ε₁ ε₂) N s))
       rw [scaleBoson_embedSucc] at e1 e2
-      rw [MultiHeisenbergVOA.miuraU_succ_succ, map_sub, map_add, scaleBoson_embedSucc, e2,
-        map_smul (scaleBoson _ _ _), ← MultiHeisenbergVOA.T_eq, e1, miura_succ_succ, ← ih, ← ih]
+      rw [FreeBosons.miuraU_succ_succ, map_sub, map_add, scaleBoson_embedSucc, e2,
+        map_smul (scaleBoson _ _ _), ← FreeBosons.T_eq, e1, miura_succ_succ, ← ih, ← ih]
       simp only [map_smul, LinearMap.smul_apply]
       have hα : (ε₁ : R) * alphaOf ε₁ ε₂ = -ε₁ - ε₂ := by
         unfold alphaOf
@@ -152,7 +150,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 /-- **Free-field realization.** The homomorphism from `W_{1+∞}` at `ψ = N φ`, `φ = -1/(ε₁ε₂)`, to
 `N` free bosons of level `φ`. -/
 def toFock (ε₁ ε₂ : Rˣ) (N : ℕ) :
-    VertexAlgHom R (W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) (MultiHeisenbergVOA R N (level₃ ε₁ ε₂)) :=
+    VertexAlgHom R (W1Inf R ε₁ ε₂ (N * level₃ ε₁ ε₂)) (FreeBosons R N (level₃ ε₁ ε₂)) :=
   (scaleBoson_isVertexHom (alphaOf_add_one ε₁ ε₂)).toHom.comp
     ((truncationWInfToBoson (alphaOf ε₁ ε₂) N).comp
       ((UniversalW1InfAt.castParamHom (lamOf_level₃ ε₁ ε₂ N)).comp
@@ -182,9 +180,9 @@ omit [Algebra ℚ R] in
 theorem scaleBoson_injective {L : ℕ} (u : Rˣ) (κ κ' : R) :
     Function.Injective (scaleBoson (L := L) (u : R) κ κ') := by
   intro v w h
-  apply MultiHeisenbergVOA.ext
+  apply FreeBosons.ext
   have h1 : scalePoly L (u : R) v.val = scalePoly L (u : R) w.val :=
-    congrArg MultiHeisenbergVOA.val h
+    congrArg FreeBosons.val h
   have h2 : (scalePoly L ((u⁻¹ : Rˣ) : R)).comp (scalePoly L (u : R)) = AlgHom.id R _ := by
     apply MvPolynomial.algHom_ext
     intro p

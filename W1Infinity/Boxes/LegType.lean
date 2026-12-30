@@ -2,12 +2,11 @@ module
 
 public import W1Infinity.Boxes.BoxSubmodules
 
-import W1Infinity.Boxes.CornerCoproduct
-import W1Infinity.Boxes.JointEigenbasis
+import Mathlib.Algebra.CharP.Algebra
+import VertexAlgebraTools.Algebra.JointEigenbases
 import W1Infinity.Boxes.LegRelations
 import W1Infinity.Boxes.Recognition
 import W1Infinity.Boxes.TensorAnnihilator
-import W1Infinity.Yangian.IrreducibleModule
 import W1Infinity.Yangian.LevelTwo
 
 /-!
@@ -50,7 +49,7 @@ noncomputable section
 
 namespace W1Infinity
 
-open W1Infinity.VOA W1Inf
+open VertexAlgebraTools GeneratingFunctions W1Infinity.W1Inf
 open Yangian (boxPsi)
 open VertexModule (IsSubmodule IsHom IsIrreducible)
 

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Yangian.AffineYangian
 public import W1Infinity.Yangian.Shifted.DualNumbers
-public import W1Infinity.Yangian.Shifted.Raising
 
 import Mathlib.Tactic.Module
 
@@ -69,6 +68,8 @@ once. The stage `n` consists of `θ^n a_n = (-1)^n F_n`, `θ^{n+1} a_{n+1} = (-1
 noncomputable section
 
 namespace W1Infinity.Yangian.Shifted
+
+open VertexAlgebraTools
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -439,7 +440,7 @@ theorem IsSerre.serreStage (n : ℕ) :
       obtain ⟨-, -, hΓ, hlow⟩ := ih hb
       have hXn : ⁅b 0, adIter (b 1) n (b 0)⁆ = 0 := hlow 0 n (by omega)
       have hD := hb.lie_lie_zero_two_adIter n (fun l hl => hlow 0 l (by omega))
-      refine eq_of_natCast_smul_eq (R := R) (n := 2) two_ne_zero ?_
+      refine eq_of_natCast_smul (R := R) (n := 2) two_ne_zero ?_
       rw [show adIter (b 0) (n + 2) (b (n + 2)) = ⁅b 0, adIter (b 0) (n + 1) (b (n + 2))⁆ from rfl, ← lie_smul,
         show ((2 : ℕ) : R) = 2 by norm_num, hΓ, lie_smul, leibniz_lie (b 0) (b 2), hXn, lie_zero, add_zero, mul_smul,
         hD]
@@ -465,7 +466,7 @@ theorem IsSerre.serreStage (n : ℕ) :
     -- `θ^{n+2} a_{n+3} + φ θ^{n+1} a_{n+2} = (-1)^{n+2} [a₂, F_{n+1}]`
     have hstep : adIter (b 0) (n + 2) (b (n + 3)) + ⁅b 1, adIter (b 0) (n + 1) (b (n + 2))⁆ =
         (-1 : R) ^ (n + 2) • ⁅b 2, adIter (b 1) (n + 1) (b 0)⁆ := by
-      refine eq_of_natCast_smul_eq (R := R) (n := n + 3) (by omega) ?_
+      refine eq_of_natCast_smul (R := R) (n := n + 3) (by omega) ?_
       have e : ((n + 3 : ℕ) : R) = ((n + 1 : ℕ) : R) + 2 := by push_cast; ring
       rw [e, ← hQ, hs, smul_smul, mul_comm, ← smul_smul, hR]
       module

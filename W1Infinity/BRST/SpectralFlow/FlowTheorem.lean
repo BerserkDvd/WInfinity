@@ -8,16 +8,11 @@ import W1Infinity.Boxes.FlowCuts
 import W1Infinity.Boxes.LegTypeCuts
 import W1Infinity.Boxes.LowestVectors
 import W1Infinity.Boxes.PlanePartitionFaithful
-import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.LineFamily
-import W1Infinity.BRST.LineOperators.LineRepresentations
 import W1Infinity.BRST.LineOperators.LineTheorem
-import W1Infinity.BRST.LineOperators.Relabel.HookRelabel
-import W1Infinity.BRST.LineOperators.Weights.LineLevels
 import W1Infinity.BRST.SpectralFlow.Weights.FlowBounds
 import W1Infinity.BRST.SpectralFlow.FlowEmbeddings
 import W1Infinity.BRST.SpectralFlow.OddElement.FlowOddNonvanishing
-import W1Infinity.BRST.SpectralFlow.Reduction.FlowRelabel
 import W1Infinity.BRST.SpectralFlow.FlowTight
 
 /-!
@@ -91,8 +86,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Hook
 
-open W1Infinity.VOA W1Infinity.Fock VertexSuperAlgebra LinearOPE W1Inf
-open W1Infinity.Algebra hiding invFact
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf
 open VertexModule (IsIrreducible annihilator)
 
 /-- If the flow is zero on the column of the indices of `𝔤𝔩(M|L)`, then the multiple of the supertrace is zero. -/
