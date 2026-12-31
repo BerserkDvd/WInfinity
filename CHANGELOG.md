@@ -1,5 +1,130 @@
 # Changes
 
+## 0.4.0 (2026-12-31)
+
+The matrices of generating fields can now have even and odd indices. With $K_1$ even and
+$K_2$ odd ones, $\mathfrak{gl}(K_1|K_2)$ takes the place of $\mathfrak{gl}_K$, and the algebras are
+vertex superalgebras. For this the general library was extended: most of its statements
+on generated subalgebras, tensor products, null vectors, simple quotients and correlators now
+hold for vertex superalgebras.
+[Code for version 0.3.0](#code-for-version-030) rarely needs a change.
+
+The new definitions and theorems are in the namespace `RectangularW.Super`. They hold for all
+$K_1+K_2\ge2$, also for one even and one odd index. The guides on the
+[algebras](Guides/Matrices.md#even-and-odd-indices) and on their
+[correlators](Guides/MatrixSphere.md#even-and-odd-indices) have a new section each.
+
+* `Super.MatW1Inf` is $W_{1+\infty}$ with matrix coefficients as a vertex superalgebra, for all
+  parameters in a commutative $\mathbb Q$-algebra. The ordered words in which no odd letter is
+  repeated are a basis (`Super.MatW1Inf.basis`). If $\varepsilon_3$ is invertible, two operator
+  products determine the algebra (`Super.MatW1Inf.homEquiv`), and the fields of weight one and
+  two generate it (`Super.MatW1Inf.vertexClosure_lowGen`).
+* `Super.miuraW` is the algebra of the Miura operator with $L$ factors. It is a quotient of the
+  universal algebra (`Super.MatW1Inf.truncation`).
+* There are a coproduct (`Super.MatW1Inf.coprod`) and a conjugation whose square is the parity
+  automorphism (`Super.MatW1Inf.conj_conj`). If $\varepsilon_2$ is invertible, there is a conformal
+  vector (`Super.MatW1Inf.virasoro`). If $\varepsilon_2$ and $\varepsilon_3$ are invertible, their exchange
+  is an isomorphism (`Super.MatW1Inf.dualEquiv`).
+* The algebra for a subset of the indices with at least two elements is a subalgebra
+  (`Super.MatW1Inf.indexMap_injective`). The exchange of even and odd indices is an isomorphism
+  that changes the signs of $\varepsilon_1$ and $\mathsf c$ (`Super.MatW1Inf.parityShift`). For even
+  indices alone the algebra is `MatW1Inf` (`Super.MatW1Inf.evenEquiv`).
+* The correlators of the two Miura operators, in any combination, are the only normalized
+  operators with their exponents that commute with a Calogero Hamiltonian with the graded
+  exchange of the indices (`Super.MatW1Inf.eq_miuraCorrelator_iff`). Fields with such
+  correlators generate the algebra up to null vectors, if $\varepsilon_1$ is invertible
+  (`Super.HasSpinCalogeroCorrelators.exists_equiv_generated`).
+* If all operators are of the first kind (the kind 3 of the guide), the correlators are signed sums
+  over permutations. The coefficients are correlators for ordinary matrices, the same for all $K_1$
+  and $K_2$ (`Super.MatW1Inf.famCor_miuraSeq_eq_sum`).
+* For one even and one odd index the Hamiltonian is, up to a factor, the anticommutator of two
+  operators of first order, for particles of both kinds in any combination
+  (`Super.MatW1Inf.charge_anticommutator`).
+* The correlators of pairs of degenerate fields are characterized by an equation as before
+  (`Super.MatW1Inf.eq_pairCorrelator_iff`). The functions for two pairs are those for ordinary
+  matrices, with signs (`Super.MatW1Inf.pairCorrelator_two_same`,
+  `Super.MatW1Inf.pairCorrelator_two_ne`).
+
+For odd indices the library does not contain the theorem that the algebra of the Miura operator is
+the quantum Drinfeld–Sokolov reduction, and it does not treat degenerate fields as operators
+between modules. The guides name the other statements that are missing.
+
+For ordinary matrices the library now has the theorem that the correlators of fields with indices
+in a subset are those of the algebra for this subset (`MatW1Inf.cor_indexMap`).
+
+In `VertexAlgebraTools` the statements on null vectors, ideals and simple quotients, on
+correlators, Ward identities and the reconstruction from correlators, on words, generated
+subalgebras, tensor products, isomorphisms and gradings hold for vertex superalgebras. Almost all
+statements on free bosons and most of those on modules are still for algebras without odd vectors.
+
+New for affine vertex algebras are
+
+* the universal affine vertex superalgebra of a Lie superalgebra with an invariant form
+  (`SuperAffineVoa`), with its homomorphisms (`superAffineHomEquiv`), its simple quotient over a
+  field (`simpleSuperAffine_simple`), and its Sugawara vector (`superAffineVirasoro`);
+* the Sugawara vector of the affine vertex algebra of a finite-dimensional Lie algebra in the sense
+  of Mathlib (`exists_affineVirasoro`). Its central charge is $k\dim\mathfrak g/(k+h)$, if the form is
+  $k$ times a form $\kappa_0$, and the Killing form is $2h\kappa_0$.
+
+New for vertex algebras and superalgebras are
+
+* the kernel of a homomorphism, and the isomorphism of the quotient by it with the image
+  (`VertexIdeal.quotKerEquivRange`);
+* the Ward identity of a conformal vector with primary fields (`cor_cons_of_primary`);
+* a theorem that compares vectors with given operator products in any vertex superalgebra with the
+  generators of the algebra `Voa D` of these products: they have the same vacuum correlators, if the
+  functional that defines the correlators is one on the vacuum and vanishes on the images of the
+  creation modes of these vectors, as the vacuum expectation value does for fields of positive
+  weight (`sameCorrelators_of_hasOPE`);
+* a criterion for the commutant of a subalgebra that is given by generators
+  (`mem_commutantOfSubalgebra_iff`), and one for null vectors in terms of the positive modes of
+  the generators (`mem_rad_of_positive_modes`).
+
+Further new tools are
+
+* a criterion for free generation by even and odd fields
+  (`linearIndependent_modeWord_of_linear_part`), and the inverse of a homomorphism whose square is
+  the parity automorphism (`VertexAlgEquiv.ofSquareEqParity`);
+* the currents $(-1)^{|b|}E_{ab}$ of $\mathfrak{gl}(K_1|K_2)$, for which products of matrices contain
+  no signs (`signedCurrent`);
+* products of matrices of vectors with even and odd indices (`matMul`), and supertraces
+  (`supertrace`);
+* permutations of even and odd vectors (`superPermRep`), the sign for the order of the points
+  in products of matrices of even and odd fields (`orderSign`), and Calogero Hamiltonians for
+  two kinds of particles with even and odd spins (`superTwoKindCalogero`);
+* a theorem that carries equations with exchange interactions from ordinary matrices to all
+  $K_1$ and $K_2$ (`matrixCommutesWith_rowElement`), and families of operators that depend on a
+  parameter like powers (`IsPowerFamily`);
+* a Ward identity that is sufficient for a matrix of operators to commute with an operator of
+  first order (`IsWard.commutesWith`).
+
+A few general definitions and theorems of `RectangularW` now stand in `VertexAlgebraTools`, for
+example `matMul` and `familyOperator`. Their names in the namespace `RectangularW` still work.
+
+### Code for version 0.3.0
+
+All definitions and theorems of version 0.3.0 still exist under their names. Definitions such as
+`IsVertexHom`, `VertexAlgEquiv`, `vertexClosure`, `VertexIdeal` and `cor`, and the theorems about
+them, have the argument `[VertexSuperAlgebra R V]` in the place of `[VertexAlgebra R V]`. Lean finds
+it for a vertex algebra as well, so code rarely has to change. The examples in the texts of version
+0.3.0 compile without a change. Code has to change in these cases.
+
+* A theorem of your own about these definitions may need `[VertexSuperAlgebra R V]` as well, if
+  you apply it to a subalgebra, a quotient or a tensor product.
+* An instance that is written out in full for one of these definitions needs the ending
+  `.toVertexSuperAlgebra`.
+* Lean does not unfold the definition of `vertexClosure` by itself any more. The theorems
+  `vertexClosure_le`, `vac_mem_vertexClosure`, `subset_vertexClosure` and `prod_mem_vertexClosure`
+  say what it is.
+* Some definitions are now special cases of more general ones, for example `commutantOf` of
+  `superCommutantOf`, `matCurrent` of `glCurrent` and `spinHamiltonianOf` of
+  `invariantHamiltonian`. The old formulas still hold by `rfl`. If `rw` or `simp` unfolds such a
+  definition, name the more general one as well, as in
+  `simp [spinHamiltonianOf, invariantHamiltonian]`.
+* Some files import less than before. If a name or an instance is not found, import the file that
+  contains it, for example `VertexAlgebraTools.Constructions.Commutants` for `commutantOf`. If Lean
+  reports an unknown tactic, import it from Mathlib, for example `Mathlib.Tactic.Module`.
+
 ## 0.3.0 (2026-12-30)
 
 The package now has three libraries. `VertexAlgebraTools` contains statements about
@@ -111,7 +236,8 @@ was written for version 0.2.0 can be used in two ways.
   names. The imports of old modules still work. A module that has moved is now in the
   directory `compat`. It imports the new one and declares the old names of this one module,
   but not the old names of the modules that it used to import.
-* *With the new names.* Put `open VertexAlgebraTools` in front of the other `open` lines. Delete
+* *With the new names.* Put `open VertexAlgebraTools` in front of the other `open` lines, unless
+  Lean says that this namespace is unknown: then the file uses nothing from the new library. Delete
   the namespaces that do not exist any more, `W1Infinity.VOA`, `W1Infinity.Algebra`,
   `W1Infinity.Configuration` and `W1Infinity.BRST.Cohomology`, also inside longer names. Keep `W1Infinity`,
   `W1Infinity.BRST` and `W1Infinity.Fock`, which still contain many names. The tables below show

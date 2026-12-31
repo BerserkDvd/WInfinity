@@ -5,13 +5,14 @@ public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 public import W1Infinity.Boxes.FlowChains
 public import W1Infinity.Boxes.ModuleIsomorphisms
 
-import Mathlib.Tactic.Ring
 import W1Infinity.BRST.LineOperators.LineFamily
+import VertexAlgebraTools.Representations.SchurLemma
 import VertexAlgebraTools.Representations.SymmetricPowerType
 import W1Infinity.BRST.SpectralFlow.Columns.FlowBoson
 import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
 import W1Infinity.BRST.SpectralFlow.Columns.FlowFirstColumn
 import W1Infinity.BRST.SpectralFlow.Columns.FlowRow
+import Mathlib.Tactic.Ring
 
 /-!
 # Embeddings of the line spaces with a flow into tensor products

@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.Modules.Insertions
 public import VertexAlgebraTools.Algebra.LocallyFiniteSums
 
-import Mathlib.Tactic.Abel
-
 /-!
 # Compositions of insertions at the same point
 

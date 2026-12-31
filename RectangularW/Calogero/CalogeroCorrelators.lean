@@ -45,18 +45,6 @@ open PsiDS
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [Fintype I]
 
-omit [Algebra ℚ R] [DecidableEq I] [Fintype I] in
-/-- The operator `∑ₛ F(s) ∏ᵢ (-eᵢ∂ᵢ)^(-sᵢ)` determines the matrices `F(s)`, because the `eᵢ` are units. -/
-theorem familyOperator_injective {n : ℕ} {e : Fin n → Rˣ} : Function.Injective (familyOperator (I := I) e) :=
-  fun F G h => funext fun s => Matrix.ext fun x y => by
-    have h1 := congrArg (fun A : MultivarPsiDO n R => coeffFam A s) (congrFun (congrFun h x) y)
-    simp only [familyOperator, coeffFam_ofFam] at h1
-    have hu : IsUnit (invPow (fun i : Fin n => -e i) s) := by
-      refine IsUnit.of_mul_eq_one (∏ i, ((-e i : Rˣ) : R) ^ s i) ?_
-      rw [invPow, ← Finset.prod_mul_distrib]
-      exact Finset.prod_eq_one fun i _ => by rw [← mul_pow, Units.inv_mul, one_pow]
-    exact hu.smul_left_cancel.mp h1
-
 variable {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] {W : Type*} [AddCommGroup W] [Module R W]
   [VertexAlgebra R W] {κ : Type*}
 

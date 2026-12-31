@@ -16,6 +16,7 @@ public import VertexAlgebraTools.OperatorProducts.Injectivity
 public import VertexAlgebraTools.OperatorProducts.JacobiCriterion
 public import VertexAlgebraTools.OperatorProducts.Limits
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
+public import VertexAlgebraTools.OperatorProducts.SignedAffineGl
 public import VertexAlgebraTools.OperatorProducts.Straightening
 public import VertexAlgebraTools.OperatorProducts.TensorEvaluations
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
@@ -49,7 +50,10 @@ treated as a subalgebra of the algebra of one current `J`: see `exists_shifted` 
 * `glOPE p α β` and `pairOPE R q` (`AffineGlAndPairs`): the currents of `𝔤𝔩(I)`, for indices of the parities `p`, with
   the form `α str(xy) + β str(x) str(y)`; and pairs `x_j = inl j`, `y_j = inr j` with `x_i(z)y_j(w) ~ δ_ij/(z - w)`,
   symplectic bosons for even `j`, fermions for odd `j`. The algebras are `AffineGl p α β` and `FreePairs R q`.
-  For even indices `EvenAffineGl` contains the formulas without signs (`linComb_evenGlOPE`, `evenGlOPE_double`).
+  For even indices `EvenAffineGl` contains the formulas without signs (`linComb_evenGlOPE`, `evenGlOPE_double`). For
+  even and odd indices `SignedAffineGl` treats the currents `(-1)^{|b|} E_ab` (`signedCurrent`), for which products of
+  matrices have no signs; one sign of three indices occurs in their operator products (`triSign`). The current of a
+  constant matrix `x` is `glCurrent φ x`, with the supertrace `supertrace p x` in the double pole.
   `heisOPE κ` (`CommutingCurrents`): currents with `h_j(z)h_j(w) ~ κ_j/(z - w)²`, for any levels `κ_j`.
 
 **Theorems, by file.**
@@ -59,10 +63,11 @@ treated as a subalgebra of the algebra of one current `J`: see `exists_shifted` 
 * `JacobiCriterion`: `IsLie D` holds if vectors with the operator products `D` exist that are linearly independent
   together with the vacuum (`HasOPE.isLie`). It holds for `glOPE` and `pairOPE`
   (`AffineGlAndPairsBasis`), and for `heisOPE` (`heisOPE_isLie` in `CommutingCurrents`).
-* `Injectivity`: for even generators, the words in them and their derivatives span `Voa D` (`allWords_voaGen`), so they
-  generate it (`vertexClosure_voaGen`). Many theorems of other directories have one of these two hypotheses. For lists
-  with `IsLie`: a homomorphism that maps the generators to different generators is injective (`injective_of_gen`). A
-  criterion for even generators and an arbitrary target is `injective_of_words`.
+* `Injectivity`: the words in the vectors `Voa.gen D a` and their derivatives span `Voa D` (`allWords_voaGen`), so these
+  vectors generate it (`vertexClosure_voaGen`). Many theorems of other directories have one of these hypotheses. For
+  lists with `IsLie`: a homomorphism that maps the generators to different generators is injective
+  (`injective_of_gen`). A criterion for an arbitrary target is `injective_of_oddNodup_words`, for even generators
+  `injective_of_words`.
 * `VacuumFunctional`: if `IsLie D`, exactly one functional is one on the vacuum and zero on the image of the creation
   operators (`voaVacExp`).
 * `ConformalWeights`, `ProductWeights`: weights `wt a` of the generators in units of `1/scale` (`Weight D`). The
@@ -75,16 +80,20 @@ treated as a subalgebra of the algebra of one current `J`: see `exists_shifted` 
   `Unions`: the union satisfies `IsLie`, if both lists do. `Copies`: several copies of one list.
 * `WordLengths`: if no operator product contains a generator, as for free fields, then the operators `a₍ₘ₎`, `m ≥ 0`,
   lower the number of letters of a word by one, so they are locally nilpotent (`exists_pow_op_eq_zero`).
-* `BaseChange`, `Limits`: vectors over `R` that are linearly independent at a special value of a parameter are so at
+* `BaseChange`, `Limits`: a homomorphism of base rings gives a map between the algebras of a list (`IsBaseChangeOf`,
+  `Voa.baseChange`). Vectors over `R` that are linearly independent at a special value of a parameter are so at
   the generic value (`linearIndependent_baseChange`).
-* `Commutants`: the commutant of homogeneous vectors (`commutant`), the superdimension `sdim`, and `VGl p Ψ`, the
-  algebra `AffineGl p α β` with `α = Ψ - sdim p` and `β = 1`.
+* `Commutants`: the commutant of homogeneous vectors (`commutant`), and `VGl p Ψ`, the algebra `AffineGl p α β` with
+  `α = Ψ - sdim p` and `β = 1`, where `sdim p` is the superdimension (`Algebra.IndexSigns`).
 
 Begin with `UniversalAlgebra` and `Basis`. Tools for proofs are `Straightening`, `CharacterProjection` (a projection
 along a subalgebra with a character), `TensorEvaluations` and `TensorZeroModes` (tensors that modes annihilate).
-**In other directories.** Simple quotients: `SimpleQuotients.FromOperatorProducts`. The affine algebra of a Lie
-algebra of Mathlib: `AffineAlgebras.LieAlgebras`. Currents with free pairs: `FreePairs.WithBosons`. Freely generated
-subalgebras: `LeadingTerms.FreeGeneration`. Products of composite fields: `IndexCalculus`. Modules: `WeylModules`.
+
+**In other directories.** Simple quotients: `SimpleQuotients.FromOperatorProducts`. The correlators of fields with
+given operator products: `Correlators.FromOperatorProducts`. The affine algebra of a Lie algebra of Mathlib:
+`AffineAlgebras.LieAlgebras`; of a Lie superalgebra: `AffineAlgebras.AffineSuperalgebras`. Currents with free pairs:
+`FreePairs.WithBosons`. Freely generated subalgebras: `LeadingTerms.FreeGeneration`. Products of composite fields:
+`IndexCalculus`. Modules: `WeylModules`.
 
 **Sources.** The enveloping vertex algebra of a vertex Lie algebra (Lie conformal algebra): Primc,
 arXiv:math/9901095, Theorem 5.3, and Dong, Li and Mason, arXiv:math/0102127, Theorem 4.8; its universal property:

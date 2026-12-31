@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.Modules.Submodules
 public import W1Infinity.Yangian.Action
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

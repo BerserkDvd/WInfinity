@@ -3,11 +3,6 @@ module
 public import VertexAlgebraTools.Algebra.Binomials
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fintype.Pi
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Multi-indices and multivariate binomial identities

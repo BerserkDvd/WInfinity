@@ -3,7 +3,6 @@ module
 public import W1Infinity.Boxes.BosonModules
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.LinearCombination
 import W1Infinity.Boxes.TensorSpectrum
 
 /-!

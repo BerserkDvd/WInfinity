@@ -9,14 +9,15 @@ import VertexAlgebraTools.Basic.EvenAlgebras
 
 Let `D` be a list of linear operator products. A *rank* gives every generator `a` a natural number `ρ(a)` such that the
 generators in the simple pole of `a(z)b(w)` have ranks smaller than `ρ(a) + ρ(b)`, and such that this number is positive
-if the operator product contains the vacuum (`IsRank`). The rank of a word is the sum of the ranks of its letters, and
-`rankLT D ρ k` is the span of the words in creation operators of rank smaller than `k`.
+if the operator product contains the vacuum (`IsRank`), for example the rank one for all generators (`isRank_one`). The
+rank of a word is the sum of the ranks of its letters, and `rankLT D ρ k` is the span of the words in creation operators
+of rank smaller than `k`.
 
 * `exists_mem_rankLT`: every vector has a rank.
 * `op_mem_rankLT`, `op_nonneg_mem_rankLT`: the operators `a₍ₘ₎` raise the rank at most by `ρ(a)`, and at most by
   `ρ(a) - 1` if `m ≥ 0`.
 * `prod_mem_rankLT`, `prod_nonneg_mem_rankLT`: the rank of a product `x₍ₙ₎y` is at most the sum of the ranks, and it is
-  smaller than the sum if `n ≥ 0`.
+  smaller than the sum if `n ≥ 0`. The derivative does not raise the rank (`T_mem_rankLT`).
 
 The first statements follow from the commutation relations of the operators `a₍ₘ₎`. For the last one, let `x` be a word
 `a₍ₘ₎x'`. The iterate formula writes `(a₍ₘ₎x')₍ₙ₎y` as a combination of the vectors `a₍ₘ₋ⱼ₎(x'₍ₙ₊ⱼ₎y)` and
@@ -208,5 +209,26 @@ theorem prod_nonneg_mem_rankLT (hρ : IsRank D ρ) {k l : ℕ} {x y : D.Voa} (hx
 end Products
 
 end LinearOPE
+
+/-! ### The rank one, and derivatives -/
+
+section Examples
+
+open LinearOPE
+
+variable {R G : Type*} [CommRing R] {D : LinearOPE R G}
+
+/-- For every list of operator products one can give the rank one to all generators. -/
+theorem isRank_one : IsRank D fun _ => 1 where
+  lin _ _ _ _ := Nat.one_lt_two
+  const _ _ _ := Nat.two_pos
+
+/-- The derivative does not raise the rank. -/
+theorem T_mem_rankLT [Algebra ℚ R] {ρ : G → ℕ} (hρ : IsRank D ρ) {k : ℕ} {v : D.Voa} (hv : v ∈ rankLT D ρ k) :
+    T (𝕜 := R) v ∈ rankLT D ρ k := by
+  rw [← prod_neg_two_vac]
+  exact prod_mem_rankLT hρ hv (l := 0) (word_mem_rankLT (l := []) (by simp) Nat.zero_lt_one) _
+
+end Examples
 
 end VertexAlgebraTools

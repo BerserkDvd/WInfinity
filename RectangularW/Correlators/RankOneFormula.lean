@@ -1,7 +1,7 @@
 module
 
 public import RectangularW.Correlators.SphereOperator
-public import W1Infinity.Correlators.Miura
+public import W1Infinity.Correlators.SphereFunctions
 
 import VertexAlgebraTools.Series.FaithfulExpansion
 import Mathlib.Tactic.Ring

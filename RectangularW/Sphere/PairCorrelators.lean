@@ -31,7 +31,7 @@ Let the numbers `1 + λᵢ` be different from `0, 1, 2, …`. (Over a general ba
 
 *Proof.* `G` is the kernel of the correlator of the Miura operators. So this follows from the theorems on operators in
 `RectangularW.Sphere.Correlators` and the comparison of operators with their kernels in
-`VertexAlgebraTools.DifferentialOperators.MatrixKernels`.
+`VertexAlgebraTools.DifferentialOperators.MatrixKernels` and `VertexAlgebraTools.DifferentialOperators.MatrixPairs`.
 
 *Sources.* Degenerate fields of two kinds with matrix indices are in D. Gaiotto and K. Zeng, arXiv:2603.08783v2, §3.4,
 and for matrices of size one the equation with two Hamiltonians is in §3.3. That eigenfunctions of the spin
@@ -46,7 +46,6 @@ noncomputable section
 namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra Calogero Ser
-open PsiDS
 
 namespace MatW1Inf
 
@@ -66,26 +65,11 @@ section Units
 variable {ε₁ ε₂ ε₃ c} (k : Bool) (hl : ∀ m : ℕ, IsUnit (kindExponent ε₁ ε₂ ε₃ c k - m))
 include hl
 
-omit [Algebra ℚ R] in
-/-- If all numbers `λ - m`, `m = 0, 1, 2, …`, are units, then so are the numbers `(-e)^d λ(λ-1)⋯(λ-d+1)`. -/
-theorem isUnit_mass_mul_descPoch (d : ℕ) :
-    IsUnit ((-(kindMass ε₂ ε₃ k : R)) ^ d * descPoch (kindExponent ε₁ ε₂ ε₃ c k) d) := by
-  refine ((kindMass ε₂ ε₃ k).isUnit.neg.pow d).mul ?_
-  induction d with
-  | zero => rw [descPoch_zero]; exact isUnit_one
-  | succ d ih => rw [descPoch_succ]; exact ih.mul (hl d)
-
 /-- The coefficients of the Miura operator in terms of the fields `pairField`:
 `t_d^{fg} = (-e)^d λ(λ-1)⋯(λ-d+1) W_d^{fg}`. -/
 theorem smul_pairField (d : ℕ) (f g : I) : ((-(kindMass ε₂ ε₃ k : R)) ^ d * descPoch (kindExponent ε₁ ε₂ ε₃ c k) d) •
     pairField ε₁ ε₂ ε₃ hε c k d f g = miuraField ε₁ ε₂ ε₃ hε c k d f g := by
-  have h1 : (((-kindMass ε₂ ε₃ k)⁻¹ : Rˣ) : R) ^ d * (-(kindMass ε₂ ε₃ k : R)) ^ d = 1 := by
-    rw [← mul_pow, ← Units.val_neg, Units.inv_mul, one_pow]
-  have h2 := Ring.inverse_mul_cancel _ (isUnit_of_mul_isUnit_right (isUnit_mass_mul_descPoch k hl d))
-  rw [pairField, smul_smul]
-  refine (congrArg (· • _) ?_).trans (one_smul R _)
-  linear_combination h2 + Ring.inverse (descPoch (kindExponent ε₁ ε₂ ε₃ c k) d) *
-    descPoch (kindExponent ε₁ ε₂ ε₃ c k) d * h1
+  rw [pairField, smul_smul, mass_mul_descPoch_mul_inverse k hl, one_smul]
 
 end Units
 
@@ -111,11 +95,8 @@ theorem expand_pairCorrelator (s : Fin n → ℕ) (x y : Fin n → I) :
 
 /-- The correlator of pairs is normalized. -/
 theorem isNormalizedPairMatrix_pairCorrelator :
-    IsNormalizedPairMatrix (pairCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind) where
-  leading := Matrix.ext fun x y => by
-    rw [pairCorrelator, multiDescPoch_zero, Ring.inverse_one, one_smul,
-      (isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).leading, Matrix.one_apply]
-  mem s x y := Submodule.smul_mem _ _ ((isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).mem x y s)
+    IsNormalizedPairMatrix (pairCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind) :=
+  (isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).isNormalizedPairMatrix _
 
 variable {ε₁ ε₂ ε₃ c kind} (h0 : ∀ i (m : ℕ), IsUnit (1 + kindExponent ε₁ ε₂ ε₃ c (kind i) - m))
 include h0
@@ -124,13 +105,8 @@ include h0
 different from `0, 1, 2, …`. -/
 theorem ofFam_pairCorrelator : (fun x y => ofFam fun s =>
     multiDescPoch (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) s • pairCorrelator ε₁ ε₂ ε₃ hε c kind s x y) =
-      miuraCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind := by
-  funext x y
-  have h (s : Fin n → ℕ) : multiDescPoch (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) s •
-      pairCorrelator ε₁ ε₂ ε₃ hε c kind s x y = coeffFam (miuraCorrelator ε₁ ε₂ ε₃ hε c kind x y) s := by
-    rw [pairCorrelator, smul_smul, Ring.mul_inverse_cancel _ (isUnit_multiDescPoch h0 s), one_smul]
-  simp only [h]
-  exact ofFam_coeffFam ((isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).nonPos x y)
+      miuraCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind :=
+  (eq_kernelMatrix_iff h0 (isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).nonPos).mp rfl
 
 /-- **Correlators of pairs of degenerate fields.** Let `kᵢ` be the kind of the `i`-th pair, and let `1 + λᵢ` be
 different from `0, 1, 2, …`. The correlator of the pairs, each in the channel of the vacuum, is the only normalized
@@ -140,16 +116,10 @@ theorem eq_pairCorrelator_iff {K : (Fin n → ℕ) → Matrix (Fin n → I) (Fin
     K = pairCorrelator ε₁ ε₂ ε₃ hε c kind ↔ IsNormalizedPairMatrix K ∧
       IsMatrixPairSolution (fun i => (kindMass ε₂ ε₃ (kind i) : R))
         (twoKindPotential ε₁ (kindCoupling (fun i => kindMass ε₂ ε₃ (kind i)) ε₁ kind) kind)
-        (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) K := by
-  have h1 : IsMatrixPairSolution (fun i => (kindMass ε₂ ε₃ (kind i) : R))
-      (twoKindPotential ε₁ (kindCoupling (fun i => kindMass ε₂ ε₃ (kind i)) ε₁ kind) kind)
-        (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) (pairCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind) := by
-    rw [← matrixCommutesWith_ofFam_iff h0, ofFam_pairCorrelator hε h0]
-    exact commutesWith_miuraCorrelator ε₁ ε₂ ε₃ hε c kind
-  refine ⟨?_, fun h => eq_of_isMatrixPairSolution (fun i => (kindMass ε₂ ε₃ (kind i)).isUnit) h0 h.1
-    (isNormalizedPairMatrix_pairCorrelator ε₁ ε₂ ε₃ hε c kind) h.2 h1⟩
-  rintro rfl
-  exact ⟨isNormalizedPairMatrix_pairCorrelator ε₁ ε₂ ε₃ hε c kind, h1⟩
+        (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) K :=
+  (eq_kernelMatrix_iff h0 (isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).nonPos).trans <|
+    (eq_miuraCorrelator_iff ε₁ ε₂ ε₃ hε c kind).trans <|
+      and_congr (isNormalizedMatrix_ofFam_iff h0) (matrixCommutesWith_ofFam_iff h0)
 
 /-- **The operators of first order determine the correlators of pairs.** The correlator is also the only normalized
 matrix of functions with `Q^{ab}_x G = G Q^{ab}_{x'}` for all `a ≠ b`, where `Q^{ab}` are the operators `twoKindCharge`.
@@ -157,20 +127,10 @@ matrix of functions with `Q^{ab}_x G = G Q^{ab}_{x'}` for all `a ≠ b`, where `
 theorem eq_pairCorrelator_iff_charge {K : (Fin n → ℕ) → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)} :
     K = pairCorrelator ε₁ ε₂ ε₃ hε c kind ↔ IsNormalizedPairMatrix K ∧ ∀ a b : I, a ≠ b →
       IsFirstOrderPairSolution (fun i => (kindMass ε₂ ε₃ (kind i) : R) • spinUnit R kind i a b)
-        (chargePotential ε₁ kind a b) (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) K := by
-  have h1 (a b : I) (hab : a ≠ b) :
-      IsFirstOrderPairSolution (fun i => (kindMass ε₂ ε₃ (kind i) : R) • spinUnit R kind i a b)
-      (chargePotential ε₁ kind a b) (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i))
-        (pairCorrelator (I := I) ε₁ ε₂ ε₃ hε c kind) := by
-    rw [← matrixCommutesWith_firstOrder_ofFam_iff h0, ofFam_pairCorrelator hε h0]
-    exact commutesWith_charge_miuraCorrelator ε₁ ε₂ ε₃ hε c kind hab
-  refine ⟨?_, fun h => ?_⟩
-  · rintro rfl
-    exact ⟨isNormalizedPairMatrix_pairCorrelator ε₁ ε₂ ε₃ hε c kind, h1⟩
-  · refine eq_of_ofFam_eq h0 ?_
-    rw [ofFam_pairCorrelator hε h0]
-    exact (eq_miuraCorrelator_iff_charge ε₁ ε₂ ε₃ hε c kind).mpr ⟨h.1.isNormalizedMatrix _, fun a b hab =>
-      (matrixCommutesWith_firstOrder_ofFam_iff h0).mpr (h.2 a b hab)⟩
+        (chargePotential ε₁ kind a b) (fun i => kindExponent ε₁ ε₂ ε₃ c (kind i)) K :=
+  (eq_kernelMatrix_iff h0 (isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c kind).nonPos).trans <|
+    (eq_miuraCorrelator_iff_charge ε₁ ε₂ ε₃ hε c kind).trans <| and_congr (isNormalizedMatrix_ofFam_iff h0) <|
+      forall₃_congr fun _ _ _ => matrixCommutesWith_firstOrder_ofFam_iff h0
 
 end MatW1Inf
 

@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.Hook.ColumnTriples
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 
 /-!

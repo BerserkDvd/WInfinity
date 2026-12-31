@@ -3,9 +3,6 @@ module
 public import W1Infinity.BRST.Hook.ExtDifferential
 public import VertexAlgebraTools.LeadingTerms.RelativeRanks
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-
 /-!
 # The leading part of the differential
 

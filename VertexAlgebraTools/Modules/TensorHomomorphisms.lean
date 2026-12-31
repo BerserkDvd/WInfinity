@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.Modules.TensorProducts
 public import VertexAlgebraTools.Modules.Submodules
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Homomorphisms between tensor products of modules
 

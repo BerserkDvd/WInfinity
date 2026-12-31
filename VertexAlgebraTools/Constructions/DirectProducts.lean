@@ -7,14 +7,19 @@ public import Mathlib.LinearAlgebra.Basis.Basic
 /-!
 # Products of vertex algebras, and homomorphisms as graphs
 
-The product `V × W` of two vertex algebras is a vertex algebra (`instVertexAlgebraProd`). A subspace of `V × W` that is
-closed under all products, contains the vacuum, and is the graph of a function is the graph of a homomorphism
-(`IsGraph.hom`). This is used to construct homomorphisms in two ways.
+The product `V × W` of two vertex superalgebras is a vertex superalgebra (`instVertexSuperAlgebraProd`), and a vertex
+algebra if `V` and `W` have no odd vectors (`instVertexAlgebraProd`). Let `E` be a subspace of `V × W` that is closed
+under all products, contains the vacuum, and is the graph of a function `V → W` (`IsGraph`). Then this function is
+linear and preserves the vacuum and all products (`IsGraph.linear_isVertexHom`). It also preserves the parity, so it is
+a homomorphism in the sense of `VertexAlgHom`, if `V` and `W` have no odd vectors (`IsGraph.hom`), or if `E` contains
+the even and the odd part of each of its elements (`IsGraph.superHom`).
 
-* `homOfPoles`: let `V` have a basis of ordered creation words in the vectors `gᵢ`. Then `V` is presented by the
-  singular products `gᵢ₍ₙ₎gⱼ`, `n ≥ 0`: if a family `g'ᵢ` in `W` satisfies the same formulas for these products, in
-  words of a degree lower than the sum of the two degrees, then there is a homomorphism `V → W` with `gᵢ ↦ g'ᵢ`. It is
-  unique by `IsVertexHom.ext_of_words` in `VertexAlgebraTools.Basic.Words`.
+This is used to construct homomorphisms in two ways.
+
+* `homOfPoles`, for algebras without odd vectors: let `V` have a basis of ordered creation words in the vectors `gᵢ`.
+  Then `V` is presented by the singular products `gᵢ₍ₙ₎gⱼ`, `n ≥ 0`: if a family `g'ᵢ` in `W` satisfies the same
+  formulas for these products, in words of a degree lower than the sum of the two degrees, then there is a homomorphism
+  `V → W` with `gᵢ ↦ g'ᵢ`. It is unique by `IsVertexHom.ext_of_words` in `VertexAlgebraTools.Basic.Words`.
 * `radGraph` in `VertexAlgebraTools.SimpleQuotients.NullVectors` constructs a homomorphism by comparing the values of
   vacuum functionals.
 
@@ -31,8 +36,12 @@ namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
 
+/-! ### Products and graphs -/
+
+section Super
+
 variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-  [VertexAlgebra R V] [AddCommGroup W] [Module R W] [VertexAlgebra R W]
+  [VertexSuperAlgebra R V] [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
 
 variable (R V W) in
 /-- The componentwise `n`-th product on `V × W`. -/
@@ -50,24 +59,19 @@ theorem pairProd_truncation (x y : V × W) :
   exact ⟨max N M, fun n hn => by
     rw [pairProd_apply, hN n (by omega), hM n (by omega)]; rfl⟩
 
-/-- The product of two even vertex algebras. -/
-instance instVertexAlgebraProd : VertexAlgebra R (V × W) where
-  proj := evenProj R (V × W)
-  proj_add a := by simp
-  proj_comp p q a := by cases p <;> cases q <;> simp
+/-- The product of two vertex superalgebras. -/
+instance instVertexSuperAlgebraProd : VertexSuperAlgebra R (V × W) where
+  proj q := LinearMap.prodMap (proj (𝕜 := R) q) (proj (𝕜 := R) q)
+  proj_add a := Prod.ext (proj_add a.1) (proj_add a.2)
+  proj_comp p q a := by
+    refine Prod.ext ((proj_comp p q a.1).trans ?_) ((proj_comp p q a.2).trans ?_) <;> split_ifs <;> rfl
   vac := (vac (𝕜 := R), vac (𝕜 := R))
-  proj_vac := rfl
+  proj_vac := Prod.ext proj_vac proj_vac
   T := LinearMap.prodMap (T (𝕜 := R)) (T (𝕜 := R))
-  proj_T p a := by
-    cases p
-    · rfl
-    · exact (map_zero (LinearMap.prodMap (T (𝕜 := R)) (T (𝕜 := R)))).symm
+  proj_T p a := Prod.ext (proj_T p a.1) (proj_T p a.2)
   T_vac := Prod.ext T_vac T_vac
   prod := pairProd R V W
-  proj_prod n p q a b := by
-    cases p <;> cases q <;>
-      simp only [evenProj_even, evenProj_odd, map_zero, LinearMap.zero_apply]
-    rfl
+  proj_prod n p q a b := Prod.ext (proj_prod n p q a.1 b.1) (proj_prod n p q a.2 b.2)
   truncation := pairProd_truncation
   vac_neg_one b := Prod.ext (vac_neg_one b.1) (vac_neg_one b.2)
   vac_prod_ne n b hn := Prod.ext (vac_prod_ne n b.1 hn) (vac_prod_ne n b.2 hn)
@@ -76,30 +80,17 @@ instance instVertexAlgebraProd : VertexAlgebra R (V × W) where
   prod_T_left n a b := Prod.ext (prod_T_left n a.1 b.1) (prod_T_left n a.2 b.2)
   T_prod n a b := Prod.ext (T_prod n a.1 b.1) (T_prod n a.2 b.2)
   borcherds {p q a b} c m n k ha hb := by
-    cases p with
-    | odd =>
-      have h0 : a = 0 := ha.symm
-      subst h0
-      simp only [map_zero, LinearMap.zero_apply, smul_zero, sub_self, finiteSum_zero]
-    | even =>
-      simp only [Parity.koszulSign_even_left, mul_one]
-      change finiteSum (borcherdsL (pairProd R V W) a b c m n k) =
-        finiteSum (borcherdsR (pairProd R V W) a b c m n k)
-      have hL := borcherdsL_eventually (pairProd R V W) pairProd_truncation a b c m n k
-      have hR := borcherdsR_eventually (pairProd R V W) pairProd_truncation a b c m n k
-      have h1 := borcherds (𝕜 := R) (p := Parity.even) (q := Parity.even) c.1 m n k
-        (VertexAlgebra.proj_even_eq a.1) (VertexAlgebra.proj_even_eq b.1)
-      have h2 := borcherds (𝕜 := R) (p := Parity.even) (q := Parity.even) c.2 m n k
-        (VertexAlgebra.proj_even_eq a.2) (VertexAlgebra.proj_even_eq b.2)
-      simp only [Parity.koszulSign_even_left, mul_one] at h1 h2
-      refine Prod.ext ?_ ?_
-      · have e1 := map_finiteSum_add (LinearMap.fst R V W) hL
-        have e2 := map_finiteSum_add (LinearMap.fst R V W) hR
-        exact e1.trans (h1.trans e2.symm)
-      · have e1 := map_finiteSum_add (LinearMap.snd R V W) hL
-        have e2 := map_finiteSum_add (LinearMap.snd R V W) hR
-        exact e1.trans (h2.trans e2.symm)
-  odd_eq_zero _ := rfl
+    have hL := borcherdsL_eventually (pairProd R V W) pairProd_truncation a b c m n k
+    have hR := superBorcherdsR_eventually (pairProd R V W) pairProd_truncation (Parity.koszulSign R p q) a b c m n k
+    have h1 := borcherds (𝕜 := R) c.1 m n k (congrArg Prod.fst ha) (congrArg Prod.fst hb)
+    have h2 := borcherds (𝕜 := R) c.2 m n k (congrArg Prod.snd ha) (congrArg Prod.snd hb)
+    refine Prod.ext ?_ ?_
+    · have e1 := map_finiteSum_add (LinearMap.fst R V W) hL
+      have e2 := map_finiteSum_add (LinearMap.fst R V W) hR
+      exact e1.trans (h1.trans e2.symm)
+    · have e1 := map_finiteSum_add (LinearMap.snd R V W) hL
+      have e2 := map_finiteSum_add (LinearMap.snd R V W) hR
+      exact e1.trans (h2.trans e2.symm)
 
 @[simp] theorem prod_pair (n : ℤ) (x y : V × W) :
     prod (𝕜 := R) n x y = (prod (𝕜 := R) n x.1 y.1, prod (𝕜 := R) n x.2 y.2) := rfl
@@ -108,18 +99,32 @@ theorem vac_pair : vac (𝕜 := R) (V := V × W) = (vac (𝕜 := R), vac (𝕜 :
 
 theorem T_pair (x : V × W) : T (𝕜 := R) x = (T (𝕜 := R) x.1, T (𝕜 := R) x.2) := rfl
 
+/-- The even and the odd part of a pair are computed in each component. -/
+theorem proj_pair (q : Parity) (x : V × W) : proj (𝕜 := R) q x = (proj (𝕜 := R) q x.1, proj (𝕜 := R) q x.2) := rfl
+
 variable (R V W) in
 theorem isVertexHom_fst : IsVertexHom (LinearMap.fst R V W) := ⟨rfl, fun _ _ _ => rfl⟩
 
 variable (R V W) in
 theorem isVertexHom_snd : IsVertexHom (LinearMap.snd R V W) := ⟨rfl, fun _ _ _ => rfl⟩
 
-/-! ### Graphs -/
+/-- A creation word in pairs is the pair of the words in their components. -/
+theorem modeWord_pair {ι : Type*} (g : ι → V) (g' : ι → W) (l : List (ι × ℕ)) :
+    modeWord R (fun i => (g i, g' i)) l = (modeWord R g l, modeWord R g' l) := by
+  refine Prod.ext ?_ ?_
+  · exact (isVertexHom_fst R V W).map_modeWord _ _
+  · exact (isVertexHom_snd R V W).map_modeWord _ _
 
-section Graph
+/-- A word in pairs and their derivatives is the pair of the words in their components. -/
+theorem derivWord_pair {ι : Type*} (g : ι → V) (g' : ι → W) (l : List (ι × ℕ)) :
+    derivWord R (fun i => (g i, g' i)) l = (derivWord R g l, derivWord R g' l) := by
+  refine Prod.ext ?_ ?_
+  · exact (isVertexHom_fst R V W).map_derivWord _ _
+  · exact (isVertexHom_snd R V W).map_derivWord _ _
 
 /-- A subspace of `V × W` closed under products and containing the vacuum, whose first projection
-is onto and which contains no nonzero `(0, w)`, is the graph of a homomorphism `V → W`. -/
+is onto and which contains no nonzero `(0, w)`, is the graph of a linear map `V → W` that preserves the
+vacuum and all products. -/
 structure IsGraph (E : Submodule R (V × W)) : Prop where
   vac_mem : vac (𝕜 := R) (V := V × W) ∈ E
   prod_mem : ∀ (n : ℤ) (x y : V × W), x ∈ E → y ∈ E → prod (𝕜 := R) n x y ∈ E
@@ -152,6 +157,43 @@ def linear : V →ₗ[R] W where
 theorem linear_isVertexHom : IsVertexHom h.linear :=
   ⟨h.fn_eq h.vac_mem, fun n x y => h.fn_eq (h.prod_mem n _ _ (h.fn_mem x) (h.fn_mem y))⟩
 
+variable (hp : ∀ (q : Parity) (x : V × W), x ∈ E → proj (𝕜 := R) q x ∈ E)
+
+/-- The homomorphism whose graph is `E`, if `E` contains the even and the odd part of each of its elements. -/
+def superHom : VertexAlgHom R V W :=
+  h.linear_isVertexHom.toSuperHom fun q x => h.fn_eq (hp q _ (h.fn_mem x))
+
+/-- If `(x, y)` is an element of `E`, then `superHom` maps `x` to `y`. -/
+theorem superHom_eq {x : V} {y : W} (hy : (x, y) ∈ E) : h.superHom hp x = y := h.fn_eq hy
+
+/-- The pair of `x` and its image under `superHom` is an element of `E`. -/
+theorem superHom_mem (x : V) : (x, h.superHom hp x) ∈ E := h.fn_mem x
+
+end IsGraph
+
+end Super
+
+/-! ### Algebras without odd vectors -/
+
+variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+  [VertexAlgebra R V] [AddCommGroup W] [Module R W] [VertexAlgebra R W]
+
+/-- The product of two even vertex algebras. -/
+instance instVertexAlgebraProd : VertexAlgebra R (V × W) where
+  odd_eq_zero a := Prod.ext (VertexAlgebra.odd_eq_zero a.1) (VertexAlgebra.odd_eq_zero a.2)
+
+section AllEven
+
+variable {V W : Type*} [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] [AllEven R V] [AddCommGroup W]
+  [Module R W] [VertexSuperAlgebra R W] [AllEven R W]
+
+instance : AllEven R (V × W) := ⟨fun a => Prod.ext (AllEven.odd_eq_zero a.1) (AllEven.odd_eq_zero a.2)⟩
+
+namespace IsGraph
+
+variable {E : Submodule R (V × W)} (h : IsGraph E)
+include h
+
 /-- The homomorphism whose graph is `E`. -/
 def hom : VertexAlgHom R V W := h.linear_isVertexHom.toHom
 
@@ -161,27 +203,13 @@ theorem hom_mem (x : V) : (x, h.hom x) ∈ E := h.fn_mem x
 
 end IsGraph
 
-end Graph
+end AllEven
 
 /-! ### Presentation by singular products -/
 
 section Presentation
 
-variable {ι : Type*}
-
-theorem modeWord_pair (g : ι → V) (g' : ι → W) (l : List (ι × ℕ)) :
-    modeWord R (fun i => (g i, g' i)) l = (modeWord R g l, modeWord R g' l) := by
-  refine Prod.ext ?_ ?_
-  · exact (isVertexHom_fst R V W).map_modeWord _ _
-  · exact (isVertexHom_snd R V W).map_modeWord _ _
-
-theorem derivWord_pair (g : ι → V) (g' : ι → W) (l : List (ι × ℕ)) :
-    derivWord R (fun i => (g i, g' i)) l = (derivWord R g l, derivWord R g' l) := by
-  refine Prod.ext ?_ ?_
-  · exact (isVertexHom_fst R V W).map_derivWord _ _
-  · exact (isVertexHom_snd R V W).map_derivWord _ _
-
-variable {β : Type*} {g : ι → V} {g' : ι → W} {deg : ι → ℕ}
+variable {ι β : Type*} {g : ι → V} {g' : ι → W} {deg : ι → ℕ}
 
 /-- **Presentation theorem.** Let `V` have a basis of words `derivWord g (L b)`, where `L b` runs
 through one ordering of every finite multiset of letters. If the family `g'` in `W` satisfies the

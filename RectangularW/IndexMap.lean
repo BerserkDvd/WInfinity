@@ -46,15 +46,12 @@ open VertexAlgebraTools VertexSuperAlgebra
 
 /-! ### Submatrices -/
 
+export VertexAlgebraTools (dl_embedding)
+
 section Submatrix
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {I J : Type*}
   [DecidableEq I] [DecidableEq J] {ε₁ ε₃ c : R} {u : ℕ → I → I → V}
-
-omit [Algebra ℚ R] in
-/-- An injective map preserves the Kronecker symbol. -/
-theorem dl_embedding (ι : J ↪ I) (a b : J) : dl R (ι a) (ι b) = dl R a b := by
-  simp only [dl, ι.apply_eq_iff_eq]
 
 /-- **Submatrices.** If the matrices `uₛ` with indices in `I` have the operator products `MatrixOPE ε₁ ε₃ c`, then so
 do the matrices with the entries `uₛ^{ι(a)ι(b)}`, `a, b ∈ J`, for every embedding `ι : J ↪ I`. -/
@@ -70,57 +67,6 @@ theorem MatrixOPE.comp (H : MatrixOPE ε₁ ε₃ c u) (ι : J ↪ I) :
     exact h
 
 end Submatrix
-
-/-! ### Letters with other matrix indices -/
-
-section Letters
-
-variable {I J : Type*}
-
-/-- The change of the matrix indices of a letter: `((s, a, b), r)` goes to `((s, f a, g b), r)`. -/
-def mapLetter (f g : J → I) (p : MatLetter J) : MatLetter I := ((p.1.1, f p.1.2.1, g p.1.2.2), p.2)
-
-/-- The change of the matrix indices is injective on the letters if it is injective on the rows and on the columns. -/
-theorem mapLetter_injective {f g : J → I} (hf : Function.Injective f) (hg : Function.Injective g) :
-    Function.Injective (mapLetter f g) := by
-  rintro ⟨⟨s, a, b⟩, r⟩ ⟨⟨s', a', b'⟩, r'⟩ h
-  simp only [mapLetter, Prod.mk.injEq] at h ⊢
-  exact ⟨⟨h.1.1, hf h.1.2.1, hg h.1.2.2⟩, h.2⟩
-
-/-- **The monomials of a block** of the matrices: all letters `((s, a, b), r)` have the row index `a` in `A` and the
-column index `b` in `B`. -/
-def blockMonomials (A B : Set I) : Set (MatMonomial I) := {m | ∀ p ∈ m, p.1.2.1 ∈ A ∧ p.1.2.2 ∈ B}
-
-/-- A multiset is the image of a multiset under `e` if and only if all its elements are in the range of `e`. -/
-theorem range_multiset_map {α β : Type*} (e : α → β) :
-    Set.range (Multiset.map e) = {m | ∀ p ∈ m, p ∈ Set.range e} := by
-  refine Set.Subset.antisymm ?_ fun m hm => ?_
-  · rintro _ ⟨m, rfl⟩ p hp
-    obtain ⟨q, _, rfl⟩ := Multiset.mem_map.mp hp
-    exact ⟨q, rfl⟩
-  · obtain ⟨l, rfl⟩ := Quot.exists_rep m
-    obtain ⟨l', rfl⟩ := (Set.range_list_map e).ge hm
-    exact ⟨l', rfl⟩
-
-/-- The monomials with row indices in the range of `f` and column indices in the range of `g` are the images of the
-monomials with indices in `J`. -/
-theorem range_map_mapLetter (f g : J → I) :
-    Set.range (Multiset.map (mapLetter f g)) = blockMonomials (Set.range f) (Set.range g) := by
-  rw [range_multiset_map]
-  refine Set.ext fun m => forall₂_congr fun p _ => ⟨?_, ?_⟩
-  · rintro ⟨q, rfl⟩
-    exact ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-    exact ⟨((p.1.1, a, b), p.2), by rw [mapLetter, ha, hb]⟩
-
-/-- A word in the letters with changed indices is a word in the matrices with the entries `uₛ^{f(a)g(b)}`. -/
-theorem modeWord_mapLetter {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-    (u : ℕ → I → I → V) (f g : J → I) (l : List (MatLetter J)) :
-    modeWord R (matGen u) (l.map (mapLetter f g)) = modeWord R (matGen fun s a b => u s (f a) (g b)) l := by
-  rw [modeWord, List.foldr_map]
-  rfl
-
-end Letters
 
 namespace MatW1Inf
 

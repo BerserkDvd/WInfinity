@@ -1,6 +1,7 @@
 module
 
 public import W1Infinity.KacDeterminant.Invariance
+public import W1Infinity.NullVectors
 
 /-!
 # The vacuum Kac determinant

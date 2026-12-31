@@ -5,9 +5,7 @@ public import VertexAlgebraTools.Series.LaurentOperators
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 
 import VertexAlgebraTools.Algebra.SumsAndBinomials
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

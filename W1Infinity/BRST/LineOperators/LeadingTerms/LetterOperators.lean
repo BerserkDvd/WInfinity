@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineFree
 
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 
 /-!
 # Multiplication by the letters, derivatives, and restriction of the index set

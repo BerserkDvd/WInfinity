@@ -3,9 +3,7 @@ module
 public import W1Infinity.FreeBosons
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
 
 /-!
 # Splitting `N₁ + N₂` free bosons
@@ -87,13 +85,7 @@ theorem miura_join (ε₁ ε₂ : Rˣ) (N₁ N₂ s : ℕ) :
     (FreeBosons.miuraU (alphaOf ε₁ ε₂) N₁ a) = x
   generalize scaleBoson (ε₂ : R) (alphaOf ε₁ ε₂ + 1) (level₃ ε₁ ε₂)
     (FreeBosons.miuraU (alphaOf ε₁ ε₂) N₂ (s - a - r)) = y
-  have hT2 : ∀ (c : R) (r : ℕ) (v : FreeBosons R N₂ (level₃ ε₁ ε₂)),
-      ((T (𝕜 := R))^[r]) (c • v) = c • ((T (𝕜 := R))^[r]) v := by
-    intro c r v
-    induction r with
-    | zero => rfl
-    | succ r ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_smul]
-  rw [hT2, TensorProduct.smul_tmul_smul, map_smul, smul_smul, smul_smul]
+  rw [iter_T_smul, TensorProduct.smul_tmul_smul, map_smul, smul_smul, smul_smul]
   congr 1
   have h1 : ((-1 : R) ^ r * genChoose ((N₁ : R) - a) r * alphaOf ε₁ ε₂ ^ r) =
       genChoose ((N₁ : R) - a) r * (-(alphaOf ε₁ ε₂)) ^ r := by rw [neg_pow]; ring

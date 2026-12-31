@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Basic.Reconstruction
 public import VertexAlgebraTools.Constructions.SuperTensorProducts
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The loop algebra of a vertex superalgebra

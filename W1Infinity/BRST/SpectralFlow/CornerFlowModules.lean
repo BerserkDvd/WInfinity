@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 
-import Mathlib.Tactic.Tauto
-
 /-!
 # Properties of the modules of `Y_{L,M,N}[Ψ]` with three labels
 

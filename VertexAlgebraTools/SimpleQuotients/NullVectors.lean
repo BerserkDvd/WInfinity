@@ -5,16 +5,20 @@ public import VertexAlgebraTools.Constructions.DirectProducts
 /-!
 # The null vectors of a vacuum functional
 
-Let `χ : V → R` be a linear functional on a vertex algebra that vanishes on `TV`, for example the projection to the
-multiples of the vacuum, if `V` is graded by nonnegative weights and the vectors of weight zero are the multiples of the
-vacuum. The null vectors are the elements of the radical `rad χ = {v | χ(b₍ₙ₎v) = 0 for all b, n}`. They form a
-two-sided ideal (`prod_mem_rad_left`, `prod_mem_rad_right`).
+Let `χ : V → R` be a linear functional on a vertex superalgebra that vanishes on `TV` and on the odd vectors
+(`IsEvenFunctional`). For algebras without odd vectors the second condition is empty. An example, over a field, is the
+projection to the multiples of the vacuum, if `V` is graded by nonnegative weights and the vectors of weight zero are
+the multiples of the vacuum. The null vectors are the elements of the radical
+`rad χ = {v | χ(b₍ₙ₎v) = 0 for all b, n}`. They form a two-sided ideal (`prod_mem_rad_left`, `prod_mem_rad_right`) that
+contains the even and the odd part of each of its elements (`proj_mem_rad`).
 
-*Comparison of two vertex algebras* (`radGraph`). Let `W` be a second vertex algebra with a functional `ψ` and without
-null vectors. Let `D ⊆ V × W` be a subspace that contains the vacuum, is closed under all products and projects onto
-`W`, such that `χ(x) = ψ(y)` for all `(x, y) ∈ D` (`FunctionalMatching`). If every vector of `V` is the sum of a null
-vector and of the first component of an element of `D`, then there is a homomorphism `V → W`. Its graph consists of the
-pairs `(x + n, y)` with `(x, y) ∈ D` and a null vector `n`. No quotient is formed in this construction.
+*Comparison of two vertex superalgebras* (`radGraph`). Let `W` be a second vertex superalgebra with a functional `ψ` and
+without null vectors. Let `D ⊆ V × W` be a subspace that contains the vacuum, is closed under all products and projects
+onto `W`, such that `χ(x) = ψ(y)` for all `(x, y) ∈ D` (`FunctionalMatching`). If every vector of `V` is the sum of a
+null vector and of the first component of an element of `D`, then there is a linear map `V → W` that preserves the
+vacuum and all products. Its graph consists of the pairs `(x + n, y)` with `(x, y) ∈ D` and a null vector `n`. If `D`
+contains the even and the odd part of each of its elements, then so does this graph (`radExtend_proj_mem`), and the map
+is a homomorphism of vertex superalgebras. No quotient is formed in this construction.
 -/
 
 @[expose] public section
@@ -26,57 +30,57 @@ namespace VertexAlgebraTools
 open VertexSuperAlgebra
 
 variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-  [VertexAlgebra R V] [AddCommGroup W] [Module R W] [VertexAlgebra R W]
+  [VertexSuperAlgebra R V] [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
+
+/-! ### Associativity -/
 
 variable (R) in
 /-- The span of the vectors `c₍ₖ₎ v` for all `c` and `k`. -/
 def modeOrbit (v : V) : Submodule R V := Submodule.span R {x | ∃ (c : V) (k : ℤ), x = prod (𝕜 := R) k c v}
 
+/-- The products `c₍ₖ₎v` belong to the span `modeOrbit R v`. -/
 theorem prod_mem_modeOrbit (c v : V) (k : ℤ) : prod (𝕜 := R) k c v ∈ modeOrbit R v :=
   Submodule.subset_span ⟨c, k, rfl⟩
+
+/-- Associativity for vectors `a` and `b` that are even or odd.
+
+If `b₍ₚ₊ⱼ₎v = 0` for all `j ≥ 0`, then the Borcherds identity with the indices `(p, m, n - p)` expresses `b₍ₙ₎(a₍ₘ₎v)`
+by vectors `c₍ₖ₎v` and by the vectors `b₍ₙ₋ⱼ₎(a₍ₘ₊ⱼ₎v)` with `j ≥ 1`. So the claim follows by downward induction on `m`.
+-/
+private theorem prod_prod_mem_orbit_of_homogeneous {q r : Parity} {a b : V} (ha : proj (𝕜 := R) q a = a)
+    (hb : proj (𝕜 := R) r b = b) (v : V) (m n : ℤ) : prod (𝕜 := R) n b (prod (𝕜 := R) m a v) ∈ modeOrbit R v := by
+  obtain ⟨p, hp⟩ := truncation (𝕜 := R) b v
+  obtain ⟨N, hN⟩ := truncation (𝕜 := R) a v
+  have key : ∀ (t : ℕ) (m n : ℤ), N - t ≤ m → prod (𝕜 := R) n b (prod (𝕜 := R) m a v) ∈ modeOrbit R v := fun t => by
+    induction t with
+    | zero =>
+      intro m n hm
+      rw [hN m (by omega), map_zero]
+      exact zero_mem _
+    | succ t ih =>
+      intro m n hm
+      have h := borcherds (𝕜 := R) v p m (n - p) hb ha
+      have h0 : ∀ j : ℕ, prod (𝕜 := R) (p + j) b v = 0 := fun j => hp _ (by omega)
+      simp only [h0, map_zero, smul_zero, sub_zero, add_sub_cancel] at h
+      have h1 : finiteSum (fun j => ((-1 : R) ^ j * genChoose ((n - p : ℤ) : R) j) •
+          prod (𝕜 := R) (n - j) b (prod (𝕜 := R) (m + j) a v)) ∈ modeOrbit R v := by
+        rw [← h]
+        exact finiteSum_mem _ fun j => Submodule.smul_mem _ _ (prod_mem_modeOrbit _ _ _)
+      rw [finiteSum_eq_sum_range (N := N + t + 2) fun j hj => by rw [hN _ (by omega), map_zero, smul_zero],
+        Finset.sum_range_succ', Submodule.add_mem_iff_right _ (sum_mem fun j _ => Submodule.smul_mem _ _
+          (ih _ _ (by push_cast; omega)))] at h1
+      simpa using h1
+  exact key (N - m).toNat m n (by omega)
 
 /-- **Associativity.** `b₍ₙ₎(a₍ₘ₎v)` is a combination of vectors `c₍ₖ₎v`. -/
 theorem prod_prod_mem_modeOrbit (a b v : V) (m n : ℤ) :
     prod (𝕜 := R) n b (prod (𝕜 := R) m a v) ∈ modeOrbit R v := by
-  obtain ⟨M, hM⟩ := truncation (𝕜 := R) a v
-  obtain ⟨p, hp⟩ := truncation (𝕜 := R) b v
-  -- downward induction on `m`, starting from `M`
-  have key : ∀ (t : ℕ) (m n : ℤ), (M : ℤ) - t ≤ m →
-      prod (𝕜 := R) n b (prod (𝕜 := R) m a v) ∈ modeOrbit R v := by
-    intro t
-    induction t with
-    | zero => intro m n hm; rw [hM m (by omega), map_zero]; exact zero_mem _
-    | succ t ih =>
-      intro m n hm
-      by_cases h0 : (M : ℤ) - t ≤ m
-      · exact ih m n h0
-      have h := borcherds (𝕜 := R) (p := Parity.even) (q := Parity.even) v p m (n - p)
-        (VertexAlgebra.proj_even_eq b) (VertexAlgebra.proj_even_eq a)
-      simp only [Parity.koszulSign_even_left, mul_one] at h
-      have hL : finiteSum (fun j => genChoose ((p : ℤ) : R) j •
-          prod (𝕜 := R) (p + m - j) (prod (𝕜 := R) (n - p + j) b a) v) ∈ modeOrbit R v :=
-        finiteSum_mem _ fun j => Submodule.smul_mem _ _ (prod_mem_modeOrbit _ _ _)
-      rw [h] at hL
-      obtain ⟨N, hN⟩ := borcherdsR_eventually (prod (𝕜 := R)) (truncation (𝕜 := R)) b a v p m (n - p)
-      have hN' : ∀ j : ℕ, N + 1 ≤ j → ((-1 : R) ^ j * genChoose ((n - p : ℤ) : R) j) •
-          (prod (𝕜 := R) (p + (n - p) - j) b (prod (𝕜 := R) (m + j) a v) -
-            intSign R (n - p) • prod (𝕜 := R) (m + (n - p) - j) a (prod (𝕜 := R) (p + j) b v)) = 0 :=
-        fun j hj => hN j (by omega)
-      rw [finiteSum_eq_sum_range hN', Finset.sum_range_succ'] at hL
-      have hrest : ∑ j ∈ Finset.range N, ((-1 : R) ^ (j + 1) * genChoose ((n - p : ℤ) : R) (j + 1)) •
-          (prod (𝕜 := R) (p + (n - p) - (j + 1 : ℕ)) b (prod (𝕜 := R) (m + (j + 1 : ℕ)) a v) -
-            intSign R (n - p) • prod (𝕜 := R) (m + (n - p) - (j + 1 : ℕ)) a
-              (prod (𝕜 := R) (p + (j + 1 : ℕ)) b v)) ∈ modeOrbit R v := by
-        refine Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (sub_mem ?_ ?_)
-        · exact ih _ _ (by push_cast; omega)
-        · rw [hp _ (by push_cast; omega), map_zero, smul_zero]; exact zero_mem _
-      have h1 := (Submodule.add_mem_iff_right _ hrest).mp hL
-      rw [hp _ (by push_cast; omega), map_zero, smul_zero, sub_zero, pow_zero, genChoose_zero_right,
-        mul_one, one_smul] at h1
-      have e1 : (p : ℤ) + (n - p) - ((0 : ℕ) : ℤ) = n := by push_cast; omega
-      have e2 : m + ((0 : ℕ) : ℤ) = m := by push_cast; omega
-      rwa [e1, e2] at h1
-  exact key (M - m).toNat m n (by omega)
+  have h (q r : Parity) := prod_prod_mem_orbit_of_homogeneous (proj_self (𝕜 := R) q a) (proj_self r b) v m n
+  rw [← proj_add (𝕜 := R) a, ← proj_add (𝕜 := R) b]
+  simp only [map_add, LinearMap.add_apply]
+  exact add_mem (add_mem (h _ _) (h _ _)) (add_mem (h _ _) (h _ _))
+
+/-! ### The null vectors -/
 
 /-- The radical of a functional `χ`: the space of the null vectors, that is of the vectors `v` with `χ(b₍ₙ₎v) = 0` for
 all vectors `b` and all integers `n`. -/
@@ -112,48 +116,74 @@ theorem prod_mem_rad_left {v : V} (hv : v ∈ rad χ) (a : V) (m : ℤ) :
     exact hv c k
   exact hle h
 
+/-- If `χ(Tw) = 0` for all vectors `w`, then the derivatives of null vectors are null vectors. -/
 theorem T_mem_rad (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) {v : V} (hv : v ∈ rad χ) :
     T (𝕜 := R) v ∈ rad χ := by
   intro b n
   rw [prod_T_right, map_add, hχ, map_smul, hv, smul_zero, add_zero]
 
-/-- If `χ(Tw) = 0` for all vectors `w`, then the radical is also stable under all products from the right: if `v`
-belongs to `rad χ`, then so does `v₍ₘ₎a` for all vectors `a` and all integers `m`. This follows from the statement for
-the left side by skew symmetry. -/
+/-! ### Skew symmetry and the parity -/
+
+/-- If `χ` kills derivatives, then `χ(a₍ₙ₎b) = (-1)^{|a||b|} (-1)^(n+1) χ(b₍ₙ₎a)` for vectors `a` and `b` that are even
+or odd. -/
+theorem apply_prod_skew_of_homogeneous (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) {p q : Parity} {a b : V}
+    (ha : proj (𝕜 := R) p a = a) (hb : proj (𝕜 := R) q b = b) (n : ℤ) :
+    χ (prod (𝕜 := R) n a b) = Parity.koszulSign R p q * (intSign R (n + 1) * χ (prod (𝕜 := R) n b a)) := by
+  obtain ⟨N, hN⟩ := truncation_nat (𝕜 := R) b a n
+  rw [skew_symmetry n ha hb, map_smul, smul_eq_mul, map_finiteSum_add χ ⟨N, fun j hj => by
+    rw [hN j hj, Function.iterate_fixed (map_zero _), smul_zero]⟩, finiteSum_eq_single 0 fun j hj => ?_]
+  · simp
+  · obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+    rw [map_smul, Function.iterate_succ_apply', hχ, smul_zero]
+
+/-- `χ(a₍ₙ₎b) = (-1)^(n+1) χ(b₍ₙ₎a)` if `χ` kills derivatives, in an algebra without odd vectors. -/
+theorem apply_prod_skew [AllEven R V] (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) (a b : V) (n : ℤ) :
+    χ (prod (𝕜 := R) n a b) = intSign R (n + 1) * χ (prod (𝕜 := R) n b a) := by
+  simpa using apply_prod_skew_of_homogeneous hχ (AllEven.proj_even_eq a) (AllEven.proj_even_eq b) n
+
+variable [IsEvenFunctional χ]
+
+/-- An even functional takes only the parts of the same parity into account: `χ((a_q)₍ₙ₎b) = χ(a₍ₙ₎b_q)`, where `a_q`
+and `b_q` are the parts of the parity `q`. -/
+theorem apply_prod_proj (n : ℤ) (q : Parity) (a b : V) :
+    χ (prod (𝕜 := R) n (proj (𝕜 := R) q a) b) = χ (prod (𝕜 := R) n a (proj (𝕜 := R) q b)) := by
+  -- the products of two parts of different parities are odd
+  have h {r s : Parity} (hrs : r + s = .odd) : χ (prod (𝕜 := R) n (proj (𝕜 := R) r a) (proj (𝕜 := R) s b)) = 0 := by
+    rw [← proj_prod, hrs, IsEvenFunctional.apply_odd]
+  conv_lhs => rw [← proj_add (𝕜 := R) b]
+  conv_rhs => rw [← proj_add (𝕜 := R) a]
+  simp only [map_add, LinearMap.add_apply]
+  cases q
+  · rw [h (r := .even) rfl, h (r := .odd) rfl]
+  · rw [h (r := .even) rfl, h (r := .odd) rfl, add_comm]
+
+/-- The even and the odd part of a null vector of an even functional are null vectors. -/
+theorem proj_mem_rad {v : V} (hv : v ∈ rad χ) (q : Parity) : proj (𝕜 := R) q v ∈ rad χ :=
+  fun b n => (apply_prod_proj n q b v).symm.trans (hv _ n)
+
+instance : IsParityStable (rad χ) := ⟨fun q _ hv => proj_mem_rad hv q⟩
+
+/-- If `χ` is even and `χ(Tw) = 0` for all vectors `w`, then the radical is also stable under all products from the
+right: if `v` belongs to `rad χ`, then so does `v₍ₘ₎a` for all vectors `a` and all integers `m`. This follows from the
+statement for the left side by skew symmetry. -/
 theorem prod_mem_rad_right (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) {v : V} (hv : v ∈ rad χ) (a : V)
     (m : ℤ) : prod (𝕜 := R) m v a ∈ rad χ := by
-  rw [skew_formula]
-  have key : ∀ (k : ℕ) (w : V), w ∈ rad χ → ((T (𝕜 := R))^[k]) w ∈ rad χ := by
-    intro k w hw
-    induction k with
-    | zero => exact hw
-    | succ k ih => rw [Function.iterate_succ_apply']; exact T_mem_rad hχ ih
-  exact finiteSum_mem _ fun j => Submodule.smul_mem _ _ (key _ _ (prod_mem_rad_left hv a _))
-
-/-- `χ(a₍ₙ₎b) = (-1)^(n+1) χ(b₍ₙ₎a)` if `χ` kills derivatives. -/
-theorem apply_prod_skew (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) (a b : V) (n : ℤ) :
-    χ (prod (𝕜 := R) n a b) = intSign R (n + 1) * χ (prod (𝕜 := R) n b a) := by
-  rw [skew_formula, map_finiteSum_add χ]
-  · have h : ∀ j : ℕ, 1 ≤ j → χ ((intSign R (n + 1 + j) * invFact R j) •
-        ((T (𝕜 := R))^[j]) (prod (𝕜 := R) (n + j) b a)) = 0 := by
-      intro j hj
-      obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      rw [map_smul, Function.iterate_succ_apply', hχ, smul_zero]
-    rw [finiteSum_eq_sum_range h, Finset.sum_range_one, map_smul, invFact_zero, mul_one,
-      Nat.cast_zero, add_zero, add_zero, Function.iterate_zero_apply, smul_eq_mul]
-  · obtain ⟨N, hN⟩ := truncation (𝕜 := R) b a
-    refine ⟨(N - n).toNat, fun j hj => ?_⟩
-    have h0 : ∀ k : ℕ, ((T (𝕜 := R))^[k]) (0 : V) = 0 := by
-      intro k
-      induction k with
-      | zero => rfl
-      | succ k ih => rw [Function.iterate_succ_apply', ih, map_zero]
-    rw [hN _ (by omega), h0, smul_zero]
+  have hT : Set.MapsTo (T (𝕜 := R)) (rad χ : Set V) (rad χ) := fun _ => T_mem_rad hχ
+  have h (q r : Parity) : prod (𝕜 := R) m (proj (𝕜 := R) q v) (proj (𝕜 := R) r a) ∈ rad χ := by
+    rw [skew_symmetry m (proj_self q v) (proj_self r a)]
+    exact Submodule.smul_mem _ _ (finiteSum_mem _ fun j => Submodule.smul_mem _ _
+      (hT.iterate j (prod_mem_rad_left (proj_mem_rad hv q) _ _)))
+  rw [← proj_add (𝕜 := R) v, ← proj_add (𝕜 := R) a]
+  simp only [map_add, LinearMap.add_apply]
+  exact add_mem (add_mem (h _ _) (h _ _)) (add_mem (h _ _) (h _ _))
 
 /-- To lie in the radical it is enough that all `v₍ₙ₎b` are killed by `χ`. -/
 theorem mem_rad_of_left (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) {v : V}
     (h : ∀ (b : V) (n : ℤ), χ (prod (𝕜 := R) n v b) = 0) : v ∈ rad χ := fun b n => by
-  rw [apply_prod_skew hχ, h, mul_zero]
+  have h1 (q : Parity) : χ (prod (𝕜 := R) n (proj (𝕜 := R) q b) v) = 0 := by
+    rw [← proj_self q b, apply_prod_proj, apply_prod_skew_of_homogeneous hχ (proj_self q b) (proj_self q v),
+      apply_prod_proj, h, mul_zero, mul_zero]
+  rw [← proj_add (𝕜 := R) b, map_add, LinearMap.add_apply, map_add, h1, h1, add_zero]
 
 end Rad
 
@@ -165,9 +195,13 @@ variable {χ : V →ₗ[R] R} {ψ : W →ₗ[R] R}
 
 /-- A subalgebra `D` of `V × W` on which the two vacuum functionals agree and whose projection to `W` is onto. -/
 structure FunctionalMatching (D : Submodule R (V × W)) (χ : V →ₗ[R] R) (ψ : W →ₗ[R] R) : Prop where
+  /-- The vacuum belongs to `D`. -/
   vac_mem : vac (𝕜 := R) (V := V × W) ∈ D
+  /-- The subspace `D` is closed under all products. -/
   prod_mem : ∀ (n : ℤ) (x y : V × W), x ∈ D → y ∈ D → prod (𝕜 := R) n x y ∈ D
+  /-- The two functionals have the same value on the components of every element of `D`. -/
   agree : ∀ x ∈ D, χ x.1 = ψ x.2
+  /-- Every vector of `W` is the second component of an element of `D`. -/
   onto : ∀ y : W, ∃ x : V, (x, y) ∈ D
 
 /-- Pairs `(x, y)` such that `x` agrees modulo `rad χ` with a partner of `y` in `D`. -/
@@ -184,13 +218,17 @@ def radExtend (D : Submodule R (V × W)) (χ : V →ₗ[R] R) : Submodule R (V �
     refine ⟨c • x, D.smul_mem c hx, ?_⟩
     rw [Prod.smul_fst, ← smul_sub]; exact Submodule.smul_mem _ c hx'
 
-omit [VertexAlgebra R W] in
+omit [VertexSuperAlgebra R W] in
+/-- The subspace `D` is contained in `radExtend D χ`. -/
 theorem le_radExtend (D : Submodule R (V × W)) (χ : V →ₗ[R] R) : D ≤ radExtend D χ :=
   fun p hp => ⟨p.1, hp, by rw [sub_self]; exact zero_mem _⟩
 
-omit [VertexAlgebra R W] in
+omit [VertexSuperAlgebra R W] in
+/-- The pairs `(v, 0)` with a null vector `v` belong to `radExtend D χ`. -/
 theorem rad_mem_radExtend (D : Submodule R (V × W)) {v : V} (hv : v ∈ rad χ) :
     (v, (0 : W)) ∈ radExtend D χ := ⟨0, D.zero_mem, by rwa [sub_zero]⟩
+
+variable [IsEvenFunctional χ]
 
 /-- `radExtend D χ` is closed under products if `D` is. -/
 theorem radExtend_prod_mem {D : Submodule R (V × W)}
@@ -206,9 +244,18 @@ theorem radExtend_prod_mem {D : Submodule R (V × W)}
   rw [e]
   exact add_mem (prod_mem_rad_right hχ hx' _ _) (prod_mem_rad_left hy' _ _)
 
-/-- **Comparison theorem.** Suppose the vacuum functionals agree on `D`, the second projection of
-`D` is onto, and `W` has zero radical. If every `x : V` occurs in `radExtend D χ`, then
-`radExtend D χ` is the graph of a homomorphism `V → W`. -/
+/-- `radExtend D χ` contains the even and the odd part of each of its elements if `D` does. -/
+theorem radExtend_proj_mem {D : Submodule R (V × W)}
+    (hD : ∀ (q : Parity) (x : V × W), x ∈ D → proj (𝕜 := R) q x ∈ D) (q : Parity) (x : V × W)
+    (hx : x ∈ radExtend D χ) : proj (𝕜 := R) q x ∈ radExtend D χ := by
+  obtain ⟨y, hy, hxy⟩ := hx
+  refine ⟨proj (𝕜 := R) q y, hD q _ hy, ?_⟩
+  rw [proj_pair, ← map_sub]
+  exact proj_mem_rad hxy q
+
+/-- **Comparison theorem.** Suppose the vacuum functionals agree on `D`, the second projection of `D` is onto, and `W`
+has zero radical. If every `x : V` occurs in `radExtend D χ`, then `radExtend D χ` is the graph of a linear map `V → W`
+that preserves the vacuum and all products. -/
 theorem radGraph {D : Submodule R (V × W)} (h : FunctionalMatching D χ ψ)
     (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) (hψ : ∀ y ∈ rad ψ, y = 0)
     (hs : ∀ x : V, ∃ y : W, (x, y) ∈ radExtend D χ) : IsGraph (radExtend D χ) where

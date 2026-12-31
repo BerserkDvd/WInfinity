@@ -2,6 +2,7 @@ module
 
 public import VertexAlgebraTools.Basic.Definition
 
+import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.Abel
 
 /-!
@@ -10,10 +11,14 @@ import Mathlib.Tactic.Abel
 Let `u` and `v` be vectors of a vertex superalgebra that are even or odd. The commutator of the operators `u₍ₘ₎` and
 `v₍ₙ₎` is a sum over the products `u₍ⱼ₎v` with `j ≥ 0`. This file writes out the cases with few terms:
 
+* `super_prod_nonneg_symm`, `super_modes_comm`: let `u₍ⱼ₎v = 0` for all `j ≥ 0`. Then also `v₍ⱼ₎u = 0` for all `j ≥ 0`,
+  and the supercommutator is zero. Without odd vectors these are `VertexAlgebraTools.prod_nonneg_symm` and
+  `VertexAlgebraTools.modes_comm`.
 * `comm_one`: if `u₍ⱼ₎v = 0` for `j ≥ 1`, the supercommutator is `(u₍₀₎v)₍ₘ₊ₙ₎`.
 * `comm_two`: if `u₍ⱼ₎v = 0` for `j ≥ 2`, it is `(u₍₀₎v)₍ₘ₊ₙ₎ + m (u₍₁₎v)₍ₘ₊ₙ₋₁₎`.
 * `normal_swap`, `simple_symm`: the products in the other order. `normal_of_killed`: if the modes `u₍ₙ₎` and `v₍ₙ₎` with
-  `n ≥ 0` annihilate a vector, then so do those of the normally ordered product `u₍₋₁₎v`.
+  `n ≥ 0` annihilate a vector `x`, then so do those of the normally ordered product `u₍₋₁₎v`, and
+  `(u₍₋₁₎v)₍₋₁₎x = u₍₋₁₎(v₍₋₁₎x)` (`normal_assoc_of_killed`).
 * `even_deriv`, `odd_deriv`: the zero mode `u₍₀₎` of an even vector is a derivation of all products, and that of an odd
   vector is an odd derivation.
 
@@ -25,6 +30,8 @@ All statements follow from the Borcherds identity, over any commutative `ℚ`-al
 noncomputable section
 
 namespace VertexAlgebraTools
+
+section
 
 open VertexSuperAlgebra
 open scoped BigOperators
@@ -99,15 +106,21 @@ theorem normal_of_killed (hu : proj (𝕜 := 𝕜) p u = u) (hv : proj (𝕜 := 
   refine finiteSum_eq_zero fun j => ?_
   rw [← Nat.cast_add, hxv, hxu, map_zero, map_zero, smul_zero, add_zero]
 
-/-- The zero mode of an even vector is a derivation of all products. -/
+/-- The normally ordered product of three vectors is associative, `(u₍₋₁₎v)₍₋₁₎x = u₍₋₁₎(v₍₋₁₎x)`, if the modes `u₍ₙ₎`
+and `v₍ₙ₎` with `n ≥ 0` annihilate `x`. -/
+theorem normal_assoc_of_killed (hu : proj (𝕜 := 𝕜) p u = u) (hv : proj (𝕜 := 𝕜) q v = v) {x : W}
+    (hxu : ∀ j : ℕ, prod (𝕜 := 𝕜) (j : ℤ) u x = 0) (hxv : ∀ j : ℕ, prod (𝕜 := 𝕜) (j : ℤ) v x = 0) :
+    prod (𝕜 := 𝕜) (-1) (prod (𝕜 := 𝕜) (-1) u v) x = prod (𝕜 := 𝕜) (-1) u (prod (𝕜 := 𝕜) (-1) v x) := by
+  rw [borcherds_normal_order (𝕜 := 𝕜) x (-1) hu hv, finiteSum_eq_single 0 fun j hj => ?_]
+  · rw [hxu, map_zero, smul_zero, add_zero, Nat.cast_zero, sub_zero, add_zero]
+  · rw [show (-1 : ℤ) + j = ((j - 1 : ℕ) : ℤ) by omega, hxv, hxu, map_zero, map_zero, smul_zero, add_zero]
+
+/-- The zero mode of an even vector is a derivation of all products. This is `prod_zero_leibniz_of_even` of
+`VertexAlgebraTools.Basic.EvenAlgebras` with another order of the arguments. -/
 theorem even_deriv (hu : proj (𝕜 := 𝕜) Parity.even u = u) (n : ℤ) (x y : W) :
     prod (𝕜 := 𝕜) 0 u (prod (𝕜 := 𝕜) n x y) =
-      prod (𝕜 := 𝕜) n (prod (𝕜 := 𝕜) 0 u x) y + prod (𝕜 := 𝕜) n x (prod (𝕜 := 𝕜) 0 u y) := by
-  conv_lhs => rw [← proj_add (𝕜 := 𝕜) x]
-  conv_rhs => rw [← proj_add (𝕜 := 𝕜) x]
-  simp only [map_add, LinearMap.add_apply, prod_zero_deriv (𝕜 := 𝕜) y n hu (proj_self (𝕜 := 𝕜) _ x),
-    Parity.koszulSign_even_left, one_smul]
-  abel
+      prod (𝕜 := 𝕜) n (prod (𝕜 := 𝕜) 0 u x) y + prod (𝕜 := 𝕜) n x (prod (𝕜 := 𝕜) 0 u y) :=
+  prod_zero_leibniz_of_even hu x y n
 
 /-- The zero mode of an odd vector is an odd derivation of all products. -/
 theorem odd_deriv (hu : proj (𝕜 := 𝕜) Parity.odd u = u) (n : ℤ) (x y : W) :
@@ -121,5 +134,30 @@ theorem odd_deriv (hu : proj (𝕜 := 𝕜) Parity.odd u = u) (n : ℤ) (x y : W
   abel
 
 end Modes
+
+end
+
+section
+
+open VertexSuperAlgebra
+
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+
+/-- **Commutativity of two vectors that are even or odd is symmetric**: if `a₍ₙ₎b = 0` for all `n ≥ 0`, then `b₍ₙ₎a = 0`
+for all `n ≥ 0`. -/
+theorem super_prod_nonneg_symm {p q : Parity} {a b : V} (ha : proj (𝕜 := R) p a = a) (hb : proj (𝕜 := R) q b = b)
+    (h : ∀ n : ℕ, prod (𝕜 := R) (n : ℤ) a b = 0) (n : ℕ) : prod (𝕜 := R) (n : ℤ) b a = 0 := by
+  rw [skew_symmetry (𝕜 := R) _ hb ha, finiteSum_eq_zero fun j => ?_, smul_zero]
+  rw [← Nat.cast_add, h, Function.iterate_fixed (map_zero _), smul_zero]
+
+/-- **The modes of commuting vectors commute** up to the sign `(-1)^{|a||b|}`, if `a` and `b` are even or odd. -/
+theorem super_modes_comm {p q : Parity} {a b : V} (ha : proj (𝕜 := R) p a = a) (hb : proj (𝕜 := R) q b = b)
+    (h : ∀ n : ℕ, prod (𝕜 := R) (n : ℤ) a b = 0) (m n : ℤ) (c : V) :
+    prod (𝕜 := R) m a (prod (𝕜 := R) n b c) =
+      Parity.koszulSign R p q • prod (𝕜 := R) n b (prod (𝕜 := R) m a c) := by
+  have e := borcherds_comm (𝕜 := R) c m n ha hb
+  rwa [finiteSum_eq_zero fun j => by rw [h, map_zero, LinearMap.zero_apply, smul_zero], sub_eq_zero] at e
+
+end
 
 end VertexAlgebraTools

@@ -5,7 +5,6 @@ public import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 
 /-!
 # The Casimir operator of a representation of `𝔤𝔩(M|L)`
@@ -41,7 +40,6 @@ one eigenspace.
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 /-- **The Casimir number** of a weight `w` for an order `o` of the indices:
 `∑_i (-1)^{|i|} w_i² + ∑_{i before j} ((-1)^{|j|} w_i - (-1)^{|i|} w_j)`. It is the value of the Casimir operator on a

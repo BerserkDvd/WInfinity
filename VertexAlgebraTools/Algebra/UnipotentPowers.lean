@@ -24,7 +24,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 section Powers
 
 variable {n : ℕ} {B : Type*} [CommRing B]

@@ -4,7 +4,6 @@ public import RectangularW.Miura.Copies
 
 import RectangularW.Miura.CurrentProducts
 import VertexAlgebraTools.Basic.LowPoles
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

@@ -1,10 +1,8 @@
 module
 
-public import RectangularW.MatrixWords
+public import RectangularW.WordSpans
 public import VertexAlgebraTools.Algebra.ConstantMatrices
-public import VertexAlgebraTools.Basic.WeightedWords
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -52,21 +50,7 @@ namespace RectangularW
 open VertexAlgebraTools VertexSuperAlgebra
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {I : Type*}
-
-variable (R) in
-/-- The words of weight at most `w` in the matrix entries of the fields `uₛ`, for which the sum of the weights of the
-letters without their derivatives is at most `d`. -/
-abbrev matSpan (u : ℕ → I → I → V) (w : ℤ) (d : ℕ) : Submodule R V := wtSpan R (matGen u) matWt w d
-
-variable (R) in
-/-- The words of weight `s + 2` in `u₀` and one other field that contain at least one derivative of `u₀`:
-`∂ᵏ⁺¹u₀ u_{s-k-1}` and `∂ˢ⁺¹u₀`. -/
-def lowSpan (u : ℕ → I → I → V) (s : ℕ) : Submodule R V :=
-  Submodule.span R ({x | ∃ (k r : ℕ) (a b c d : I), r + k + 1 = s ∧
-      x = prod (𝕜 := R) (-1 - ((k + 1 : ℕ) : ℤ)) (u 0 a b) (u r c d)} ∪
-    {x | ∃ a b : I, x = prod (𝕜 := R) (-1 - ((s + 1 : ℕ) : ℤ)) (u 0 a b) (vac (𝕜 := R))})
-
-variable [DecidableEq I]
+  [DecidableEq I]
 
 /-- **The operator products of the fields of weight one and two with all fields.** The fields `uₛ`, `s = 0, 1, 2, …`,
 are matrices of vectors of weight `s + 1`.
@@ -91,60 +75,6 @@ structure SpinTwoData (t h : R) (u : ℕ → I → I → V) : Prop where
 namespace SpinTwoData
 
 variable {t h : R} {u : ℕ → I → I → V} {Δ : ℕ}
-
-omit [DecidableEq I] in
-/-- The matrix entries of `uₛ` are words of weight `s + 1`. -/
-theorem gen_mem {s d : ℕ} {w : ℤ} (a b : I) (hw : (s : ℤ) + 1 ≤ w) (hd : s + 1 ≤ d) : u s a b ∈ matSpan R u w d :=
-  gen_mem_wtSpan (R := R) (g := matGen u) (wt := matWt) (s, a, b) (by simpa [matWt] using hw) hd
-
-omit [DecidableEq I] in
-/-- A creation operator of the field `uₛ`. -/
-theorem create {s d : ℕ} {w : ℤ} (a b : I) {n : ℤ} (hn : n < 0) {x : V} (hx : x ∈ matSpan R u w d) :
-    prod (𝕜 := R) n (u s a b) x ∈ matSpan R u ((s : ℤ) + 1 + w - n - 1) (s + 1 + d) := by
-  refine wtSpan_mono ?_ le_rfl (creation_mem_wtSpan (R := R) (g := matGen u) (wt := matWt) (s, a, b) hn hx)
-  simp [matWt]
-
-omit [DecidableEq I] in
-/-- The condition on the pairs of the total weight at most `Δ`. -/
-theorem pole (hb : WtBound R (matGen u) matWt Δ) {s r : ℕ} (hsr : s + r + 2 ≤ Δ) (n : ℕ) (a b c d : I) :
-    prod (𝕜 := R) (n : ℤ) (u s a b) (u r c d) ∈ matSpan R u ((s : ℤ) + r + 1 - n) (s + r + 1) := by
-  have h1 := hb.pole (s, a, b) (r, c, d) n (by simp only [matWt]; omega)
-  refine wtSpan_mono ?_ ?_ h1 <;> simp only [matWt] <;> push_cast <;> omega
-
-omit [DecidableEq I] in
-/-- The words with a derivative of `u₀` are words. -/
-theorem lowSpan_le (s : ℕ) : lowSpan R u s ≤ matSpan R u ((s : ℤ) + 2) (s + 1) := by
-  refine Submodule.span_le.mpr ?_
-  rintro _ (⟨k, r, a, b, c, d, hk, rfl⟩ | ⟨a, b, rfl⟩)
-  · refine wtSpan_mono ?_ ?_ (create (s := 0) a b (by omega) (gen_mem (R := R) (u := u) c d le_rfl le_rfl))
-    · push_cast; omega
-    · omega
-  · refine wtSpan_mono ?_ ?_ (create (s := 0) a b (by omega) (vac_mem_wtSpan (d := 0) le_rfl))
-    · push_cast; omega
-    · omega
-
-omit [DecidableEq I] in
-/-- Products with a derivative on the right. -/
-theorem T_right_mem (hb : WtBound R (matGen u) matWt Δ) {s r : ℕ} (hsr : s + r + 2 ≤ Δ) (n : ℕ) (a b c d : I) :
-    prod (𝕜 := R) (n : ℤ) (u s a b) (T (𝕜 := R) (u r c d)) ∈ matSpan R u ((s : ℤ) + r + 2 - n) (s + r + 1) := by
-  rw [prod_T_right]
-  refine add_mem (wtSpan_mono (by omega) le_rfl (T_mem_wtSpan (pole hb hsr n a b c d))) ?_
-  rcases n with _ | n
-  · rw [Nat.cast_zero, Int.cast_zero, zero_smul]; exact zero_mem _
-  · refine Submodule.smul_mem _ _ ?_
-    rw [show ((n + 1 : ℕ) : ℤ) - 1 = (n : ℤ) by push_cast; ring]
-    exact wtSpan_mono (by push_cast; omega) le_rfl (pole hb hsr n a b c d)
-
-omit [DecidableEq I] in
-/-- Products with a derivative on the left. -/
-theorem T_left_mem (hb : WtBound R (matGen u) matWt Δ) {s r : ℕ} (hsr : s + r + 2 ≤ Δ) (n : ℕ) (a b c d : I) :
-    prod (𝕜 := R) (n : ℤ) (T (𝕜 := R) (u s a b)) (u r c d) ∈ matSpan R u ((s : ℤ) + r + 2 - n) (s + r + 1) := by
-  rw [prod_T_left]
-  rcases n with _ | n
-  · rw [Nat.cast_zero, Int.cast_zero, neg_zero, zero_smul]; exact zero_mem _
-  · refine Submodule.smul_mem _ _ ?_
-    rw [show ((n + 1 : ℕ) : ℤ) - 1 = (n : ℤ) by push_cast; ring]
-    exact wtSpan_mono (by push_cast; omega) le_rfl (pole hb hsr n a b c d)
 
 variable (H : SpinTwoData t h u)
 include H

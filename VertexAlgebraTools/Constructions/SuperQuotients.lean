@@ -6,14 +6,15 @@ public import VertexAlgebraTools.Constructions.Transfer
 /-!
 # Subalgebras, homomorphisms and quotients of vertex superalgebras
 
-This file contains constructions for vertex superalgebras over a commutative `ℚ`-algebra. For quotients of even vertex
-algebras see `VertexAlgebraTools.SimpleQuotients.Quotients`.
+This file contains constructions for vertex superalgebras over a commutative `ℚ`-algebra. The universal property of a
+quotient and the quotient by the null vectors are in `VertexAlgebraTools.SimpleQuotients.Quotients`, where an ideal is a
+`VertexIdeal`. This structure has the same content as `SuperIdeal`.
 
 * `zeroKer S`: the vectors that are annihilated by the zero modes `u₍₀₎` of all elements `u` of a set `S` of homogeneous
   vectors form a vertex subalgebra, because these zero modes are derivations of all products up to signs.
 * `comapSubalgebra`, `subalgebraHom`: the preimage of a vertex subalgebra under a homomorphism, and the restriction of
   a homomorphism to vertex subalgebras. `inverseHom`: the inverse of a bijective homomorphism is a homomorphism.
-  `equivOfBijective`: a bijective homomorphism of vertex algebras is an isomorphism.
+  `equivOfBijective`: a bijective homomorphism is an isomorphism.
 * `SuperIdeal`, `SuperIdeal.quotient`: the quotient of a vertex superalgebra by a two-sided ideal is a vertex
   superalgebra.
 -/
@@ -114,9 +115,9 @@ theorem apply_inverseHom [VertexSuperAlgebra 𝕜 W] (f : VertexAlgHom 𝕜 V W)
 theorem inverseHom_apply [VertexSuperAlgebra 𝕜 W] (f : VertexAlgHom 𝕜 V W) (hf : Function.Bijective f) (x : V) :
     inverseHom f hf (f x) = x := (LinearEquiv.ofBijective f.toLinearMap hf).symm_apply_apply x
 
-/-- **A bijective homomorphism of vertex algebras is an isomorphism.** -/
-def equivOfBijective {V : Type*} [AddCommGroup V] [Module 𝕜 V] [VertexAlgebra 𝕜 V] [VertexAlgebra 𝕜 W]
-    (f : VertexAlgHom 𝕜 V W) (hf : Function.Bijective f) : VertexAlgEquiv 𝕜 V W where
+/-- **A bijective homomorphism of vertex superalgebras is an isomorphism.** -/
+def equivOfBijective [VertexSuperAlgebra 𝕜 W] (f : VertexAlgHom 𝕜 V W) (hf : Function.Bijective f) :
+    VertexAlgEquiv 𝕜 V W where
   toLinearEquiv := LinearEquiv.ofBijective f.toLinearMap hf
   map_vac' := f.map_vac
   map_prod' := f.map_prod

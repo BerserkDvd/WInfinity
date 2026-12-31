@@ -1,10 +1,6 @@
 module
 
 public import VertexAlgebraTools.Basic.Definition
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Gradings and conformal vectors

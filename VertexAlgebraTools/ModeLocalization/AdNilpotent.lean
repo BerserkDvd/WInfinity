@@ -193,7 +193,6 @@ instance oreSet_powersSet : OreLocalization.OreSet (powersSet e) where
     rw [← coe_pow_powExp]
     exact pow_add_mul_eq (adOp_pow_nilOrd e x) (powExp e s)
 
-
 /-- The Ore numerator `∑_{i < N} C(k+N, i) ((ad e)^i x) e^{N-i}` for a given `N`, as an element of `adNil e`. -/
 def oreNumOf (x : adNil e) (N k : ℕ) : adNil e :=
   ∑ i ∈ range N, (k + N).choose i • (⟨(adOp e ^ i) x, adOp_pow_mem_adNil x.2 i⟩ * adNilSelf e ^ (N - i))

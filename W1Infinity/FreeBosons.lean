@@ -3,7 +3,6 @@ module
 public import W1Infinity.Compare
 
 import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

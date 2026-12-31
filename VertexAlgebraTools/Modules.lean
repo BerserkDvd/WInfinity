@@ -67,7 +67,10 @@ that `a₍ₙ₎v = 0` for large `n`, `|0⟩₍ₙ₎ = δ_{n,-1}`, and the Borc
 * `LowestSpaces`: subspaces of a module that the modes of the generators that lower the energy annihilate, and that
   the zero modes preserve (`IsLowestSpace`). Over a field: irreducible quotients of the module that such a space
   generates, and isomorphisms of irreducible modules that extend a given map of such spaces
-  (`IsLowestSpace.existsUnique_isHom`).
+  (`IsLowestSpace.existsUnique_isHom`). The generators of `V` have to be strong generators (`IsStrongGenerators`). For
+  `V = Voa D` with even generators of positive integral weights `w` the proof is
+  `⟨hw, voaGen_mem_wt w hs, allWords_voaGen⟩`, for the grading `voaGrading w hs` of
+  `SimpleQuotients.FromOperatorProducts`.
 * `LocalFields`: a linear map `Y` from `V` to the fields on a space `M` with `Y(|0⟩) = 1` and
   `Y(a₍ₖ₎b) = Y(a)₍ₖ₎Y(b)` for all integers `k` makes `M` a module of `V` (`moduleOfFields`).
 * `ModulesFromOperators`: let `φ_f(x)` be fields from a space `M` to a module of `V` that separate the vectors of `M`.
@@ -116,6 +119,7 @@ that `a₍ₙ₎v = 0` for large `n`, `|0⟩₍ₙ₎ = δ_{n,-1}`, and the Borc
 
 Begin with `Definition` and `Submodules`, or with `SuperModules` and `SuperGenerators`. Tools: `MatrixCoefficients`,
 `SkewProducts`, `LoopModules`, `ShiftedModes`, `FinitePowers`, `BoundedSequences`.
+
 **In other directories.** Induced modules: `WeylModules`. Localization at a mode: `ModeLocalization`. Cohomology:
 `BRST`. Primary fields between modules of currents: `WeylModules.PrimaryFields`. Not treated: contragredient modules,
 intertwining operators for three modules, twists by an automorphism.

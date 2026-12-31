@@ -3,9 +3,6 @@ module
 public import RectangularW.TruncationWeights
 public import Mathlib.RingTheory.PowerSeries.Basic
 
-import VertexAlgebraTools.Algebra.Multisets
-import Mathlib.Tactic.Ring
-
 /-!
 # The characters of `W_{1+∞}` with matrix coefficients and of the algebras with `L` factors
 
@@ -46,34 +43,11 @@ namespace RectangularW
 
 open VertexAlgebraTools
 
-/-! ### The letters of given weight -/
+/-! ### The letters of bounded weight -/
 
 section Letters
 
 variable (I : Type*) [Fintype I]
-
-/-- The letters `((s, a, b), k - s)` with `s ≤ k` and `s < L`. They are the letters of weight `k + 1` of the
-algebra with `L` factors. -/
-def lettersOfWeight (L k : ℕ) : Finset (MatLetter I) :=
-  (Finset.range (min (k + 1) L) ×ˢ (Finset.univ : Finset (I × I))).map
-    ⟨fun x => (x, k - x.1), fun _ _ h => congrArg Prod.fst h⟩
-
-/-- There are `K² min(k + 1, L)` letters of weight `k + 1`, where `K = |I|`. -/
-theorem card_lettersOfWeight (L k : ℕ) : (lettersOfWeight I L k).card = Fintype.card I ^ 2 * min (k + 1) L := by
-  rw [lettersOfWeight, Finset.card_map, Finset.card_product, Finset.card_range, Finset.card_univ, Fintype.card_prod]
-  ring
-
-variable {I} in
-/-- The set `lettersOfWeight I L k` consists of the letters of weight `k + 1` with `s < L`. -/
-theorem mem_lettersOfWeight {L k : ℕ} {p : MatLetter I} :
-    p ∈ lettersOfWeight I L k ↔ p.1.1 < L ∧ letterWt p = k + 1 := by
-  simp only [lettersOfWeight, letterWt, Finset.mem_map, Finset.mem_product, Finset.mem_range, Finset.mem_univ, and_true]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change x.1 < L ∧ x.1 + 1 + (k - x.1) = k + 1
-    omega
-  · rintro ⟨h1, h2⟩
-    exact ⟨p.1, by omega, Prod.ext rfl (by change k - p.1.1 = p.2; omega)⟩
 
 /-- A letter has only one weight. -/
 theorem pairwiseDisjoint_lettersOfWeight (L : ℕ) (s : Set ℕ) : s.PairwiseDisjoint (lettersOfWeight I L) :=

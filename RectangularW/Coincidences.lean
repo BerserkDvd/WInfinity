@@ -5,7 +5,6 @@ public import RectangularW.SimpleQuotient
 
 import VertexAlgebraTools.SimpleQuotients.Simplicity
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 

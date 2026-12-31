@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.NonPositive
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Taylor expansions as homomorphisms of rings
 
@@ -25,7 +23,6 @@ Morphisms*, arXiv:2308.11731v3, Section 1 and Example 4.3.
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 variable {R A : Type*} [CommRing R] [Algebra ℚ R] [CommRing A] [Algebra R A] {n : ℕ}
 

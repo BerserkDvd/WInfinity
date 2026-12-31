@@ -1,13 +1,13 @@
 module
 
 public import W1Infinity.OldName
-public import VertexAlgebraTools.OperatorProducts.Commutants
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import VertexAlgebraTools.Representations.PieriExistence
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.OperatorProducts.Commutants` and
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.IndexSigns` and
 `VertexAlgebraTools.Representations.PieriExistence`. This file declares the old names of the definitions and theorems.
 -/
 

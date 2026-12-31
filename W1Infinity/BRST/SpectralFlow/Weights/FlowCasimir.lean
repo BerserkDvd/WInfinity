@@ -3,6 +3,7 @@ module
 public import VertexAlgebraTools.Modules.SpectralFlow
 public import W1Infinity.BRST.StressFormulas
 
+import VertexAlgebraTools.Modules.ShiftedModes
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

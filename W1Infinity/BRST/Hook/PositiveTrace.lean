@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.Basic
 
-import Mathlib.Tactic.Ring
-
 /-!
 # The supertrace of the adjoint action on the nilpotent subalgebra
 

@@ -4,8 +4,6 @@ public import RectangularW.Correlators.Cycles
 public import VertexAlgebraTools.Algebra.UnipotentPowers
 public import VertexAlgebraTools.DifferentialOperators.FirstOrderFactors
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Powers of the correlator of `n` matrix Miura operators
 

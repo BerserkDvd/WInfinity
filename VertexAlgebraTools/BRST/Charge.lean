@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.AffineAlgebras.GhostCurrents
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 
 /-!

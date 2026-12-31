@@ -4,7 +4,6 @@ public import W1Infinity.Triality
 public import W1Infinity.Triangular
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!

@@ -1,6 +1,7 @@
 module
 
 public import RectangularW.Miura.Algebra
+public import RectangularW.Miura.StressRows
 public import RectangularW.Miura.Sugawara
 public import VertexAlgebraTools.Conformal.ScaledVectors
 
@@ -30,7 +31,8 @@ background charge (`miuraStress_eq_sum`),
 * `miuraStress_prod_succ_succ`: for `m, t ≥ 0`
   `P₍ₘ₊₂₎U_{t+m+1} = κ ½ (-α)ᵐ⁺¹ [L - t]ₘ₊₁ (m(L + 1) + 2t) U_t`, where `[x]ₖ = x(x-1)⋯(x-k+1)`.
   The products `P₍ₙ₎Uₛ` with `n > s + 1` vanish (`miuraStress_prod_of_lt`). So the currents `U₁` are primary
-  (`miuraStress_prod_current`), but in general the other fields `Uₛ` are not.
+  (`miuraStress_prod_current`), but in general the other fields `Uₛ` are not. All products with the fields `Uₛ`
+  together are the statement `miuraStress_rows`.
 * `miuraStress_prod_zero_of_mem`, `miuraStress_self_one`, `miuraStress_self_two`, `miuraStress_self_three`,
   `miuraStress_self_of_ge`: `P₍₀₎P = κ ∂P`, `P₍₁₎P = 2κ P`, `P₍₂₎P = 0`,
   `P₍₃₎P = κ ½ K L (1 + αK - (L² - 1)α²)|0⟩`, and `P₍ₙ₎P = 0` for `n ≥ 4`.
@@ -42,17 +44,14 @@ conformal weight `s` (`miuraVirasoro_prod_one`). The conformal vector of the uni
 Rapčák and Zhou, arXiv:2309.16929, §3. The term with `∂U₁` has the other sign here, because they write the coefficients
 of the Miura operator on the right of the derivatives.
 
-*Proof.* The products of `∑ U₁^{aa}` with the fields `Uₛ` are known. So one can replace `P` by a vector with another
-multiple of `∂ ∑ U₁^{aa}`. The best choice is `S_L = ∑_{j<L} (½ tr J_jJ_j - α j ∂ tr J_j)`, because its terms do not
-depend on `L`. By induction on `L` one finds that `S_L₍₀₎Uₛ = κ ∂Uₛ`, `S_L₍₁₎Uₛ = κ s Uₛ` and
-
-`S_L₍ₘ₊₂₎U_{t+m+1} = -κ (-α)ᵐ⁺¹ [L - t]ₘ₊₂ U_t`.
-
-For the induction one needs the recursion `miura_succ` and two facts about the current `J = J_L` of the next factor. It
-commutes with the fields for `L` factors, so `S_{L+1}` and `S_L` have the same products with them. And the products
+*Proof.* For a number `μ` let `S_L = ∑_{j<L} (½ tr J_jJ_j + (μ - α j) ∂ tr J_j)`. The terms of this sum do not depend on
+`L`, and `S_L = P` for `μ = α(L - 1)/2`. The products of `S_L` with the fields `Uₛ` for `L` factors follow by induction
+on `L`. The step of the induction is `StressRows.succ` in `RectangularW.Miura.StressRows`, which has the formulas for
+every `μ`. It needs the recursion `miura_succ` and two facts about the current `J = J_L` of the next factor. It commutes
+with the fields for `L` factors, so `S_{L+1}` and `S_L` have the same products with them. And the products
 `J₍ₙ₎S_{L+1}`, which are given by the products of two currents, imply the commutators
 
-`[S_{L+1}₍ₙ₎, J^{ab}₍₋₁₎] = κ J^{ab}₍ₙ₋₂₎ + 2αLκ δ_{ab} δ_{n,2}`.
+`[S_{L+1}₍ₙ₎, J^{ab}₍₋₁₎] = κ J^{ab}₍ₙ₋₂₎ + 2κ(αL - μ) δ_{ab} δ_{n,2}`.
 
 The products of `P` with itself follow from those with `U₁` and `U₂`.
 -/
@@ -69,16 +68,16 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [F
 
 /-! ### The sum over the copies -/
 
-/-- The sum `S_L = ∑_{j<L} (½ tr J_jJ_j - α j ∂ tr J_j)`. -/
-private def shiftedStress (L : ℕ) : AffineCopies I α :=
-  ∑ j ∈ Finset.range L, (sugawara α j - (α * j) • T (𝕜 := R) (∑ a, cur α j a a))
+/-- The sum `S_L = ∑_{j<L} (½ tr J_jJ_j + (μ - α j) ∂ tr J_j)`. -/
+private def shiftedStress (μ : R) (L : ℕ) : AffineCopies I α :=
+  ∑ j ∈ Finset.range L, (sugawara α j + (μ - α * j) • T (𝕜 := R) (∑ a, cur α j a a))
 
-private theorem shiftedStress_succ (L : ℕ) : shiftedStress (I := I) α (L + 1) =
-    shiftedStress α L + (sugawara α L - (α * L) • T (𝕜 := R) (∑ a, cur α L a a)) := Finset.sum_range_succ _ _
+private theorem shiftedStress_succ (μ : R) (L : ℕ) : shiftedStress (I := I) α μ (L + 1) =
+    shiftedStress α μ L + (sugawara α L + (μ - α * L) • T (𝕜 := R) (∑ a, cur α L a a)) := Finset.sum_range_succ _ _
 
 /-- The currents of the copies `i ≥ L` commute with `S_L`. -/
-private theorem cur_shiftedStress_of_le {L i : ℕ} (h : L ≤ i) (c d : I) (n : ℕ) :
-    prod (𝕜 := R) (n : ℤ) (cur α i c d) (shiftedStress α L) = 0 := by
+private theorem cur_shiftedStress_of_le (μ : R) {L i : ℕ} (h : L ≤ i) (c d : I) (n : ℕ) :
+    prod (𝕜 := R) (n : ℤ) (cur α i c d) (shiftedStress α μ L) = 0 := by
   rw [shiftedStress, map_sum]
   refine Finset.sum_eq_zero fun j hj => ?_
   have hj' : i ≠ j := by have := Finset.mem_range.mp hj; omega
@@ -87,14 +86,14 @@ private theorem cur_shiftedStress_of_le {L i : ℕ} (h : L ≤ i) (c d : I) (n :
       Finset.sum_const_zero, smul_zero]
   have h2 : ∀ n : ℕ, prod (𝕜 := R) (n : ℤ) (cur α i c d) (∑ a, cur α j a a) = 0 := fun n => by
     simp only [map_sum, cur_ne α hj', Finset.sum_const_zero]
-  rw [map_sub, map_smul, h1, prod_T_right_of_killed h2, smul_zero, sub_zero]
+  rw [map_add, map_smul, h1, prod_T_right_of_killed h2, smul_zero, add_zero]
 
 /-- The products of the currents of the copy `L` with `S_{L+1}`. -/
-private theorem cur_shiftedStress_succ (L : ℕ) (c d : I) (n : ℕ) :
-    prod (𝕜 := R) (n : ℤ) (cur α L c d) (shiftedStress α (L + 1)) =
+private theorem cur_shiftedStress_succ (μ : R) (L : ℕ) (c d : I) (n : ℕ) :
+    prod (𝕜 := R) (n : ℤ) (cur α L c d) (shiftedStress α μ (L + 1)) =
       if n = 1 then (α + Fintype.card I) • cur α L c d
-      else if n = 2 then -((2 * (α * L) * ((α + Fintype.card I) * dl R c d)) • vac (𝕜 := R)) else 0 := by
-  rw [shiftedStress_succ, map_add, map_sub, map_smul, cur_shiftedStress_of_le α le_rfl, cur_sugawara, cur_T_trace]
+      else if n = 2 then -((2 * (α * L - μ) * ((α + Fintype.card I) * dl R c d)) • vac (𝕜 := R)) else 0 := by
+  rw [shiftedStress_succ, map_add, map_add, map_smul, cur_shiftedStress_of_le α μ le_rfl, cur_sugawara, cur_T_trace]
   rcases n with _ | _ | _ | n
   · simp
   · simp
@@ -103,9 +102,9 @@ private theorem cur_shiftedStress_succ (L : ℕ) (c d : I) (n : ℕ) :
   · simp
 
 /-- `S_{L+1}` and `S_L` have the same products with the fields for `L` factors. -/
-private theorem shiftedStress_succ_miura (L s n : ℕ) (a b : I) :
-    prod (𝕜 := R) (n : ℤ) (shiftedStress α (L + 1)) (miura α L s a b) =
-      prod (𝕜 := R) (n : ℤ) (shiftedStress α L) (miura α L s a b) := by
+private theorem shiftedStress_succ_miura (μ : R) (L s n : ℕ) (a b : I) :
+    prod (𝕜 := R) (n : ℤ) (shiftedStress α μ (L + 1)) (miura α L s a b) =
+      prod (𝕜 := R) (n : ℤ) (shiftedStress α μ L) (miura α L s a b) := by
   have h : ∀ (c d : I) (n : ℕ), prod (𝕜 := R) (n : ℤ) (cur α L c d) (miura α L s a b) = 0 := fun c d n =>
     cur_miura α le_rfl s c d a b n
   have h1 : prod (𝕜 := R) (n : ℤ) (sugawara α L) (miura α L s a b) = 0 := by
@@ -118,132 +117,18 @@ private theorem shiftedStress_succ_miura (L s n : ℕ) (a b : I) :
       smul_zero]
   have h2 : ∀ n : ℕ, prod (𝕜 := R) (n : ℤ) (∑ c, cur α L c c) (miura α L s a b) = 0 := fun n => by
     simp only [map_sum, LinearMap.sum_apply, h, Finset.sum_const_zero]
-  rw [shiftedStress_succ, map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    h1, prod_T_left_of_killed h2, smul_zero, sub_zero, add_zero]
+  rw [shiftedStress_succ, map_add, map_add, map_smul, LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    h1, prod_T_left_of_killed h2, smul_zero, add_zero, add_zero]
 
-/-- The products of `S_{L+1}` with the fields for `L + 1` factors, in terms of the fields for `L` factors. -/
-private theorem shiftedStress_prod_step (L s : ℕ) (n : ℤ) (a b : I) :
-    prod (𝕜 := R) n (shiftedStress α (L + 1)) (miura α (L + 1) (s + 1) a b) =
-      prod (𝕜 := R) n (shiftedStress α (L + 1)) (miura α L (s + 1) a b) +
-        ∑ e, prod (𝕜 := R) (-1) (cur α L a e) (prod (𝕜 := R) n (shiftedStress α (L + 1)) (miura α L s e b)) +
-        (α + Fintype.card I) • ∑ e, prod (𝕜 := R) (n - 2) (cur α L a e) (miura α L s e b) +
-        (if n = 2 then (2 * (α * L) * (α + Fintype.card I)) • miura α L s a b else 0) -
-        α • (T (𝕜 := R) (prod (𝕜 := R) n (shiftedStress α (L + 1)) (miura α L s a b)) +
-          (n : R) • prod (𝕜 := R) (n - 1) (shiftedStress α (L + 1)) (miura α L s a b)) := by
-  have h : ∑ e, (if n = 2 then (2 * (α * L) * ((α + Fintype.card I) * dl R a e)) • miura α L s e b else 0) =
-      if n = 2 then (2 * (α * L) * (α + Fintype.card I)) • miura α L s a b else 0 := by
-    split_ifs
-    · simp only [mul_smul, ← Finset.smul_sum, sum_dl_smul]
-    · exact Finset.sum_const_zero
-  rw [miura_succ, map_sub, map_add, map_smul, map_sum, prod_T_right]
-  simp only [prod_normal_of_right (cur_shiftedStress_succ α L a _), Finset.sum_add_distrib, ← Finset.smul_sum, h]
-  module
-
-/-! ### The products of `S_L` with the fields -/
-
-private theorem shiftedStress_prod_zero (L s : ℕ) (a b : I) :
-    prod (𝕜 := R) 0 (shiftedStress α L) (miura α L s a b) = (α + Fintype.card I) • T (𝕜 := R) (miura α L s a b) := by
-  induction L generalizing s a b with
-  | zero =>
-    rw [shiftedStress, Finset.sum_range_zero, map_zero, LinearMap.zero_apply]
-    rcases s with _ | s
-    · rw [miura_zero, map_smul, T_vac, smul_zero, smul_zero]
-    · rw [miura_zero_succ, map_zero, smul_zero]
+/-- The products of `S_L` with the coefficients, by induction on the number of factors. -/
+private theorem shiftedStress_rows (μ : R) (L : ℕ) :
+    StressRows (I := I) α (α + Fintype.card I) L μ (shiftedStress α μ L) (miura α L) := by
+  induction L with
+  | zero => rw [Nat.cast_zero]; exact .nil (miura_zero α 0) (miura_zero_succ α)
   | succ L ih =>
-    rcases s with _ | s
-    · rw [miura_zero, map_smul, map_smul, T_vac, prod_vac_nonneg _ _ le_rfl, smul_zero, smul_zero]
-    · have hold : ∀ (s : ℕ) (a b : I), prod (𝕜 := R) 0 (shiftedStress α (L + 1)) (miura α L s a b) =
-          (α + Fintype.card I) • T (𝕜 := R) (miura α L s a b) := fun s a b =>
-        (shiftedStress_succ_miura α L s 0 a b).trans (ih s a b)
-      have hT : ∀ e, T (𝕜 := R) (prod (𝕜 := R) (-1) (cur α L a e) (miura α L s e b)) =
-          prod (𝕜 := R) (0 - 2) (cur α L a e) (miura α L s e b) +
-            prod (𝕜 := R) (-1) (cur α L a e) (T (𝕜 := R) (miura α L s e b)) := fun e => by
-        rw [T_prod, prod_T_left, Int.cast_neg, Int.cast_one, neg_neg, one_smul]; rfl
-      rw [shiftedStress_prod_step, miura_succ, map_sub, map_add, map_sum, map_smul, ite_eq_right (by norm_num)]
-      simp only [hold, hT, map_smul, Finset.sum_add_distrib, ← Finset.smul_sum]
-      module
-
-private theorem shiftedStress_prod_one (L s : ℕ) (a b : I) :
-    prod (𝕜 := R) 1 (shiftedStress α L) (miura α L s a b) = ((α + Fintype.card I) * s) • miura α L s a b := by
-  induction L generalizing s a b with
-  | zero =>
-    rw [shiftedStress, Finset.sum_range_zero, map_zero, LinearMap.zero_apply]
-    rcases s with _ | s
-    · rw [Nat.cast_zero, mul_zero, zero_smul]
-    · rw [miura_zero_succ, smul_zero]
-  | succ L ih =>
-    rcases s with _ | s
-    · rw [miura_zero, map_smul, prod_vac_nonneg _ _ zero_le_one, smul_zero, Nat.cast_zero, mul_zero, zero_smul]
-    · have hold : ∀ (s : ℕ) (a b : I), prod (𝕜 := R) 1 (shiftedStress α (L + 1)) (miura α L s a b) =
-          ((α + Fintype.card I) * s) • miura α L s a b := fun s a b => by
-        have h := shiftedStress_succ_miura α L s 1 a b
-        rwa [Nat.cast_one, ih] at h
-      have hold0 : prod (𝕜 := R) (1 - 1) (shiftedStress α (L + 1)) (miura α L s a b) =
-          (α + Fintype.card I) • T (𝕜 := R) (miura α L s a b) :=
-        (shiftedStress_succ_miura α L s 0 a b).trans (shiftedStress_prod_zero α L s a b)
-      rw [shiftedStress_prod_step, miura_succ, ite_eq_right (by norm_num), hold0, show (1 : ℤ) - 2 = -1 by norm_num]
-      simp only [hold, map_smul, ← Finset.smul_sum]
-      push_cast
-      module
-
-private theorem shiftedStress_prod_of_lt (L : ℕ) {s n : ℕ} (h : s + 1 < n) (a b : I) :
-    prod (𝕜 := R) (n : ℤ) (shiftedStress α L) (miura α L s a b) = 0 := by
-  induction L generalizing s n a b with
-  | zero => rw [shiftedStress, Finset.sum_range_zero, map_zero, LinearMap.zero_apply]
-  | succ L ih =>
-    rcases s with _ | s
-    · rw [miura_zero, map_smul, prod_vac_nonneg _ _ (by omega), smul_zero]
-    · obtain ⟨n, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-      rw [shiftedStress_prod_step, show ((n + 2 : ℕ) : ℤ) - 1 = ((n + 1 : ℕ) : ℤ) by push_cast; ring,
-        show ((n + 2 : ℕ) : ℤ) - 2 = (n : ℤ) by push_cast; ring, ite_eq_right (by omega)]
-      simp only [shiftedStress_succ_miura, ih (by omega : s + 1 < n + 2), ih (by omega : s + 1 < n + 1), ih h,
-        cur_miura α le_rfl, map_zero, Finset.sum_const_zero, smul_zero, add_zero, sub_zero]
-
-private theorem shiftedStress_prod_succ_succ (L t m : ℕ) (a b : I) :
-    prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (shiftedStress α L) (miura α L (t + m + 1) a b) =
-      -((α + Fintype.card I) * ((-α) ^ (m + 1) * descPoch ((L : R) - t) (m + 2))) • miura α L t a b := by
-  induction L generalizing t m a b with
-  | zero =>
-    rw [shiftedStress, Finset.sum_range_zero, map_zero, LinearMap.zero_apply]
-    rcases t with _ | t
-    · rw [Nat.cast_zero, sub_self, descPoch_succ_left, zero_mul, mul_zero, mul_zero, neg_zero, zero_smul]
-    · rw [miura_zero_succ, smul_zero]
-  | succ L ih =>
-    -- the background charge of the last copy and the mode `m + 1`
-    have h1 : (if ((m + 2 : ℕ) : ℤ) = 2 then (2 * (α * L) * (α + Fintype.card I)) • miura α L (t + m) a b else 0) -
-        (α * (m + 2)) • prod (𝕜 := R) ((m + 1 : ℕ) : ℤ) (shiftedStress α L) (miura α L (t + m) a b) =
-        -((α + Fintype.card I) * ((-α) ^ (m + 1) * ((m + 2) * descPoch ((L : R) - t) (m + 1)))) • miura α L t a b := by
-      rcases m with _ | m
-      · rw [ite_eq_left (by norm_num), zero_add, add_zero, Nat.cast_one, shiftedStress_prod_one, descPoch_one]
-        push_cast
-        module
-      · rw [ite_eq_right (by omega), ← add_assoc, ih]
-        push_cast
-        module
-    -- the terms with the current and with the derivative
-    have h2 : ∑ e, prod (𝕜 := R) (-1) (cur α L a e)
-          (prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (shiftedStress α L) (miura α L (t + m) e b)) -
-        α • T (𝕜 := R) (prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (shiftedStress α L) (miura α L (t + m) a b)) =
-        -((α + Fintype.card I) * ((-α) ^ (m + 1) * descPoch (((L + 1 : ℕ) : R) - t) (m + 2))) •
-          (miura α (L + 1) t a b - miura α L t a b) := by
-      rcases t with _ | t
-      · simp only [shiftedStress_prod_of_lt α L (by omega : 0 + m + 1 < m + 2), miura_zero, map_zero, smul_zero,
-          sub_self, Finset.sum_const_zero]
-      · simp only [show t + 1 + m = t + m + 1 by omega, ih, miura_succ, map_smul, ← Finset.smul_sum]
-        push_cast
-        rw [add_sub_add_right_eq_sub]
-        module
-    have h3 : descPoch (((L + 1 : ℕ) : R) - t) (m + 2) =
-        descPoch ((L : R) - t) (m + 2) + (m + 2) * descPoch ((L : R) - t) (m + 1) := by
-      have h := descPoch_add_one_succ ((L : R) - t) (m + 1)
-      push_cast at h ⊢
-      rw [show (L : R) + 1 - t = L - t + 1 by ring, h]
-      ring
-    rw [shiftedStress_prod_step, show ((m + 2 : ℕ) : ℤ) - 2 = (m : ℤ) by push_cast; ring,
-      show ((m + 2 : ℕ) : ℤ) - 1 = ((m + 1 : ℕ) : ℤ) by push_cast; ring]
-    simp only [shiftedStress_succ_miura, cur_miura α le_rfl, Finset.sum_const_zero, smul_zero, add_zero, ih]
-    push_cast at h1 h2 h3 ⊢
-    linear_combination (norm := module) h1 + h2 + ((α + Fintype.card I) * (-α) ^ (m + 1)) • h3 • miura α L t a b
+    rw [Nat.cast_succ]
+    exact (ih.congr (shiftedStress_succ_miura α μ L)).succ (miura_zero α L) (miura_zero α (L + 1)) (miura_succ α L)
+      (cur_miura α le_rfl) fun a b => prod_normal_of_right (cur_shiftedStress_succ α μ L a b)
 
 /-! ### The conformal vector -/
 
@@ -253,11 +138,13 @@ def miuraStress (L : ℕ) : AffineCopies I α :=
   ratHalf R • ∑ a, ∑ b, prod (𝕜 := R) (-1) (miura α L 1 a b) (miura α L 1 b a) - ∑ a, miura α L 2 a a -
     (ratHalf R * (α * ((L : R) - 1))) • T (𝕜 := R) (∑ a, miura α L 1 a a)
 
-/-- `P = S_L + (α(L - 1)/2) ∂ ∑ U₁^{aa}`. -/
-private theorem miuraStress_eq_shiftedStress (L : ℕ) : miuraStress (I := I) α L =
-    shiftedStress α L + (ratHalf R * (α * ((L : R) - 1))) • T (𝕜 := R) (∑ a, miura α L 1 a a) := by
+/-- The sum `S_L` in terms of the fields:
+`S_L = ½ ∑ U₁^{ab}₍₋₁₎U₁^{ba} - ∑ U₂^{aa} + (μ - α(L - 1)) ∂ ∑ U₁^{aa}`. -/
+private theorem shiftedStress_eq (μ : R) (L : ℕ) : shiftedStress (I := I) α μ L =
+    ratHalf R • ∑ a, ∑ b, prod (𝕜 := R) (-1) (miura α L 1 a b) (miura α L 1 b a) - ∑ a, miura α L 2 a a +
+      (μ - α * ((L : R) - 1)) • T (𝕜 := R) (∑ a, miura α L 1 a a) := by
   induction L with
-  | zero => simp [miuraStress, shiftedStress]
+  | zero => simp [shiftedStress]
   | succ L ih =>
     have h1 : ∀ a b : I, miura α (L + 1) 1 a b = miura α L 1 a b + cur α L a b := fun a b => by
       rw [miura_one, miura_one, Finset.sum_range_succ]
@@ -267,46 +154,44 @@ private theorem miuraStress_eq_shiftedStress (L : ℕ) : miuraStress (I := I) α
       rwa [prod_vac_neg_one, prod_vac_neg_one, eq_comm] at h
     have h3 : ∑ a : I, ∑ b : I, prod (𝕜 := R) (-1) (cur α L b a) (miura α L 1 a b) =
         ∑ a : I, ∑ b : I, prod (𝕜 := R) (-1) (cur α L a b) (miura α L 1 b a) := Finset.sum_comm
-    rw [miuraStress] at ih ⊢
-    rw [shiftedStress_succ, sugawara]
+    rw [shiftedStress_succ, ih, sugawara]
     simp only [h1, h2, h3, miura_succ α L 1, map_add, LinearMap.add_apply, Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, ← Finset.smul_sum, map_sum] at ih ⊢
+      Finset.sum_sub_distrib, ← Finset.smul_sum, map_sum]
     push_cast
-    linear_combination (norm := module) ih + two_mul_ratHalf (R := R) •
-      (∑ a : I, ∑ b : I, prod (𝕜 := R) (-1) (cur α L a b) (miura α L 1 b a) -
-        α • ∑ a : I, T (𝕜 := R) (miura α L 1 a a) - (α * L) • ∑ a : I, T (𝕜 := R) (cur α L a a))
+    linear_combination (norm := module) -(two_mul_ratHalf (R := R)) •
+      ∑ a : I, ∑ b : I, prod (𝕜 := R) (-1) (cur α L a b) (miura α L 1 b a)
+
+private theorem miuraStress_eq_shiftedStress (L : ℕ) :
+    miuraStress (I := I) α L = shiftedStress α (ratHalf R * (α * ((L : R) - 1))) L := by
+  rw [shiftedStress_eq, miuraStress]
+  linear_combination (norm := module) -((α * ((L : R) - 1)) • two_mul_ratHalf (R := R)) •
+    T (𝕜 := R) (∑ a, miura α L 1 a a)
 
 /-- **The conformal vector in terms of the currents.** The vector `P = miuraStress α L` is the sum of the Sugawara
 vectors of the `L` copies with a background charge, `P = ∑_{j<L} (½ tr J_jJ_j + α((L - 1)/2 - j) ∂ tr J_j)`. -/
 theorem miuraStress_eq_sum (L : ℕ) : miuraStress (I := I) α L = ∑ j ∈ Finset.range L,
     (sugawara α j + (α * (ratHalf R * ((L : R) - 1) - j)) • T (𝕜 := R) (∑ a, cur α j a a)) := by
-  have h : ∑ a : I, miura α L 1 a a = ∑ j ∈ Finset.range L, ∑ a : I, cur α j a a := by
-    simp only [miura_one]
-    exact Finset.sum_comm
-  rw [miuraStress_eq_shiftedStress, h, map_sum, Finset.smul_sum, shiftedStress, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  module
+  rw [miuraStress_eq_shiftedStress, shiftedStress]
+  exact Finset.sum_congr rfl fun j _ => by module
 
 /-! ### The products of the conformal vector with the fields -/
 
-private theorem miuraStress_prod (L : ℕ) (n : ℤ) (y : AffineCopies I α) :
-    prod (𝕜 := R) n (miuraStress α L) y = prod (𝕜 := R) n (shiftedStress α L) y -
-      (ratHalf R * (α * ((L : R) - 1)) * n) • prod (𝕜 := R) (n - 1) (∑ a, miura α L 1 a a) y := by
-  rw [miuraStress_eq_shiftedStress, map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, prod_T_left]
-  module
+/-- **All products `P₍ₙ₎Uₛ`, `n ≥ 0`**, of `P = miuraStress α L` with the coefficients of the Miura operator with `L`
+factors: they are those of `κ = α + K` times a conformal vector with the background charge `α(L - 1)/2`. -/
+theorem miuraStress_rows (L : ℕ) : StressRows (I := I) α (α + Fintype.card I) L (ratHalf R * (α * ((L : R) - 1)))
+    (miuraStress α L) (miura α L) := by
+  rw [miuraStress_eq_shiftedStress]
+  exact shiftedStress_rows α _ L
 
 /-- **The operator `P₍₀₎`** of `P = miuraStress α L` is `κ ∂` on the fields: `P₍₀₎Uₛ = κ ∂Uₛ`, where `κ = α + K`. -/
 theorem miuraStress_prod_zero (L s : ℕ) (a b : I) :
-    prod (𝕜 := R) 0 (miuraStress α L) (miura α L s a b) = (α + Fintype.card I) • T (𝕜 := R) (miura α L s a b) := by
-  rw [miuraStress_prod, shiftedStress_prod_zero, Int.cast_zero, mul_zero, zero_smul, sub_zero]
+    prod (𝕜 := R) 0 (miuraStress α L) (miura α L s a b) = (α + Fintype.card I) • T (𝕜 := R) (miura α L s a b) :=
+  (miuraStress_rows α L).prod_zero s a b
 
 /-- **The field `Uₛ` has the conformal weight `s`**: `P₍₁₎Uₛ = κ s Uₛ` for `P = miuraStress α L` and `κ = α + K`. -/
 theorem miuraStress_prod_one (L s : ℕ) (a b : I) :
-    prod (𝕜 := R) 1 (miuraStress α L) (miura α L s a b) = ((α + Fintype.card I) * s) • miura α L s a b := by
-  have h : prod (𝕜 := R) 0 (∑ c, miura α L 1 c c) (miura α L s a b) = 0 := by
-    simp only [map_sum, LinearMap.sum_apply, miura_one_prod_zero, Finset.sum_sub_distrib, sum_dl_smul, sum_dl_smul',
-      sub_self]
-  rw [miuraStress_prod, shiftedStress_prod_one, sub_self, h, smul_zero, sub_zero]
+    prod (𝕜 := R) 1 (miuraStress α L) (miura α L s a b) = ((α + Fintype.card I) * s) • miura α L s a b :=
+  (miuraStress_rows α L).prod_one s a b
 
 /-- **The poles of order at least three** in the products of `P = miuraStress α L` with the fields:
 `P₍ₘ₊₂₎U_{t+m+1} = κ ½ (-α)ᵐ⁺¹ [L - t]ₘ₊₁ (m(L + 1) + 2t) U_t`, where `κ = α + K` and `U₀^{ab} = δ_{ab}|0⟩`. -/
@@ -314,25 +199,14 @@ theorem miuraStress_prod_succ_succ (L t m : ℕ) (a b : I) :
     prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (miuraStress α L) (miura α L (t + m + 1) a b) =
       ((α + Fintype.card I) * (ratHalf R * (-α) ^ (m + 1) * descPoch ((L : R) - t) (m + 1) *
         (m * ((L : R) + 1) + 2 * t))) • miura α L t a b := by
-  have h : prod (𝕜 := R) ((m + 1 : ℕ) : ℤ) (∑ c, miura α L 1 c c) (miura α L (t + m + 1) a b) =
-      ((α + Fintype.card I) * ((-α) ^ m * descPoch ((L : R) - t) (m + 1))) • miura α L t a b := by
-    simp only [map_sum, LinearMap.sum_apply, miura_one_prod_succ, ← Finset.smul_sum, Finset.sum_add_distrib, mul_smul,
-      sum_dl_smul', sum_dl_self]
-    module
-  rw [miuraStress_prod, shiftedStress_prod_succ_succ, show ((m + 2 : ℕ) : ℤ) - 1 = ((m + 1 : ℕ) : ℤ) by push_cast; ring,
-    h, descPoch_succ _ (m + 1), smul_smul, ← sub_smul]
+  rw [(miuraStress_rows α L).prod_succ_succ]
   congr 1
-  push_cast
   linear_combination ((α + Fintype.card I) * (-α) ^ (m + 1) * descPoch ((L : R) - t) (m + 1) *
     ((L : R) - t - (m + 1))) * two_mul_ratHalf (R := R)
 
 /-- The products `P₍ₙ₎Uₛ` of `P = miuraStress α L` vanish for `n > s + 1`. -/
 theorem miuraStress_prod_of_lt (L : ℕ) {s n : ℕ} (h : s + 1 < n) (a b : I) :
-    prod (𝕜 := R) (n : ℤ) (miuraStress α L) (miura α L s a b) = 0 := by
-  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [miuraStress_prod, shiftedStress_prod_of_lt α L h, show ((n + 1 : ℕ) : ℤ) - 1 = (n : ℤ) by push_cast; ring,
-    map_sum, LinearMap.sum_apply, Finset.sum_eq_zero fun c _ => miura_one_prod_of_lt α L (by omega) c c a b, smul_zero,
-    sub_zero]
+    prod (𝕜 := R) (n : ℤ) (miuraStress α L) (miura α L s a b) = 0 := (miuraStress_rows α L).prod_of_lt h a b
 
 /-- **The currents `U₁` are primary**: `P₍ₙ₎U₁ = 0` for `P = miuraStress α L` and `n ≥ 2`. -/
 theorem miuraStress_prod_current (L : ℕ) {n : ℕ} (hn : 2 ≤ n) (a b : I) :

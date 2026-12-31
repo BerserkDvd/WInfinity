@@ -1,9 +1,9 @@
 module
 
 public import RectangularW.Miura.Operator
+public import RectangularW.ModeSums
 
 import RectangularW.Miura.CurrentProducts
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -28,7 +28,8 @@ of currents and by the products of `U₁`.
 The sums over `k + r = s` are compatible with the recursion. Let `y'₀ = y₀` and `y'ᵣ₊₁ = yᵣ₊₁ + zᵣ - α ∂yᵣ`. Then the
 sums `Sₛ(y) = ∑_{k+r=s} (-α)ᵏ [L - r]ₖ X₍₋₁₋ₖ₎y_r`, for any field `X`, satisfy
 `S'ₛ₊₁(y') = Sₛ₊₁(y) + Sₛ(z) - α ∂Sₛ(y)`, where `S'` is the sum with `L + 1` in place of `L`. This follows from
-`[x + 1]ₖ₊₁ = [x]ₖ₊₁ + (k + 1) [x]ₖ`.
+`[x + 1]ₖ₊₁ = [x]ₖ₊₁ + (k + 1) [x]ₖ`. The statement for more general coefficients is `modeSum_succ` in
+`RectangularW.ModeSums`.
 -/
 
 @[expose] public section
@@ -39,95 +40,9 @@ namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
-/-! ### Sums over the modes of a field -/
-
-section ModeSum
-
-variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-
-/-- The sum `∑_{k+r=s} fₖ [L - r]ₖ X₍ₘ₋ₖ₎y_r` for a field `X` and a sequence of fields `y`. -/
-private def modeSum (f : ℕ → R) (L : ℕ) (m : ℤ) (X : V) (y : ℕ → V) (s : ℕ) : V :=
-  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, (f p.1 * descPoch ((L : R) - p.2) p.1) •
-    prod (𝕜 := R) (m - (p.1 : ℤ)) X (y p.2)
-
-private theorem modeSum_add_left (f : ℕ → R) (L : ℕ) (m : ℤ) (X X' : V) (y : ℕ → V) (s : ℕ) :
-    modeSum f L m (X + X') y s = modeSum f L m X y s + modeSum f L m X' y s := by
-  simp only [modeSum, map_add, LinearMap.add_apply, smul_add, Finset.sum_add_distrib]
-
-private theorem modeSum_zero_left (f : ℕ → R) (L : ℕ) (m : ℤ) (y : ℕ → V) (s : ℕ) : modeSum f L m 0 y s = 0 := by
-  simp only [modeSum, map_zero, LinearMap.zero_apply, smul_zero, Finset.sum_const_zero]
-
-private theorem modeSum_zero (f : ℕ → R) (L : ℕ) (m : ℤ) (X : V) (y : ℕ → V) :
-    modeSum f L m X y 0 = f 0 • prod (𝕜 := R) m X (y 0) := by
-  rw [modeSum, Finset.Nat.antidiagonal_zero, Finset.sum_singleton, descPoch_zero, mul_one, Nat.cast_zero, sub_zero]
-
-/-- Only one pair `(k, r)` with `k + r = s` has `k = 0`. -/
-private theorem sum_antidiagonal_first_zero (s : ℕ) (g : ℕ × ℕ → V) :
-    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, (if p.1 = 0 then g p else 0) = g (0, s) := by
-  rw [Finset.sum_eq_single (0, s)]
-  · exact ite_eq_left rfl
-  · rintro ⟨k, r⟩ hp hne
-    refine ite_eq_right fun hk => hne ?_
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-    exact Prod.ext hk (by dsimp only at hk hp ⊢; omega)
-  · intro h
-    exact absurd (Finset.HasAntidiagonal.mem_antidiagonal.mpr (zero_add s)) h
-
-/-- The recursion of the Miura fields in the sums `modeSum`, for coefficients with `fₖ₊₁ = -α fₖ` for `k ≥ 1` and
-`f₁ = -α f₀ + ε`. -/
-private theorem modeSum_succ {α ε : R} {f : ℕ → R} (hf : ∀ k, f (k + 1) = -α * f k + if k = 0 then ε else 0) (L : ℕ)
-    (X : V) {y y' z : ℕ → V} (h0 : y' 0 = y 0) (h1 : ∀ r, y' (r + 1) = y (r + 1) + z r - α • T (𝕜 := R) (y r))
-    (s : ℕ) :
-    modeSum f (L + 1) (-1) X y' (s + 1) = modeSum f L (-1) X y (s + 1) + modeSum f L (-1) X z s -
-      α • T (𝕜 := R) (modeSum f L (-1) X y s) + ε • prod (𝕜 := R) (-2) X (y s) := by
-  -- the coefficients for `L + 1` factors on the sequence `y`
-  have hy : ∑ p ∈ Finset.HasAntidiagonal.antidiagonal (s + 1), (f p.1 * descPoch (((L + 1 : ℕ) : R) - p.2) p.1) •
-        prod (𝕜 := R) (-1 - (p.1 : ℤ)) X (y p.2) =
-      modeSum f L (-1) X y (s + 1) + ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s,
-        (f (p.1 + 1) * ((p.1 + 1) * descPoch ((L : R) - p.2) p.1)) • prod (𝕜 := R) (-2 - (p.1 : ℤ)) X (y p.2) := by
-    rw [modeSum, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ, add_assoc,
-      ← Finset.sum_add_distrib]
-    simp only [descPoch_zero]
-    congr 1
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [show ((L + 1 : ℕ) : R) - p.2 = (L : R) - p.2 + 1 by push_cast; ring, descPoch_add_one_succ,
-      show -1 - ((p.1 + 1 : ℕ) : ℤ) = -2 - (p.1 : ℤ) by push_cast; ring]
-    module
-  -- the terms with `y'ᵣ₊₁ - yᵣ₊₁`
-  have hz : modeSum f (L + 1) (-1) X y' (s + 1) =
-      ∑ p ∈ Finset.HasAntidiagonal.antidiagonal (s + 1), (f p.1 * descPoch (((L + 1 : ℕ) : R) - p.2) p.1) •
-        prod (𝕜 := R) (-1 - (p.1 : ℤ)) X (y p.2) +
-      ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, (f p.1 * descPoch ((L : R) - p.2) p.1) •
-        prod (𝕜 := R) (-1 - (p.1 : ℤ)) X (z p.2 - α • T (𝕜 := R) (y p.2)) := by
-    rw [modeSum, Finset.Nat.sum_antidiagonal_succ', Finset.Nat.sum_antidiagonal_succ', add_assoc,
-      ← Finset.sum_add_distrib]
-    simp only [h0]
-    congr 1
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [h1, show ((L + 1 : ℕ) : R) - ((p.2 + 1 : ℕ) : R) = (L : R) - p.2 by push_cast; ring, add_sub_assoc, map_add,
-      smul_add]
-  have hε : ε • prod (𝕜 := R) (-2) X (y s) = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, if p.1 = 0 then
-      (ε * ((p.1 + 1) * descPoch ((L : R) - p.2) p.1)) • prod (𝕜 := R) (-2 - (p.1 : ℤ)) X (y p.2) else 0 := by
-    rw [sum_antidiagonal_first_zero, Nat.cast_zero, Nat.cast_zero, zero_add, one_mul, descPoch_zero, mul_one, sub_zero]
-  rw [hz, hy, hε, modeSum, modeSum, modeSum, map_sum, Finset.smul_sum, add_assoc, add_sub_assoc, add_assoc]
-  congr 1
-  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [hf, map_sub, map_smul, map_smul, prod_T_right, show -1 - (p.1 : ℤ) - 1 = -2 - (p.1 : ℤ) by ring]
-  push_cast
-  split_ifs <;> module
-
-end ModeSum
-
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [Fintype I] (α : R)
 
-/-! ### The two sequences of coefficients -/
-
-/-- The coefficients `(-α)ᵏ`. -/
-private abbrev powCoeff (k : ℕ) : R := (-α) ^ k
-
-/-- The coefficients `(-α)ᵏ⁻¹` for `k ≥ 1`, and zero for `k = 0`. -/
-private abbrev predCoeff (k : ℕ) : R := if k = 0 then 0 else (-α) ^ (k - 1)
+/-! ### Sums with the products of `U₁` -/
 
 /-- The matrix entry `(c, d)` of the fields `U_r` as a sequence. -/
 private abbrev entry (L : ℕ) (c d : I) (r : ℕ) : AffineCopies I α := miura α L r c d
@@ -139,19 +54,6 @@ private theorem rowSum_powCoeff (L s : ℕ) (a b c d : I) :
 private theorem rowSum_predCoeff (L s : ℕ) (a b c d : I) :
     rowSum (fun k => if k = 0 then 0 else (-α) ^ (k - 1)) (L : R) (miura α L 1 a b) (miura α L) s c d =
       modeSum (predCoeff α) L (-1) (miura α L 1 a b) (entry α L c d) s := rfl
-
-omit [Algebra ℚ R] in
-private theorem powCoeff_succ (k : ℕ) : powCoeff α (k + 1) = -α * powCoeff α k + if k = 0 then 0 else 0 := by
-  rw [powCoeff, powCoeff, pow_succ, ite_self, add_zero, mul_comm]
-
-omit [Algebra ℚ R] in
-private theorem predCoeff_succ (k : ℕ) : predCoeff α (k + 1) = -α * predCoeff α k + if k = 0 then 1 else 0 := by
-  rcases k with _ | k
-  · simp [predCoeff]
-  · rw [predCoeff, predCoeff, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), add_zero,
-      Nat.add_sub_cancel, Nat.add_sub_cancel, pow_succ, mul_comm]
-
-/-! ### Sums with the products of `U₁` -/
 
 /-- All products `U₁₍ₖ₎U_{k+r}`, `k ≥ 0`, in one formula. -/
 private theorem miura_one_prod (L r k : ℕ) (a b c d : I) :

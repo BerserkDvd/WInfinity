@@ -1,6 +1,6 @@
 module
 
-public import VertexAlgebraTools.Representations.ContravariantTypes
+public import VertexAlgebraTools.Representations.TensorProducts
 
 /-!
 # Associativity and commutativity of tensor products

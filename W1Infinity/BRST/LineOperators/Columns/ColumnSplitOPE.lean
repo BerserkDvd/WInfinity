@@ -2,8 +2,9 @@ module
 
 public import W1Infinity.BRST.Hook.Hat
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplit
-public import VertexAlgebraTools.WeylModules.Sublists
+public import VertexAlgebraTools.OperatorProducts.TensorProducts
 public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
+public import VertexAlgebraTools.WeylModules.Sublists
 
 /-!
 # The projection to two groups of columns

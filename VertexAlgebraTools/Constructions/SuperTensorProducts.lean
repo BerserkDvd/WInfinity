@@ -4,10 +4,6 @@ public import VertexAlgebraTools.Basic.Locality
 public import VertexAlgebraTools.Basic.Homomorphisms
 public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Tensor products of vertex superalgebras

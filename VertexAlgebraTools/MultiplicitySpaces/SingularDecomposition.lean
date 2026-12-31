@@ -5,7 +5,6 @@ public import VertexAlgebraTools.Representations.ZeroModeCasimir
 public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # Singular vectors as a direct summand

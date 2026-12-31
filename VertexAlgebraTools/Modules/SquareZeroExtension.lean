@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Modules.SkewProducts
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

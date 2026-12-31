@@ -3,10 +3,7 @@ module
 public import VertexAlgebraTools.Series.RationalFunctions
 public import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Involutions and their Wick contraction weights

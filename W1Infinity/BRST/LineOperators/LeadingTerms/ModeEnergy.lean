@@ -2,10 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineFree
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # The operator of the weight for arbitrary weights of the letters
 

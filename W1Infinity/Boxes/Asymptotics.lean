@@ -25,6 +25,8 @@ namespace W1Infinity
 
 namespace BoxSet
 
+section
+
 variable {S S' : BoxSet} {a b c : Box}
 
 /-! ### The three directions in cyclic order -/
@@ -187,11 +189,11 @@ theorem exists_hasBoxDivisor (S : BoxSet) : ∃ Z P, S.HasBoxDivisor Z P := by
     exact Finset.inf'_le avoiding ((hmem a).mpr ha) hb hab
   exact h ▸ exists_hasBoxDivisor_inf' _ id
 
-end BoxSet
+end
 
 /-! ### Unions of rows -/
 
-namespace BoxSet
+section
 
 variable {S : BoxSet} {r : Multiset (Fin 3 × Box)}
 
@@ -302,6 +304,8 @@ theorem IsUnionOfRows.hasBoxDivisor (h : S.IsUnionOfRows r) : S.HasBoxDivisor (r
       Finset.sum_add_distrib, Multiset.insert_eq_cons, ← Multiset.cons_zero, Multiset.countP_zero, Nat.cast_add,
       Nat.cast_ite, Nat.cast_one, Nat.cast_zero] at ih h2 ⊢
     linear_combination ih + h2
+
+end
 
 end BoxSet
 

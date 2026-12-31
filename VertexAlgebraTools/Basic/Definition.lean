@@ -2,10 +2,6 @@ module
 
 public import VertexAlgebraTools.Algebra.SignsAndSums
 public import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Vertex superalgebras and even vertex algebras

@@ -1,16 +1,17 @@
 module
 
 public import RectangularW.Miura.DualFactor
+public import VertexAlgebraTools.Basic.MatrixProducts
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # The formulas for the duality `ε₂ ↔ ε₃`
 
 Let `x` and `y` be matrices of vectors of a vertex algebra, with rows and columns in a finite set `I` with `K`
-elements. Put `(xy)^{ab} = ∑ₑ x^{ae}₍₋₁₎y^{eb}` (`matMul`) and `tr x = ∑ₐ x^{aa}` (`matTrace`). A vector without
-matrix indices stands for a multiple of the identity matrix. This file studies the expressions
+elements. Put `(xy)^{ab} = ∑ₑ x^{ae}₍₋₁₎y^{eb}` (`matMul`, in `VertexAlgebraTools.Basic.MatrixProducts`) and
+`tr x = ∑ₐ x^{aa}` (`matTrace`). A vector without matrix indices stands for a multiple of the identity matrix. This file
+studies the expressions
 
 `dualOne κ x = x + κ tr x`,
 
@@ -39,6 +40,8 @@ namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra
 
+export VertexAlgebraTools (matMul matMul_add_left matMul_add_right)
+
 /-! ### The images of the fields of weight one and two under the duality -/
 
 section Formula
@@ -49,10 +52,6 @@ variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V
 omit [DecidableEq I] [VertexAlgebra R V] [CommRing R] [Algebra ℚ R] [Module R V] in
 /-- The trace of a matrix of vectors. -/
 def matTrace (x : I → I → V) : V := ∑ a, x a a
-
-variable (R) in
-/-- The normally ordered matrix product `(xy)^{ab} = ∑ₑ x^{ae}₍₋₁₎y^{eb}`. -/
-def matMul (x y : I → I → V) (a b : I) : V := ∑ e, prod (𝕜 := R) (-1) (x a e) (y e b)
 
 /-- The image of the field of weight one under the duality: `x + κ tr x`, for `κ = ε₁/ε₃`. -/
 def dualOne (κ : R) (x : I → I → V) (a b : I) : V := x a b + (dl R a b * κ) • matTrace x
@@ -74,17 +73,20 @@ omit [DecidableEq I] [Algebra ℚ R] [VertexAlgebra R V] in
 theorem matTrace_add (x y : I → I → V) : matTrace (fun a b => x a b + y a b) = matTrace x + matTrace y :=
   Finset.sum_add_distrib
 
-omit [DecidableEq I] in
-/-- The matrix product is additive in the first factor. -/
-theorem matMul_add_left (x x' y : I → I → V) (a b : I) :
-    matMul R (fun a b => x a b + x' a b) y a b = matMul R x y a b + matMul R x' y a b := by
-  simp only [matMul, map_add, LinearMap.add_apply, Finset.sum_add_distrib]
+omit [Algebra ℚ R] [VertexAlgebra R V] in
+/-- The matrix `x + κ tr x` as the sum of `x` and a multiple of the identity matrix. -/
+private theorem dualOne_eq (κ : R) (x : I → I → V) : dualOne κ x = fun a b => x a b + dl R a b • κ • matTrace x := by
+  funext a b
+  rw [dualOne, mul_smul]
 
-omit [DecidableEq I] in
-/-- The matrix product is additive in the second factor. -/
-theorem matMul_add_right (x y y' : I → I → V) (a b : I) :
-    matMul R x (fun a b => y a b + y' a b) a b = matMul R x y a b + matMul R x y' a b := by
-  simp only [matMul, map_add, Finset.sum_add_distrib]
+/-- The product of the images of two matrices in weight one. -/
+theorem matMul_dualOne_dualOne (κ : R) (x y : I → I → V) (a b : I) : matMul R (dualOne κ x) (dualOne κ y) a b =
+    matMul R x y a b + κ • prod (𝕜 := R) (-1) (x a b) (matTrace y) + κ • prod (𝕜 := R) (-1) (matTrace x) (y a b) +
+      (dl R a b * κ ^ 2) • prod (𝕜 := R) (-1) (matTrace x) (matTrace y) := by
+  rw [dualOne_eq, dualOne_eq, matMul_add_left, matMul_add_right, matMul_add_right, matMul_scalar_left,
+    matMul_scalar_right, matMul_scalar_right]
+  simp only [map_smul, LinearMap.smul_apply]
+  module
 
 /-- One more factor in the formulas for the duality. The matrix `J` belongs to the additional factor, and its entries
 commute with those of `x`. -/
@@ -119,25 +121,7 @@ theorem dualTwo_add {ε₁ ε₂ ε₃ α β κ e c : R} (hα : ε₁ * α = ε�
   have htxx : matTrace (matMul R (fun a b => x a b + J a b) (fun a b => x a b + J a b)) =
       matTrace (matMul R x x) + matTrace (matMul R x J) + (matTrace (matMul R J x) + matTrace (matMul R J J)) := by
     simp only [matTrace, hxx, Finset.sum_add_distrib]
-  have hdd : matMul R (dualOne κ x) (dualOne κ J) a b = matMul R x J a b +
-      κ • prod (𝕜 := R) (-1) (x a b) (matTrace J) + (κ • prod (𝕜 := R) (-1) (matTrace x) (J a b) +
-        (dl R a b * κ ^ 2) • prod (𝕜 := R) (-1) (matTrace x) (matTrace J)) := by
-    have e1 : ∑ e, dl R e b • prod (𝕜 := R) (-1) (x a e) (matTrace J) = prod (𝕜 := R) (-1) (x a b) (matTrace J) :=
-      sum_dl_smul' b fun e => prod (𝕜 := R) (-1) (x a e) (matTrace J)
-    have e2 : ∑ e, dl R a e • prod (𝕜 := R) (-1) (matTrace x) (J e b) = prod (𝕜 := R) (-1) (matTrace x) (J a b) :=
-      sum_dl_smul a fun e => prod (𝕜 := R) (-1) (matTrace x) (J e b)
-    have e3 : ∑ e, dl R a e • dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace J) =
-        dl R a b • prod (𝕜 := R) (-1) (matTrace x) (matTrace J) :=
-      sum_dl_smul a fun e => dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace J)
-    have e : ∀ e, prod (𝕜 := R) (-1) (dualOne κ x a e) (dualOne κ J e b) = prod (𝕜 := R) (-1) (x a e) (J e b) +
-        κ • dl R e b • prod (𝕜 := R) (-1) (x a e) (matTrace J) +
-          (κ • dl R a e • prod (𝕜 := R) (-1) (matTrace x) (J e b) +
-            κ ^ 2 • dl R a e • dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace J)) := fun e => by
-      simp only [dualOne, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply]
-      module
-    simp only [matMul, e, Finset.sum_add_distrib, ← Finset.smul_sum, e1, e2, e3]
-    module
-  simp only [dualTwo, hxx, htxx, hy, hdd, matTrace_add, map_add, LinearMap.add_apply, hc1, hc2, hc3]
+  simp only [dualTwo, hxx, htxx, hy, matMul_dualOne_dualOne, matTrace_add, map_add, LinearMap.add_apply, hc1, hc2, hc3]
   rw [dualOne, map_add, map_smul]
   linear_combination (norm := module) (hβ - ε₂ • he) • T (𝕜 := R) (x a b) - (hK + ε₂ • he + hα) • T (𝕜 := R) (J a b) +
     ((dl R a b * κ) • (hβ - ε₂ • he)) • T (𝕜 := R) (matTrace x) +
@@ -172,20 +156,7 @@ theorem matMul_dualOne {κ : R} {x : I → I → V}
     matMul R (dualOne κ x) (dualOne κ x) a b = matMul R x x a b +
       (2 * κ) • prod (𝕜 := R) (-1) (x a b) (matTrace x) +
         (dl R a b * κ ^ 2) • prod (𝕜 := R) (-1) (matTrace x) (matTrace x) := by
-  have e1 : ∑ e, dl R e b • prod (𝕜 := R) (-1) (x a e) (matTrace x) = prod (𝕜 := R) (-1) (x a b) (matTrace x) :=
-    sum_dl_smul' b fun e => prod (𝕜 := R) (-1) (x a e) (matTrace x)
-  have e2 : ∑ e, dl R a e • prod (𝕜 := R) (-1) (x e b) (matTrace x) = prod (𝕜 := R) (-1) (x a b) (matTrace x) :=
-    sum_dl_smul a fun e => prod (𝕜 := R) (-1) (x e b) (matTrace x)
-  have e3 : ∑ e, dl R a e • dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace x) =
-      dl R a b • prod (𝕜 := R) (-1) (matTrace x) (matTrace x) :=
-    sum_dl_smul a fun e => dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace x)
-  have e : ∀ e, prod (𝕜 := R) (-1) (dualOne κ x a e) (dualOne κ x e b) = prod (𝕜 := R) (-1) (x a e) (x e b) +
-      κ • dl R e b • prod (𝕜 := R) (-1) (x a e) (matTrace x) +
-        (κ • dl R a e • prod (𝕜 := R) (-1) (x e b) (matTrace x) +
-          κ ^ 2 • dl R a e • dl R e b • prod (𝕜 := R) (-1) (matTrace x) (matTrace x)) := fun e => by
-    simp only [dualOne, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hcomm]
-    module
-  simp only [matMul, e, Finset.sum_add_distrib, ← Finset.smul_sum, e1, e2, e3]
+  rw [matMul_dualOne_dualOne, hcomm]
   module
 
 /-- The trace of the square of the image of the field of weight one. -/
@@ -281,24 +252,15 @@ theorem map_dualOne (φ : V →ₛₗ[σ] W) (κ : R) (x : I → I → V) (a b :
 theorem map_dualTwo {φ : V →ₛₗ[σ] W} (hφ : IsVertexHom φ) (ε₁ ε₂ κ c : R) (x y : I → I → V) (a b : I) :
     φ (dualTwo ε₁ ε₂ κ c x y a b) =
       dualTwo (σ ε₁) (σ ε₂) (σ κ) (σ c) (fun a b => φ (x a b)) (fun a b => φ (y a b)) a b := by
-  have h : ∀ a b, φ (matMul R x x a b) = matMul S (fun a b => φ (x a b)) (fun a b => φ (x a b)) a b := fun a b => by
-    simp only [matMul, map_sum, hφ.map_prod]
-  have ht : φ (matTrace (matMul R x x)) = matTrace (matMul S (fun a b => φ (x a b)) fun a b => φ (x a b)) := by
-    rw [map_matTrace]
-    simp only [h]
-  simp only [dualTwo, map_add, map_sub, map_smulₛₗ, map_mul, map_neg, map_pow, map_dl, map_ratHalf, map_natCast, h, ht,
-    hφ.map_prod, hφ.map_T, map_matTrace φ x, map_matTrace φ y]
+  simp only [dualTwo, map_add, map_sub, map_smulₛₗ, map_mul, map_neg, map_pow, map_dl, map_ratHalf, map_natCast,
+    map_matMul hφ, hφ.map_prod, hφ.map_T, map_matTrace φ]
 
 omit [DecidableEq I] in
 /-- Homomorphisms of vertex algebras are compatible with the formula for the conformal vector. -/
 theorem map_stressOf {φ : V →ₛₗ[σ] W} (hφ : IsVertexHom φ) (ε₁ ε₃ c : R) (x y : I → I → V) :
     φ (stressOf ε₁ ε₃ c x y) = stressOf (σ ε₁) (σ ε₃) (σ c) (fun a b => φ (x a b)) fun a b => φ (y a b) := by
-  have ht : φ (matTrace (matMul R x x)) = matTrace (matMul S (fun a b => φ (x a b)) fun a b => φ (x a b)) := by
-    rw [map_matTrace]
-    simp only [matMul, map_sum, hφ.map_prod]
-    rfl
-  simp only [stressOf, map_add, map_sub, map_smulₛₗ, map_mul, map_ratHalf, map_one, ht, hφ.map_T, map_matTrace φ x,
-    map_matTrace φ y]
+  simp only [stressOf, map_add, map_sub, map_smulₛₗ, map_mul, map_ratHalf, map_one, map_matMul hφ, hφ.map_T,
+    map_matTrace φ]
 
 end Hom
 
@@ -323,12 +285,10 @@ theorem dualFactor_two_eq (hκ : κ * α = 1) (a b : I) : dualFactor β α κ i 
   have h1 : ∀ a b : I, dualStep β α i (dualFactor β α κ i 1) a b = matMul R (cur β i) (cur β i) a b +
       κ • prod (𝕜 := R) (-1) (cur β i a b) (matTrace (cur β i)) + α • T (𝕜 := R) (cur β i a b) +
         dl R a b • T (𝕜 := R) (matTrace (cur β i)) := fun a b => by
-    have e1 : ∑ x, dl R x b • prod (𝕜 := R) (-1) (cur β i a x) (matTrace (cur β i)) =
-        prod (𝕜 := R) (-1) (cur β i a b) (matTrace (cur β i)) :=
-      sum_dl_smul' b fun x => prod (𝕜 := R) (-1) (cur β i a x) (matTrace (cur β i))
-    simp only [dualStep, dualFactor_one_eq, dualOne, map_add, map_smul, Finset.sum_add_distrib, mul_smul, matMul]
-    rw [← e1, Finset.smul_sum]
-    simp only [smul_comm κ]
+    change matMul R (cur β i) (dualFactor β α κ i 1) a b + α • T (𝕜 := R) (dualFactor β α κ i 1 a b) = _
+    rw [show dualFactor β α κ i 1 = dualOne κ (cur β i) from funext fun a => funext (dualFactor_one_eq i a),
+      dualOne_eq, matMul_add_right, matMul_scalar_right]
+    simp only [map_add, map_smul]
     linear_combination (norm := module) (dl R a b • hκ) • T (𝕜 := R) (matTrace (cur β i))
   have h2 : dualTrace β α i (dualFactor (I := I) β α κ i 1) = matTrace (matMul R (cur β i) (cur β i)) +
       κ • prod (𝕜 := R) (-1) (matTrace (cur β i)) (matTrace (cur β i)) +

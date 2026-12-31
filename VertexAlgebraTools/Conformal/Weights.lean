@@ -2,7 +2,7 @@ module
 
 public import VertexAlgebraTools.Conformal.Gradings
 
-import VertexAlgebraTools.Conformal.EnergyOperators
+import VertexAlgebraTools.Algebra.Eigenvectors
 
 /-!
 # Conformal weights are eigenvalues of `L₀`

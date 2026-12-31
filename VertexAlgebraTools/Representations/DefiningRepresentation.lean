@@ -1,6 +1,5 @@
 module
 
-public import VertexAlgebraTools.Representations.DirectSums
 public import VertexAlgebraTools.Representations.TensorProducts
 
 import Mathlib.Tactic.LinearCombination

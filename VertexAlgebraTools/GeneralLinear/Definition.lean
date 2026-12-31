@@ -4,7 +4,6 @@ public import VertexAlgebraTools.AffineAlgebras.Sugawara
 public import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The Lie superalgebra `𝔤𝔩(M|L)`, its Killing form and its invariant forms

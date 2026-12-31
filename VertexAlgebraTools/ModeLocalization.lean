@@ -57,6 +57,7 @@ about `M`. The kernel of the map `M → M[e⁻¹]` consists of the vectors that 
   of `ModeLocalization.IsCoinvFree`.
 
 Begin with `Modules` and `Fractions`. Their proofs are in `AdNilpotent` and `Borcherds`.
+
 **In other directories.** An example is in `FreePairs.LocalizedFlow`: a twist of the spectral flow of the vacuum
 module of symplectic bosons is the vacuum module.
 

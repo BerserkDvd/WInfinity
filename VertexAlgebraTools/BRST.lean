@@ -65,6 +65,7 @@ currents with ghost terms, their operator products, and the BRST operator on the
 `OddCharge`, `OddChargeElimination`: criteria for the cohomology of the zero mode of an odd vector.
 
 Begin with `Complex` and `Commutant`; `Homotopy`, `Energy` and `MatterEmbedding` are steps of the proof.
+
 **In other directories.** `𝔤𝔩(M|L)` at irrational level, where the conditions on `L` follow from a grading of `A`:
 `GeneralLinear.Reduction`; with coefficients: `MultiplicitySpaces`. Vanishing theorems for differentials on `Voa D`:
 `LeadingTerms.LinearComplexes`. The cohomology of a Drinfeld–Sokolov reduction is not calculated in this library.

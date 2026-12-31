@@ -1,11 +1,12 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Count.SourceMaps
 public import W1Infinity.BRST.SpectralFlow.Count.RowSteps
+public import W1Infinity.BRST.SpectralFlow.Count.SourceMaps
 
+import VertexAlgebraTools.Representations.SymmetricPowerType
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import VertexAlgebraTools.Representations.SymmetricPowerType
 
 /-!
 # Steps on the side of the source: the letters `y_a`, `t̄_r` and the rows of the right block

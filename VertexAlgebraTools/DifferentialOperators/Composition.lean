@@ -2,11 +2,7 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.PseudoDifferential
 public import VertexAlgebraTools.DifferentialOperators.SymbolProduct
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # The algebra of formal pseudodifferential operators

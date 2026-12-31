@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.BosonFields
 public import W1Infinity.BRST.OneIndex
 
+import W1Infinity.BRST.LineSystems
 import W1Infinity.Boxes.CornerCoproduct
 import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.FieldSimp

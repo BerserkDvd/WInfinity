@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.WeylModules.ShiftKernel
 
-import VertexAlgebraTools.Basic.SuperLowPoles
 import Mathlib.Algebra.CharP.Algebra
 
 /-!

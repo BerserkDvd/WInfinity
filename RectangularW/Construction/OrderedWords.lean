@@ -5,7 +5,7 @@ public import RectangularW.Miura.Operator
 public import VertexAlgebraTools.Basic.Words
 
 import RectangularW.Miura.Independence
-import VertexAlgebraTools.Basic.WeightedWords
+import RectangularW.WordSpans
 
 /-!
 # Ordered words in the normalized Miura fields
@@ -23,15 +23,6 @@ noncomputable section
 namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra
-
-/-- The weight of every letter is at most the sum of the weights. -/
-theorem lt_of_listDeg_le {I : Type*} {m : Multiset (MatLetter I)} {L : ℕ} (hm : listDeg matWt (ordered m) ≤ L)
-    {p : MatLetter I} (hp : p ∈ m) : p.1.1 < L := by
-  have h1 : p ∈ ordered m := by rw [← Multiset.mem_coe, coe_ordered]; exact hp
-  have h2 : matWt p.1 ≤ listDeg matWt (ordered m) :=
-    List.single_le_sum (fun _ _ => Nat.zero_le _) _ (List.mem_map_of_mem h1)
-  simp only [matWt] at h2
-  omega
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [Fintype I]
 

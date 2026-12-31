@@ -3,8 +3,8 @@ module
 public import VertexAlgebraTools.BRST.ModuleCohomology
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowOperators
 
+import VertexAlgebraTools.Modules.ShiftedModes
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

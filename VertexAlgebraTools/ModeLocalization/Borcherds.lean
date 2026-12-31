@@ -592,7 +592,6 @@ end Stability
 
 namespace Loc
 
-
 variable {M : Type*} [AddCommGroup M] [Module R M] (S : VertexSuperModule R V M) {u : V}
   (hu : proj (𝕜 := R) Parity.even u = u) (P : ℤ) (hnil : IsAdNilpotent R u)
 

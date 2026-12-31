@@ -4,7 +4,6 @@ public import RectangularW.Miura.Operator
 public import RectangularW.Reduction.ExtAlgebra
 
 import RectangularW.Reduction.HatCharge
-import VertexAlgebraTools.LeadingTerms.FreeGeneration
 import VertexAlgebraTools.OperatorProducts.ProductWeights
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination

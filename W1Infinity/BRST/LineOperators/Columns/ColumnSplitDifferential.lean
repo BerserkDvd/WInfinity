@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.Columns.ColumnSplitLetters
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
-
 /-!
 # The projection to two groups of columns and the differential
 

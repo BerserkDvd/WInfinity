@@ -9,23 +9,24 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
-# Energy operators and gradings of vertex algebras
+# Energy operators and gradings of vertex superalgebras
 
 An energy operator on a vertex superalgebra is a linear operator `E` with
 `E(x₍ₙ₎y) = (Ex)₍ₙ₎y + x₍ₙ₎(Ey) - (n + 1) x₍ₙ₎y` (`IsEnergyOperator`). An example is the operator `L₀` of a conformal
-vector (`isEnergyOperator_prod_one`), but there are energy operators also in algebras without a conformal vector. If `x`
-and `y` are eigenvectors with the eigenvalues `a` and `b`, then `x₍ₙ₎y` is an eigenvector with the eigenvalue
-`a + b - n - 1` (`IsEnergyOperator.prod_eq`).
+vector (`isEnergyOperator_prod_one_of_even`, and `isEnergyOperator_prod_one` for algebras without odd vectors), but
+there are energy operators also in algebras without a conformal vector. If `x` and `y` are eigenvectors with the
+eigenvalues `a` and `b`, then `x₍ₙ₎y` is an eigenvector with the eigenvalue `a + b - n - 1`
+(`IsEnergyOperator.prod_eq`).
 
 * `energyGrading`: if the eigenvectors of an energy operator with integral eigenvalues span the vertex superalgebra,
   then its eigenspaces are a grading by the conformal weight.
-* `eigenGrading`: the case of a vertex algebra and of an energy operator with a basis of eigenvectors, whose eigenvalues
-  are natural numbers. The spaces of fixed weight are free (`eigenGrading_free`).
-  They are finitely generated, if there are finitely many basis vectors of every weight (`eigenGrading_finiteType`).
-  If the vacuum is the only basis vector of weight zero, the grading is of CFT type (`eigenGrading_cftType`).
+* `eigenGrading`: the case of an energy operator with a basis of eigenvectors, whose eigenvalues are natural numbers.
+  The spaces of fixed weight are free (`eigenGrading_free`). They are finitely generated, if there are finitely many
+  basis vectors of every weight (`eigenGrading_finiteType`). If the vacuum is the only basis vector of weight zero, the
+  grading is of CFT type (`eigenGrading_cftType`).
 * `IsEnergyOperator.of_basis`: the rule for an energy operator can be checked on a basis.
 * `IsEnergyOperator.ext_of_closure`: an energy operator is determined by its values on vectors that generate the vertex
-  algebra.
+  superalgebra.
 * `IsEnergyOperator.map_modeWord`: a word in eigenvectors is an eigenvector.
 
 The base ring is a commutative `ℚ`-algebra.
@@ -53,16 +54,33 @@ variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V
 def IsEnergyOperator [VertexSuperAlgebra R V] (E : V →ₗ[R] V) : Prop := ∀ (n : ℤ) (x y : V), E (prod (𝕜 := R) n x y) =
   prod (𝕜 := R) n (E x) y + prod (𝕜 := R) n x (E y) - ((n : R) + 1) • prod (𝕜 := R) n x y
 
+/-- If `ω` is an even vector and `ω₍₀₎` is the translation operator, for example if `ω` is a conformal vector, then
+`L₀ = ω₍₁₎` is an energy operator. -/
+theorem isEnergyOperator_prod_one_of_even [VertexSuperAlgebra R V] {ω : V} (hω : proj (𝕜 := R) .even ω = ω)
+    (h0 : ∀ x, prod (𝕜 := R) 0 ω x = T (𝕜 := R) x) : IsEnergyOperator (prod (𝕜 := R) 1 ω) := fun n x y => by
+  -- the commutator formula for the even and for the odd part of `x`
+  have key (q : Parity) : prod (𝕜 := R) 1 ω (prod (𝕜 := R) n (proj (𝕜 := R) q x) y) =
+      prod (𝕜 := R) n (prod (𝕜 := R) 1 ω (proj (𝕜 := R) q x)) y +
+        prod (𝕜 := R) n (proj (𝕜 := R) q x) (prod (𝕜 := R) 1 ω y) -
+          ((n : R) + 1) • prod (𝕜 := R) n (proj (𝕜 := R) q x) y := by
+    have h := borcherds_comm (𝕜 := R) y (1 : ℕ) n hω (proj_self (𝕜 := R) q x)
+    rw [finiteSum_eq_sum_range (N := 2) fun j hj => by
+      rw [genChoose_nat, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_smul]] at h
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero, Nat.cast_one, Int.cast_one,
+      genChoose_zero_right, genChoose_one_right, one_smul, sub_zero, h0, prod_T_left, add_sub_cancel_left,
+      Parity.koszulSign_even_left, sub_eq_iff_eq_add] at h
+    rw [h]
+    push_cast
+    module
+  conv_lhs => rw [← proj_add (𝕜 := R) x]
+  conv_rhs => rw [← proj_add (𝕜 := R) x]
+  simp only [map_add, LinearMap.add_apply, key]
+  module
+
 /-- If `ω₍₀₎` is the translation operator, for example if `ω` is a conformal vector, then `L₀ = ω₍₁₎` is an energy
 operator. -/
 theorem isEnergyOperator_prod_one [VertexAlgebra R V] {ω : V} (hω : ∀ x, prod (𝕜 := R) 0 ω x = T (𝕜 := R) x) :
-    IsEnergyOperator (prod (𝕜 := R) 1 ω) := fun n x y => by
-  have h := comm_formula_nat (R := R) ω x y 1 n
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_one, Nat.cast_zero,
-    Nat.choose_zero_right, Nat.choose_self, one_smul, sub_zero, hω, prod_T_left, add_sub_cancel_left] at h
-  rw [h]
-  push_cast
-  module
+    IsEnergyOperator (prod (𝕜 := R) 1 ω) := isEnergyOperator_prod_one_of_even (VertexAlgebra.proj_even_eq ω) hω
 
 namespace IsEnergyOperator
 
@@ -100,11 +118,6 @@ theorem map_T (x : V) : E (T (𝕜 := R) x) = T (𝕜 := R) (E x) + T (𝕜 := R
   push_cast
   module
 
-end Super
-
-variable [VertexAlgebra R V] {E : V →ₗ[R] V} (hE : IsEnergyOperator E)
-include hE
-
 /-- If the vectors `g i` are eigenvectors with the eigenvalues `wt i`, every word in them is an eigenvector. Its
 eigenvalue is the conformal weight of the word. -/
 theorem map_modeWord {ι : Type*} {g : ι → V} {wt : ι → ℕ} (hg : ∀ i, E (g i) = (wt i : R) • g i)
@@ -117,13 +130,15 @@ theorem map_modeWord {ι : Type*} {g : ι → V} {wt : ι → ℕ} (hg : ∀ i, 
     push_cast
     ring
 
-/-- Two energy operators are equal if they agree on vectors that generate the vertex algebra. -/
+/-- Two energy operators are equal if they agree on vectors that generate the vertex superalgebra. -/
 theorem ext_of_closure {E' : V →ₗ[R] V} (hE' : IsEnergyOperator E') {s : Set V} (hs : vertexClosure R s = ⊤)
     (h : ∀ x ∈ s, E x = E' x) : E = E' := by
   have h1 : vertexClosure R s ≤ LinearMap.eqLocus E E' := vertexClosure_le
     ⟨hE.map_vac.trans hE'.map_vac.symm, h, fun n x y (hx : E x = E' x) (hy : E y = E' y) =>
       show E _ = E' _ by rw [hE, hE', hx, hy]⟩
   exact LinearMap.ext fun x => h1 (hs ▸ Submodule.mem_top)
+
+end Super
 
 end IsEnergyOperator
 
@@ -206,12 +221,12 @@ end Basis
 
 section Grading
 
-variable {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
+variable {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
   {E : V →ₗ[R] V} (hE : IsEnergyOperator E) (b : Module.Basis ι R V) (w : ι → ℕ)
   (hb : ∀ i, E (b i) = (w i : R) • b i)
 
-/-- **The grading of a vertex algebra by an energy operator** `E` with a basis of eigenvectors `b i`, whose eigenvalues
-are natural numbers `w i`. The space of weight `d` is spanned by the vectors `b i` with `w i = d`. -/
+/-- **The grading of a vertex superalgebra by an energy operator** `E` with a basis of eigenvectors `b i`, whose
+eigenvalues are natural numbers `w i`. The space of weight `d` is spanned by the vectors `b i` with `w i = d`. -/
 def eigenGrading : WeightGrading R V where
   wt := basisWt b w
   isInternal := isInternal_basisWt b w

@@ -3,11 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.Symbols
 public import Mathlib.RingTheory.HahnSeries.Addition
 public import Mathlib.Data.Int.Interval
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Formal pseudodifferential operators and their order

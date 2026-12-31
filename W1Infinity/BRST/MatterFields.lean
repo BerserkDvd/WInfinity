@@ -1,8 +1,10 @@
 module
 
+public import VertexAlgebraTools.IndexCalculus.Products
 public import W1Infinity.BRST.Lines
 public import W1Infinity.BRST.MatterFormulas
 
+import VertexAlgebraTools.IndexCalculus.Weights
 import Mathlib.Tactic.Ring
 
 /-!

@@ -3,6 +3,7 @@ module
 public import VertexAlgebraTools.Constructions.SuperTensorInclusions
 public import VertexAlgebraTools.OperatorProducts.Basis
 public import VertexAlgebraTools.Algebra.TensorFamilies
+public import VertexAlgebraTools.Basic.EvenAlgebras
 
 /-!
 # The vacuum expectation value of a vertex algebra that is given by operator products
@@ -91,6 +92,8 @@ theorem voaVacExp_odd (v : D.Voa) : voaVacExp h (proj (𝕜 := R) Parity.odd v) 
         rw [LinearMap.comp_apply, Voa.parInv_op, map_smul, voaVacExp_op h a hm, voaVacExp_op h a hm, smul_zero]) v
   change voaVacExp h (ratHalf R • (v + sgn R Parity.odd • Voa.parInv D v)) = 0
   rw [map_smul, map_add, map_smul, h1, sgn_odd, neg_one_smul, add_neg_cancel, smul_zero]
+
+instance : IsEvenFunctional (voaVacExp h) := ⟨voaVacExp_odd h⟩
 
 /-- The vacuum expectation value of a vector is the one of its even part. -/
 theorem voaVacExp_even (v : D.Voa) : voaVacExp h (proj (𝕜 := R) Parity.even v) = voaVacExp h v := by

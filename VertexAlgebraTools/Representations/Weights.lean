@@ -34,7 +34,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-! ### Orders of the index set -/
 
 section Orders

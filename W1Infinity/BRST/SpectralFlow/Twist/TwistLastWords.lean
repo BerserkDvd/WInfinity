@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistColumns
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowest
 
+import W1Infinity.BRST.LineOperators.Columns.WeylWeights
 import W1Infinity.BRST.SpectralFlow.Twist.TwistCrossWords
 
 /-!

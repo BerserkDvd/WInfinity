@@ -1,7 +1,9 @@
 module
 
-public import W1Infinity.KacDeterminant.WickTop
 public import VertexAlgebraTools.Series.Hahn
+public import W1Infinity.KacDeterminant.WickTop
+
+import VertexAlgebraTools.Correlators.Wick
 
 /-!
 # The top coefficients of the Wick powers in the series ring
@@ -42,7 +44,6 @@ noncomputable section
 namespace W1Infinity
 
 open VertexAlgebraTools
-
 
 /-! ### The axioms in the series rings -/
 

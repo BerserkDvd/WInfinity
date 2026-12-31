@@ -4,7 +4,6 @@ public import W1Infinity.Spin3
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 

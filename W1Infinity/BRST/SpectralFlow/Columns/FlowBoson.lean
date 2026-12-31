@@ -109,12 +109,12 @@ private theorem vertexClosure_neg :
 /-- The zero mode of the current vanishes on the affine algebra. -/
 private theorem prod_zero_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
     prod (𝕜 := K) 0 (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) x = 0 :=
-  prod_zero_of_closure vertexClosure_neg (by rintro _ rfl; exact isCurrent_neg.zero) x
+  prod_zero_of_closure (V := NegAlgebra p (0 : Fin 1) Ψ) vertexClosure_neg (by rintro _ rfl; exact isCurrent_neg.zero) x
 
 /-- The positive modes of the current are locally nilpotent on the affine algebra. -/
 private theorem exists_isNil_neg (x : NegAlgebra p (0 : Fin 1) Ψ) :
     ∃ N, IsKilledByModes K (neg p (0 : Fin 1) Ψ (.inl 0) (.inl 0)) N x :=
-  exists_isKilledByModes_of_closure vertexClosure_neg prod_zero_neg
+  exists_isKilledByModes_of_closure (V := NegAlgebra p (0 : Fin 1) Ψ) vertexClosure_neg prod_zero_neg
     (by rintro _ rfl; exact ⟨2, isNil_self isCurrent_neg⟩) x
 
 /-! ### The flow is a spectral shift -/

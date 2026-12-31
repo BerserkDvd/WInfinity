@@ -3,9 +3,6 @@ module
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import W1Infinity.Yangian.Shifted.Presentation
 
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Actions of the algebra of M2 branes from finitely many relations
 

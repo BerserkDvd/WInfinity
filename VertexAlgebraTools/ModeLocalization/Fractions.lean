@@ -2,6 +2,8 @@ module
 
 public import VertexAlgebraTools.ModeLocalization.Modules
 
+import Mathlib.Tactic.NoncommRing
+
 /-!
 # Fractions in the localization, the Ore formula, and maps of localizations
 

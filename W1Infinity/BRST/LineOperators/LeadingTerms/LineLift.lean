@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HomWeights
 
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 
 /-!
 # Leading maps onto all equivariant maps

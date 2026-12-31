@@ -3,9 +3,7 @@ module
 public import W1Infinity.LowSpin
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
 
 /-!
 # The field of spin three

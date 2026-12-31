@@ -3,8 +3,6 @@ module
 public import W1Infinity.Yangian.AffineYangian
 public import W1Infinity.Yangian.Shifted.DualNumbers
 
-import Mathlib.Tactic.Module
-
 /-!
 # Sequences with the Serre relations: the iterated commutators `ad_{a₁}^m a₀` commute
 

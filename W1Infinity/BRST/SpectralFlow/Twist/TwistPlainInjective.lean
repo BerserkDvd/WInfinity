@@ -93,9 +93,7 @@ theorem eq_zero_of_pos_op_eq_zero (hρ : ρ.IsIrreducible) {k₀ k : ℤ} (hk₀
     exact Finsupp.supported_mono (fun j hj => le_of_eq (Eq.symm hj)) hm
   · exact fun h1 => h0 (Submodule.span_singleton_eq_bot.mp h1)
 
-
 end Rep
-
 
 section Order
 
@@ -232,7 +230,6 @@ theorem repr_support_columnSpan (hlt : ∀ a : Neg I q, deg q a.1 = 0 → ∀ m 
 
 end Order
 
-
 section Core
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
@@ -259,7 +256,6 @@ theorem isNormal_map_negLetterIncl (hcompat : ∀ x y : Letter (Neg I q ⊕ J), 
   rintro (h1 | ⟨h1, h2⟩)
   · exact hxy (Or.inl ((hcompat y x).mpr h1))
   · exact hxy (Or.inr ⟨negLetterIncl_injective h1, (hpar x).symm.trans h2⟩)
-
 
 /-- **The statement for fixed orders of the letters.** Let the letters of the affine algebra of `𝔭` and of the algebra
 of `𝔤𝔩(M+n|L)` with the letters be ordered in the same way, with the creation operators first, the letters of the twist
@@ -487,9 +483,7 @@ theorem mem_twistLetterRange_of_order (hρ : ρ.IsIrreducible) {k₀ : ℤ} (hk�
     exact congrArg _ (Subtype.ext hvl)
   exact hv0 (by rw [Finsupp.zero_apply, h1, h0, Finsupp.zero_apply])
 
-
 end Core
-
 
 section Main
 

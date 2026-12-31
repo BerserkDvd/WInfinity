@@ -1,13 +1,16 @@
 module
 
 public import W1Infinity.OldName
+public import VertexAlgebraTools.Algebra.IndexSigns
+public import VertexAlgebraTools.Basic.SuperLowPoles
 public import VertexAlgebraTools.OperatorProducts.Commutants
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.OperatorProducts.Commutants` and
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.IndexSigns`,
+`VertexAlgebraTools.Basic.SuperLowPoles`, `VertexAlgebraTools.OperatorProducts.Commutants` and
 `VertexAlgebraTools.OperatorProducts.TensorProducts`. This file declares the old names of the definitions and theorems.
 -/
 

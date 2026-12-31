@@ -1,9 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLineBound
-public import W1Infinity.BRST.LineOperators.Weights.LineLegs
 public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterBound
+public import W1Infinity.BRST.LineOperators.Weights.LineLegs
 
+import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.LineOperators.Count.ChainCount
 import W1Infinity.BRST.LineOperators.Weights.HookWeights
 import W1Infinity.BRST.LineOperators.Weights.HookWeylStress

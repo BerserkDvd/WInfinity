@@ -31,25 +31,28 @@ does a commutant have a conformal vector? The base ring is a commutative `ℚ`-a
 **Theorems.**
 
 * `energyGrading` (`EnergyOperators`): if the eigenvectors of an energy operator with integral eigenvalues span the
-  vertex superalgebra, the eigenspaces are a grading. `eigenGrading` is the case of a vertex algebra with a basis of
+  vertex superalgebra, the eigenspaces are a grading. `eigenGrading` is the case of a basis of
   eigenvectors whose eigenvalues are natural numbers, with criteria for the properties above, for example
   `eigenGrading_cftType`.
-* `isEnergyOperator_prod_one` (`EnergyOperators`): in a vertex algebra `ω₍₁₎` is an energy operator if `ω₍₀₎ = T`. It
+* `isEnergyOperator_prod_one` (`EnergyOperators`): in a vertex algebra `ω₍₁₎` is an energy operator if `ω₍₀₎ = T`, and
+  in a vertex superalgebra as well if `ω` is even (`isEnergyOperator_prod_one_of_even`). It
   is enough to check `ω₍₀₎ = T` on a family whose words span the algebra (`stress_zero_eq_T` in
   `Constructions.GeneratedImages`). For superalgebras given by operator products see `zeroMode_eq_T` in
   `OperatorProducts.ProductWeights`.
 * `gkoCosetVirasoro` (`Cosets`), the coset construction of Goddard, Kent and Olive: let `f : U → V` be a homomorphism
   of vertex superalgebras with conformal vectors `ω_U ∈ U` and `ω_V ∈ V`. If `ω_V - f(ω_U)` belongs to the commutant
   of `f(U)`, it is a conformal vector of this commutant, with the central charge `c_V - c_U`. This assumption has to
-  be checked in each case. It is enough to look at generators: see `LinearOPE.mem_commutant_iff_lift` in
-  `OperatorProducts.Commutants` for `U = Voa D`, and `heisenbergHom_comm` in `FreeBosons.Decoupling` for a current. For
-  the diagonal currents `φ a ⊗ 1 + 1 ⊗ ψ a` in a tensor product see
-  `LinearOPE.HasOPE.total` in `OperatorProducts.TensorProducts`.
+  be checked in each case. It is enough to look at the images of generators of `U` (`mem_commutantOfSubalgebra_iff` in
+  `Constructions.GeneratedImages`). For `U = Voa D` see also `LinearOPE.mem_commutant_iff_lift` in
+  `OperatorProducts.Commutants`, and for a current `commutantOfSubalgebra_heisenbergHom` in `FreeBosons.Decoupling`.
+  For the diagonal currents `φ a ⊗ 1 + 1 ⊗ ψ a` in a tensor product see `LinearOPE.HasOPE.total` in
+  `OperatorProducts.TensorProducts`.
 * `WeightGrading.IsCompatible.mem_wt_iff` (`Weights`): if a conformal vector of a vertex algebra is compatible with a
   grading, the vectors of weight `n` are the solutions of `L₀v = nv`. So a homomorphism that maps the conformal vector
   to the conformal vector preserves the weights (`WeightGrading.IsCompatible.map_mem_wt`).
 * `scaledVirasoro` (`ScaledVectors`): if a vector `P` of a vertex algebra has the operator products of a multiple `κω`
-  of a conformal vector, and `κ` is invertible, then `κ⁻¹P` is a conformal vector.
+  of a conformal vector, and `κ` is invertible, then `κ⁻¹P` is a conformal vector. For an even vector `P` of a vertex
+  superalgebra this is `superScaledVirasoro`.
 
 Begin with `Gradings`. `Modes` is a tool: it contains the commutators of `ω₍₁₎` and `ω₍₂₎` with the modes of a vector
 `b` for which `ω₍₀₎b = Tb` and `ω₍₁₎b = hb`.

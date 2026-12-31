@@ -4,8 +4,6 @@ public import VertexAlgebraTools.OperatorProducts.ConformalWeights
 public import VertexAlgebraTools.FreePairs.Oscillators
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Creation and annihilation operators on the free pairs

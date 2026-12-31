@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.IndexCalculus.Products
 public import W1Infinity.BRST.FormulaValues
 
 /-!

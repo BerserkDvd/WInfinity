@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.OperatorProducts.Commutants
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Zero modes of normally ordered products on lowest vectors
 

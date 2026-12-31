@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Modules.SignOperators
 public import VertexAlgebraTools.BRST.RelativeCohomology
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.Module
 
 /-!
 # The cohomology of a module over a BRST complex
@@ -74,6 +73,8 @@ structure ComplexModule (M : MatterCurrents F) (X : Type*) [AddCommGroup X] [Mod
   act_mem : ∀ (m : ℤ) (u : W), ∀ x ∈ carrier, mod.act m u x ∈ carrier
 
 namespace ComplexModule
+
+section
 
 variable {M : MatterCurrents F} {X : Type*} [AddCommGroup X] [Module 𝕜 X] (C : ComplexModule M X)
 
@@ -258,11 +259,11 @@ theorem moduleH_act (m : ℤ) (u : (M.cocycleSubalgebra J).carrier) (x : C.cocyc
     (C.moduleH J n).act m (M.cohomologyClass J u) (C.cls J n x) =
       C.cls J n ⟨C.mod.act m u.1 x.1, C.act_mem_cocycles u.2 x.2 m⟩ := rfl
 
-end ComplexModule
+end
 
 /-! ### The sign operator of the cohomology -/
 
-namespace ComplexModule
+section
 
 variable {M : MatterCurrents F} {X : Type*} [AddCommGroup X] [Module 𝕜 X] (C : ComplexModule M X)
   (σ : ModuleSign C.mod) (h₁ : ∀ x ∈ C.carrier, σ.sign x ∈ C.carrier)
@@ -327,6 +328,8 @@ def signH : ModuleSign (C.moduleH J n) where
 /-- The sign operator maps the class of a cocycle `x` to the class of `σ(x)`. -/
 theorem signH_cls (x : C.cocycles J n) : (C.signH σ h₁ h₂ J n).sign (C.cls J n x) =
     C.cls J n ⟨σ.sign x.1, C.sign_mem_cocycles σ h₁ h₂ x.2⟩ := rfl
+
+end
 
 end ComplexModule
 

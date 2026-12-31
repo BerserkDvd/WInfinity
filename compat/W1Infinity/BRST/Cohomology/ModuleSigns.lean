@@ -1,12 +1,13 @@
 module
 
+public import VertexAlgebraTools.Basic.ParityOperators
 public import VertexAlgebraTools.Modules.SignOperators
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Modules.SignOperators`. This file declares
-the old names of the definitions and theorems.
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Basic.ParityOperators` and
+`VertexAlgebraTools.Modules.SignOperators`. This file declares the old names of the definitions and theorems.
 -/
 
 public section

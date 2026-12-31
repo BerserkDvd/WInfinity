@@ -1,7 +1,9 @@
 module
 
-public import VertexAlgebraTools.Modules.SuperGenerators
-public import VertexAlgebraTools.OperatorProducts.TensorEvaluations
+public import VertexAlgebraTools.Modules.SuperModules
+public import VertexAlgebraTools.OperatorProducts.UniversalAlgebra
+
+import VertexAlgebraTools.Modules.SuperGenerators
 
 /-!
 # Sign operators of modules over vertex superalgebras
@@ -22,8 +24,9 @@ signs `(-1)^{|x|}` of these vectors `x`. In this library they are given by an op
   operator of the adjoint module, and of `V'` as a module over a vertex superalgebra `V` that acts through a
   homomorphism `V → V'`.
 * `ModuleSign.ofGen`: for modules over `Voa D` the condition can be checked for the modes of the generators.
-* `signTwistHom`: the operators `v ↦ (-1)^{q|v|} v` are automorphisms of a vertex superalgebra. Homomorphisms of vertex
-  superalgebras commute with them (`map_signTwist`).
+
+The operators `v ↦ (-1)^{q|v|} v` are automorphisms of a vertex superalgebra, and homomorphisms of vertex superalgebras
+commute with them (`signTwistHom` and `map_signTwist` in `VertexAlgebraTools.Basic.ParityOperators`).
 
 Other files contain the sign operators of the spectral flows of a module (`ModuleSign.flow`), of a tensor product of two
 modules (`ModuleSign.tensor`), of the localization of a module at a mode (`ModuleSign.loc`), and of the cohomology of a
@@ -41,41 +44,6 @@ noncomputable section
 namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
-
-/-! ### The parity automorphism -/
-
-section Twist
-
-variable {K V W : Type*} [Field K] [Algebra ℚ K] [AddCommGroup V] [Module K V] [VertexSuperAlgebra K V]
-  [AddCommGroup W] [Module K W] [VertexSuperAlgebra K W]
-
-/-- Homomorphisms of vertex superalgebras commute with the operators `v ↦ (-1)^{q|v|} v`. -/
-theorem map_signTwist (f : VertexAlgHom K V W) (q : Parity) (v : V) :
-    f (signTwist (𝕜 := K) q v) = signTwist (𝕜 := K) q (f v) := by
-  simp only [signTwist, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul, f.map_proj]
-
-variable (K V) in
-/-- **The parity automorphism**: the operator `v ↦ (-1)^{q|v|} v` for a parity `q` is a homomorphism of vertex
-superalgebras. -/
-def signTwistHom (q : Parity) : VertexAlgHom K V V where
-  toLinearMap := signTwist q
-  map_proj' r v := by
-    rw [signTwist_of_homog q (proj_self r v)]
-    simp only [signTwist, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul, proj_comp]
-    cases r <;> simp
-  map_vac' := by rw [signTwist_of_homog q proj_vac, Parity.koszulSign_even_right, one_smul]
-  map_T' v := by simp only [signTwist, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul, proj_T]
-  map_prod' n u v := by
-    have h : ∀ r, signTwist (𝕜 := K) q (prod (𝕜 := K) n (proj (𝕜 := K) r u) v) =
-        prod (𝕜 := K) n (signTwist (𝕜 := K) q (proj (𝕜 := K) r u)) (signTwist (𝕜 := K) q v) := fun r => by
-      rw [signTwist_prod q (proj_self r u), signTwist_of_homog q (proj_self r u), map_smul, LinearMap.smul_apply]
-    rw [← proj_add (𝕜 := K) u]
-    simp only [map_add, LinearMap.add_apply, h]
-
-/-- The value of the parity automorphism. -/
-theorem signTwistHom_apply (q : Parity) (v : V) : signTwistHom K V q v = signTwist (𝕜 := K) q v := rfl
-
-end Twist
 
 /-! ### Sign operators -/
 

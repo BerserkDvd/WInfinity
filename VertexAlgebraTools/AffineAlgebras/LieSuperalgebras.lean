@@ -1,12 +1,10 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.SemiringInverse
-public import VertexAlgebraTools.Basic.SuperLowPoles
 public import VertexAlgebraTools.OperatorProducts.Commutants
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Lie superalgebras, invariant forms and currents
@@ -16,8 +14,11 @@ bilinear forms and its currents in terms of this basis.
 
 * `SuperLie`: the Lie superalgebra, given by the parities `|a|` of the basis elements and by the structure constants in
   `[x_a, x_b] = ∑_c f_ab^c x_c`. `SuperLie.killing` is the Killing form `str(ad x_a ad x_b)`.
-* `InvariantForm`: an even, supersymmetric, invariant bilinear form on `𝔤`. `InverseForm` is the inverse of a form. It
-  is again even, supersymmetric and invariant (`InverseForm.even`, `InverseForm.symm`, `InverseForm.inv`).
+* `InvariantForm`: an even, supersymmetric, invariant bilinear form on `𝔤`. The Killing form is an example
+  (`SuperLie.killingForm`), and so are differences and multiples (`InvariantForm.sub`, `InvariantForm.smul`).
+* `InverseForm`: the inverse of a form. It is again even, supersymmetric and invariant (`InverseForm.even`,
+  `InverseForm.symm`, `InverseForm.inv`). It exists if the matrix of the form is invertible (`InverseForm.ofIsUnitDet`),
+  and its contraction with the form is the superdimension of `𝔤` (`InverseForm.sum_mul`).
 * `AffineCurrents κ V`: vectors `J_a` in a vertex superalgebra `V` with
   `J_a(z)J_b(w) ~ κ_ab/(z-w)² + ∑_c f_ab^c J_c(w)/(z-w)`.
 -/
@@ -111,15 +112,141 @@ def InvariantForm.sub {I 𝕜 : Type*} [Fintype I] [CommRing 𝕜] {g : SuperLie
   symm a b := by rw [κ₁.symm a b, κ₂.symm a b]; ring
   inv a b c := by simp only [mul_sub, Finset.sum_sub_distrib, κ₁.inv, κ₂.inv]
 
+/-- A multiple of an invariant form, for example the form of the level `k`, if `κ` is a normalized form. -/
+def InvariantForm.smul {I 𝕜 : Type*} [Fintype I] [CommRing 𝕜] {g : SuperLie I 𝕜} (k : 𝕜) (κ : InvariantForm g) :
+    InvariantForm g where
+  B a b := k * κ.B a b
+  even a b h := κ.even a b (right_ne_zero_of_mul h)
+  symm a b := by rw [κ.symm a b]; ring
+  inv a b c := by simp only [mul_left_comm _ k, ← Finset.mul_sum, κ.inv]
+
+/-! ### The Killing form -/
+
+section KillingForm
+
+variable {I 𝕜 : Type*} [Fintype I] [CommRing 𝕜] (g : SuperLie I 𝕜)
+
+/-- A cyclic change of the order of three sums. -/
+private theorem sum_rotate (F : I → I → I → 𝕜) : ∑ l, ∑ i, ∑ j, F l i j = ∑ i, ∑ j, ∑ l, F l i j := by
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
+
+/-- The supertrace of `ad x_c ad x_b ad x_a`. -/
+private def trace₃ (a b c : I) : 𝕜 := ∑ i, ∑ j, ∑ l, g.s j * (g.f a j i * (g.f b i l * g.f c l j))
+
+/-- The factors of a supertrace can be permuted cyclically, up to a sign. -/
+private theorem trace₃_rotate (a b c : I) : g.ε a b * trace₃ g c a b = g.ε b c * trace₃ g b c a := by
+  rw [trace₃, trace₃, ← sum_rotate (fun l i j => g.s j * (g.f b j i * (g.f c i l * g.f a l j)))]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
+  by_cases h1 : g.f c j i = 0
+  · rw [h1]; ring
+  by_cases h2 : g.f a i l = 0
+  · rw [h2]; ring
+  by_cases h3 : g.f b l j = 0
+  · rw [h3]; ring
+  have e : g.ε a b * g.s j = g.ε b c * g.s l := by
+    have e3 := g.hom b l j h3
+    unfold SuperLie.s SuperLie.ε
+    rw [g.hom a i l h2, g.hom c j i h1] at e3 ⊢
+    revert e3; cases g.par a <;> cases g.par b <;> cases g.par c <;> cases g.par j <;> simp
+  linear_combination g.f c j i * g.f a i l * g.f b l j * e
+
+/-- By the Jacobi identity the Killing form of a bracket is a difference of two supertraces. -/
+private theorem sum_killing (a b c : I) :
+    ∑ l, g.f a b l * g.killing l c = trace₃ g c b a - g.ε a b * trace₃ g c a b := by
+  have h : ∀ i j, ∑ l, g.f a b l * (g.s j * (g.f c j i * g.f l i j)) =
+      ∑ l, g.s j * (g.f c j i * (g.f b i l * g.f a l j)) -
+        g.ε a b * ∑ l, g.s j * (g.f c j i * (g.f a i l * g.f b l j)) := fun i j => by
+    have h1 := g.jacobi a b i j
+    rw [show Parity.koszulSign 𝕜 (g.par a) (g.par b) = g.ε a b from rfl] at h1
+    rw [Finset.sum_congr rfl fun l _ => show g.f a b l * (g.s j * (g.f c j i * g.f l i j)) =
+      g.s j * g.f c j i * (g.f a b l * g.f l i j) by ring, ← Finset.mul_sum, ← h1]
+    simp only [mul_assoc, ← Finset.mul_sum]
+    ring
+  simp only [SuperLie.killing, trace₃, Finset.mul_sum]
+  rw [sum_rotate (fun l i j => g.f a b l * (g.s j * (g.f c j i * g.f l i j)))]
+  simp only [h, Finset.sum_sub_distrib, Finset.mul_sum]
+
+/-- The Killing form is supersymmetric. -/
+private theorem killing_symm (a b : I) : g.killing a b = g.ε a b * g.killing b a := by
+  rw [SuperLie.killing, SuperLie.killing, Finset.sum_comm (f := fun i j => g.s j * (g.f a j i * g.f b i j))]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  by_cases h1 : g.f b j i = 0
+  · rw [h1]; ring
+  by_cases h2 : g.f a i j = 0
+  · rw [h2]; ring
+  have e : g.s j = g.ε a b * g.s i := by
+    have e1 := g.hom a i j h2
+    unfold SuperLie.s SuperLie.ε
+    rw [g.hom b j i h1] at e1 ⊢
+    revert e1; cases g.par a <;> cases g.par b <;> cases g.par j <;> simp
+  linear_combination g.f b j i * g.f a i j * e
+
+/-- **The Killing form as an invariant form**: `str(ad x_a ad x_b)` is even, supersymmetric and invariant. -/
+def SuperLie.killingForm : InvariantForm g where
+  B := g.killing
+  even a b h := by
+    by_contra hab
+    refine h (Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_)
+    by_cases h1 : g.f b j i = 0
+    · rw [h1, zero_mul, mul_zero]
+    by_cases h2 : g.f a i j = 0
+    · rw [h2, mul_zero, mul_zero]
+    have e := g.hom a i j h2
+    rw [g.hom b j i h1] at e
+    exact absurd e (by revert hab; cases g.par a <;> cases g.par b <;> cases g.par j <;> decide)
+  symm := by exact killing_symm g
+  inv a b c := by
+    have h : ∀ l, g.f b c l * g.killing a l = g.ε a b * g.ε a c * (g.f b c l * g.killing l a) := fun l => by
+      have h1 := g.f_mul_congr (a := b) (b := c) (c := l) (x := g.ε a l) (y := g.ε a b * g.ε a c) fun h => by
+        unfold SuperLie.ε; rw [h, Parity.koszulSign_add_right]
+      rw [killing_symm g a l]
+      linear_combination g.killing l a * h1
+    have r1 := trace₃_rotate g c b a
+    have r2 := trace₃_rotate g a c b
+    have r3 := trace₃_rotate g b c a
+    rw [g.ε_comm c b, g.ε_comm b a] at r1
+    rw [g.ε_comm c b] at r2
+    rw [g.ε_comm c a] at r3
+    have e1 := g.ε_mul_self a b
+    have e2 := g.ε_mul_self a c
+    have e3 := g.ε_mul_self b c
+    simp only [h, ← Finset.mul_sum, sum_killing]
+    linear_combination (g.ε a b * g.ε a c * trace₃ g a c b - g.ε a b * g.ε a b * trace₃ g c b a) * e3 -
+      g.ε a b * g.ε a c * g.ε b c * r1 - g.ε b c * g.ε a b * g.ε a b * r2 - trace₃ g c b a * e1 +
+        g.ε a b * g.ε a c * r3 + g.ε a b * trace₃ g c a b * e2
+
+end KillingForm
+
+/-! ### Inverse forms -/
+
 namespace InverseForm
 
 variable {I 𝕜 : Type*} [Fintype I] [DecidableEq I] [CommRing 𝕜] {g : SuperLie I 𝕜} {κ : InvariantForm g}
   (Y : InverseForm κ)
 
+/-- **A form has an inverse, if its matrix is invertible.** Over a field this means that the form is not degenerate. -/
+def ofIsUnitDet (h : IsUnit (Matrix.of κ.B).det) : InverseForm κ where
+  Y a b := (Matrix.of κ.B)⁻¹ a b
+  left a b := by
+    have h1 := congrFun (congrFun (Matrix.nonsing_inv_mul (Matrix.of κ.B) h) a) b
+    rwa [Matrix.mul_apply, Matrix.one_apply] at h1
+
 /-- The inverse of a form depends only on the values of the form. -/
 def congr {κ' : InvariantForm g} (h : ∀ a b, κ'.B a b = κ.B a b) : InverseForm κ' where
   Y := Y.Y
   left a b := by simp only [h, Y.left]
+
+/-- The inverse of the form `u κ`, for an invertible number `u`, is `u⁻¹` times the inverse of `κ`. -/
+def smul (u : 𝕜ˣ) : InverseForm (κ.smul (u : 𝕜)) where
+  Y a b := ↑u⁻¹ * Y.Y a b
+  left a b := by
+    rw [← Y.left a b]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    change ↑u⁻¹ * Y.Y a c * (↑u * κ.B c b) = _
+    rw [mul_mul_mul_comm, Units.inv_mul, one_mul]
 
 private theorem mul_eq_one : Matrix.of κ.B * Matrix.of Y.Y = 1 := mul_eq_one_comm.mp <| by
   ext a b; rw [Matrix.mul_apply, Matrix.one_apply]; exact Y.left a b
@@ -160,6 +287,16 @@ theorem ε_mul (l a c : I) : g.ε l c * Y.Y a c = g.ε l a * Y.Y a c := by
   by_cases h : Y.Y a c = 0
   · rw [h, mul_zero, mul_zero]
   · unfold SuperLie.ε; rw [Y.even h]
+
+/-- **The contraction of a form with its inverse is the superdimension** of the Lie superalgebra:
+`∑ Y_ac κ(x_a, x_c) = ∑ (-1)^{|a|}`. -/
+theorem sum_mul : ∑ a, ∑ c, Y.Y a c * κ.B a c = ∑ a, g.s a := by
+  refine Finset.sum_congr rfl fun a _ => ?_
+  have h : ∀ c, Y.Y a c * κ.B a c = g.s a * (Y.Y a c * κ.B c a) := fun c => by
+    have h1 : g.ε a c * Y.Y a c = g.s a * Y.Y a c := Y.ε_mul a a c
+    rw [κ.symm a c]
+    linear_combination κ.B c a * h1
+  rw [Finset.sum_congr rfl fun c _ => h c, ← Finset.mul_sum, Y.left, ite_eq_left rfl, mul_one]
 
 /-- The inverse of a supersymmetric form is supersymmetric. -/
 theorem symm (a b : I) : Y.Y a b = g.ε a b * Y.Y b a := by

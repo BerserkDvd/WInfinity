@@ -1,6 +1,7 @@
 module
 
 public import W1Infinity.BRST.CosetEven
+public import W1Infinity.BRST.Fields
 public import VertexAlgebraTools.GeneralLinear.GradingsFromWeights
 public import W1Infinity.BRST.Lines
 

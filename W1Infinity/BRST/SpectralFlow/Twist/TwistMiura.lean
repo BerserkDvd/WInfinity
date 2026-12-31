@@ -1,8 +1,9 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistCrossWords
+public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
 
+import W1Infinity.BRST.LineOperators.Columns.ColumnEnergy
 import VertexAlgebraTools.Representations.CasimirValues
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -183,7 +184,6 @@ theorem miuraOp_comm (h0 : Ψ ≠ 0) {r s : Row n I} (hrs : col q r = col q s) (
   congr 1
   split_ifs <;> simp only [map_smul, map_zero]
 
-
 /-! ### `D` on the cross words -/
 
 section Cross
@@ -267,7 +267,6 @@ theorem miuraOp_sub_mem_indSpan (h0 : Ψ ≠ 0) {e : ℤ} (he : ∀ j, ∑ r, ρ
     linear_combination (norm := module) hdiag - h3 • ∑ i, casimirOp (columnCurrents (negIncl q Ψ ρ) i) y
   rw [key]
   exact Submodule.smul_mem _ _ hL
-
 
 /-! ### The degree -/
 
@@ -417,6 +416,5 @@ theorem exists_prod_miuraOp_mem_columnSpan (hΨ : ∀ r : ℚ, algebraMap ℚ K 
       rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
         one_apply_eq_self]
       exact sub_mem (miuraOp_mem_eigenspace h0 ih) (Submodule.smul_mem _ _ ih)
-
 
 end W1Infinity.BRST.Hook

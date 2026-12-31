@@ -4,12 +4,7 @@ public import VertexAlgebraTools.Algebra.Derivations
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.Algebra.TrivSqZeroExt.Basic
-public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Rational functions with poles on the diagonals, and their partial derivatives
@@ -47,7 +42,6 @@ Orlik-Terao algebra and the cohomology of configuration space*, arXiv:1603.01189
 @[expose] public section
 
 noncomputable section
-
 
 namespace VertexAlgebraTools
 

@@ -3,14 +3,14 @@ module
 public import VertexAlgebraTools.Constructions.CommutingImages
 
 /-!
-# Universal property of the tensor product of vertex algebras
+# Universal property of the tensor product of vertex superalgebras
 
-Restricting a homomorphism out of `U ⊗ W` to the two factors gives homomorphisms with
-commuting images. Conversely the normally ordered product of a commuting pair is the
-unique homomorphism with these restrictions (`tensorHomEquiv`).
+Restricting a homomorphism out of `U ⊗ W` to the two factors gives homomorphisms `f` and `g` with commuting images, that
+is `f(u)₍ₙ₎g(w) = 0` for all `n ≥ 0`. Conversely the normally ordered product of a commuting pair is the unique
+homomorphism with these restrictions (`tensorHomEquiv`).
 
-The base is any commutative rational algebra. Neither a grading nor a choice of currents
-in the two factors is required.
+The base ring is any commutative `ℚ`-algebra, and the vertex superalgebras can have odd vectors. Neither a grading nor a
+choice of currents in the two factors is required.
 
 *Source.* M. Rosellen, *A Course in Vertex Algebra*, arXiv:math/0607270, Proposition 4.3.4.
 -/
@@ -25,9 +25,9 @@ open VertexSuperAlgebra
 open scoped TensorProduct
 
 variable {R U W V : Type*} [CommRing R] [Algebra ℚ R]
-  [AddCommGroup U] [Module R U] [VertexAlgebra R U]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W]
-  [AddCommGroup V] [Module R V] [VertexAlgebra R V]
+  [AddCommGroup U] [Module R U] [VertexSuperAlgebra R U]
+  [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
+  [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
 
 /-- A homomorphism on the tensor product is determined by its restrictions to the factors. -/
 theorem tensor_hom_ext {φ ψ : VertexAlgHom R (U ⊗[R] W) V}

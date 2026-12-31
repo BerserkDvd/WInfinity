@@ -5,8 +5,6 @@ public import RectangularW.IndexMap
 public import Mathlib.LinearAlgebra.Basis.SMul
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # The generators with the coefficients to the right of the derivatives

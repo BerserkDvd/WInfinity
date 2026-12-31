@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.Modules.SuperGenerators
 public import VertexAlgebraTools.Modules.SignOperators
 public import VertexAlgebraTools.Constructions.TensorSubspaces
 public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
@@ -463,17 +464,7 @@ theorem superTensorHom_signTwist (u : V ⊗[K] W) :
     superTensorHom (signTwistHom K V Parity.odd) (signTwistHom K W Parity.odd) u =
       signTwist (𝕜 := K) Parity.odd u := by
   induction u using TensorProduct.inductionOn with
-  | tmul a b =>
-    -- on homogeneous pure tensors both sides are `(-1)^{|a| + |b|} a ⊗ b`
-    have key : ∀ q r, superTensorHom (signTwistHom K V Parity.odd) (signTwistHom K W Parity.odd)
-        (proj (𝕜 := K) q a ⊗ₜ proj (𝕜 := K) r b) =
-          signTwist (𝕜 := K) Parity.odd (proj (𝕜 := K) q a ⊗ₜ[K] proj (𝕜 := K) r b) := fun q r => by
-      rw [superTensorHom_tmul, signTwistHom_apply, signTwistHom_apply, signTwist_of_homog _ (proj_self q a),
-        signTwist_of_homog _ (proj_self r b),
-        signTwist_of_homog (p := q + r) _ (tensorProj_tmul_homog (proj_self q a) (proj_self r b)),
-        TensorProduct.smul_tmul_smul, Parity.koszulSign_add_right]
-    rw [← proj_add (𝕜 := K) a, ← proj_add (𝕜 := K) b]
-    simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, key]
+  | tmul a b => exact (signTwist_tmul Parity.odd a b).symm
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- **The sign operator of a tensor product of modules**: `σ ⊗ σ'`. -/

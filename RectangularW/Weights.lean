@@ -1,8 +1,8 @@
 module
 
 public import RectangularW.Points
-public import VertexAlgebraTools.Conformal.EnergyOperators
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
+public import VertexAlgebraTools.Conformal.EnergyOperators
 
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -52,11 +52,6 @@ noncomputable section
 namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
-
-/-- The weight of a monomial is the weight of its ordered word. -/
-theorem wordWt_ordered {I : Type*} (m : MatMonomial I) : wordWt matWt (ordered m) = monWeight m := by
-  conv_rhs => rw [← coe_ordered m]
-  rfl
 
 /-! ### The energy operator on the copies of the affine vertex algebra -/
 

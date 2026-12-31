@@ -2,9 +2,9 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import VertexAlgebraTools.OperatorProducts.Basis
+public import VertexAlgebraTools.Basic.EvenAlgebras
 
 import VertexAlgebraTools.Algebra.Determinants
-import VertexAlgebraTools.Basic.EvenAlgebras
 
 /-!
 # Change of the base ring, and semicontinuity of the rank
@@ -12,9 +12,9 @@ import VertexAlgebraTools.Basic.EvenAlgebras
 Let `f : R → S` be a homomorphism of commutative `ℚ`-algebras, and let `D` be a list of linear operator products over
 `R`. Let `D'` be the list over `S` with the images of the coefficients (`IsBaseChangeOf f D D'`). Then there is a map
 `Voa.baseChange : D.Voa → D'.Voa` that is semilinear over `f`. It maps words in the generators to the same words
-(`Voa.baseChange_word`), and it preserves the vacuum and all products (`Voa.baseChange_isSemilinearHom`). For the proof
-of the second statement one writes the first factor of a product as a word and applies the iterate formula, which
-reduces the length of the word.
+(`Voa.baseChange_word`), so it preserves the parity (`Voa.baseChange_proj`), and it preserves the vacuum and all
+products (`Voa.baseChange_isSemilinearHom`). For the proof of the last statement one writes the first factor of a
+product as a word and applies the iterate formula, which reduces the length of the word.
 
 **Semicontinuity of the rank** (`linearIndependent_baseChange`). Let `f : R → K` and `g : R → F` be homomorphisms to
 fields, and let `g` be injective. Let `D` and its base change to `F` satisfy skew-symmetry and the Jacobi identity
@@ -48,22 +48,31 @@ variable {R S : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S]
   [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] [AddCommGroup W] [Module S W] [VertexSuperAlgebra S W]
 
 /-- A map of vertex superalgebras that is semilinear over a homomorphism `σ` of the base rings and preserves the vacuum
-and all products. -/
-structure IsSemilinearHom (φ : V →ₛₗ[σ] W) : Prop where
-  /-- The vacuum is preserved. -/
-  map_vac : φ (vac (𝕜 := R)) = vac (𝕜 := S)
-  /-- The products are preserved. -/
-  map_prod : ∀ (n : ℤ) (a b : V), φ (prod (𝕜 := R) n a b) = prod (𝕜 := S) n (φ a) (φ b)
+and all products. This is another name for `VertexAlgebraTools.IsVertexHom`. -/
+abbrev IsSemilinearHom (φ : V →ₛₗ[σ] W) : Prop := IsVertexHom φ
 
 namespace IsSemilinearHom
 
-variable {φ : V →ₛₗ[σ] W} (h : IsSemilinearHom φ)
+variable {φ : V →ₛₗ[σ] W}
+
+/-- The two conditions for a semilinear homomorphism. -/
+theorem mk (map_vac : φ (vac (𝕜 := R)) = vac (𝕜 := S))
+    (map_prod : ∀ (n : ℤ) (a b : V), φ (prod (𝕜 := R) n a b) = prod (𝕜 := S) n (φ a) (φ b)) : IsSemilinearHom φ :=
+  ⟨map_vac, map_prod⟩
+
+variable (h : IsSemilinearHom φ)
 
 include h
 
+/-- The vacuum is preserved. -/
+theorem map_vac : φ (vac (𝕜 := R)) = vac (𝕜 := S) := IsVertexHom.map_vac h
+
+/-- The products are preserved. -/
+theorem map_prod (n : ℤ) (a b : V) : φ (prod (𝕜 := R) n a b) = prod (𝕜 := S) n (φ a) (φ b) :=
+  IsVertexHom.map_prod h n a b
+
 /-- A semilinear homomorphism commutes with the translation operators. -/
-theorem map_T (a : V) : φ (T (𝕜 := R) a) = T (𝕜 := S) (φ a) := by
-  rw [← prod_neg_two_vac, h.map_prod, h.map_vac, prod_neg_two_vac]
+theorem map_T (a : V) : φ (T (𝕜 := R) a) = T (𝕜 := S) (φ a) := IsVertexHom.map_T h a
 
 /-- The composition of a semilinear homomorphism with a homomorphism over the second ring. -/
 theorem hom_comp {U : Type*} [AddCommGroup U] [Module S U] [VertexSuperAlgebra S U] (f : VertexAlgHom S W U) :
@@ -98,10 +107,6 @@ structure IsBaseChangeOf (f : R →+* S) (D : LinearOPE R G) (D' : LinearOPE S G
   simple : ∀ a b, D'.simple a b = f (D.simple a b)
   /-- The coefficient of the vacuum in `a₍₁₎b`. -/
   double : ∀ a b, D'.double a b = f (D.double a b)
-
-/-- Ring homomorphisms preserve the signs `(-1)^{pq}`. -/
-theorem map_koszulSign (f : R →+* S) (p q : Parity) : f (Parity.koszulSign R p q) = Parity.koszulSign S p q := by
-  cases p <;> cases q <;> simp [Parity.koszulSign]
 
 /-- Ring homomorphisms preserve the signs `(-1)^p`. -/
 theorem map_sgn (f : R →+* S) (p : Parity) : f (sgn R p) = sgn S p := map_koszulSign f _ _
@@ -198,6 +203,11 @@ theorem baseChange_word (l : List (G × ℤ)) : baseChange h (word D l) = word D
   | nil => exact baseChange_vac h
   | cons x l ih => exact (baseChange_op h _ _ _).trans (congrArg _ ih)
 
+/-- The base change of a word has the parity of the word. -/
+private theorem baseChange_word_homog [Algebra ℚ S] (l : List (G × ℤ)) :
+    proj (𝕜 := S) (wordPar D l) (baseChange h (word D l)) = baseChange h (word D l) := by
+  rw [baseChange_word, show wordPar D l = wordPar D' l by rw [wordPar, wordPar, h.par], word_homog]
+
 variable [Algebra ℚ R] [Algebra ℚ S]
 
 /-- **The base change preserves the vacuum and all products.** -/
@@ -220,8 +230,7 @@ theorem baseChange_isSemilinearHom : IsSemilinearHom (baseChange h) := by
     | cons c l ih =>
       -- the iterate formula reduces the statement to the shorter word
       have h1 := word_homog D l
-      have h2 : proj (𝕜 := S) (wordPar D l) (baseChange h (word D l)) = baseChange h (word D l) := by
-        rw [baseChange_word, show wordPar D l = wordPar D' l by rw [wordPar, wordPar, h.par], word_homog]
+      have h2 := baseChange_word_homog h l
       have h3 := gen_homog D' c.1
       rw [h.par] at h3
       rw [word_cons, baseChange_op, ← prod_gen, ← prod_gen,
@@ -235,6 +244,21 @@ theorem baseChange_isSemilinearHom : IsSemilinearHom (baseChange h) := by
         obtain ⟨M, hM⟩ := truncation (𝕜 := R) (gen D c.1) y
         exact ⟨max ((N : ℤ) - n).toNat M, fun j hj => by
           rw [hN _ (by omega), hM _ (by omega), map_zero, map_zero, smul_zero, sub_zero, smul_zero]⟩
+
+/-- The base change preserves the parity. -/
+theorem baseChange_proj (q : Parity) (x : D.Voa) :
+    baseChange h (proj (𝕜 := R) q x) = proj (𝕜 := S) q (baseChange h x) := by
+  have hx : x ∈ Submodule.span R {v | ∃ l : List (G × ℤ), (∀ c ∈ l, c.2 < 0) ∧ v = word D l} :=
+    span_word D ▸ Submodule.mem_top
+  induction hx using Submodule.span_induction with
+  | zero => simp only [map_zero]
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul c x _ hx => simp only [map_smul, map_smulₛₗ, hx]
+  | mem x hx =>
+    obtain ⟨l, -, rfl⟩ := hx
+    by_cases hq : q = wordPar D l
+    · rw [hq, word_homog, baseChange_word_homog]
+    · rw [proj_eq_zero_of_homog hq (word_homog D l), map_zero, proj_eq_zero_of_homog hq (baseChange_word_homog h l)]
 
 end BaseChange
 

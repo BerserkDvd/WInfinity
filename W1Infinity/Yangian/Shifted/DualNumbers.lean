@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 
-import Mathlib.Tactic.FinCases
-
 /-!
 # Dual numbers over a noncommutative ring and iterated commutators
 

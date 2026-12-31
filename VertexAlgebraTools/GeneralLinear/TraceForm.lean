@@ -4,7 +4,6 @@ public import VertexAlgebraTools.GeneralLinear.Definition
 public import VertexAlgebraTools.BRST.DrinfeldSokolovCurrents
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The trace form on the matrix units of positive degree

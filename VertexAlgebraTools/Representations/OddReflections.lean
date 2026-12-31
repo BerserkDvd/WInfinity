@@ -48,7 +48,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-! ### Exchange of neighbours in lists -/
 
 section Lists

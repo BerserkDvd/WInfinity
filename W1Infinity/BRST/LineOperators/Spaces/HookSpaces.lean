@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.BRST.Hook.Structure
-public import VertexAlgebraTools.WeylModules.Elimination
+public import W1Infinity.BRST.Hook.ComplexRank
+public import W1Infinity.BRST.Hook.InnerCurrents
 public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
-public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
+public import VertexAlgebraTools.MultiplicitySpaces.RepresentationLetters
+public import VertexAlgebraTools.WeylModules.Homomorphisms
 
 /-!
 # The line spaces for `N = M + n`

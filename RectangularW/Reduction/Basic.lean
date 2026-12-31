@@ -1,7 +1,8 @@
 module
 
-public import VertexAlgebraTools.BRST.Complex
+public import VertexAlgebraTools.AffineAlgebras.FreeGhosts
 public import VertexAlgebraTools.GeneralLinear.Definition
+public import VertexAlgebraTools.BRST.RelativeCohomology
 public import VertexAlgebraTools.BRST.DrinfeldSokolovCurrents
 
 import Mathlib.Tactic.Ring

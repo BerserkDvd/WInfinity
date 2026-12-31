@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.Constructions.LoopAlgebra
 
-import Mathlib.Tactic.Abel
-
 /-!
 # Coefficients in the loop algebra
 

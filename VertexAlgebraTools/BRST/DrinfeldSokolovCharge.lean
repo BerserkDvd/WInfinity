@@ -3,9 +3,7 @@ module
 public import VertexAlgebraTools.BRST.Charge
 public import VertexAlgebraTools.BRST.DrinfeldSokolovCurrents
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The BRST operator on the hatted currents of a graded Lie superalgebra

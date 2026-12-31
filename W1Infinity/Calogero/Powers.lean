@@ -4,7 +4,6 @@ public import W1Infinity.Calogero.SphereCorrelators
 
 import VertexAlgebraTools.DifferentialOperators.MatrixUniqueness
 import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

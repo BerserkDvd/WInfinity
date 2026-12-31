@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HookLeading
 
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-
 /-!
 # The upper bound for the line spaces, `N = M + n`
 

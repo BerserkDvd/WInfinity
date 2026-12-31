@@ -4,8 +4,6 @@ public import W1Infinity.InvariantRing
 public import VertexAlgebraTools.Constructions.Specialization
 
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!

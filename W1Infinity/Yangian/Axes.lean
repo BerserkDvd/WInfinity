@@ -3,8 +3,6 @@ module
 public import W1Infinity.Yangian.Intertwine
 public import W1Infinity.Parameters
 
-import Mathlib.Tactic.Ring
-
 /-!
 # The two orientations of the Yangian axis
 

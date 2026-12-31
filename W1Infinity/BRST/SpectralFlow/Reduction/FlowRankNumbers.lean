@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowPairs
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!

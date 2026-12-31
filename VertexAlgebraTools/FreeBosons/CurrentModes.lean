@@ -1,7 +1,7 @@
 module
 
-
 public import VertexAlgebraTools.Basic.Homomorphisms
+
 import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -10,9 +10,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Modes of a free current
 
-A vector `a` of a vertex algebra is a current of level `κ` (`IsCurrent a κ`) if `a₍₀₎a = 0`, `a₍₁₎a = κ|0⟩` and
+A vector `a` of a vertex superalgebra is a current of level `κ` (`IsCurrent a κ`) if `a₍₀₎a = 0`, `a₍₁₎a = κ|0⟩` and
 `a₍ₖ₎a = 0` for `k ≥ 2`. The image of a current under a homomorphism is a current of the same level (`IsCurrent.map`).
-This file contains the following products.
+For algebras without odd vectors this file contains the following products.
 
 * `IsCurrent.comm_int`: the commutators of the modes, `[a₍ₘ₎, a₍ₙ₎] = m κ δ_{m+n,0}`.
 * The products `a₍ₙ₎x`, `n ≥ 0`, for the derivatives `x = Ta, T²a` and for the normally ordered words
@@ -30,8 +30,9 @@ namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
 
-variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-  [VertexAlgebra R V]
+section Current
+
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
 
 /-- `a(z)a(w) ~ κ/(z-w)²`. -/
 structure IsCurrent (a : V) (κ : R) : Prop where
@@ -39,12 +40,17 @@ structure IsCurrent (a : V) (κ : R) : Prop where
   one : prod (𝕜 := R) 1 a a = κ • vac (𝕜 := R)
   ge_two : ∀ k : ℕ, 2 ≤ k → prod (𝕜 := R) (k : ℤ) a a = 0
 
-/-- **The image of a current** under a homomorphism of vertex algebras is a current of the same level. -/
-theorem IsCurrent.map {W : Type*} [AddCommGroup W] [Module R W] [VertexAlgebra R W] (f : VertexAlgHom R V W) {a : V}
-    {κ : R} (h : IsCurrent (R := R) a κ) : IsCurrent (R := R) (f a) κ where
+/-- **The image of a current** under a homomorphism of vertex superalgebras is a current of the same level. -/
+theorem IsCurrent.map {W : Type*} [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W] (f : VertexAlgHom R V W)
+    {a : V} {κ : R} (h : IsCurrent (R := R) a κ) : IsCurrent (R := R) (f a) κ where
   zero := by rw [← f.map_prod, h.zero, map_zero]
   one := by rw [← f.map_prod, h.one, map_smul, f.map_vac]
   ge_two k hk := by rw [← f.map_prod, h.ge_two k hk, map_zero]
+
+end Current
+
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+  [VertexAlgebra R V]
 
 namespace IsCurrent
 

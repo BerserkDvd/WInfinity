@@ -2,10 +2,6 @@ module
 
 public import VertexAlgebraTools.Algebra.MultiIndices
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial functions are determined by their values at the natural numbers

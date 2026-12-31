@@ -1,7 +1,7 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowCohomology
 public import VertexAlgebraTools.MultiplicitySpaces.ModuleHoms
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowCohomology
 
 /-!
 # The line space with a flow as a space of homomorphisms to the reduction

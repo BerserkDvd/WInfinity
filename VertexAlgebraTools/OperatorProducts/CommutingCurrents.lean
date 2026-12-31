@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.OperatorProducts.ConformalWeights
 public import VertexAlgebraTools.OperatorProducts.EvenGenerators
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Commuting currents
 

@@ -4,8 +4,6 @@ public import W1Infinity.Yangian.Particles.CurrentActions
 public import VertexAlgebraTools.Series.LaurentOperators
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Functions of a point with values in a module

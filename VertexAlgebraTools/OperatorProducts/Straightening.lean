@@ -32,7 +32,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-- A Lie superalgebra with a homogeneous basis `X` and a central element, which is set equal to one. The bracket of
 two basis elements is a pair: a linear combination of basis elements and a scalar. -/
 structure LieData (R X : Type*) [CommRing R] where

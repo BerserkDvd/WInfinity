@@ -1,13 +1,15 @@
 module
 
 public import W1Infinity.OldName
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import VertexAlgebraTools.OperatorProducts.AffineGlAndPairs
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.OperatorProducts.AffineGlAndPairs`. This file
-declares the old names of the definitions and theorems.
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.IndexSigns` and
+`VertexAlgebraTools.OperatorProducts.AffineGlAndPairs`. This file declares the old names of the definitions and
+theorems.
 -/
 
 public section

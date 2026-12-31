@@ -2,11 +2,6 @@ module
 
 public import VertexAlgebraTools.Series.LaurentOperators
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Products of Laurent series with coefficients in modules
 

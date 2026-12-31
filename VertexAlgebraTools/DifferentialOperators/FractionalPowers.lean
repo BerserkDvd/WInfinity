@@ -2,11 +2,7 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.Conjugation
 public import VertexAlgebraTools.Algebra.PolynomialFunctions
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Fractional powers by finite differences

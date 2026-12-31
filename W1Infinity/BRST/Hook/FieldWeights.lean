@@ -2,8 +2,8 @@ module
 
 public import W1Infinity.BRST.Hook.Reduction
 
-import Mathlib.Tactic.FinCases
 import W1Infinity.BRST.Hook.ColumnTriples
+import Mathlib.Tactic.FinCases
 
 /-!
 # The conformal weights of the fields `J`, `T`, `V` in the reduction

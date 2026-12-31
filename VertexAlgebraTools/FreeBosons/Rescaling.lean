@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.FreeBosons.Definition
 public import VertexAlgebraTools.Basic.Words
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Generation and rescaling of free bosons
 

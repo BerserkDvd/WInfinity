@@ -1,10 +1,7 @@
 module
 
-public import VertexAlgebraTools.IndexCalculus.Weights
+public import VertexAlgebraTools.IndexCalculus.Realization
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
-
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 /-!
 # The calculus for operator products: realizations by families of generators

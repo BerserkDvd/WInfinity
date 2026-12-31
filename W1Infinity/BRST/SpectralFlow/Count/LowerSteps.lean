@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Count.BlockProducts
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 

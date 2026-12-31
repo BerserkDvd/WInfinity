@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.AffineAlgebras.ConformalVectors
 public import VertexAlgebraTools.AffineAlgebras.GhostCurrents
 
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

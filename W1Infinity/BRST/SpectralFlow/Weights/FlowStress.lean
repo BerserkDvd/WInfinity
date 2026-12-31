@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Weights.HookWeylStress
-public import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowOperators
 
+import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

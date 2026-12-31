@@ -67,9 +67,8 @@ abbrev tgen (ε₁ ε₃ c : R) : ℕ → I → I → MatW1Inf I R ε₁ ε₃ c
 theorem map_tgen {R' : Type*} [CommRing R'] [Algebra ℚ R'] (f : R →+* R') {ε₁ ε₃ c : R} {ε₁' ε₃' c' : R'}
     (h₁ : f ε₁ = ε₁') (h₃ : f ε₃ = ε₃') (hc : f c = c') (s : ℕ) (a b : I) :
     map f h₁ h₃ hc (tgen ε₁ ε₃ c s a b) = tgen ε₁' ε₃' c' s a b := by
-  cases s with
-  | zero => rw [tgen, tgen, miuraSeq, miuraSeq, map_smulₛₗ, (map_isVertexHom f h₁ h₃ hc).map_vac, map_dl]
-  | succ s => rw [tgen, tgen, miuraSeq, miuraSeq, map_smulₛₗ, map_gen, h₁]
+  rw [map_miuraSeq (map_isVertexHom f h₁ h₃ hc), h₁]
+  simp only [map_gen]
 
 /-- At `c = L/ε₁` the fields `tₛ` are mapped to the coefficients of the Miura operator with `L` factors `ε₁J - ε₃∂`. -/
 theorem pointHom_tgen (L s : ℕ) (a b : I) : pointHom I L (tgen MatPar.e₁ MatPar.e₃ MatPar.c s a b) =

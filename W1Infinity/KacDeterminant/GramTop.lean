@@ -1,8 +1,9 @@
 module
 
+public import W1Infinity.KacDeterminant.GffPositivity
+public import W1Infinity.KacDeterminant.Gram
 public import W1Infinity.KacDeterminant.GramModes
 public import W1Infinity.KacDeterminant.TopCoeff
-public import W1Infinity.KacDeterminant.GffPositivity
 
 /-!
 # The top coefficient of the vacuum Kac determinant

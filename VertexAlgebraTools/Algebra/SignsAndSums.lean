@@ -2,10 +2,6 @@ module
 
 public import VertexAlgebraTools.Algebra.Binomials
 public import Mathlib.Algebra.Module.LinearMap.Defs
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Parities, signs and finite sums
@@ -157,10 +153,12 @@ variable {𝕜 : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜]
 @[simp] theorem invFact_zero : invFact 𝕜 0 = 1 := by simp [invFact]
 @[simp] theorem invFact_one : invFact 𝕜 1 = 1 := by simp [invFact]
 
+/-- `(1/n!) n! = 1`. This is `invFact_mul_factorial`, with the ring as an implicit argument. -/
 theorem invFact_mul_fact (n : ℕ) : invFact 𝕜 n * (n.factorial : 𝕜) = 1 := by
   rw [invFact, show (n.factorial : 𝕜) = algebraMap ℚ 𝕜 (n.factorial : ℚ) by simp,
     ← map_mul, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), map_one]
 
+/-- `n! (1/n!) = 1`. This is `factorial_mul_invFact`, with the ring as an implicit argument. -/
 theorem fact_mul_invFact (n : ℕ) : (n.factorial : 𝕜) * invFact 𝕜 n = 1 := by
   rw [mul_comm, invFact_mul_fact]
 

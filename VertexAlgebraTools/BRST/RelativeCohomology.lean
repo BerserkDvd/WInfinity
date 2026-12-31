@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.BRST.Charge
 public import VertexAlgebraTools.Constructions.SuperQuotients
 
-import Mathlib.Tactic.Module
-
 /-!
 # The relative BRST complex and its cohomology
 

@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.OperatorProducts.BaseChange
 public import VertexAlgebraTools.OperatorProducts.EvenGenerators
 
 /-!
@@ -11,7 +12,11 @@ of ordered words in the generators and their derivatives.
 
 * `copies J D`: one copy of the list `D` for every element of `J`. Generators of different copies have regular operator
   products. If `D` satisfies skew-symmetry and the Jacobi identity, then so does `copies J D`
-  (`IsLie.copies`). So its vertex algebra has a basis of ordered words.
+  (`IsLie.copies`). So its vertex algebra has a basis of ordered words. The copies are compatible
+  with a change of the base ring (`VertexAlgebraTools.copies_baseChange`).
+* A family of vectors in a vertex superalgebra has the operator products `copies J D` if and only if the vectors of each
+  copy have the operator products `D` (`VertexAlgebraTools.hasOPE_copy`) and the vectors of different copies commute
+  (`VertexAlgebraTools.hasOPE_of_copies`).
 -/
 
 @[expose] public section
@@ -160,6 +165,64 @@ theorem LinearOPE.IsLie.copies (h : IsLie D) : IsLie (copies J D) where
       simp only [copies_lin_self, linComb_copy, copies_lin_ne e, copies_double_ne (Ne.symm e), map_zero, mul_zero,
         linComb_eq_zero fun _ => rfl]
     · simp only [copies_lin_ne e, copies_lin_ne e', map_zero, mul_zero]
+
+/-- The copies are compatible with a change of the base ring. -/
+theorem copies_baseChange {S : Type*} [CommRing S] {f : R →+* S} {D' : LinearOPE S G} (h : IsBaseChangeOf f D D') :
+    IsBaseChangeOf f (copies J D) (copies J D') where
+  par := funext fun x => congrFun h.par x.2
+  lin := by
+    rintro ⟨i, x⟩ ⟨j, y⟩
+    by_cases e : i = j
+    · subst e
+      rw [copies_lin_self, copies_lin_self, h.lin]
+      exact Finsupp.mapDomain_mapRange _ _ _ (map_zero f) (map_add f)
+    · rw [copies_lin_ne e, copies_lin_ne e, Finsupp.mapRange_zero]
+  simple := by
+    rintro ⟨i, x⟩ ⟨j, y⟩
+    by_cases e : i = j
+    · subst e; rw [copies_simple_self, copies_simple_self, h.simple]
+    · rw [copies_simple_ne e, copies_simple_ne e, map_zero]
+  double := by
+    rintro ⟨i, x⟩ ⟨j, y⟩
+    by_cases e : i = j
+    · subst e; rw [copies_double_self, copies_double_self, h.double]
+    · rw [copies_double_ne e, copies_double_ne e, map_zero]
+
+/-- **The vectors of one copy** have the operator products `D`. -/
+theorem hasOPE_copy [Algebra ℚ R] {W : Type*} [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W] {φ : J × G → W}
+    (h : HasOPE (copies J D) φ) (i : J) : HasOPE D fun x => φ (i, x) :=
+  h.restrict_of (Prod.mk i) (fun _ => rfl) (copies_lin_self i) (fun x y => (copies_simple_self i x y).symm)
+    fun x y => (copies_double_self i x y).symm
+
+/-- **Commuting copies.** If the vectors of each copy have the operator products `D` and the vectors of different copies
+commute, then all vectors together have the operator products `copies J D`. -/
+theorem hasOPE_of_copies [Algebra ℚ R] {W : Type*} [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
+    {φ : J × G → W} (h : ∀ i, HasOPE D fun x => φ (i, x))
+    (hne : ∀ {i j}, i ≠ j → ∀ x y (n : ℕ), prod (𝕜 := R) (n : ℤ) (φ (i, x)) (φ (j, y)) = 0) :
+    HasOPE (copies J D) φ where
+  homog x := (h x.1).homog x.2
+  zero := by
+    rintro ⟨i, x⟩ ⟨j, y⟩
+    by_cases e : i = j
+    · subst e
+      rw [copies_lin_self, copies_simple_self, linComb_copy]
+      exact (h i).zero x y
+    · rw [copies_lin_ne e, copies_simple_ne e, map_zero, zero_smul, add_zero]
+      exact hne e x y 0
+  one := by
+    rintro ⟨i, x⟩ ⟨j, y⟩
+    by_cases e : i = j
+    · subst e
+      rw [copies_double_self]
+      exact (h i).one x y
+    · rw [copies_double_ne e, zero_smul]
+      exact hne e x y 1
+  ge_two := by
+    rintro ⟨i, x⟩ ⟨j, y⟩ n hn
+    by_cases e : i = j
+    · subst e; exact (h i).ge_two x y n hn
+    · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ n)
+      exact hne e x y n
 
 end Copies
 

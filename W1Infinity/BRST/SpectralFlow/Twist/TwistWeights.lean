@@ -4,6 +4,7 @@ public import W1Infinity.BRST.SpectralFlow.Twist.TwistEnergy
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowWeights
 
 import W1Infinity.BRST.LineOperators.LineFamily
+import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring

@@ -1,8 +1,11 @@
 module
 
-public import W1Infinity.Yangian.Action
 public import VertexAlgebraTools.Modules.ShiftByCurrent
+public import W1Infinity.WInfty
+public import W1Infinity.Yangian.ModuleModes
 
+import W1Infinity.Yangian.LowRelations
+import W1Infinity.Yangian.ModuleCurrents
 import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

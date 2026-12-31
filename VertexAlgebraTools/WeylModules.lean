@@ -32,8 +32,9 @@ their universal property, their bases, and the cohomology of complexes of such m
 **Definitions.**
 * `LetterRep D J` (file `ExtendedLists`) is a representation `ρ` with the basis `m_j`, `j ∈ J`, finite or infinite,
   given by the parities of the `m_j` and by the coordinates `act a j` of the vectors `a·m_j`. The vacuum terms of `D`,
-  that is the level, play no role. For a Lie algebra of Mathlib take the list `D = lieOPE b κ` of
-  `AffineAlgebras.LieAlgebras`, and give the numbers `act a j` for a basis of the module.
+  that is the level, play no role. A module of a Lie algebra of Mathlib with a basis `m` is such a representation
+  (`LetterRep.ofLieModule`). For the currents of a Lie algebra with a basis `b`, that is for the list `D = lieOPE b κ`
+  of `AffineAlgebras.LieAlgebras`, it is `LetterRep.ofLieModule b (fun _ => rfl) (fun _ _ => rfl) m`.
 * `D.extend ρ` is the list `D` with additional generators `m_j`, called *letters*, with the operator products
   `a(z)m_j(w) ~ (a·m_j)(w)/(z-w)` and `m_i(z)m_j(w) ~ 0`. If `D` satisfies skew-symmetry and the Jacobi identity
   (`IsLie D`), then so does `D.extend ρ` (`IsLie.extend`). In `Voa (D.extend ρ)` the vector `m_j` is `letterVec ρ j`.
@@ -79,6 +80,7 @@ Begin with `Definition` and `UniversalProperty`. `Homomorphisms`: homomorphisms 
 representations extend to the letters. `LetterCount`, `Words`, `LeadingParts` and `NormalWords` serve the other files;
 there also the modes in a word are called letters. Some facts do not need letters: lists that differ only in the names
 of the generators (`Reindexing`, `ReindexingRanks`), and sublists (`Sublists`).
+
 **In other directories.** The Weyl modules of `𝔤𝔩(M|L)` at irrational level, which are irreducible for irreducible
 `ρ`: `MultiplicitySpaces.IrreducibleWeylModules`. Complexes without letters: `LeadingTerms.LinearComplexes`.
 

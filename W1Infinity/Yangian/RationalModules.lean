@@ -5,7 +5,6 @@ public import W1Infinity.Yangian.SpectralShift
 public import W1Infinity.Yangian.TensorAction
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

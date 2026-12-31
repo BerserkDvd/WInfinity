@@ -1,10 +1,11 @@
 module
 
+public import W1Infinity.BRST.LineOperators.Blocks.PairVacuum
 public import W1Infinity.BRST.LineOperators.Spaces.InducedMaps
 public import W1Infinity.BRST.LineOperators.Weights.MatterWeights
-public import W1Infinity.BRST.LineOperators.Blocks.PairVacuum
 public import VertexAlgebraTools.MultiplicitySpaces.TensorMaps
 
+import VertexAlgebraTools.BRST.Complex
 import Mathlib.Tactic.Ring
 
 /-!

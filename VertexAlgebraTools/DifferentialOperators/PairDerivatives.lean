@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.ArbitraryExponents
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Derivatives of the powers of `(xᵢ - xⱼ)⁻¹`

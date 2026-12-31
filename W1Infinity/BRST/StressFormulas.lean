@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.IndexCalculus.ZeroCriterion
 public import W1Infinity.BRST.MatterFields
 public import W1Infinity.BRST.OneFields
 

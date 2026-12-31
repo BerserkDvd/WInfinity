@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.Lines
 public import VertexAlgebraTools.OperatorProducts.Unions
 
+import VertexAlgebraTools.FreePairs.WithBosons
 import Mathlib.Tactic.Ring
 
 /-!

@@ -1,12 +1,14 @@
 module
 
+public import RectangularW.Construction.FactorParameters
+public import RectangularW.Miura.CoproductFormula
 public import RectangularW.Miura.Product
 public import RectangularW.ParameterChange
-public import VertexAlgebraTools.Constructions.Coproducts
 public import RectangularW.Truncation
+public import VertexAlgebraTools.Constructions.Coproducts
 
 import RectangularW.Points
-import Mathlib.Algebra.MvPolynomial.Funext
+import VertexAlgebraTools.Constructions.Commutants
 import Mathlib.RingTheory.Regular.IsSMulRegular
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -25,7 +27,8 @@ with the values (`coprod_gen`, `deltaGen`; here `C(x, r) = x(x - 1)⋯(x - r + 1
 `  + ε₁ ∑_{p+r+q+1=s} (-ε₃)ʳ C(ε₁c₁ - (p + 1), r) ∑ₑ uₚ^{ae} ⊗ ∂ʳu_q^{eb}`.
 
 This is the formula for the coefficients of a product of two matrix-valued differential operators. The right side is
-defined for arbitrary families of vectors in place of the generators (`deltaOf`).
+defined for arbitrary families of vectors in place of the generators (`deltaOf` in
+`RectangularW.Miura.CoproductFormula`).
 
 * `copiesSplit I α L`: the homomorphism from the copies of the affine vertex algebra of `𝔤𝔩(I)` to the tensor product
   of two such algebras that sends the copies `i < L` to the second factor and the copies `i ≥ L` to the first factor.
@@ -70,74 +73,6 @@ namespace RectangularW
 open VertexAlgebraTools VertexSuperAlgebra
 open scoped TensorProduct
 
-/-! ### The product formula in a tensor product -/
-
-section DeltaOf
-
-variable {R V W I : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W] [Fintype I]
-
-/-- **The formula for the coproduct**, for families of vectors `uₛ^{ab}` and `vₛ^{ab}` in two vertex algebras:
-
-`uₛ^{ab} ⊗ 1 + ∑_{r+q=s} (-ε₃)ʳ C(x, r) 1 ⊗ ∂ʳv_q^{ab}`
-`  + ε₁ ∑_{p+r+q+1=s} (-ε₃)ʳ C(x - (p + 1), r) ∑ₑ uₚ^{ae} ⊗ ∂ʳv_q^{eb}`.
-
-Let `ε₃ = ε₁α`, `uₛ = ε₁ˢUₛ₊₁`, `vₛ = ε₁ˢVₛ₊₁` and `U₀ = V₀ = 1`. Then this is `ε₁ˢWₛ₊₁`, where the `Wₛ` are the
-coefficients of the product `∑ₛ (-1)ˢWₛ(α∂)^{x+y-s}` of the operators `∑ₛ (-1)ˢUₛ(α∂)^{x-s}` and
-`∑ₛ (-1)ˢVₛ(α∂)^{y-s}`. -/
-def deltaOf (ε₁ ε₃ x : R) (u : ℕ → I → I → V) (v : ℕ → I → I → W) (s : ℕ) (a b : I) : V ⊗[R] W :=
-  u s a b ⊗ₜ vac (𝕜 := R) +
-    ∑ q ∈ Finset.HasAntidiagonal.antidiagonal s, ((-ε₃) ^ q.1 * genChoose x q.1) •
-      (vac (𝕜 := R) ⊗ₜ[R] ((T (𝕜 := R))^[q.1]) (v q.2 a b)) +
-    ∑ p ∈ Finset.range s, ∑ q ∈ Finset.HasAntidiagonal.antidiagonal (s - (p + 1)),
-      (ε₁ * ((-ε₃) ^ q.1 * genChoose (x - ((p + 1 : ℕ) : R)) q.1)) •
-        ∑ e, u p a e ⊗ₜ[R] ((T (𝕜 := R))^[q.1]) (v q.2 e b)
-
-section Map
-
-variable {S V' W' : Type*} [CommRing S] [Algebra ℚ S] {σ : R →+* S} [AddCommGroup V'] [Module S V']
-  [VertexAlgebra S V'] [AddCommGroup W'] [Module S W'] [VertexAlgebra S W']
-
-/-- The image under the tensor product of two homomorphisms, which may be semilinear over a homomorphism of the base
-rings. -/
-theorem map_deltaOf {f : V →ₛₗ[σ] V'} {g : W →ₛₗ[σ] W'} (hf : IsVertexHom f) (hg : IsVertexHom g) (ε₁ ε₃ x : R)
-    (u : ℕ → I → I → V) (v : ℕ → I → I → W) (s : ℕ) (a b : I) :
-    TensorProduct.map f g (deltaOf ε₁ ε₃ x u v s a b) =
-      deltaOf (σ ε₁) (σ ε₃) (σ x) (fun s a b => f (u s a b)) (fun s a b => g (v s a b)) s a b := by
-  simp only [deltaOf, map_add, map_sum, map_smulₛₗ, TensorProduct.map_tmul, hf.map_vac, hg.map_vac, hg.map_iter_T,
-    map_mul, map_pow, map_neg, map_genChoose, map_sub, map_natCast]
-
-end Map
-
-/-- The image under the tensor product of two homomorphisms over the same ring. -/
-theorem tensorHom_deltaOf {V' W' : Type*} [AddCommGroup V'] [Module R V'] [VertexAlgebra R V'] [AddCommGroup W']
-    [Module R W'] [VertexAlgebra R W'] (f : VertexAlgHom R V V') (g : VertexAlgHom R W W') (ε₁ ε₃ x : R)
-    (u : ℕ → I → I → V) (v : ℕ → I → I → W) (s : ℕ) (a b : I) : tensorHom f g (deltaOf ε₁ ε₃ x u v s a b) =
-      deltaOf ε₁ ε₃ x (fun s a b => f (u s a b)) (fun s a b => g (v s a b)) s a b :=
-  map_deltaOf (isVertexHom_of_hom f) (isVertexHom_of_hom g) ε₁ ε₃ x u v s a b
-
-/-- The normalization of the coefficients: for `ε₁α = ε₃` the formula for the vectors `ε₁ˢuₛ` and `ε₁ˢvₛ` is `ε₁ˢ` times
-the formula for the vectors `uₛ` and `vₛ` with the parameters `1` and `α` in place of `ε₁` and `ε₃`. -/
-theorem smul_deltaOf {ε₁ ε₃ α : R} (hα : ε₁ * α = ε₃) (x : R) (u : ℕ → I → I → V) (v : ℕ → I → I → W) (s : ℕ)
-    (a b : I) : ε₁ ^ s • deltaOf 1 α x u v s a b =
-      deltaOf ε₁ ε₃ x (fun s a b => ε₁ ^ s • u s a b) (fun s a b => ε₁ ^ s • v s a b) s a b := by
-  have h1 : ∀ r, (-ε₃) ^ r = ε₁ ^ r * (-α) ^ r := fun r => by rw [← hα, ← mul_neg, mul_pow]
-  have h2 : ∀ r (y : R) (w : W), ((T (𝕜 := R))^[r]) (y • w) = y • ((T (𝕜 := R))^[r]) w := fun r y w =>
-    Function.Commute.iterate_left (f := T (𝕜 := R)) (g := (y • ·)) (fun w => map_smul _ y w) r w
-  simp only [deltaOf, h1, h2, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_add, Finset.smul_sum, smul_smul]
-  congr 1
-  · congr 1
-    refine Finset.sum_congr rfl fun q hq => ?_
-    rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hq]
-    congr 1; ring
-  · refine Finset.sum_congr rfl fun p hp => Finset.sum_congr rfl fun q hq => Finset.sum_congr rfl fun e _ => ?_
-    have hq' := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
-    have hp' := Finset.mem_range.mp hp
-    obtain rfl : s = p + q.1 + q.2 + 1 := by omega
-    congr 1; ring
-
-end DeltaOf
-
 /-! ### The distribution of the copies to two factors -/
 
 section Split
@@ -171,23 +106,6 @@ theorem pairCur_copiesOPE : CopiesOPE (I := I) α (pairCur α) :=
   have hr := (cur_copiesOPE (I := I) α).map (isVertexHom_of_hom (tensorInr R (AffineCopies I α) (AffineCopies I α)))
   CopiesOPE.sumElim hl hr fun i j a b c d n => (prod_tmul_vac_left _ _ _ _).trans (by
     rw [prod_vac_nonneg _ _ (Int.natCast_nonneg n), TensorProduct.zero_tmul])
-
-/-- The place of the copy `i`: the copies `i < L` go to the second factor, and the copy `L + i` becomes the copy `i` of
-the first factor. -/
-def splitIndex (L i : ℕ) : ℕ ⊕ ℕ := if i < L then .inr i else .inl (i - L)
-
-private theorem splitIndex_of_lt {L i : ℕ} (h : i < L) : splitIndex L i = .inr i := ite_eq_left h
-
-private theorem splitIndex_add (L i : ℕ) : splitIndex L (L + i) = .inl i := by
-  rw [splitIndex, ite_eq_right (by omega), Nat.add_sub_cancel_left]
-
-/-- Different copies have different places. -/
-theorem splitIndex_injective (L : ℕ) : Function.Injective (splitIndex L) := fun i j h => by
-  unfold splitIndex at h
-  split_ifs at h with hi hj hj
-  · exact Sum.inr_injective h
-  · have := Sum.inl_injective h
-    omega
 
 variable (I α) in
 /-- **The distribution of the copies to two factors.** The homomorphism of vertex algebras that maps the currents of the
@@ -227,15 +145,6 @@ theorem copiesSplit_coassoc (L₂ L₃ : ℕ) : (tensorAssoc R _ _ _).comp
   rw [copiesSplit_cur_add, show L₃ + (L₂ + i) = L₂ + L₃ + i by ring, copiesSplit_cur_add, tensorHom_tmul,
     VertexAlgHom.map_vac (copiesSplit I α L₃)]
   rfl
-
-/-- The factors of the Miura operator with `L₁ + L₂` factors: first those that belong to the first factor of the tensor
-product, then those that belong to the second one. -/
-private theorem map_splitIndex (L₁ L₂ : ℕ) : (List.range (L₁ + L₂)).reverse.map (splitIndex L₂) =
-    (List.range L₁).reverse.map .inl ++ (List.range L₂).reverse.map .inr := by
-  rw [Nat.add_comm, List.range_add, List.reverse_append, List.map_append, ← List.map_reverse, List.map_map]
-  congr 1
-  · exact List.map_congr_left fun i _ => splitIndex_add L₂ i
-  · exact List.map_congr_left fun i hi => splitIndex_of_lt (List.mem_range.mp (List.mem_reverse.mp hi))
 
 variable [Fintype I] {ε₁ ε₃ : R}
 
@@ -281,83 +190,6 @@ private theorem deltaOf_normMiura_assoc (hα : ε₁ * α = ε₃) (L₁ L₂ L�
   rwa [copiesSplit_normMiura hα, tensorHom_deltaOf, Nat.add_assoc, copiesSplit_normMiura hα, tensorHom_deltaOf] at h
 
 end Split
-
-/-! ### The parameters of three factors -/
-
-/-- The polynomial ring `ℚ[ε₁, ε₃, c₀, c₁, c₂]`: the parameters `ε₁`, `ε₃` and one parameter `c` for each of the three
-factors of a tensor product. -/
-def MatPar₃ : Type := MvPolynomial (Fin 3) (MvPolynomial (Fin 2) ℚ)
-
-namespace MatPar₃
-
-open Filter
-
-instance : CommRing MatPar₃ := inferInstanceAs (CommRing (MvPolynomial (Fin 3) (MvPolynomial (Fin 2) ℚ)))
-
-instance : Algebra ℚ MatPar₃ := inferInstanceAs (Algebra ℚ (MvPolynomial (Fin 3) (MvPolynomial (Fin 2) ℚ)))
-
-/-- The parameter `ε₁`. -/
-def e₁ : MatPar₃ := MvPolynomial.C (MvPolynomial.X 0)
-
-/-- The parameter `ε₃`. -/
-def e₃ : MatPar₃ := MvPolynomial.C (MvPolynomial.X 1)
-
-/-- The parameter `c` of the factor `i`. -/
-def c (i : Fin 3) : MatPar₃ := MvPolynomial.X i
-
-section Hom
-
-variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₃ : R) (x : Fin 3 → R)
-
-/-- Specialization of the parameters: the homomorphism `ℚ[ε₁, ε₃, c₀, c₁, c₂] → R` with given values. -/
-def hom : MatPar₃ →+* R := MvPolynomial.eval₂Hom (MvPolynomial.eval₂Hom (algebraMap ℚ R) ![ε₁, ε₃]) x
-
-/-- The value of `ε₁` under the specialization. -/
-theorem hom_e₁ : hom ε₁ ε₃ x e₁ = ε₁ :=
-  (MvPolynomial.eval₂Hom_C _ _ _).trans (MvPolynomial.eval₂Hom_X' _ _ 0)
-
-/-- The value of `ε₃` under the specialization. -/
-theorem hom_e₃ : hom ε₁ ε₃ x e₃ = ε₃ :=
-  (MvPolynomial.eval₂Hom_C _ _ _).trans (MvPolynomial.eval₂Hom_X' _ _ 1)
-
-/-- The values of the parameters `cᵢ` under the specialization. -/
-theorem hom_c (i : Fin 3) : hom ε₁ ε₃ x (c i) = x i := MvPolynomial.eval₂Hom_X' _ _ i
-
-end Hom
-
-/-- The value of a polynomial at the point `cᵢ = Lᵢ/ε₁`, in the ring `ℚ[ε₁, ε₁⁻¹, ε₃]`. -/
-def valueAt (L : Fin 3 → ℕ) : MatPar₃ →+* GenRing :=
-  MvPolynomial.eval₂Hom (algebraMap (MvPolynomial (Fin 2) ℚ) GenRing) fun i => L i * GenRing.inv
-
-/-- The value of `ε₁` at every point is the variable `ε₁`. -/
-theorem valueAt_e₁ (L : Fin 3 → ℕ) : valueAt L e₁ = GenRing.eps₁ := MvPolynomial.eval₂Hom_C _ _ _
-
-/-- The value of `ε₃` at every point is the variable `ε₃`. -/
-theorem valueAt_e₃ (L : Fin 3 → ℕ) : valueAt L e₃ = GenRing.eps₃ := MvPolynomial.eval₂Hom_C _ _ _
-
-/-- The value of `cᵢ` is `Lᵢ/ε₁`. -/
-theorem valueAt_c (L : Fin 3 → ℕ) (i : Fin 3) : valueAt L (c i) = L i * GenRing.inv :=
-  MvPolynomial.eval₂Hom_X' _ _ i
-
-/-- **Polynomials in the parameters are determined by their values at the points** `cᵢ = Lᵢ/ε₁` for large `Lᵢ`. -/
-theorem eq_zero_of_valueAt {p : MatPar₃} (h : ∀ᶠ L in atTop, valueAt L p = 0) : p = 0 := by
-  obtain ⟨L₀, hL₀⟩ := eventually_atTop.mp h
-  -- the elements `L/ε₁` are different from each other
-  refine (map_eq_zero_iff (MvPolynomial.map (algebraMap (MvPolynomial (Fin 2) ℚ) GenRing))
-    (MvPolynomial.map_injective _ GenRing.algebraMap_injective)).mp
-    (MvPolynomial.funext_set (fun i => (fun L : ℕ => (L : GenRing) * GenRing.inv) '' Set.Ici (L₀ i))
-      (fun i => (Set.Ici_infinite _).image GenRing.natCast_mul_inv_injective.injOn) fun x hx => ?_)
-  choose L hL hx using fun i => hx i trivial
-  rw [← funext hx]
-  exact (MvPolynomial.eval_map _ _ _).trans ((hL₀ L hL).trans (map_zero _).symm)
-
-/-- `ε₃` is not a zero divisor in the polynomial ring. -/
-theorem isSMulRegular_e₃ : IsSMulRegular MatPar₃ e₃ := by
-  have : IsDomain MatPar₃ := inferInstanceAs (IsDomain (MvPolynomial (Fin 3) (MvPolynomial (Fin 2) ℚ)))
-  have h : e₃ ≠ 0 := fun h => GenRing.eps₃_ne_zero (by rw [← valueAt_e₃ 0, h, map_zero])
-  exact fun _ _ h' => mul_left_cancel₀ h h'
-
-end MatPar₃
 
 namespace MatW1Inf
 
@@ -421,12 +253,6 @@ theorem detects_point (i : Fin 3) : EventuallyIndependent atTop basis (point I i
     fun m _ => (eval_normMiura_basis m).symm).mono fun m hm =>
       (Finset.le_sup (f := fun m => listDeg matWt (ordered m)) hm).trans (hL i)
 
-/-- The copies of the affine vertex algebra form a free module. -/
-private theorem free_affineCopies {R : Type*} [CommRing R] [Algebra ℚ R] (I : Type*) [DecidableEq I] (α : R) :
-    Module.Free R (AffineCopies I α) := by
-  obtain ⟨_, _, _⟩ := LinearOPE.exists_creationFirst (G := ℕ × I × I) (fun _ => (0 : ℕ))
-  exact Module.Free.of_basis (LinearOPE.basis (LinearOPE.IsLie.copies (currentOPE_isLie _)))
-
 /-- At the points the coproduct of a generator is the image of a coefficient of the Miura operator with `Lᵢ + Lⱼ`
 factors. -/
 private theorem map_point_deltaGen (i j : Fin 3) (L : Fin 3 → ℕ) (s : ℕ) (a b : I) :
@@ -436,33 +262,30 @@ private theorem map_point_deltaGen (i j : Fin 3) (L : Fin 3 → ℕ) (s : ℕ) (
     GenRing.eps₁_mul_charge, copiesSplit_normMiura GenRing.eps₁_mul_alpha]
   simp only [point_gen]
 
-/-- The parameter of the tensor product at the points: `ε₁(L/ε₁ + L'/ε₁) = L + L'`. -/
-private theorem eps₁_mul_add_charge (L L' : ℕ) :
-    GenRing.eps₁ * (L * GenRing.inv + L' * GenRing.inv) = ((L + L' : ℕ) : GenRing) := by
-  rw [mul_add, GenRing.eps₁_mul_charge, GenRing.eps₁_mul_charge, Nat.cast_add]
-
 /-- Over the polynomial ring the coproducts of the generators have the operator products of the generators. -/
 private theorem deltaGen_matrixOPE_univ : MatrixOPE e₁ e₃ (c 0 + c 1) (deltaGen (I := I) e₁ e₃ (c 0) (c 1)) := by
-  have := free_affineCopies I (GenRing.eps₃ * GenRing.inv)
+  have : Module.Free GenRing (AffineCopies I (GenRing.eps₃ * GenRing.inv)) :=
+    (LinearOPE.IsLie.copies (currentOPE_isLie _)).free
   refine MatrixOPE.of_family (φ := fun L => TensorProduct.map (point I 0 L) (point I 1 L))
     (fun L => (point_isVertexHom 0 L).tensor (point_isVertexHom 1 L))
     (fun x y h => ((detects_point 0).tensor (detects_point 1)).eq (fun _ => eq_zero_of_valueAt) (.of_forall h))
     fun L => ?_
   simp only [map_point_deltaGen, valueAt_e₁, valueAt_e₃, map_add, valueAt_c]
-  exact (MatrixOPE.of_miura (I := I) GenRing.eps₁_mul_alpha (eps₁_mul_add_charge (L 0) (L 1))).map
+  exact (MatrixOPE.of_miura (I := I) GenRing.eps₁_mul_alpha (GenRing.eps₁_mul_add_charge (L 0) (L 1))).map
     (isVertexHom_of_hom (copiesSplit I _ (L 1)))
 
 /-- Over the polynomial ring the formula for the coproduct is associative. -/
 private theorem deltaGen_assoc_univ (s : ℕ) (a b : I) : tensorAssoc MatPar₃ _ _ _
     (deltaOf e₁ e₃ (e₁ * (c 0 + c 1)) (deltaGen e₁ e₃ (c 0) (c 1)) (gen e₁ e₃ (c 2)) s a b) =
       deltaOf e₁ e₃ (e₁ * c 0) (gen e₁ e₃ (c 0)) (deltaGen e₁ e₃ (c 1) (c 2)) s a b := by
-  have := free_affineCopies I (GenRing.eps₃ * GenRing.inv)
+  have : Module.Free GenRing (AffineCopies I (GenRing.eps₃ * GenRing.inv)) :=
+    (LinearOPE.IsLie.copies (currentOPE_isLie _)).free
   refine ((detects_point 0).tensor ((detects_point 1).tensor (detects_point 2))).eq (fun _ => eq_zero_of_valueAt)
     (.of_forall fun L => ?_)
   have p := fun i => point_isVertexHom (I := I) i L
   rw [map_tensorAssoc, map_deltaOf ((p 0).tensor (p 1)) (p 2), map_deltaOf (p 0) ((p 1).tensor (p 2))]
-  simp only [map_point_deltaGen, point_gen, map_mul, map_add, valueAt_e₁, valueAt_e₃, valueAt_c, eps₁_mul_add_charge,
-    GenRing.eps₁_mul_charge]
+  simp only [map_point_deltaGen, point_gen, map_mul, map_add, valueAt_e₁, valueAt_e₃, valueAt_c,
+    GenRing.eps₁_mul_add_charge, GenRing.eps₁_mul_charge]
   exact deltaOf_normMiura_assoc GenRing.eps₁_mul_alpha _ _ _ s a b
 
 end Universal
@@ -504,8 +327,7 @@ def coprod : VertexAlgHom R (MatW1Inf I R ε₁ ε₃ (c₁ + c₂)) (MatW1Inf I
 /-- The coproduct of the currents: `Δu₀^{ab} = u₀^{ab} ⊗ 1 + 1 ⊗ u₀^{ab}`. -/
 theorem coprod_gen_zero (a b : I) : coprod ε₁ ε₃ c₁ c₂ (gen ε₁ ε₃ (c₁ + c₂) 0 a b) =
     gen ε₁ ε₃ c₁ 0 a b ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ gen ε₁ ε₃ c₂ 0 a b := by
-  rw [coprod_gen, deltaGen, deltaOf]
-  simp
+  rw [coprod_gen, deltaGen, deltaOf_zero]
 
 /-- The coproduct of the generators of weight two:
 `Δu₁^{ab} = u₁^{ab} ⊗ 1 + 1 ⊗ u₁^{ab} - ε₁ε₃c₁ 1 ⊗ ∂u₀^{ab} + ε₁ ∑ₑ u₀^{ae} ⊗ u₀^{eb}`. -/
@@ -513,10 +335,7 @@ theorem coprod_gen_one (a b : I) : coprod ε₁ ε₃ c₁ c₂ (gen ε₁ ε₃
     gen ε₁ ε₃ c₁ 1 a b ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ gen ε₁ ε₃ c₂ 1 a b -
       (ε₁ * ε₃ * c₁) • (vac (𝕜 := R) ⊗ₜ[R] T (𝕜 := R) (gen ε₁ ε₃ c₂ 0 a b)) +
       ε₁ • ∑ e, gen ε₁ ε₃ c₁ 0 a e ⊗ₜ[R] gen ε₁ ε₃ c₂ 0 e b := by
-  rw [coprod_gen, deltaGen, deltaOf, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.antidiagonal_zero,
-    Finset.sum_singleton, Finset.sum_range_one, Finset.Nat.antidiagonal_zero, Finset.sum_singleton]
-  simp only [zero_add, pow_zero, pow_one, genChoose_zero_right, genChoose_one_right, mul_one,
-    Function.iterate_zero_apply, Function.iterate_one, one_smul]
+  rw [coprod_gen, deltaGen, deltaOf_one]
   module
 
 section Map

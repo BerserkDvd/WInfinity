@@ -4,7 +4,6 @@ public import W1Infinity.BosonSpin3
 public import W1Infinity.Spin3
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 

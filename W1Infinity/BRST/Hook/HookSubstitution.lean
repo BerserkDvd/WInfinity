@@ -1,6 +1,7 @@
 module
 
-public import W1Infinity.BRST.Hook.HookHomotopy
+public import VertexAlgebraTools.LeadingTerms.CreationOperators
+public import W1Infinity.BRST.Hook.HookLetters
 
 /-!
 # The map from the leading parts to the free fields

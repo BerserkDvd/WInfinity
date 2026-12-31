@@ -2,6 +2,8 @@ module
 
 public import VertexAlgebraTools.Representations.SymmetricPowerType
 
+import VertexAlgebraTools.Representations.ContravariantTypes
+
 /-!
 # The representations of covariant type occur in the tensor powers of the defining representation
 

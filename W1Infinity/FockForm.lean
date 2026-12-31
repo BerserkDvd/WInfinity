@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.SimpleQuotients.ContravariantForms
 public import W1Infinity.MiuraVacuum
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

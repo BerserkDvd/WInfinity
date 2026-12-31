@@ -1,12 +1,14 @@
 module
 
+public import VertexAlgebraTools.Basic.ParityOperators
 public import VertexAlgebraTools.OperatorProducts.TensorEvaluations
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.OperatorProducts.TensorEvaluations`. This
-file declares the old names of the definitions and theorems.
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Basic.ParityOperators` and
+`VertexAlgebraTools.OperatorProducts.TensorEvaluations`. This file declares the old names of the definitions and
+theorems.
 -/
 
 public section

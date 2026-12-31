@@ -404,7 +404,6 @@ theorem lastTwist_injective
     hc1 hb hs hc2 h1.1 h1.2 hmod
   exact (ModeLocalization.twistTensorEquiv _ _ _).injective.comp h2
 
-
 include hΨ hg in
 /-- **The projection to the last column and the other columns is injective modulo the operators of the twist.** Let
 `Ψ` be irrational, `g` a flow of `n + 1` columns with `IsFlowShape`, `ρ` of contravariant type and `pr ≠ 0` the

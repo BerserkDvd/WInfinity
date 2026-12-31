@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLeading
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
 
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 import W1Infinity.BRST.SpectralFlow.LeadingTerms.LeadingEquivalence
 
 /-!

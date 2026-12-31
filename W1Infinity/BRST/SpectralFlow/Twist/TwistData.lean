@@ -1,8 +1,8 @@
 module
 
+public import W1Infinity.BRST.Hook.ReductionCurrents
 public import W1Infinity.BRST.SpectralFlow.Twist.IndexLists
 public import VertexAlgebraTools.ModeLocalization.Towers
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
 /-!
 # The twist data of the reduction with a flow

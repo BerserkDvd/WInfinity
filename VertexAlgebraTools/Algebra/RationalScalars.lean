@@ -13,7 +13,8 @@ Let `R` be a commutative `ℚ`-algebra. It can have zero divisors.
 * `ratInv R n`: the element `1/n` of `R`, and zero for `n = 0`. The elements `1/2` and `1/3` are `ratHalf R` and
   `ratThird R`.
 * `map_ratAlgebraMap`, `map_ratInv`: every homomorphism of rings between commutative `ℚ`-algebras preserves the rational
-  scalars. So formulas that contain them are compatible with a change of the base ring.
+  scalars. So formulas that contain them are compatible with a change of the base ring. `map_inv_unit`: the inverse of
+  a unit under a homomorphism of rings.
 * `eq_zero_of_natCast_smul`, `mem_of_natCast_smul_mem`: in a module over `R` a nonzero natural number can be cancelled,
   also in the membership in a submodule.
 -/
@@ -34,6 +35,11 @@ theorem map_ratAlgebraMap (q : ℚ) : σ (algebraMap ℚ R q) = algebraMap ℚ S
   exact RingHom.congr_fun h q
 
 end Map
+
+/-- The inverse of a unit under a homomorphism of rings. -/
+theorem map_inv_unit {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {u : Rˣ} {u' : Sˣ} (h : f u = u') :
+    f (u⁻¹ : Rˣ) = (u'⁻¹ : Sˣ) := by
+  rw [← Units.mul_right_inj u', Units.mul_inv, ← h, ← map_mul, Units.mul_inv, map_one]
 
 /-! ### The scalars `1/n` -/
 

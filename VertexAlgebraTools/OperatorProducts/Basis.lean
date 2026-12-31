@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.SetTheory.Cardinal.Order
 public import VertexAlgebraTools.OperatorProducts.Straightening
+public import Mathlib.LinearAlgebra.FreeModule.Basic
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -13,8 +14,9 @@ import Mathlib.Tactic.Ring
 
 If the operator products `D` satisfy skew-symmetry and the Jacobi identity (`IsLie D`), the ordered words in the
 creation operators `a₍ₘ₎`, `m < 0`, without repeated odd letters are a basis of `Voa D` over any commutative
-`ℚ`-algebra (`basis`). In particular the vacuum is not zero (`IsLie.vac_ne_zero`), and there is a linear functional that
-is one on the vacuum and vanishes on the image of the creation operators (`IsLie.exists_counit`).
+`ℚ`-algebra (`basis`). In particular `Voa D` is a free module (`IsLie.free`), the vacuum is not zero
+(`IsLie.vac_ne_zero`), and there is a linear functional that is one on the vacuum and vanishes on the image of the
+creation operators (`IsLie.exists_counit`).
 
 The operators `a₍ₘ₎` can be ordered by any linear order in which all creation operators come before the annihilation
 operators `a₍ₘ₎`, `m ≥ 0` (`CreationFirst`). A linear order on the generators defines such an order: compare the modes
@@ -38,7 +40,6 @@ for operator products that contain multiples of the vacuum see Theorem 3.9 and E
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 namespace LinearOPE
 
@@ -502,6 +503,11 @@ theorem IsLie.vac_ne_zero [Nontrivial R] : Voa.vac D ≠ 0 := fun e => by
   obtain ⟨ε, h1, -⟩ := h.exists_counit
   rw [e, map_zero] at h1
   exact zero_ne_one h1
+
+/-- **`Voa D` is a free module** over the base ring. -/
+theorem IsLie.free : Module.Free R D.Voa := by
+  obtain ⟨_, _, _⟩ := exists_creationFirst (G := G) (fun _ => (0 : ℕ))
+  exact Module.Free.of_basis (basis h)
 
 end Counit
 

@@ -1,8 +1,8 @@
 module
 
-public import W1Infinity.BRST.Hook.HookCosetStress
-public import VertexAlgebraTools.Representations.CasimirValues
+public import W1Infinity.BRST.Hook.HookVirasoro
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
+public import VertexAlgebraTools.Representations.CasimirValues
 
 import W1Infinity.BRST.Hook.ColumnStress
 import W1Infinity.BRST.LineOperators.Weights.LineEnergy

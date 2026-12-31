@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Blocks.EnergyOperators
-public import W1Infinity.BRST.MatterStress
 public import VertexAlgebraTools.FreePairs.Projection
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

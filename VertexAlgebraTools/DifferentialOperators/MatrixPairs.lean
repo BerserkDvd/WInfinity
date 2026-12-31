@@ -15,6 +15,10 @@ that satisfy `H_x G = G H_{x'}` for an operator `H = ∑ᵢ eᵢ∂ᵢ² - W` wi
 
 * `IsNormalizedPairMatrix`: `K₀` is the identity matrix, and the matrix elements of `Kₛ` are homogeneous polynomials of
   degree `|s|` in the inverse differences `1/(xᵢ - xⱼ)`.
+* `kernelMatrix`: the functions `Kₛ` for the kernel of a matrix of operators `A`. If all numbers `1 + λᵢ - m`,
+  `m = 0, 1, 2, …`, are units, then `A` and its kernel determine each other (`eq_kernelMatrix_iff`), and `A` is
+  normalized if and only if its kernel is (`isNormalizedMatrix_ofFam_iff`). So a characterization of `A` by equations
+  `H A = A H` gives a characterization of the kernel by the equations `H_x G = G H_{x'}`.
 * `eq_of_isMatrixPairSolution`: **at most one normalized matrix solves the equation**, if the `eᵢ` and all numbers
   `1 + λᵢ - m`, `m = 0, 1, 2, …`, are units.
 * `isMatrixPairSolution_of_projections`: if `W` is a combination of commuting projections with functions as
@@ -54,13 +58,55 @@ theorem IsNormalizedPairMatrix.isNormalizedMatrix {K : (Fin n → ℕ) → Matri
   mem x y s := by rw [coeffFam_ofFam]; exact Submodule.smul_mem _ _ (h.mem s x y)
 
 omit [DecidableEq m] in
+/-- **The kernel of a matrix of operators** `A = ∑ₛ Jₛ(x) ∏ᵢ ∂ᵢ^(-sᵢ)` with the exponents `λᵢ`, up to a constant: the
+coefficients `Kₛ = Jₛ/∏ᵢ λᵢ(λᵢ-1)⋯(λᵢ-sᵢ+1)`, `s ∈ ℕⁿ`, of the matrix of functions
+`∏ᵢ (x'ᵢ - xᵢ)^{-1-λᵢ} ∑ₛ Kₛ(x) ∏ᵢ (x'ᵢ - xᵢ)^{sᵢ}`. If the denominator is not a unit, `Kₛ` is zero. -/
+def kernelMatrix (lam : Fin n → R) (A : Matrix m m (MultivarPsiDO n R)) (s : Fin n → ℕ) : Matrix m m (ConfigRing n R) :=
+  fun x y => Ring.inverse (multiDescPoch lam s) • coeffFam (A x y) s
+
+/-- The kernel of a normalized matrix of operators is normalized. -/
+theorem IsNormalizedMatrix.isNormalizedPairMatrix {A : Matrix m m (MultivarPsiDO n R)} (h : IsNormalizedMatrix A)
+    (lam : Fin n → R) : IsNormalizedPairMatrix (kernelMatrix lam A) where
+  leading := Matrix.ext fun x y => by
+    rw [kernelMatrix, multiDescPoch_zero, Ring.inverse_one, one_smul, h.leading, Matrix.one_apply]
+  mem s x y := Submodule.smul_mem _ _ (h.mem x y s)
+
+section Units
+
+variable {lam : Fin n → R} (h0 : ∀ i (m : ℕ), IsUnit (1 + lam i - m))
+include h0
+
+omit [DecidableEq m] in
+/-- **Operators and their kernels determine each other**, if all numbers `1 + λᵢ - m`, `m ∈ ℕ`, are units: `K` is the
+kernel of `A` if and only if `A = ∑ₛ [λ]ₛ Kₛ ∏ᵢ ∂ᵢ^(-sᵢ)`, `[λ]ₛ = ∏ᵢ λᵢ(λᵢ-1)⋯(λᵢ-sᵢ+1)`. Here `A` contains no positive
+powers of the `∂ᵢ`. -/
+theorem eq_kernelMatrix_iff {A : Matrix m m (MultivarPsiDO n R)} (hA : ∀ x y, NonPos (A x y))
+    {K : (Fin n → ℕ) → Matrix m m (ConfigRing n R)} :
+    K = kernelMatrix lam A ↔ (fun x y => ofFam fun s => multiDescPoch lam s • K s x y) = A := by
+  constructor
+  · rintro rfl
+    funext x y
+    simp only [kernelMatrix, smul_smul, Ring.mul_inverse_cancel _ (isUnit_multiDescPoch h0 _), one_smul]
+    exact ofFam_coeffFam (hA x y)
+  · rintro rfl
+    funext s x y
+    change K s x y = Ring.inverse (multiDescPoch lam s) • coeffFam (ofFam _) s
+    rw [coeffFam_ofFam, smul_smul, Ring.inverse_mul_cancel _ (isUnit_multiDescPoch h0 s), one_smul]
+
+omit [DecidableEq m] in
 /-- If all `1 + λᵢ - m`, `m ∈ ℕ`, are units, the operator determines its kernel. -/
-theorem eq_of_ofFam_eq {lam : Fin n → R} (h0 : ∀ i (m : ℕ), IsUnit (1 + lam i - m))
-    {K K' : (Fin n → ℕ) → Matrix m m (ConfigRing n R)} (h : (fun x y => ofFam fun s => multiDescPoch lam s • K s x y) =
-      fun x y => ofFam fun s => multiDescPoch lam s • K' s x y) : K = K' := funext fun s => Matrix.ext fun x y => by
-  refine (isUnit_multiDescPoch h0 s).smul_left_cancel.mp ?_
-  have h2 := congrArg (fun A => coeffFam A s) (congrFun (congrFun h x) y)
-  simpa only [coeffFam_ofFam] using h2
+theorem eq_of_ofFam_eq {K K' : (Fin n → ℕ) → Matrix m m (ConfigRing n R)}
+    (h : (fun x y => ofFam fun s => multiDescPoch lam s • K s x y) =
+      fun x y => ofFam fun s => multiDescPoch lam s • K' s x y) : K = K' :=
+  ((eq_kernelMatrix_iff h0 fun _ _ => nonPos_ofFam _).mpr h).trans
+    ((eq_kernelMatrix_iff h0 fun _ _ => nonPos_ofFam _).mpr rfl).symm
+
+/-- If all `1 + λᵢ - m`, `m ∈ ℕ`, are units, an operator is normalized if and only if its kernel is. -/
+theorem isNormalizedMatrix_ofFam_iff {K : (Fin n → ℕ) → Matrix m m (ConfigRing n R)} :
+    IsNormalizedMatrix (fun x y => ofFam fun s => multiDescPoch lam s • K s x y) ↔ IsNormalizedPairMatrix K :=
+  ⟨fun h => (eq_kernelMatrix_iff h0 h.nonPos).mpr rfl ▸ h.isNormalizedPairMatrix lam, fun h => h.isNormalizedMatrix lam⟩
+
+end Units
 
 variable [Algebra ℚ R] [Fintype m]
 

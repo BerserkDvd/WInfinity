@@ -3,6 +3,8 @@ module
 public import VertexAlgebraTools.FreeBosons.UniversalProperty
 public import VertexAlgebraTools.Constructions.TensorProducts
 
+import VertexAlgebraTools.Constructions.Commutants
+
 /-!
 # Splitting a family of free bosons
 

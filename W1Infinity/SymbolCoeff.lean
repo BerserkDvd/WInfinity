@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Invariant
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

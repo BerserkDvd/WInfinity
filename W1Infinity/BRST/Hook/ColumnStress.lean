@@ -235,7 +235,6 @@ theorem hookField_one_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) : hookField p q Ψ 1 =
   rw [(columnsTriple_eq_sum p q Ψ n).2, e1, e3, liftT]
   module
 
-
 /-- **The field `J` of the coset** in terms of the hatted currents:
 `J = -(1/Ψ) ∑_i Ê_ii + 1/(Ψ(Ψ-1)) ∑_{a ∈ I} Ê_aa`, where the first sum runs over the rows of the block. -/
 theorem hookField_zero_eq (h0 : Ψ ≠ 0) (h1 : Ψ ≠ 1) : hookField p q Ψ 0 =

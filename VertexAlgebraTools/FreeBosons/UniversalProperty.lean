@@ -2,13 +2,10 @@ module
 
 public import VertexAlgebraTools.FreeBosons.CurrentModes
 public import VertexAlgebraTools.Constructions.DirectProducts
-public import VertexAlgebraTools.Constructions.Commutants
 public import VertexAlgebraTools.FreeBosons.Rescaling
 public import Mathlib.LinearAlgebra.Basis.SMul
 public import Mathlib.RingTheory.MvPolynomial.Basic
 
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -197,7 +194,6 @@ def heisenbergHom (h : IsCurrent (R := R) a κ) : VertexAlgHom R (FreeBosons R 1
 @[simp] theorem heisenbergHom_J (h : IsCurrent (R := R) a κ) (i : Fin 1) :
     heisenbergHom h (FreeBosons.J i) = a :=
   bosonHom_J h.singleton i
-
 
 end Universal
 

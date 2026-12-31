@@ -1,9 +1,9 @@
 module
 
-public import VertexAlgebraTools.DifferentialOperators.CalogeroHamiltonians
-public import W1Infinity.Correlators.AddBoson
-public import VertexAlgebraTools.Correlators.Rationality
+public import VertexAlgebraTools.Correlators.FieldFamilies
+public import VertexAlgebraTools.Correlators.Insertion
 
+import VertexAlgebraTools.Series.FaithfulExpansion
 import VertexAlgebraTools.Correlators.ModeInsertion
 import Mathlib.Tactic.Ring
 
@@ -46,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open VertexAlgebraTools Calogero VertexSuperAlgebra Ser
+open VertexAlgebraTools VertexSuperAlgebra Ser
 open Finset (range)
 
 universe u v

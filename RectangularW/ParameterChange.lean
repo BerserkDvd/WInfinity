@@ -130,10 +130,6 @@ theorem toPoints_injective : Function.Injective (toPoints I) := fun x y h => by
   refine MatW1Inf.ext (wordMap_injective I ?_)
   rwa [toPoints, eval_eq_linearCombination, eval_eq_linearCombination] at h
 
-/-- `ε₃` is not a zero divisor in the polynomial ring. -/
-theorem _root_.RectangularW.MatPar.isSMulRegular_e₃ : IsSMulRegular MatPar MatPar.e₃ :=
-  fun _ _ h => mul_left_cancel₀ (MvPolynomial.X_ne_zero _) h
-
 /-- The map to the sequences is a homomorphism of vertex algebras. -/
 theorem toPoints_isVertexHom : IsVertexHom (toPoints I) := by
   refine eval_isVertexHom MatPar.isSMulRegular_e₃ (fun x y h => ?_) PointSeq.gen_matrixOPE

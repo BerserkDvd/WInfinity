@@ -8,14 +8,16 @@ import Mathlib.Tactic.Ring
 /-!
 # The insertion of a mode into a correlator
 
-Let `V` be a vertex algebra, and let `ω` be a linear functional that vanishes on the images of the creation modes of a
-vector `X`, for example the vacuum expectation value. In a correlator with the normally ordered product `X₍₋₁₋ₖ₎y` at
-the point `zᵢ` the contour of `X` can be moved to the other points (`cor_insert_mode`):
+Let `V` be a vertex superalgebra, and let `ω` be a linear functional that vanishes on the images of the creation modes
+of a vector `X`, for example the vacuum expectation value. In a correlator with the normally ordered product `X₍₋₁₋ₖ₎y`
+at the point `zᵢ` the contour of `X` can be moved to the other points. If there are no odd vectors (`cor_insert_mode`),
 
 `⟨⋯ (X₍₋₁₋ₖ₎y)(zᵢ) ⋯⟩ = ∑_{j ≠ i} ∑ₗ (-1)ᵏ C(k+l, k) (zᵢ - zⱼ)^(-k-l-1) ⟨⋯ y(zᵢ) ⋯ (X₍ₗ₎bⱼ)(zⱼ) ⋯⟩`,
 
-where `bⱼ` is the field at the point `zⱼ`. The operator products can have poles of any order. The case `k = 0` is
-`VertexAlgebraTools.cor_insert_vac`.
+where `bⱼ` is the field at the point `zⱼ`. The operator products can have poles of any order. For even and odd fields
+the same identity holds, if every correlator is multiplied by the sign for passing the mode of `X` from the left to the
+point at which it acts (`cor_insert_mode_of_homogeneous`, see `VertexAlgebraTools.Algebra.PassingSigns`). The case
+`k = 0` is `VertexAlgebraTools.cor_insert_vac` and `VertexAlgebraTools.cor_insert_vac_of_homogeneous`.
 
 The functions in this formula are the derivatives of `(zᵢ - zⱼ)⁻¹` (`insertKernel`). They are antisymmetric under the
 exchange of the two points (`insertKernel_swap`), so many terms cancel in a sum over all points (`sum_insertKernel`).
@@ -69,51 +71,51 @@ theorem sum_insertKernel (s : Fin n → ℕ) (S : Fin n → Fin n → ℕ → �
 
 end Kernel
 
-variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {n : ℕ}
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] {n : ℕ}
+  {ω : V →ₗ[R] R}
 
 /-- `P m a b` is the product `a₍ₘ₎b`. -/
 local notation "P" => prod (𝕜 := R) (V := V)
 
-/-- The insertion of a mode, with a condition on the operator products of `X` with all fields `bⱼ`. -/
-private theorem cor_insert_mode_aux {ω : V →ₗ[R] R} {X : V} (hX : KillsCreation ω X) (y : V) {Q : ℕ} (b : Fin n → V)
-    (hQ : ∀ j, ∀ q : ℕ, Q ≤ q → P q X (b j) = 0) (i : Fin n) (k : ℕ) :
-    cor ω (update b i (P (-1 - (k : ℤ)) X y)) (vac (𝕜 := R)) = ∑ j, ∑ l ∈ range Q,
-      insertKernel R i j k l * cor ω (update (update b i y) j (P l X (b j))) (vac (𝕜 := R)) := by
+/-- **The insertion of a mode, for even and odd fields.** Let `ω` vanish on the images of the creation modes of `X`,
+let `X₍ₗ₎bⱼ = 0` for `l ≥ Q` and `j ≠ i`, and let `X`, `y` and `bⱼ`, `j ≠ i`, have the parities `r`, `s` and `πⱼ`. In a
+vacuum correlator with the field `X₍₋₁₋ₖ₎y` at the point `zᵢ` the contour of `X` can be moved to the other points. Every
+correlator is multiplied by the sign for passing the mode of `X` from the left to the point at which it acts. -/
+theorem cor_insert_mode_of_homogeneous {X : V} (hX : KillsCreation ω X) {r : Parity} (hr : proj (𝕜 := R) r X = X)
+    {y : V} {s : Parity} (hs : proj (𝕜 := R) s y = y) {Q : ℕ} (b : Fin n → V) (π : Fin n → Parity) (i : Fin n)
+    (hπ : ∀ j ≠ i, proj (𝕜 := R) (π j) (b j) = b j) (hQ : ∀ j ≠ i, ∀ q : ℕ, Q ≤ q → P q X (b j) = 0) (k : ℕ) :
+    const R n (passSign R r π i) * cor ω (update b i (P (-1 - (k : ℤ)) X y)) (vac (𝕜 := R)) =
+      ∑ j, ∑ l ∈ range Q, insertKernel R i j k l * (const R n (passSign R r (update π i s) j) *
+        cor ω (update (update b i y) j (P l X (b j))) (vac (𝕜 := R))) := by
   have h1 : P (-1 - (k : ℤ)) X y = invFact R k • P (-1) ((T (𝕜 := R))^[k] X) y := by
     rw [prod_neg_one_iter_T, smul_smul, invFact_mul_fact, one_smul]
   have h2 (j : Fin n) (q : ℕ) : P q ((T (𝕜 := R))^[k] X) (b j) =
       ((-1) ^ k * k.factorial * q.choose k : R) • P (q - k) X (b j) := by
     rw [prod_iter_T_left, Int.cast_natCast, genChoose_natCast]
-  rw [h1, cor_update_smul, cor_insert_vac (hX.iter_T k) y b (Q := k + Q) (fun j q hq => by
-    obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le (le_trans (Nat.le_add_right k Q) hq)
-    rw [h2, show ((k + l : ℕ) : ℤ) - k = (l : ℕ) by push_cast; ring, hQ j l (by omega), smul_zero]), Finset.mul_sum]
+  rw [h1, cor_update_smul, mul_left_comm, cor_insert_vac_of_homogeneous (hX.iter_T k) (isHomog_iter_T hr k) hs b π i hπ
+    (Q := k + Q) (fun j hj q hq => by
+      obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le (le_trans (Nat.le_add_right k Q) hq)
+      rw [h2, show ((k + l : ℕ) : ℤ) - k = (l : ℕ) by push_cast; ring, hQ j hj l (by omega), smul_zero]),
+    Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.sum_range_add, Finset.sum_eq_zero fun q hq => by
     rw [h2, Nat.choose_eq_zero_of_lt (Finset.mem_range.mp hq), Nat.cast_zero, mul_zero, cor_update_smul, map_zero,
-      zero_mul, mul_zero], zero_add, Finset.mul_sum]
+      zero_mul, mul_zero, mul_zero], zero_add, Finset.mul_sum]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [h2, show ((k + l : ℕ) : ℤ) - k = (l : ℕ) by push_cast; ring, cor_update_smul, insertKernel]
   have h3 : const R n (invFact R k) * const R n k.factorial = 1 := by rw [← map_mul, invFact_mul_fact, map_one]
   simp only [map_mul, map_pow, map_neg, map_one, map_natCast] at h3 ⊢
-  linear_combination ((-1) ^ k * ((k + l).choose k : Ser R n) * dInv i j ^ (k + l + 1) *
-    cor ω (update (update b i y) j (P l X (b j))) (vac (𝕜 := R))) * h3
+  linear_combination ((-1) ^ k * ((k + l).choose k : Ser R n) * dInv i j ^ (k + l + 1) * (const R n
+    (passSign R r (update π i s) j) * cor ω (update (update b i y) j (P l X (b j))) (vac (𝕜 := R)))) * h3
 
-/-- **The insertion of a mode.** Let `ω` vanish on the images of the creation modes of `X`, and let `X₍ₗ₎bⱼ = 0` for
-`l ≥ Q` and `j ≠ i`. In a vacuum correlator with the field `X₍₋₁₋ₖ₎y` at the point `zᵢ` the contour of `X` can be moved
-to the other points. -/
-theorem cor_insert_mode {ω : V →ₗ[R] R} {X : V} (hX : KillsCreation ω X) (y : V) {Q : ℕ} (b : Fin n → V) (i : Fin n)
+/-- **The insertion of a mode** in an algebra without odd vectors. Let `ω` vanish on the images of the creation modes
+of `X`, and let `X₍ₗ₎bⱼ = 0` for `l ≥ Q` and `j ≠ i`. In a vacuum correlator with the field `X₍₋₁₋ₖ₎y` at the point `zᵢ`
+the contour of `X` can be moved to the other points. -/
+theorem cor_insert_mode [AllEven R V] {X : V} (hX : KillsCreation ω X) (y : V) {Q : ℕ} (b : Fin n → V) (i : Fin n)
     (hQ : ∀ j ≠ i, ∀ q : ℕ, Q ≤ q → P q X (b j) = 0) (k : ℕ) :
     cor ω (update b i (P (-1 - (k : ℤ)) X y)) (vac (𝕜 := R)) = ∑ j, ∑ l ∈ range Q,
       insertKernel R i j k l * cor ω (update (update b i y) j (P l X (b j))) (vac (𝕜 := R)) := by
-  -- the field `bᵢ` does not occur in the correlator, so it can be replaced by zero
-  have h := cor_insert_mode_aux hX y (Q := Q) (update b i 0) (fun j q hq => by
-    by_cases hj : j = i
-    · rw [hj, Function.update_self, map_zero]
-    · rw [Function.update_of_ne hj, hQ j hj q hq]) i k
-  rw [Function.update_idem] at h
-  refine h.trans (Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_)
-  by_cases hj : j = i
-  · rw [hj, insertKernel_self, zero_mul, zero_mul]
-  · rw [Function.update_idem, Function.update_of_ne hj]
+  simpa only [passSign_even_left, map_one, one_mul] using cor_insert_mode_of_homogeneous hX (AllEven.proj_even_eq X)
+    (AllEven.proj_even_eq y) b (fun _ => .even) i (fun _ _ => AllEven.proj_even_eq _) hQ k
 
 end VertexAlgebraTools

@@ -4,8 +4,6 @@ public import W1Infinity.Integral.Normalized
 public import Mathlib.RingTheory.Localization.Away.Basic
 
 import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

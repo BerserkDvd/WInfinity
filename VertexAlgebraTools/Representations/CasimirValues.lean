@@ -5,7 +5,6 @@ public import VertexAlgebraTools.Representations.Morphisms
 public import VertexAlgebraTools.Representations.Casimir
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The Casimir operator on representations labelled by Young diagrams

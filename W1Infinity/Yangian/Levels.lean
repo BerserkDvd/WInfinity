@@ -4,7 +4,6 @@ public import W1Infinity.Yangian.Raised
 public import W1Infinity.Yangian.FullyFaithful
 public import W1Infinity.Yangian.HighestModule
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

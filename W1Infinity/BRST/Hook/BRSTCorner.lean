@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.HookCosetStress
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

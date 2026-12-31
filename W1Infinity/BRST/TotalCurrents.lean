@@ -1,6 +1,5 @@
 module
 
-
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring

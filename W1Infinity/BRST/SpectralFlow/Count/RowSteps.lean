@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.Hook.Basic
 public import W1Infinity.BRST.SpectralFlow.Count.DimensionBounds
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 
 /-!

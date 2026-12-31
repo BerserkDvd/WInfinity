@@ -90,9 +90,6 @@ structure SpinTwoOPE (ε₁ ε₃ c : R) (u : ℕ → I → I → V) : Prop wher
       (ε₃ * dl R a' b) • u s a b' - (ε₃ * s * dl R a b') • u s a' b - (ε₁ * s * dl R a b) • u s a' b' -
       (ε₁ * dl R a' b') • u s a b
 
-/-- The matrix entries of the fields `u₀` and `u₁` as one family. -/
-def lowGen (u : ℕ → I → I → V) (i : Fin 2 × I × I) : V := u i.1 i.2.1 i.2.2
-
 namespace SpinTwoOPE
 
 variable {ε₁ ε₃ c : R} {u : ℕ → I → I → V}

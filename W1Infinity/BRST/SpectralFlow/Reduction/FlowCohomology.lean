@@ -1,9 +1,11 @@
 module
 
+public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
-import Mathlib.Tactic.Module
 import W1Infinity.BRST.LineOperators.Spaces.HookReductionSpaces
+import Mathlib.Tactic.Module
 
 /-!
 # The Drinfeld–Sokolov reduction of a Weyl module with a flow

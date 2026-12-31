@@ -37,7 +37,6 @@ indices. The list gives the Borel subalgebra, and `l` is the type of the represe
 
 namespace VertexAlgebraTools
 
-
 /-! ### Equality of diagrams -/
 
 variable {l l' : YoungDiagram} {r s : ℕ}

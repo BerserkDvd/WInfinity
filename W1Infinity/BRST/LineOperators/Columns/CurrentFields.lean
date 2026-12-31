@@ -3,6 +3,7 @@ module
 public import W1Infinity.BRST.Hook.ColumnTriples
 
 import W1Infinity.BRST.Hook.NeighbourIdentities
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 

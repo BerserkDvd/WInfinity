@@ -1,6 +1,7 @@
 module
 
 public import VertexAlgebraTools.Representations.DefiningRepresentation
+public import VertexAlgebraTools.Representations.DirectSums
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

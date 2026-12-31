@@ -1,17 +1,16 @@
 module
 
 public import RectangularW.Calogero.KindFamilies
+public import RectangularW.Sphere.KindParameters
 public import RectangularW.Symmetries
 public import RectangularW.Vacuum
 public import RectangularW.Weights
 
 import RectangularW.Calogero.TransposedFamilies
 import RectangularW.VacuumWeights
-import VertexAlgebraTools.Correlators.Rationality
 import VertexAlgebraTools.Conformal.Weights
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.NormNum
 
 /-!
 # The two Miura operators of `W_{1+∞}` with matrix coefficients
@@ -27,7 +26,9 @@ is `ε₁c'`.
 
 * `MatW1Inf.dualConjHom_dualConjHom`: `E` is an involution, if `ε₂` and `ε₃` are exchanged the second time.
 * `MatW1Inf.miuraField`: the coefficients of the two operators in one algebra, for units `ε₂` and `ε₃`. The kind is an
-  element of `Bool`: `true` for the first operator and `false` for the second one.
+  element of `Bool`: `true` for the first operator and `false` for the second one. The numbers `ε₃`, `ε₂` and `ε₁c`,
+  `ε₁c'` in the two operators are `MatW1Inf.kindMass` and `MatW1Inf.kindExponent`
+  (`RectangularW.Sphere.KindParameters`).
 * `MatW1Inf.isMatrixMiura_miuraField`: **both are Miura families for the same vectors `u₀^{ab}` and `u₁^{ab}`**, with
   the matrices `X^{ab} = E_ba + (ε₁/ε₃)δ_ab` for the first kind and `X^{ab} = -E_ab` for the second kind. So the rows
   and the columns of the second operator belong to the dual of the space of the first one.
@@ -76,9 +77,7 @@ theorem isMatrixMiura_dualConjHom (hκ : κ' * ε₂ = ε₁) (hε₂ : IsUnit �
     IsMatrixMiura ε₁ (gen ε₁ ε₃ c 0) (gen ε₁ ε₃ c 1) (kindData false (κ := (0 : R))) ε₂ (ε₁ * c')
       fun s a b => dualConjHom I hκ hε₂ hK hc (miuraSeq ε₁ (gen ε₁ ε₂ c') s a b) := by
   have hK₃ : Fintype.card I * ε₁ + ε₂ + ε₃ = 0 := by linear_combination hK
-  have hκκ : κ + κ' + Fintype.card I * κ * κ' = 0 := by
-    refine hε₃.mul_left_cancel (hε₂.mul_left_cancel ?_)
-    linear_combination (ε₂ + Fintype.card I * κ' * ε₂) * hκ₃ + (ε₃ + Fintype.card I * ε₁) * hκ + ε₁ * hK₃
+  have hκκ := dualParameters_add hκ₃ hε₃ hκ hε₂ hK₃
   let E := dualConjHom I hκ hε₂ hK hc
   let D := dualConjHom I hκ₃ hε₃ hK₃ hc.symm
   have hED (x : MatW1Inf I R ε₁ ε₃ c) : E (D x) = x := dualConjHom_dualConjHom hκ₃ hε₃ hK₃ hc.symm hκ hε₂ hK hc x
@@ -124,28 +123,7 @@ theorem dualConjHom_mem_wt (hκ : κ * ε₃ = ε₁) (hε₃ : IsUnit ε₃) (h
 
 /-! ### The two Miura operators of one algebra -/
 
-/-- The mass `e` of the Miura operators of a kind: `ε₃` for the first kind (`true`) and `ε₂` for the second kind
-(`false`). The operator contains the powers of `-e∂`, and the kinetic term of the Hamiltonian is `e∂²`, so `2e` is the
-inverse mass in the usual sense. -/
-def kindMass (ε₂ ε₃ : Rˣ) (k : Bool) : Rˣ := if k then ε₃ else ε₂
-
-/-- The exponent `λ = ε₁ε₃c/e` of the Miura operator of a kind, where `e` is the mass. -/
-def kindExponent (ε₁ : R) (ε₂ ε₃ : Rˣ) (c : R) (k : Bool) : R := ε₁ * (((kindMass ε₂ ε₃ k)⁻¹ : Rˣ) * (ε₃ * c))
-
-omit [Algebra ℚ R] in
-/-- The exponent of the first kind is `ε₁c`. -/
-theorem kindExponent_true (ε₁ : R) (ε₂ ε₃ : Rˣ) (c : R) : kindExponent ε₁ ε₂ ε₃ c true = ε₁ * c := by
-  rw [kindExponent, kindMass, ite_eq_left rfl, Units.inv_mul_cancel_left]
-
 variable (ε₁ : R) (ε₂ ε₃ : Rˣ) (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0) (c : R)
-
-omit [Algebra ℚ R] [DecidableEq I] [Nontrivial I] in
-include hε in
-/-- The masses `ε₃` and `ε₂` of the two kinds satisfy `ε₃ + ε₂ + Kε₁ = 0`. -/
-theorem kindMass_add {k k' : Bool} (h : k ≠ k') :
-    (kindMass ε₂ ε₃ k : R) + kindMass ε₂ ε₃ k' + Fintype.card I * ε₁ = 0 := by
-  rcases k <;> rcases k' <;> simp only [ne_eq, not_true_eq_false] at h ⊢ <;>
-    simp only [kindMass, ite_true, Bool.false_eq_true, ite_false] <;> linear_combination hε
 
 /-- **The coefficients `tₛ^{ab}` of the Miura operators** `M(x) = ∑ₛ tₛ(x) (-e∂)^{λ-s}` of the two kinds in `W_{1+∞}`
 with matrix coefficients. For the first kind (`true`) these are `t₀^{ab} = δ_ab` and `tₛ₊₁^{ab} = ε₁uₛ^{ab}`, with the
@@ -164,10 +142,6 @@ theorem miuraField_false {κ' c' : R} (hκ : κ' * ε₂ = ε₁) (hK : Fintype.
   obtain rfl : c' = (ε₂⁻¹ : Rˣ) * (ε₃ * c) := by rw [← hc, Units.inv_mul_cancel_left]
   obtain rfl : κ' = ε₁ * (ε₂⁻¹ : Rˣ) := by rw [← hκ, Units.mul_inv_cancel_right]
   rfl
-
-/-- The number `κ` in the matrices `kindData k κ` of the two Miura operators of `W_{1+∞}` with matrix coefficients:
-`ε₁/ε₃` for the first kind and zero for the second kind. -/
-def kindShift (ε₁ : R) (ε₃ : Rˣ) (k : Bool) : R := if k then ε₁ * (ε₃⁻¹ : Rˣ) else 0
 
 /-- **The coefficients of the Miura operators of both kinds are Miura families** for the same vectors `u₀^{ab}` and
 `u₁^{ab}`. -/
@@ -196,28 +170,17 @@ theorem miuraField_zero (k : Bool) (a b : I) : miuraField ε₁ ε₂ ε₃ hε 
 
 /-! ### Change of the parameters -/
 
-section Map
-
-variable {R' : Type*} [CommRing R'] [Algebra ℚ R'] {ε₁ c : R} {ε₂ ε₃ : Rˣ} {ε₁' c' : R'} {ε₂' ε₃' : R'ˣ} (f : R →+* R')
-
-omit [Algebra ℚ R] [Algebra ℚ R'] in
-/-- The inverse of a unit under a homomorphism of rings. -/
-private theorem map_inv_unit {u : Rˣ} {u' : R'ˣ} (h : f u = u') : f (u⁻¹ : Rˣ) = (u'⁻¹ : R'ˣ) := by
-  rw [← Units.mul_right_inj u', Units.mul_inv, ← h, ← map_mul, Units.mul_inv, map_one]
-
-variable (h₁ : f ε₁ = ε₁') (h₂ : f ε₂ = ε₂') (h₃ : f ε₃ = ε₃') (hc : f c = c')
-
-include h₂ in
 /-- **The two Miura operators are compatible with every homomorphism `f` of the base rings** that maps the parameters to
 the parameters. -/
-theorem map_miuraField (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0)
-    (hε' : (Fintype.card I : R') * ε₁' + ε₂' + ε₃' = 0) (k : Bool) (s : ℕ) (a b : I) :
+theorem map_miuraField {R' : Type*} [CommRing R'] [Algebra ℚ R'] {ε₁ c : R} {ε₂ ε₃ : Rˣ} {ε₁' c' : R'} {ε₂' ε₃' : R'ˣ}
+    (f : R →+* R') (h₁ : f ε₁ = ε₁') (h₂ : f ε₂ = ε₂') (h₃ : f ε₃ = ε₃') (hc : f c = c')
+    (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0) (hε' : (Fintype.card I : R') * ε₁' + ε₂' + ε₃' = 0) (k : Bool)
+    (s : ℕ) (a b : I) :
     map f h₁ h₃ hc (miuraField ε₁ ε₂ ε₃ hε c k s a b) = miuraField ε₁' ε₂' ε₃' hε' c' k s a b := by
   have hseq {ε₃ c : R} {ε₃' c' : R'} (h₃ : f ε₃ = ε₃') (hc : f c = c') : map f h₁ h₃ hc
       (miuraSeq ε₁ (gen ε₁ ε₃ c) s a b) = miuraSeq ε₁' (gen ε₁' ε₃' c') s a b := by
-    cases s with
-    | zero => rw [miuraSeq, miuraSeq, map_smulₛₗ, (map_isVertexHom f h₁ h₃ hc).map_vac, map_dl]
-    | succ s => rw [miuraSeq, miuraSeq, map_smulₛₗ, map_gen, h₁]
+    rw [map_miuraSeq (map_isVertexHom f h₁ h₃ hc), h₁]
+    simp only [map_gen]
   cases k with
   | true => exact hseq h₃ hc
   | false =>
@@ -228,36 +191,15 @@ theorem map_miuraField (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0)
     exact (map_conj f h₁ h₃ hc _).trans
       (congrArg (conj ε₁' ε₃' c') (map_dualHom f h₁ h₃ h₂ hd hc hκ _ _ _ _ _ _ _ _ _))
 
-include h₂ h₃
-
-omit [Algebra ℚ R] [Algebra ℚ R'] in
-/-- The masses under a homomorphism of the base rings. -/
-theorem map_kindMass (k : Bool) : f (kindMass ε₂ ε₃ k) = kindMass ε₂' ε₃' k := by
-  cases k
-  · exact h₂
-  · exact h₃
-
-include h₁ hc
-
-omit [Algebra ℚ R] [Algebra ℚ R'] in
-/-- The exponents under a homomorphism of the base rings. -/
-theorem map_kindExponent (k : Bool) : f (kindExponent ε₁ ε₂ ε₃ c k) = kindExponent ε₁' ε₂' ε₃' c' k := by
-  rw [kindExponent, kindExponent, map_mul, map_mul, map_mul, h₁, map_inv_unit f (map_kindMass f h₂ h₃ k), h₃, hc]
-
-end Map
-
 /-! ### The vacuum functional -/
 
 /-- The vacuum functional vanishes on the images of the creation modes of the currents. -/
 theorem killsCreation_gen_zero (ε₁ ε₃ c : R) (a b : I) : KillsCreation (vacExp I ε₁ ε₃ c) (gen ε₁ ε₃ c 0 a b) :=
-  killsCreation_of_wt (weightGrading_cftType I ε₁ ε₃ c) (fun _ hd _ hx => vacExp_eq_zero_of_mem_wt hd hx) zero_lt_one
-    (gen_mem_wt 0 a b)
+  vacExp_gen 0 a b
 
 /-- The vacuum functional vanishes on the images of the zero modes of the generators of weight two. -/
 theorem vacExp_gen_one_zero (ε₁ ε₃ c : R) (a b : I) (w : MatW1Inf I R ε₁ ε₃ c) :
-    vacExp I ε₁ ε₃ c (prod (𝕜 := R) 0 (gen ε₁ ε₃ c 1 a b) w) = 0 :=
-  functional_prod_eq_zero (weightGrading_cftType I ε₁ ε₃ c) (fun _ hd _ hx => vacExp_eq_zero_of_mem_wt hd hx)
-    (by norm_num) (gen_mem_wt 1 a b) w
+    vacExp I ε₁ ε₃ c (prod (𝕜 := R) 0 (gen ε₁ ε₃ c 1 a b) w) = 0 := vacExp_zero_mode 1 a b w
 
 end MatW1Inf
 

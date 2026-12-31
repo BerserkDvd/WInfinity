@@ -52,10 +52,10 @@ These are the conformal vectors of Gaiotto, Rapčák and Zhou, arXiv:2309.16929,
 has the other sign there, because the coefficients of the Miura operator stand on the right of the derivatives.
 
 *Proof.* At `c = L/ε₁`, `α = ε₃/ε₁` the generator `uₛ` becomes `ε₁ˢ Uₛ₊₁`, the vector `P` becomes `-ε₁ P_L`, and
-`-ε₁(α + K) = ε₂`. So the products of `P` at these points are given by the formulas of `RectangularW.Miura.Stress`. An
-identity with coefficients in `ℚ[ε₁, ε₃, c]` that holds at these points holds over the polynomial ring
-(`MatW1Inf.ext_of_points`), and hence for all parameters. The operators `P₍₀₎` and `ε₂ ∂` are derivations of all
-products. So they are equal, because they agree on the generators.
+`-ε₁(α + K) = ε₂`. So the products of `P` at these points are given by the formulas of `RectangularW.Miura.Stress`
+(`normMiura_stressOPE`). An identity with coefficients in `ℚ[ε₁, ε₃, c]` that holds at these points holds over the
+polynomial ring (`MatW1Inf.ext_of_points`), and hence for all parameters (`MatW1Inf.preStress_stressOPE`). The operators
+`P₍₀₎` and `ε₂ ∂` are derivations of all products. So they are equal, because they agree on the generators.
 -/
 
 @[expose] public section
@@ -66,7 +66,7 @@ namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra
 
-/-! ### The parameter `ε₂` and the coefficients of the operator products -/
+/-! ### The parameter `ε₂` and the central charge -/
 
 section Coeff
 
@@ -88,82 +88,18 @@ theorem map_stressCharge (I : Type*) [Fintype I] (ε₁ ε₃ c : R) :
     f (stressCharge I ε₁ ε₃ c) = stressCharge I (f ε₁) (f ε₃) (f c) := by
   simp only [stressCharge, map_eps₂, map_neg, map_mul, map_sub, map_pow, map_natCast]
 
-variable [Algebra ℚ R] [Algebra ℚ S]
-
-/-- The coefficient `½ (-ε₃)ᵐ⁺¹ [ε₁c - (r + 1)]ₘ₊₁ (m(ε₁c + 1) + 2(r + 1))` of `u_r` in the product
-`T₍ₘ₊₂₎u_{r+m+1}`. -/
-def stressCoeff (ε₁ ε₃ c : R) (r m : ℕ) : R :=
-  ratHalf R * (-ε₃) ^ (m + 1) * descPoch (ε₁ * c - ((r + 1 : ℕ) : R)) (m + 1) * (m * (ε₁ * c + 1) + 2 * (r + 1))
-
-/-- A ring homomorphism maps `stressCoeff` to the same expression in the images of the parameters. -/
-theorem map_stressCoeff (ε₁ ε₃ c : R) (r m : ℕ) :
-    f (stressCoeff ε₁ ε₃ c r m) = stressCoeff (f ε₁) (f ε₃) (f c) r m := by
-  simp only [stressCoeff, map_mul, map_add, map_sub, map_neg, map_pow, map_natCast, map_one, map_ofNat, map_ratHalf,
-    map_descPoch]
-
-/-- The coefficient `½ (-ε₃)ˢ⁺¹ s(ε₁c + 1) c [ε₁c - 1]ₛ` of `δ_{ab}|0⟩` in the product `T₍ₛ₊₂₎uₛ^{ab}`. -/
-def stressTop (ε₁ ε₃ c : R) (s : ℕ) : R :=
-  ratHalf R * (-ε₃) ^ (s + 1) * (s * (ε₁ * c + 1)) * (c * descPoch (ε₁ * c - 1) s)
-
-/-- A ring homomorphism maps `stressTop` to the same expression in the images of the parameters. -/
-theorem map_stressTop (ε₁ ε₃ c : R) (s : ℕ) : f (stressTop ε₁ ε₃ c s) = stressTop (f ε₁) (f ε₃) (f c) s := by
-  simp only [stressTop, map_mul, map_add, map_sub, map_neg, map_pow, map_natCast, map_one, map_ratHalf, map_descPoch]
-
 end Coeff
 
-/-! ### The products for the Miura operator, after normalization -/
-
-section Miura
-
-variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [Fintype I] {ε₁ ε₃ α c : R} {L : ℕ}
-
-/-- The vector `-ε₁ P_L`, where `P_L = miuraStress α L`. -/
-private def normStress (ε₁ α : R) (L : ℕ) : AffineCopies I α := -ε₁ • miuraStress α L
-
-private theorem normStress_zero (hα : ε₁ * α = ε₃) (s : ℕ) (a b : I) :
-    prod (𝕜 := R) 0 (normStress ε₁ α L) (normMiura ε₁ α L s a b) =
-      eps₂ I ε₁ ε₃ • T (𝕜 := R) (normMiura ε₁ α L s a b) := by
-  simp only [normStress, normMiura, map_smul, LinearMap.smul_apply, miuraStress_prod_zero, eps₂, ← hα]
-  module
-
-private theorem normStress_one (hα : ε₁ * α = ε₃) (s : ℕ) (a b : I) :
-    prod (𝕜 := R) 1 (normStress ε₁ α L) (normMiura ε₁ α L s a b) =
-      (eps₂ I ε₁ ε₃ * ((s + 1 : ℕ) : R)) • normMiura ε₁ α L s a b := by
-  simp only [normStress, normMiura, map_smul, LinearMap.smul_apply, miuraStress_prod_one, eps₂, ← hα]
-  module
-
-private theorem normStress_succ_succ (hα : ε₁ * α = ε₃) (hc : ε₁ * c = L) (r m : ℕ) (a b : I) :
-    prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (normStress ε₁ α L) (normMiura ε₁ α L (r + m + 1) a b) =
-      (eps₂ I ε₁ ε₃ * stressCoeff ε₁ ε₃ c r m) • normMiura ε₁ α L r a b := by
-  have h := miuraStress_prod_succ_succ α L (r + 1) m a b
-  rw [show r + 1 + m + 1 = r + m + 1 + 1 by omega] at h
-  simp only [normStress, normMiura, map_smul, LinearMap.smul_apply, h, eps₂, stressCoeff, hc, ← hα, ← mul_neg, mul_pow]
-  push_cast
-  module
-
-private theorem normStress_top (hα : ε₁ * α = ε₃) (hc : ε₁ * c = L) (s : ℕ) (a b : I) :
-    prod (𝕜 := R) ((s + 2 : ℕ) : ℤ) (normStress ε₁ α L) (normMiura ε₁ α L s a b) =
-      (eps₂ I ε₁ ε₃ * (stressTop ε₁ ε₃ c s * dl R a b)) • vac (𝕜 := R) := by
-  have h := miuraStress_prod_succ_succ α L 0 s a b
-  rw [zero_add, miura_zero, Nat.cast_zero, sub_zero, VertexAlgebraTools.descPoch_succ_left, ← hc] at h
-  simp only [normStress, normMiura, map_smul, LinearMap.smul_apply, h, eps₂, stressTop, ← hα, ← mul_neg, mul_pow]
-  module
-
-private theorem normStress_self_one (hα : ε₁ * α = ε₃) :
-    prod (𝕜 := R) 1 (normStress (I := I) ε₁ α L) (normStress ε₁ α L) =
-      (2 * eps₂ I ε₁ ε₃) • normStress ε₁ α L := by
-  simp only [normStress, map_smul, LinearMap.smul_apply, miuraStress_self_one, eps₂, ← hα]
-  module
-
-private theorem normStress_self_three (hα : ε₁ * α = ε₃) (hc : ε₁ * c = L) :
-    prod (𝕜 := R) 3 (normStress (I := I) ε₁ α L) (normStress ε₁ α L) =
-      (eps₂ I ε₁ ε₃ * (ratHalf R * stressCharge I ε₁ ε₃ c)) • vac (𝕜 := R) := by
-  simp only [normStress, map_smul, LinearMap.smul_apply, miuraStress_self_three, smul_smul, ← hc, ← hα, stressCharge,
-    eps₂]
-  congr 1
-  ring
-
-end Miura
+/-- **The products for the Miura operator with `L` factors, after normalization**: the vector `-ε₁ P_L` with
+`P_L = miuraStress α L` has the products `StressOPE` with the fields `uₛ = ε₁ˢ Uₛ₊₁`, if `ε₁α = ε₃` and `ε₁c = L`. -/
+theorem normMiura_stressOPE {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [Fintype I]
+    {ε₁ ε₃ α c : R} {L : ℕ} (hα : ε₁ * α = ε₃) (hc : ε₁ * c = L) :
+    StressOPE ε₁ ε₃ c (eps₂ I ε₁ ε₃) (stressCharge I ε₁ ε₃ c) (-ε₁ • miuraStress α L) (normMiura (I := I) ε₁ α L) := by
+  have h := (miuraStress_rows (I := I) α L).stressOPE (miura_zero α L) (miuraStress_self_one α L)
+    (miuraStress_self_three α L) (fun _ => miuraStress_self_of_ge α L) hα hc
+  rwa [show -ε₁ * (α + Fintype.card I) = eps₂ I ε₁ ε₃ by rw [eps₂, ← hα]; ring,
+    show -ε₁ * (Fintype.card I * L * (1 + α * Fintype.card I - ((L : R) ^ 2 - 1) * α ^ 2)) =
+      stressCharge I ε₁ ε₃ c by rw [stressCharge, eps₂, ← hα, ← hc]; ring] at h
 
 namespace MatW1Inf
 
@@ -192,100 +128,62 @@ theorem map_preStress {ε₁' ε₃' c' : S} (h₁ : f ε₁ = ε₁') (h₃ : f
 private theorem hom_preStress {α : S} {L : ℕ} (hα : f ε₁ * α = f ε₃) (hc : f ε₁ * f c = L)
     {φ : MatW1Inf I R ε₁ ε₃ c →ₛₗ[f] AffineCopies I α} (hφ : IsVertexHom φ)
     (h : ∀ s a b, φ (gen ε₁ ε₃ c s a b) = normMiura (f ε₁) α L s a b) :
-    φ (preStress ε₁ ε₃ c) = normStress (f ε₁) α L := by
-  simp only [preStress, normStress, miuraStress, map_add, map_sub, map_sum, map_smulₛₗ, hφ.map_prod, hφ.map_T, h,
-    map_mul, map_ratHalf, map_one, hc, normMiura, zero_add, pow_zero, pow_one, one_smul, ← hα, ← Finset.smul_sum,
-    Nat.reduceAdd]
+    φ (preStress ε₁ ε₃ c) = -f ε₁ • miuraStress α L := by
+  simp only [preStress, miuraStress, map_add, map_sub, map_sum, map_smulₛₗ, hφ.map_prod, hφ.map_T, h, map_mul,
+    map_ratHalf, map_one, hc, normMiura, zero_add, pow_zero, pow_one, one_smul, ← hα, ← Finset.smul_sum, Nat.reduceAdd]
   module
 
 end Hom
-
-section Points
-
-private theorem genPt_e₁ (L : ℕ) : genPt L MatPar.e₁ = GenRing.eps₁ := genPt_X_zero L
-
-private theorem genPt_e₃ (L : ℕ) : genPt L MatPar.e₃ = GenRing.eps₃ := genPt_X_one L
-
-private theorem genPt_c (L : ℕ) : genPt L MatPar.c = L * GenRing.inv := genPt_X_two L
-
-private theorem pointHom_preStress (L : ℕ) : pointHom I L (preStress MatPar.e₁ MatPar.e₃ MatPar.c) =
-    normStress GenRing.eps₁ (GenRing.eps₃ * GenRing.inv) L := by
-  rw [hom_preStress (genPt L) (by rw [genPt_e₁, genPt_e₃, GenRing.eps₁_mul_alpha])
-    (by rw [genPt_e₁, genPt_c, GenRing.eps₁_mul_charge]) (pointHom_isVertexHom L)
-    fun s a b => by rw [pointHom_gen, genPt_e₁], genPt_e₁]
-
-/-- Specialization of the parameters in the algebra over the polynomial ring. -/
-private abbrev toPar (ε₁ ε₃ c : R) : MatW1Inf I MatPar MatPar.e₁ MatPar.e₃ MatPar.c →ₛₗ[matParHom ε₁ ε₃ c]
-    MatW1Inf I R ε₁ ε₃ c :=
-  map (matParHom ε₁ ε₃ c) (matParHom_e₁ ε₁ ε₃ c) (matParHom_e₃ ε₁ ε₃ c) (matParHom_c ε₁ ε₃ c)
-
-/-- An identity `P₍ₙ₎y = k z` over the polynomial ring of the parameters can be checked for the Miura operators, and
-then it can be specialized to all parameters. -/
-private theorem preStress_prod_of_points {n : ℤ} {y z : MatW1Inf I MatPar MatPar.e₁ MatPar.e₃ MatPar.c} {k : MatPar}
-    (h : ∀ L, prod (𝕜 := GenRing) n (normStress GenRing.eps₁ (GenRing.eps₃ * GenRing.inv) L) (pointHom I L y) =
-      genPt L k • pointHom I L z) (ε₁ ε₃ c : R) :
-    prod (𝕜 := R) n (preStress ε₁ ε₃ c) (toPar ε₁ ε₃ c y) = matParHom ε₁ ε₃ c k • toPar ε₁ ε₃ c z := by
-  have h1 : prod (𝕜 := MatPar) n (preStress _ _ _) y = k • z := ext_of_points fun L => by
-    rw [(pointHom_isVertexHom L).map_prod, map_smulₛₗ, pointHom_preStress, h]
-  rw [← map_preStress (matParHom ε₁ ε₃ c), ← (map_isVertexHom _ _ _ _).map_prod, h1, map_smulₛₗ]
-
-end Points
 
 section Products
 
 variable (ε₁ ε₃ c : R)
 
+/-- **All products of `P = preStress ε₁ ε₃ c` with the generators and with itself**, for all parameters: they are those
+of `ε₂` times a conformal vector, see `StressOPE`. The next theorems are the single products. -/
+theorem preStress_stressOPE : StressOPE ε₁ ε₃ c (eps₂ I ε₁ ε₃) (stressCharge I ε₁ ε₃ c) (preStress ε₁ ε₃ c)
+    (gen (I := I) ε₁ ε₃ c) := by
+  -- over the polynomial ring the products can be checked for the Miura operators
+  have h : StressOPE MatPar.e₁ MatPar.e₃ MatPar.c (eps₂ I MatPar.e₁ MatPar.e₃)
+      (stressCharge I MatPar.e₁ MatPar.e₃ MatPar.c) (preStress MatPar.e₁ MatPar.e₃ MatPar.c)
+      (gen (I := I) MatPar.e₁ MatPar.e₃ MatPar.c) :=
+    .of_family (pointHom_isVertexHom (I := I)) (fun _ _ => ext_of_points) fun L => by
+      have h1 : genPt L MatPar.e₁ = GenRing.eps₁ := genPt_X_zero L
+      have hα : genPt L MatPar.e₁ * (GenRing.eps₃ * GenRing.inv) = genPt L MatPar.e₃ := by
+        rw [h1, show genPt L MatPar.e₃ = _ from genPt_X_one L, GenRing.eps₁_mul_alpha]
+      have hc : genPt L MatPar.e₁ * genPt L MatPar.c = L := by
+        rw [h1, show genPt L MatPar.c = _ from genPt_X_two L, GenRing.eps₁_mul_charge]
+      rw [hom_preStress (genPt L) hα hc (pointHom_isVertexHom L) fun s a b => by rw [pointHom_gen, h1]]
+      simp only [pointHom_gen, map_eps₂, map_stressCharge, ← h1]
+      exact normMiura_stressOPE hα hc
+  simpa only [map_gen, map_preStress, map_eps₂, map_stressCharge, matParHom_e₁, matParHom_e₃, matParHom_c] using
+    h.map (map_isVertexHom (matParHom ε₁ ε₃ c) (matParHom_e₁ ε₁ ε₃ c) (matParHom_e₃ ε₁ ε₃ c) (matParHom_c ε₁ ε₃ c))
+
 /-- **The operator `P₍₀₎`** of `P = preStress ε₁ ε₃ c` is `ε₂ ∂` on the whole algebra. -/
 theorem preStress_prod_zero (x : MatW1Inf I R ε₁ ε₃ c) :
-    prod (𝕜 := R) 0 (preStress ε₁ ε₃ c) x = eps₂ I ε₁ ε₃ • T (𝕜 := R) x := by
-  have hgen : ∀ y ∈ Set.range (matGen (gen (I := I) ε₁ ε₃ c)),
-      prod (𝕜 := R) 0 (preStress ε₁ ε₃ c) y = eps₂ I ε₁ ε₃ • T (𝕜 := R) y := by
-    rintro _ ⟨⟨s, a, b⟩, rfl⟩
-    have h := preStress_prod_of_points (n := 0) (y := gen _ _ _ s a b) (z := T (𝕜 := MatPar) (gen _ _ _ s a b))
-      (k := eps₂ I MatPar.e₁ MatPar.e₃) (fun L => by
-        rw [(pointHom_isVertexHom L).map_T, pointHom_gen, normStress_zero GenRing.eps₁_mul_alpha, map_eps₂, genPt_e₁,
-          genPt_e₃]) ε₁ ε₃ c
-    rwa [(map_isVertexHom _ _ _ _).map_T, map_gen, map_eps₂, matParHom_e₁, matParHom_e₃] at h
-  exact prod_zero_eq_smul_T hgen (vertexClosure_gen (I := I) ε₁ ε₃ c ▸ Submodule.mem_top)
+    prod (𝕜 := R) 0 (preStress ε₁ ε₃ c) x = eps₂ I ε₁ ε₃ • T (𝕜 := R) x :=
+  prod_zero_eq_smul_T (by rintro _ ⟨i, rfl⟩; exact (preStress_stressOPE ε₁ ε₃ c).prod_zero _ _ _)
+    (vertexClosure_gen (I := I) ε₁ ε₃ c ▸ Submodule.mem_top)
 
 /-- `P₍₁₎uₛ = ε₂ (s + 1) uₛ` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_prod_one (s : ℕ) (a b : I) : prod (𝕜 := R) 1 (preStress ε₁ ε₃ c) (gen ε₁ ε₃ c s a b) =
-    (eps₂ I ε₁ ε₃ * ((s + 1 : ℕ) : R)) • gen ε₁ ε₃ c s a b := by
-  have h := preStress_prod_of_points (n := 1) (y := gen _ _ _ s a b) (z := gen _ _ _ s a b)
-    (k := eps₂ I MatPar.e₁ MatPar.e₃ * ((s + 1 : ℕ) : MatPar)) (fun L => by
-      rw [pointHom_gen, normStress_one GenRing.eps₁_mul_alpha, map_mul, map_eps₂, map_natCast, genPt_e₁, genPt_e₃])
-    ε₁ ε₃ c
-  rwa [map_gen, map_mul, map_eps₂, map_natCast, matParHom_e₁, matParHom_e₃] at h
+    (eps₂ I ε₁ ε₃ * ((s + 1 : ℕ) : R)) • gen ε₁ ε₃ c s a b := (preStress_stressOPE ε₁ ε₃ c).prod_one s a b
 
 /-- `P₍ₘ₊₂₎u_{r+m+1} = ε₂ ½ (-ε₃)ᵐ⁺¹ [ε₁c - (r + 1)]ₘ₊₁ (m(ε₁c + 1) + 2(r + 1)) u_r` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_prod_succ_succ (r m : ℕ) (a b : I) :
     prod (𝕜 := R) ((m + 2 : ℕ) : ℤ) (preStress ε₁ ε₃ c) (gen ε₁ ε₃ c (r + m + 1) a b) =
-      (eps₂ I ε₁ ε₃ * stressCoeff ε₁ ε₃ c r m) • gen ε₁ ε₃ c r a b := by
-  have h := preStress_prod_of_points (n := ((m + 2 : ℕ) : ℤ)) (y := gen _ _ _ (r + m + 1) a b) (z := gen _ _ _ r a b)
-    (k := eps₂ I MatPar.e₁ MatPar.e₃ * stressCoeff MatPar.e₁ MatPar.e₃ MatPar.c r m) (fun L => by
-      rw [pointHom_gen, pointHom_gen, normStress_succ_succ GenRing.eps₁_mul_alpha (GenRing.eps₁_mul_charge L), map_mul,
-        map_eps₂, map_stressCoeff, genPt_e₁, genPt_e₃, genPt_c]) ε₁ ε₃ c
-  rwa [map_gen, map_gen, map_mul, map_eps₂, map_stressCoeff, matParHom_e₁, matParHom_e₃, matParHom_c] at h
+      (eps₂ I ε₁ ε₃ * stressCoeff ε₁ ε₃ c r m) • gen ε₁ ε₃ c r a b :=
+  (preStress_stressOPE ε₁ ε₃ c).prod_succ_succ r m a b
 
 /-- The highest pole: `P₍ₛ₊₂₎uₛ^{ab} = ε₂ ½ (-ε₃)ˢ⁺¹ s(ε₁c + 1) c [ε₁c - 1]ₛ δ_{ab}|0⟩` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_prod_top (s : ℕ) (a b : I) :
     prod (𝕜 := R) ((s + 2 : ℕ) : ℤ) (preStress ε₁ ε₃ c) (gen ε₁ ε₃ c s a b) =
-      (eps₂ I ε₁ ε₃ * (stressTop ε₁ ε₃ c s * dl R a b)) • vac (𝕜 := R) := by
-  have h := preStress_prod_of_points (n := ((s + 2 : ℕ) : ℤ)) (y := gen _ _ _ s a b) (z := vac (𝕜 := MatPar))
-    (k := eps₂ I MatPar.e₁ MatPar.e₃ * (stressTop MatPar.e₁ MatPar.e₃ MatPar.c s * dl MatPar a b)) (fun L => by
-      rw [(pointHom_isVertexHom L).map_vac, pointHom_gen, normStress_top GenRing.eps₁_mul_alpha
-        (GenRing.eps₁_mul_charge L), map_mul, map_mul, map_dl, map_eps₂, map_stressTop, genPt_e₁, genPt_e₃,
-        genPt_c]) ε₁ ε₃ c
-  rwa [(map_isVertexHom _ _ _ _).map_vac, map_gen, map_mul, map_mul, map_dl, map_eps₂, map_stressTop, matParHom_e₁,
-    matParHom_e₃, matParHom_c] at h
+      (eps₂ I ε₁ ε₃ * (stressTop ε₁ ε₃ c s * dl R a b)) • vac (𝕜 := R) := (preStress_stressOPE ε₁ ε₃ c).prod_top s a b
 
 /-- `P₍ₙ₎uₛ = 0` for `P = preStress ε₁ ε₃ c` and `n > s + 2`. -/
 theorem preStress_prod_of_lt {s n : ℕ} (hn : s + 2 < n) (a b : I) :
-    prod (𝕜 := R) (n : ℤ) (preStress ε₁ ε₃ c) (gen ε₁ ε₃ c s a b) = 0 := by
-  have h := preStress_prod_of_points (n := (n : ℤ)) (y := gen _ _ _ s a b) (z := 0) (k := 0) (fun L => by
-    rw [pointHom_gen, normStress, normMiura, map_smul, map_smul, LinearMap.smul_apply,
-      miuraStress_prod_of_lt _ _ (by omega), smul_zero, smul_zero, map_zero, zero_smul]) ε₁ ε₃ c
-  rwa [map_gen, map_zero, zero_smul] at h
+    prod (𝕜 := R) (n : ℤ) (preStress ε₁ ε₃ c) (gen ε₁ ε₃ c s a b) = 0 :=
+  (preStress_stressOPE ε₁ ε₃ c).prod_of_lt hn a b
 
 /-- `P₍ₙ₎u₀ = 0` for `P = preStress ε₁ ε₃ c` and `n ≥ 2`. -/
 theorem preStress_prod_current {n : ℕ} (hn : 2 ≤ n) (a b : I) :
@@ -297,31 +195,16 @@ theorem preStress_prod_current {n : ℕ} (hn : 2 ≤ n) (a b : I) :
 
 /-- `P₍₁₎P = 2ε₂ P` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_self_one : prod (𝕜 := R) 1 (preStress (I := I) ε₁ ε₃ c) (preStress ε₁ ε₃ c) =
-    (2 * eps₂ I ε₁ ε₃) • preStress ε₁ ε₃ c := by
-  have h := preStress_prod_of_points (n := 1) (y := preStress (I := I) _ _ _) (z := preStress _ _ _)
-    (k := 2 * eps₂ I MatPar.e₁ MatPar.e₃) (fun L => by
-      rw [pointHom_preStress, normStress_self_one GenRing.eps₁_mul_alpha, map_mul, map_ofNat, map_eps₂, genPt_e₁,
-        genPt_e₃]) ε₁ ε₃ c
-  rwa [map_preStress, map_mul, map_ofNat, map_eps₂, matParHom_e₁, matParHom_e₃] at h
+    (2 * eps₂ I ε₁ ε₃) • preStress ε₁ ε₃ c := (preStress_stressOPE ε₁ ε₃ c).self_one
 
 /-- `P₍₃₎P = -ε₂ ½ K c (ε₁² - ε₂ε₃ - ε₁²ε₃²c²)|0⟩` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_self_three : prod (𝕜 := R) 3 (preStress (I := I) ε₁ ε₃ c) (preStress ε₁ ε₃ c) =
-    (eps₂ I ε₁ ε₃ * (ratHalf R * stressCharge I ε₁ ε₃ c)) • vac (𝕜 := R) := by
-  have h := preStress_prod_of_points (n := 3) (y := preStress (I := I) _ _ _) (z := vac (𝕜 := MatPar))
-    (k := eps₂ I MatPar.e₁ MatPar.e₃ * (ratHalf MatPar * stressCharge I MatPar.e₁ MatPar.e₃ MatPar.c)) (fun L => by
-      rw [(pointHom_isVertexHom L).map_vac, pointHom_preStress, normStress_self_three GenRing.eps₁_mul_alpha
-        (GenRing.eps₁_mul_charge L), map_mul, map_mul, map_ratHalf, map_eps₂, map_stressCharge, genPt_e₁, genPt_e₃,
-        genPt_c]) ε₁ ε₃ c
-  rwa [(map_isVertexHom _ _ _ _).map_vac, map_preStress, map_mul, map_mul, map_ratHalf, map_eps₂, map_stressCharge,
-    matParHom_e₁, matParHom_e₃, matParHom_c] at h
+    (eps₂ I ε₁ ε₃ * (ratHalf R * stressCharge I ε₁ ε₃ c)) • vac (𝕜 := R) := (preStress_stressOPE ε₁ ε₃ c).self_three
 
 /-- `P₍ₙ₎P = 0` for `P = preStress ε₁ ε₃ c` and `n ≥ 4`. -/
 theorem preStress_self_of_ge {n : ℕ} (hn : 4 ≤ n) :
-    prod (𝕜 := R) (n : ℤ) (preStress (I := I) ε₁ ε₃ c) (preStress ε₁ ε₃ c) = 0 := by
-  have h := preStress_prod_of_points (n := (n : ℤ)) (y := preStress (I := I) _ _ _) (z := 0) (k := 0) (fun L => by
-    rw [pointHom_preStress, normStress, map_smul, map_smul, LinearMap.smul_apply, miuraStress_self_of_ge _ _ hn,
-      smul_zero, smul_zero, map_zero, zero_smul]) ε₁ ε₃ c
-  rwa [map_preStress, map_zero, zero_smul] at h
+    prod (𝕜 := R) (n : ℤ) (preStress (I := I) ε₁ ε₃ c) (preStress ε₁ ε₃ c) = 0 :=
+  (preStress_stressOPE ε₁ ε₃ c).self_of_ge hn
 
 /-- `P₍₂₎P = 0` for `P = preStress ε₁ ε₃ c`. -/
 theorem preStress_self_two : prod (𝕜 := R) 2 (preStress (I := I) ε₁ ε₃ c) (preStress ε₁ ε₃ c) = 0 :=

@@ -3,8 +3,6 @@ module
 public import RectangularW.Miura.Operator
 
 import VertexAlgebraTools.Basic.LowPoles
-import VertexAlgebraTools.Basic.EvenAlgebras
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
@@ -32,11 +30,6 @@ noncomputable section
 namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
-
-/-- `[x + 1]ₙ₊₁ = [x]ₙ₊₁ + (n + 1) [x]ₙ`. -/
-theorem descPoch_add_one_succ {R : Type*} [CommRing R] (x : R) (n : ℕ) :
-    descPoch (x + 1) (n + 1) = descPoch x (n + 1) + (n + 1) * descPoch x n := by
-  rw [descPoch_succ_left, add_sub_cancel_right, descPoch_succ]; ring
 
 /-- The commutator of the modes of two currents of the same copy:
 `[J^{ab}₍ₘ₎, J^{cd}₍ₙ₎] = δ_{cb} J^{ad}₍ₘ₊ₙ₎ - δ_{ad} J^{cb}₍ₘ₊ₙ₎ + m δ_{m+n,0} (α δ_{cb} δ_{ad} + δ_{ab} δ_{cd})`. -/

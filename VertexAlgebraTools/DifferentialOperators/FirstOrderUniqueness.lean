@@ -26,14 +26,29 @@ coefficient `U(α)` are homogeneous polynomials of positive degree in the invers
 So two operators of this kind are equal if the leading terms agree and the differences of the coefficients are
 homogeneous of positive degree.
 
+**Even and odd indices** (`eq_zero_of_superFirstOrder`). The theorem holds as well for the spins of the Lie superalgebra
+`𝔤𝔩(I)` (`superSpinUnit`), for a set `I` of even and odd indices in which two different indices have the same parity. It
+does not apply if there are only one even and one odd index; for the operators of
+`VertexAlgebraTools.DifferentialOperators.TwoKinds` this case is treated there.
+
 *Proof.* Consider the terms of the highest total degree `N` in `U`. In the equation for `Q^{ab}` the terms of the degree
 `N + 1` are `∑ᵢ mᵢ [e_ab^{(i)}, U(α - 1ᵢ)] = 0`. By induction on the exponent `αᵢ`, from above, this implies that
-`U(α)` commutes with all matrices at the point `i`. For the commutator `Y = [e_ab^{(i)}, U(α)]` is by induction a sum of
-matrices that commute with all matrices at the point `i`, and such a commutator is zero (`IsFundamental.mul_comm_of`).
+`U(α)` commutes with all spins at the point `i`. For the commutator `Y = [e_ab^{(i)}, U(α)]` is by induction a sum of
+matrices that commute with all spins at the point `i`, up to signs if there are odd indices. Such a commutator is zero
+if `a` and `b` have the same parity, or if there is a third index (`IsSuperSpinSystem.commute_of_sum_eq_zero`).
+
+To see this, let `E_cd` be the matrix units at the point `i`, let `Y = [E_ab, C]`, and let `E_cd Y = ± Y E_cd` for all
+`c ≠ d` (`IsFundamental.mul_comm_of_smul`). Because of `E_cc = E_cd E_dc` it follows that `E_cc Y = ± E_cc Y E_cc`, and
+that `E_cc Y = 0` for all `c` if this holds for one of them. Then `Y = ∑_c E_cc Y = 0`. For a third index `c` the
+products `E_cc E_ab` and `E_ab E_cc` vanish, so `E_cc Y = 0`. If `a` and `b` have the same parity, then `E_ba` commutes
+with `Y`, and `E_ab Y = ± Y E_ab` implies `E_bb Y = ± E_bb C E_ab` and `E_bb Y = ± E_bb Y E_bb = ∓ E_bb C E_ab`. Hence
+`2 E_bb Y = 0`.
+
 Hence `U(α) = f_α` is a multiple of the identity matrix. In the terms of degree `N` the potential `V^{ab}` cancels, and
-what is left is `∑ᵢ mᵢ ([e_ab^{(i)}, U(α - 1ᵢ)] + e_ab^{(i)} ∂ᵢf_α) = 0`. Multiply by `e_ba^{(i)}`, take the trace, and
-add the same equation with `a` and `b` exchanged. The commutators cancel, and the result is `∂ᵢf_α = 0`. A homogeneous
-polynomial of positive degree in the inverse differences whose derivatives vanish is zero.
+what is left is `∑ᵢ mᵢ ([e_ab^{(i)}, U(α - 1ᵢ)] + e_ab^{(i)} ∂ᵢf_α) = 0`. For two indices `a ≠ b` of the same parity
+multiply by `e_ba^{(i)}`, take the trace, and add the same equation with `a` and `b` exchanged. The commutators cancel,
+and the result is `∂ᵢf_α = 0`. A homogeneous polynomial of positive degree in the inverse differences whose derivatives
+vanish is zero.
 -/
 
 @[expose] public section
@@ -46,51 +61,125 @@ open Calogero
 open PsiDS
 open Function (update)
 
-/-! ### Commutators that commute with all matrix units -/
+/-! ### Commutators that commute with all matrix units up to signs -/
 
 section Algebra
 
-variable {A ι I : Type*} [Ring A] [Fintype I] [DecidableEq I] {e : ι → I → I → A} {i : ι}
+variable {A ι I : Type*} [Ring A] [Fintype I] [DecidableEq I] {p : I → Parity} {e : ι → I → I → A} {i : ι}
+
+/-- The spins of the fundamental representation at one point are matrix units, up to the signs `(-1)^{|a|}`. -/
+theorem IsSuperFundamental.isFundamental (h : IsSuperFundamental p e i) :
+    IsFundamental (fun i a b => sgn ℤ (p a) • e i a b) i where
+  mul a b c c' := by
+    rw [smul_mul_smul_comm, h.mul, smul_ite, smul_zero]
+    refine ite_congr rfl (fun hb => ?_) fun _ => rfl
+    subst hb
+    rw [triSign_self_right, smul_smul, mul_assoc, sgn_mul_self, mul_one]
+  sum := h.sum
+
+/-- The transposed spins of the dual representation at one point are matrix units, up to the signs `-(-1)^{|a||b|}`. -/
+theorem IsSuperDual.isFundamental (h : IsSuperDual p e i) :
+    IsFundamental (fun i a b => (-Parity.koszulSign ℤ (p a) (p b)) • e i b a) i where
+  mul a b c c' := by
+    rw [smul_mul_smul_comm, h.mul, smul_ite, smul_zero]
+    refine ite_congr rfl (fun hb => ?_) fun _ => rfl
+    subst hb
+    have h1 : Parity.koszulSign ℤ (p a) (p b) * Parity.koszulSign ℤ (p b) (p c') * triSign ℤ p b a c' =
+        Parity.koszulSign ℤ (p a) (p c') := by
+      simp only [triSign]; cases p a <;> cases p b <;> cases p c' <;> rfl
+    rw [neg_mul_neg, smul_neg, smul_smul, h1, neg_smul]
+  sum := by
+    simp only [neg_smul, ← sgn_eq, Finset.sum_neg_distrib, h.sum, neg_neg]
 
 /-- The negative transposed matrix units of a dual spin are those of a fundamental spin. -/
-theorem IsDual.isFundamental (h : IsDual e i) : IsFundamental (fun i a b => -e i b a) i where
-  mul a b c c' := by
-    rw [neg_mul_neg, h.mul]
-  sum := by
-    rw [Finset.sum_neg_distrib, h.sum, neg_neg]
+theorem IsDual.isFundamental (h : IsDual e i) : IsFundamental (fun i a b => -e i b a) i := by
+  simpa using (isSuperDual_even.mpr h).isFundamental
+
+/-- **A commutator with a matrix unit that commutes with all matrix units up to integers.** Let `Y = [e_ab, C]` with
+`a ≠ b`, and let `e_cc' Y = u_cc' Y e_cc'` for all `c ≠ c'`, with integers `u_cc'`. If `u_ba = 1` or if there is a third
+index, then `Y = 0`. -/
+theorem IsFundamental.mul_comm_of_smul (h2 : ∀ x : A, x + x = 0 → x = 0) (hi : IsFundamental e i) {a b : I}
+    (hab : a ≠ b) {C : A} {u : I → I → ℤ} (h : ∀ c c', c ≠ c' → e i c c' * (e i a b * C - C * e i a b) =
+      u c c' • ((e i a b * C - C * e i a b) * e i c c')) (hu : u b a = 1 ∨ ∃ d, d ≠ a ∧ d ≠ b) :
+    e i a b * C = C * e i a b := by
+  set Y := e i a b * C - C * e i a b with hY
+  have hm (c d c' : I) : e i c d * e i d c' = e i c c' := by rw [hi.mul, ite_eq_left rfl]
+  -- `e_cc Y` is a multiple of `e_cc Y e_cc`
+  have h1 {c d : I} (hc : c ≠ d) : e i c c * Y = (u d c * u c d) • (e i c c * Y * e i c c) := by
+    have h3 : e i c c * Y = (u d c * u c d) • (Y * e i c c) := by
+      rw [← hm c d c, mul_assoc, h d c hc.symm, mul_smul_comm, ← mul_assoc, h c d hc, smul_mul_assoc, smul_smul,
+        mul_assoc]
+    rw [mul_assoc, ← mul_smul_comm, ← h3, ← mul_assoc, hm]
+  -- one of these products vanishes
+  obtain ⟨d, hd⟩ : ∃ d, e i d d * Y = 0 := by
+    obtain hu | ⟨d, hda, hdb⟩ := hu
+    · refine ⟨b, h2 _ ?_⟩
+      have h3 : e i b b * Y = u a b • (e i b b * C * e i a b) := by
+        rw [← hm b a b, mul_assoc, h a b hab, mul_smul_comm, hY, ← mul_assoc, mul_sub, sub_mul, ← mul_assoc, hm,
+          mul_assoc (e i b a), mul_assoc C, hi.mul a b a b, ite_eq_right hab.symm, mul_zero, mul_zero, sub_zero]
+      have h4 : e i b b * Y * e i b b = -(e i b b * C * e i a b) := by
+        rw [hY, mul_sub, sub_mul, ← mul_assoc, hi.mul b b a b, ite_eq_right hab.symm, zero_mul, zero_mul, zero_sub,
+          mul_assoc (e i b b), mul_assoc C, hm, mul_assoc]
+      nth_rw 1 [h1 hab.symm]
+      rw [h4, h3, hu, mul_one, smul_neg, neg_add_cancel]
+    · refine ⟨d, ?_⟩
+      rw [h1 hda, hY, mul_sub, sub_mul, ← mul_assoc, hi.mul d d a b, ite_eq_right hda, mul_assoc (e i d d), mul_assoc C,
+        hi.mul a b d d, ite_eq_right hdb.symm, zero_mul, zero_mul, mul_zero, mul_zero, sub_zero, smul_zero]
+  -- hence all of them vanish
+  have h3 (c : I) : e i c c * Y = 0 := by
+    by_cases hc : c = d
+    · rw [hc, hd]
+    · rw [← hm c d c, mul_assoc, h d c (Ne.symm hc), mul_smul_comm, ← hm c d d, mul_assoc, ← mul_assoc (e i d d), hd,
+        zero_mul, mul_zero, smul_zero]
+  rw [← sub_eq_zero, ← hY, ← one_mul Y, ← hi.sum, Finset.sum_mul]
+  exact Finset.sum_eq_zero fun c _ => h3 c
 
 /-- **A commutator with a matrix unit `e_ab`, `a ≠ b`, that commutes with all matrix units is zero.** -/
 theorem IsFundamental.mul_comm_of (h2 : ∀ x : A, x + x = 0 → x = 0) (hi : IsFundamental e i) {a b : I} (hab : a ≠ b)
     {C : A} (h : ∀ c c', c ≠ c' → e i c c' * (e i a b * C - C * e i a b) = (e i a b * C - C * e i a b) * e i c c') :
-    e i a b * C = C * e i a b := by
-  set Y := e i a b * C - C * e i a b with hY
-  -- `Y` commutes with the diagonal matrix units as well
-  have h1 (c c' : I) : e i c c' * Y = Y * e i c c' := by
-    by_cases hc : c = c'
-    · subst hc
-      obtain ⟨c', hc'⟩ : ∃ c', c ≠ c' := by
-        by_cases hca : c = a
-        · exact ⟨b, hca ▸ hab⟩
-        · exact ⟨a, hca⟩
-      have h3 : e i c c = e i c c' * e i c' c := by rw [hi.mul, ite_eq_left rfl]
-      rw [h3, mul_assoc, h c' c hc'.symm, ← mul_assoc, h c c' hc', mul_assoc]
-    · exact h c c' hc
-  -- the product with `e_bb` vanishes
-  have h3 : Y * e i b b = e i b b * C * e i a b := by
-    have h4 : e i b a * Y * e i a b = Y * e i b b := by rw [h1, mul_assoc, hi.mul, ite_eq_left rfl]
-    rw [← h4, hY, mul_sub, sub_mul, ← mul_assoc, hi.mul, ite_eq_left rfl, mul_assoc (e i b a), mul_assoc C, hi.mul,
-      ite_eq_right hab.symm, mul_zero, mul_zero, sub_zero]
-  have h4 : Y * e i b b = -(e i b b * C * e i a b) := by
-    have h5 : e i b b * Y * e i b b = Y * e i b b := by rw [h1, mul_assoc, hi.mul, ite_eq_left rfl]
-    rw [← h5, hY, mul_sub, sub_mul, ← mul_assoc, hi.mul, ite_eq_right hab.symm, zero_mul, zero_mul, zero_sub,
-      mul_assoc (e i b b), mul_assoc C, hi.mul, ite_eq_left rfl, mul_assoc]
-  have h5 : Y * e i b b = 0 := h2 _ (by nth_rw 1 [h3]; rw [h4, add_neg_cancel])
-  have h6 (c : I) : Y * e i c c = 0 := by
-    have h7 : e i c c = e i c b * (e i b b * e i b c) := by
-      rw [hi.mul, ite_eq_left rfl, hi.mul, ite_eq_left rfl]
-    rw [h7, ← mul_assoc, ← h1, mul_assoc, ← mul_assoc Y, h5, zero_mul, mul_zero]
-  have h7 : Y = 0 := by rw [← mul_one Y, ← hi.sum, Finset.mul_sum]; exact Finset.sum_eq_zero fun c _ => h6 c
-  exact sub_eq_zero.mp h7
+    e i a b * C = C * e i a b :=
+  hi.mul_comm_of_smul h2 hab (u := fun _ _ => 1) (fun c c' hc => by rw [one_smul, h c c' hc]) (.inl rfl)
+
+/-- **The step for spins of both kinds, for even and odd indices.** Let the elements `Dₗ` satisfy
+`∑ₗ mₗ (e_ab^{(l)} Dₗ - Dₗ e_ab^{(l)}) = 0`, where `a ≠ b` and `mᵢ` is a unit, and let `Dₗ` for `l ≠ i` commute with the
+spins `e_cc'^{(i)}`, `c ≠ c'`. If `a` and `b` have the same parity or if there is a third index, then `Dᵢ` commutes with
+`e_ab^{(i)}`. -/
+theorem IsSuperSpinSystem.commute_of_sum_eq_zero {R : Type*} [CommRing R] [Algebra R A] [Fintype ι] [DecidableEq ι]
+    {d : ι → A} {q : ι → ι → A} (h2 : ∀ x : A, x + x = 0 → x = 0) (h : IsSuperSpinSystem p d q e)
+    (hi : IsSuperFundamental p e i ∨ IsSuperDual p e i) {a b : I} (hab : a ≠ b)
+    (hp : p a = p b ∨ ∃ d, d ≠ a ∧ d ≠ b) {m : ι → R} (hm : IsUnit (m i)) {D : ι → A}
+    (hD : ∀ l, l ≠ i → ∀ c c', c ≠ c' → Commute (e i c c') (D l))
+    (h0 : ∑ l, m l • (e l a b * D l - D l * e l a b) = 0) : Commute (e i a b) (D i) := by
+  -- the commutator `Y` with `Dᵢ` supercommutes with the spins at the point `i`, because the other terms do
+  let u (c c' : I) : ℤ := Parity.koszulSign ℤ (p c + p c') (p a + p b)
+  set Y := e i a b * D i - D i * e i a b with hY
+  have h3 (c c' : I) (hc : c ≠ c') : e i c c' * Y = u c c' • (Y * e i c c') := by
+    have h4 (l : ι) (hl : l ∈ Finset.univ.erase i) : e i c c' * m l • (e l a b * D l - D l * e l a b) =
+        u c c' • (m l • (e l a b * D l - D l * e l a b) * e i c c') := by
+      have hl := Finset.ne_of_mem_erase hl
+      have h5 : e i c c' * e l a b = u c c' • (e l a b * e i c c') := h.comm hl.symm c c' a b
+      have h6 := (hD l hl c c' hc).eq
+      rw [mul_smul_comm, mul_sub, ← mul_assoc, h5, ← mul_assoc, h6, mul_assoc (D l), h5, smul_mul_assoc, mul_assoc, h6,
+        mul_smul_comm, ← smul_sub, smul_mul_assoc, sub_mul, mul_assoc, mul_assoc, smul_comm]
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h0
+    have h7 : m i • Y = _ := eq_neg_of_add_eq_zero_left h0
+    refine hm.smul_left_cancel.mp ?_
+    rw [← mul_smul_comm, smul_comm (m i), ← smul_mul_assoc, h7, mul_neg, neg_mul, smul_neg, Finset.mul_sum,
+      Finset.sum_mul, Finset.smul_sum, Finset.sum_congr rfl h4]
+  have hu : u b a = 1 ∨ ∃ d, d ≠ a ∧ d ≠ b := hp.imp_left fun h => by
+    change Parity.koszulSign ℤ (p b + p a) (p a + p b) = 1
+    rw [h, Parity.add_self]; rfl
+  -- the signs in the spins do not matter
+  have h5 (k l : ℤ) {c c' : I} (hc : c ≠ c') : k • e i c c' * (l • e i a b * D i - D i * l • e i a b) =
+      u c c' • ((l • e i a b * D i - D i * l • e i a b) * k • e i c c') := by
+    rw [smul_mul_assoc l, mul_smul_comm l, ← smul_sub, smul_mul_smul_comm, smul_mul_smul_comm, ← hY, h3 c c' hc,
+      mul_comm k, smul_comm]
+  have h6 {l : ℤ} (hl : l * l = 1) (h : l • e i a b * D i = D i * l • e i a b) : e i a b * D i = D i * e i a b := by
+    simpa only [smul_mul_assoc, mul_smul_comm, smul_smul, hl, one_smul] using congrArg (l • ·) h
+  obtain hi | hi := hi
+  · exact h6 (sgn_mul_self _) (hi.isFundamental.mul_comm_of_smul h2 hab (fun _ _ => h5 _ _) hu)
+  · exact h6 (by rw [neg_mul_neg, Parity.koszulSign_mul_self]) (hi.isFundamental.mul_comm_of_smul h2 hab.symm
+      (u := fun c c' => u c' c) (fun _ _ hc => h5 _ _ hc.symm) (hu.imp_right fun ⟨d, h⟩ => ⟨d, h.symm⟩))
 
 end Algebra
 
@@ -258,7 +347,7 @@ theorem MatrixCommutesWith.coeffMatrix_eq (h : MatrixCommutesWith (matrixFirstOr
 
 end FirstOrder
 
-/-! ### The uniqueness theorem -/
+/-! ### First-order operators for particles with spin -/
 
 section Uniqueness
 
@@ -270,16 +359,46 @@ def spinFirstOrder (m : Fin n → R) (s : Fin n → Bool) (V : Matrix (Fin n →
     Matrix (Fin n → I) (Fin n → I) (MultivarPsiDO n R) :=
   matrixFirstOrder (fun i => m i • spinUnit R s i a b) V
 
-variable {m lam : Fin n → R} {s : Fin n → Bool} {U : Matrix (Fin n → I) (Fin n → I) (MultivarPsiDO n R)}
+/-- **The first-order operator** `Q^{ab} = ∑ᵢ mᵢ e_ab^{(i)} ∂ᵢ + V` for particles with spins of two kinds, for even and
+odd indices with the parities `p`. Here `V` is a matrix of functions. -/
+def superSpinFirstOrder (p : I → Parity) (m : Fin n → R) (s : Fin n → Bool)
+    (V : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)) (a b : I) :
+    Matrix (Fin n → I) (Fin n → I) (MultivarPsiDO n R) :=
+  matrixFirstOrder (fun i => m i • superSpinUnit R p s i a b) V
+
+variable {p : I → Parity} {m lam : Fin n → R} {s : Fin n → Bool}
+  {U : Matrix (Fin n → I) (Fin n → I) (MultivarPsiDO n R)}
+
+/-- If all indices are even, `superSpinFirstOrder` is `spinFirstOrder`. -/
+theorem superSpinFirstOrder_even (m : Fin n → R) (s : Fin n → Bool)
+    (V : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)) (a b : I) :
+    superSpinFirstOrder (fun _ => .even) m s V a b = spinFirstOrder m s V a b := by
+  simp only [superSpinFirstOrder, superSpinUnit_even]
+  rfl
 
 omit [Algebra ℚ R] [Fintype I] in
 /-- Multiples of the spins in an algebra over the base ring. -/
 theorem smul_spinUnit_map {A : Type*} [Ring A] [Algebra R A] (c : R) (i : Fin n) (a b : I) :
     (c • spinUnit R s i a b).map (algebraMap R A) = c • spinUnit A s i a b := by
   rw [← spinUnit_map (algebraMap R A) s i a b]
-  exact Matrix.ext fun x y => by
-    rw [Matrix.map_apply, Matrix.smul_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, map_mul,
-      Algebra.smul_def]
+  exact map_smul (Algebra.linearMap R A).mapMatrix c _
+
+omit [Algebra ℚ R] in
+/-- Multiples of the spins in an algebra over the base ring, for even and odd indices. -/
+theorem smul_superSpinUnit_map {A : Type*} [Ring A] [Algebra R A] (c : R) (i : Fin n) (a b : I) :
+    (c • superSpinUnit R p s i a b).map (algebraMap R A) = c • superSpinUnit A p s i a b := by
+  rw [← superSpinUnit_map p (algebraMap R A) s i a b]
+  exact map_smul (Algebra.linearMap R A).mapMatrix c _
+
+/-- The coefficients of the equation `Q^{ab} (U ∂^λ) = (U ∂^λ) Q^{ab}`, for even and odd indices. -/
+theorem coeffMatrix_superFirstOrder {V : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)} {a b : I}
+    (h : MatrixCommutesWith (superSpinFirstOrder p m s V a b) lam U) (α : Fin n → ℤ) :
+    ∑ i, m i • (superSpinUnit (ConfigRing n R) p s i a b * (coeffMatrix (α - Pi.single i 1) U +
+      (coeffMatrix α U).map (ConfigRing.pderiv i)) - coeffMatrix (α - Pi.single i 1) U *
+        superSpinUnit (ConfigRing n R) p s i a b) + V * coeffMatrix α U =
+          coeffMatrix α (U * (V.map ofCoeff).map (tauVec lam)) := by
+  refine Eq.trans (congrArg (· + _) (Finset.sum_congr rfl fun i _ => ?_)) (h.coeffMatrix_eq α)
+  rw [smul_superSpinUnit_map, smul_mul_assoc, mul_smul_comm, smul_sub]
 
 /-- The coefficients of the equation `Q^{ab} (U ∂^λ) = (U ∂^λ) Q^{ab}`. -/
 theorem coeffMatrix_firstOrder {V : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)} {a b : I}
@@ -288,8 +407,10 @@ theorem coeffMatrix_firstOrder {V : Matrix (Fin n → I) (Fin n → I) (ConfigRi
       (coeffMatrix α U).map (ConfigRing.pderiv i)) - coeffMatrix (α - Pi.single i 1) U *
         spinUnit (ConfigRing n R) s i a b) + V * coeffMatrix α U =
           coeffMatrix α (U * (V.map ofCoeff).map (tauVec lam)) := by
-  refine Eq.trans (congrArg (· + _) (Finset.sum_congr rfl fun i _ => ?_)) (h.coeffMatrix_eq α)
-  rw [smul_spinUnit_map, smul_mul_assoc, mul_smul_comm, smul_sub]
+  rw [← superSpinFirstOrder_even] at h
+  simpa only [superSpinUnit_even] using coeffMatrix_superFirstOrder h α
+
+/-! ### The uniqueness theorem -/
 
 omit [Algebra ℚ R] in
 /-- The derivative of a multiple of the identity matrix. -/
@@ -321,42 +442,21 @@ private theorem eq_zero_of_add_self {M : Type*} [AddCommGroup M] [Module R M] {x
     rw [← map_ofNat (algebraMap ℚ R) 2, ← map_mul]; norm_num
   rw [← one_smul R x, ← h1, mul_smul, two_smul, h, smul_zero]
 
-/-- **A commutator with a spin that commutes with all spins at the same point is zero**, for both kinds of spins. -/
-private theorem spinUnit_comm_of (i : Fin n) {a b : I} (hab : a ≠ b)
-    {C : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
-    (h : ∀ c c', c ≠ c' → Commute (spinUnit (ConfigRing n R) s i c c') (spinUnit (ConfigRing n R) s i a b * C -
-      C * spinUnit (ConfigRing n R) s i a b)) :
-    spinUnit (ConfigRing n R) s i a b * C = C * spinUnit (ConfigRing n R) s i a b := by
-  have h2 (x : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)) (hx : x + x = 0) : x = 0 :=
-    eq_zero_of_add_self (R := R) hx
-  cases hs : s i
-  · have h3 := (isDual_spinUnit (E := ConfigRing n R) (I := I) hs).isFundamental.mul_comm_of h2 hab.symm (C := C)
-      fun c c' hc => ?_
-    · simpa only [neg_mul, mul_neg, neg_inj] using h3
-    · have h4 := (h c' c hc.symm).eq
-      simp only [neg_mul, mul_neg, sub_neg_eq_add, neg_add_eq_sub, ← neg_sub (spinUnit (ConfigRing n R) s i a b * C),
-        neg_neg, h4]
-  · exact (isFundamental_spinUnit hs).mul_comm_of h2 hab fun c c' hc => (h c c' hc).eq
-
-omit [Algebra ℚ R] in
-/-- The spins at different points commute. -/
-private theorem spinUnit_commute {i j : Fin n} (hij : i ≠ j) (a b c c' : I) :
-    Commute (spinUnit (ConfigRing n R) s i a b) (spinUnit (ConfigRing n R) s j c c') :=
-  (isSpinSystem_spinUnit (E := ConfigRing n R) (fun _ => 0) (fun _ _ => 0) s).comm hij a b c c'
-
 /-- **The coefficients of the highest degree commute with all spins.** Let the coefficients of `U` of degree larger than
 `-j` vanish. -/
-private theorem commute_top (hm : ∀ i, IsUnit (m i)) {V : I → I → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
-    (hU : ∀ a b, a ≠ b → MatrixCommutesWith (spinFirstOrder m s (V a b) a b) lam U) {j : ℤ}
+private theorem commute_top (hp : ∀ a b, a ≠ b → p a = p b ∨ ∃ d, d ≠ a ∧ d ≠ b) (hm : ∀ i, IsUnit (m i))
+    {V : I → I → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
+    (hU : ∀ a b, a ≠ b → MatrixCommutesWith (superSpinFirstOrder p m s (V a b) a b) lam U) {j : ℤ}
     (h0 : ∀ x y, ∀ k < j, (U x y).toHahn.coeff k = 0) (i : Fin n) (β : Fin n → ℤ) (hβ : -totalDegZ β = j) {a b : I}
-    (hab : a ≠ b) : Commute (spinUnit (ConfigRing n R) s i a b) (coeffMatrix β U) := by
+    (hab : a ≠ b) : Commute (superSpinUnit (ConfigRing n R) p s i a b) (coeffMatrix β U) := by
+  let e : Fin n → I → I → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R) := superSpinUnit (ConfigRing n R) p s
+  have he : IsSuperSpinSystem p _ _ e := isSuperSpinSystem_superSpinUnit p (fun _ => 0) (fun _ _ => 0) s
   have hC (α : Fin n → ℤ) (hα : -totalDegZ α < j) : coeffMatrix α U = 0 :=
     Matrix.ext fun x y => by rw [coeffMatrix_apply, coeffMono, h0 x y _ hα]; rfl
   -- the terms of the highest degree in the equation
   have h1 {a b : I} (hab : a ≠ b) (α : Fin n → ℤ) (hα : -totalDegZ α = j - 1) :
-      ∑ l, m l • (spinUnit (ConfigRing n R) s l a b * coeffMatrix (α - Pi.single l 1) U -
-        coeffMatrix (α - Pi.single l 1) U * spinUnit (ConfigRing n R) s l a b) = 0 := by
-    have h2 := coeffMatrix_firstOrder (hU a b hab) α
+      ∑ l, m l • (e l a b * coeffMatrix (α - Pi.single l 1) U - coeffMatrix (α - Pi.single l 1) U * e l a b) = 0 := by
+    have h2 := coeffMatrix_superFirstOrder (hU a b hab) α
     rw [coeffMatrix_mul_tauVec α h0 (by omega), hC α (by omega), zero_mul, mul_zero, add_zero] at h2
     refine Eq.trans (Finset.sum_congr rfl fun l _ => ?_) h2
     rw [Matrix.map_zero _ (map_zero _), add_zero]
@@ -372,7 +472,7 @@ private theorem commute_top (hm : ∀ i, IsUnit (m i)) {V : I → I → Matrix (
       ⟨β, Finsupp.mem_support_iff.mpr h2, rfl⟩⟩)) (not_le.mpr hi)
   -- induction on the exponent at the point `i`, from above
   have key (k : ℕ) : ∀ β : Fin n → ℤ, -totalDegZ β = j → N < β i + k → ∀ a b, a ≠ b →
-      Commute (spinUnit (ConfigRing n R) s i a b) (coeffMatrix β U) := by
+      Commute (e i a b) (coeffMatrix β U) := by
     induction k with
     | zero =>
       intro β hβ hi a b _
@@ -380,133 +480,124 @@ private theorem commute_top (hm : ∀ i, IsUnit (m i)) {V : I → I → Matrix (
       exact Commute.zero_right _
     | succ k ih =>
       intro β hβ hi a b hab
-      refine spinUnit_comm_of (R := R) i hab fun c c' hc => ?_
       have h2 := h1 hab (β + Pi.single i 1) (by rw [totalDegZ_add, totalDegZ_single]; omega)
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), add_sub_cancel_right] at h2
-      -- every other term commutes with the matrices at the point `i`
-      have h3 : Commute (spinUnit (ConfigRing n R) s i c c') (∑ l ∈ Finset.univ.erase i, m l •
-          (spinUnit (ConfigRing n R) s l a b * coeffMatrix (β + Pi.single i 1 - Pi.single l 1) U -
-            coeffMatrix (β + Pi.single i 1 - Pi.single l 1) U * spinUnit (ConfigRing n R) s l a b)) := by
-        refine Commute.sum_right _ _ _ fun l hl => Commute.smul_right ?_ _
-        have hl' : i ≠ l := (Finset.ne_of_mem_erase hl).symm
-        have h4 := ih (β + Pi.single i 1 - Pi.single l 1) (by
-          rw [totalDegZ_sub, totalDegZ_add, totalDegZ_single, totalDegZ_single]; omega) (by
-          rw [Pi.sub_apply, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hl', sub_zero]; push_cast at hi; omega)
-          c c' hc
-        have h5 := spinUnit_commute (R := R) (s := s) hl' c c' a b
-        exact (h5.mul_right h4).sub_right (h4.mul_right h5)
-      have h6 : m i • (spinUnit (ConfigRing n R) s i a b * coeffMatrix β U -
-          coeffMatrix β U * spinUnit (ConfigRing n R) s i a b) = -∑ l ∈ Finset.univ.erase i, m l •
-            (spinUnit (ConfigRing n R) s l a b * coeffMatrix (β + Pi.single i 1 - Pi.single l 1) U -
-              coeffMatrix (β + Pi.single i 1 - Pi.single l 1) U * spinUnit (ConfigRing n R) s l a b) :=
-        eq_neg_of_add_eq_zero_left h2
-      obtain ⟨u, hu⟩ := hm i
-      rw [← one_smul R (spinUnit (ConfigRing n R) s i a b * coeffMatrix β U - coeffMatrix β U *
-        spinUnit (ConfigRing n R) s i a b), ← u.inv_mul, mul_smul, hu, h6]
-      exact h3.neg_right.smul_right _
+      have h3 := he.commute_of_sum_eq_zero (i := i) (fun x hx => eq_zero_of_add_self (R := R) hx) ?_ hab (hp a b hab)
+        (hm i) (fun l hl => ih (β + Pi.single i 1 - Pi.single l 1) ?_ ?_) h2
+      · rwa [add_sub_cancel_right] at h3
+      · cases hs : s i
+        exacts [.inr (isSuperDual_superSpinUnit p hs), .inl (isSuperFundamental_superSpinUnit p hs)]
+      · rw [totalDegZ_sub, totalDegZ_add, totalDegZ_single, totalDegZ_single]; omega
+      · rw [Pi.sub_apply, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hl.symm, sub_zero]
+        push_cast at hi; omega
   exact key (N - β i + 1).toNat β hβ (by omega) a b hab
 
-omit [Algebra ℚ R] in
-/-- The trace of a product of two spins at the same point. -/
-private theorem trace_spinUnit (i : Fin n) (a b : I) : ∃ k : ℕ, k ≠ 0 ∧ Matrix.trace
-    (spinUnit (ConfigRing n R) s i b a * spinUnit (ConfigRing n R) s i a b) = k := by
-  cases hs : s i
-  · simp only [spinUnit, hs, Bool.false_eq_true, ite_false, neg_mul_neg, unitAt_mul_unitAt_same, ite_true]
-    exact trace_unitAt_self i a
-  · simp only [spinUnit, hs, ite_true, unitAt_mul_unitAt_same]
-    exact trace_unitAt_self i b
+/-- **The trace of a product of two spins**, for `a ≠ b` of the same parity. At different points it is zero, and at the
+same point it is a natural number different from zero. -/
+private theorem trace_superSpinUnit {E : Type*} [CommRing E] {a b : I} (hab : a ≠ b) (hp : p a = p b) (i : Fin n) :
+    (∀ l, l ≠ i → Matrix.trace (superSpinUnit E p s i b a * superSpinUnit E p s l a b) = 0) ∧
+      ∃ k : ℕ, k ≠ 0 ∧ Matrix.trace (superSpinUnit E p s i b a * superSpinUnit E p s i a b) = k := by
+  -- the signs of the two spins cancel
+  have h (l : Fin n) : superSpinUnit E p s i b a * superSpinUnit E p s l a b =
+      spinUnit E s i b a * spinUnit E s l a b := by
+    rw [superSpinUnit_of_parity_eq p s i hp.symm, superSpinUnit_of_parity_eq p s l hp, smul_mul_smul_comm, hp,
+      sgn_mul_self, one_smul]
+  refine ⟨fun l hl => ?_, ?_⟩
+  · rw [h]
+    unfold spinUnit
+    split_ifs
+    · exact trace_unitAt_mul_unitAt hl.symm hab.symm _ _
+    · rw [mul_neg, Matrix.trace_neg, trace_unitAt_mul_unitAt hl.symm hab.symm, neg_zero]
+    · rw [neg_mul, Matrix.trace_neg, trace_unitAt_mul_unitAt hl.symm hab, neg_zero]
+    · rw [neg_mul_neg, trace_unitAt_mul_unitAt hl.symm hab]
+  · rw [h]
+    cases hs : s i
+    · simp only [spinUnit, hs, Bool.false_eq_true, ite_false, neg_mul_neg, unitAt_mul_unitAt_same, ite_true]
+      exact trace_unitAt_self i a
+    · simp only [spinUnit, hs, ite_true, unitAt_mul_unitAt_same]
+      exact trace_unitAt_self i b
 
-omit [Algebra ℚ R] in
-/-- The trace of a product of two spins at different points. -/
-private theorem trace_spinUnit_of_ne {i l : Fin n} (h : i ≠ l) {a b : I} (hab : a ≠ b) : Matrix.trace
-    (spinUnit (ConfigRing n R) s i b a * spinUnit (ConfigRing n R) s l a b) = 0 := by
-  unfold spinUnit
-  split_ifs
-  · exact trace_unitAt_mul_unitAt h hab.symm _ _
-  · rw [mul_neg, Matrix.trace_neg, trace_unitAt_mul_unitAt h hab.symm, neg_zero]
-  · rw [neg_mul, Matrix.trace_neg, trace_unitAt_mul_unitAt h hab, neg_zero]
-  · rw [neg_mul_neg, trace_unitAt_mul_unitAt h hab]
-
-omit [Algebra ℚ R] [DecidableEq I] in
-/-- The trace of a commutator, multiplied with a matrix. -/
-private theorem trace_mul_commutator [DecidableEq I] (X Y C : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R))
-    (g : ConfigRing n R) : Matrix.trace (X * (Y * (C + Matrix.scalar (Fin n → I) g) - C * Y)) =
-      Matrix.trace ((X * Y - Y * X) * C) + Matrix.trace (X * Y) * g := by
-  have h1 : Matrix.trace (X * (C * Y)) = Matrix.trace (Y * X * C) := by
-    rw [← mul_assoc, Matrix.trace_mul_comm, ← mul_assoc]
-  have h2 : Matrix.trace (X * Y * Matrix.scalar (Fin n → I) g) = Matrix.trace (X * Y) * g := by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.scalar_apply, Matrix.mul_diagonal, Finset.sum_mul]
-  rw [mul_sub, mul_add, mul_add, Matrix.trace_sub, Matrix.trace_add, sub_mul, Matrix.trace_sub, h1, ← mul_assoc,
-    ← mul_assoc, h2]
-  ring
-
-/-- **The derivatives of the coefficients of the highest degree vanish.** -/
-private theorem pderiv_top (hm : ∀ i, IsUnit (m i)) {g : Fin n → ConfigRing n R}
-    {C : Fin n → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)} {a b : I} (hab : a ≠ b)
-    (h : ∀ a b, a ≠ b → ∑ l, m l • (spinUnit (ConfigRing n R) s l a b * (C l + Matrix.scalar (Fin n → I) (g l)) -
-      C l * spinUnit (ConfigRing n R) s l a b) = 0) (i : Fin n) : g i = 0 := by
-  let e (l : Fin n) (a b : I) : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R) := spinUnit (ConfigRing n R) s l a b
-  -- the trace of the equation, multiplied with a matrix unit at the point `i`
-  have h1 (a b : I) (hab : a ≠ b) : m i • (Matrix.trace ((e i b a * e i a b - e i a b * e i b a) * C i) +
-      Matrix.trace (e i b a * e i a b) * g i) = 0 := by
-    have h2 := congrArg (fun M => Matrix.trace (e i b a * M)) (h a b hab)
-    simp only [Finset.mul_sum, Matrix.trace_sum, mul_zero, Matrix.trace_zero, mul_smul_comm, Matrix.trace_smul] at h2
-    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun l _ hl => ?_, trace_mul_commutator] at h2
-    · exact h2
-    · rw [trace_mul_commutator, (spinUnit_commute (s := s) hl.symm b a a b).eq, sub_self, zero_mul, Matrix.trace_zero,
-        zero_add, ← (spinUnit_commute (s := s) hl.symm b a a b).eq, trace_spinUnit_of_ne hl.symm hab, zero_mul,
-          smul_zero]
+/-- **The derivatives of the coefficients of the highest degree vanish.** For two indices `a ≠ b` of the same parity let
+`∑ₗ mₗ (e_ab^{(l)} (Cₗ + gₗ) - Cₗ e_ab^{(l)}) = 0` with matrices `Cₗ` and functions `gₗ`, and let the same hold with `a`
+and `b` exchanged. Then `gᵢ = 0`, if `mᵢ` is a unit. -/
+private theorem pderiv_top {i : Fin n} (hm : IsUnit (m i)) {g : Fin n → ConfigRing n R}
+    {C : Fin n → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)} {a b : I} (hab : a ≠ b) (hp : p a = p b)
+    (h : ∑ l, m l • (superSpinUnit (ConfigRing n R) p s l a b * (C l + Matrix.scalar (Fin n → I) (g l)) -
+      C l * superSpinUnit (ConfigRing n R) p s l a b) = 0)
+    (h' : ∑ l, m l • (superSpinUnit (ConfigRing n R) p s l b a * (C l + Matrix.scalar (Fin n → I) (g l)) -
+      C l * superSpinUnit (ConfigRing n R) p s l b a) = 0) : g i = 0 := by
+  let e (l : Fin n) (a b : I) : Matrix (Fin n → I) (Fin n → I) (ConfigRing n R) :=
+    superSpinUnit (ConfigRing n R) p s l a b
+  -- the trace of the equation, multiplied with a spin at the point `i`
+  have h1 {a b : I} (hab : a ≠ b) (hp : p a = p b)
+      (h : ∑ l, m l • (e l a b * (C l + Matrix.scalar (Fin n → I) (g l)) - C l * e l a b) = 0) :
+      Matrix.trace (e i b a * e i a b * C i) - Matrix.trace (e i a b * e i b a * C i) +
+        Matrix.trace (e i b a * e i a b) * g i = 0 := by
+    have h2 (l : Fin n) : Matrix.trace (e i b a * (e l a b * (C l + Matrix.scalar (Fin n → I) (g l)) - C l * e l a b)) =
+        Matrix.trace (e i b a * e l a b * C l) - Matrix.trace (e l a b * e i b a * C l) +
+          Matrix.trace (e i b a * e l a b) * g l := by
+      have h3 : Matrix.trace (e i b a * e l a b * Matrix.scalar (Fin n → I) (g l)) =
+          Matrix.trace (e i b a * e l a b) * g l := by
+        simp only [Matrix.trace, Matrix.diag_apply, Matrix.scalar_apply, Matrix.mul_diagonal, Finset.sum_mul]
+      rw [← h3, mul_sub, mul_add, mul_add, Matrix.trace_sub, Matrix.trace_add, ← mul_assoc, ← mul_assoc, ← mul_assoc,
+        Matrix.trace_mul_comm (e i b a * C l), ← mul_assoc]
+      ring
+    have h3 := congrArg (fun M => Matrix.trace (e i b a * M)) h
+    simp only [Finset.mul_sum, Matrix.trace_sum, mul_zero, Matrix.trace_zero, mul_smul_comm, Matrix.trace_smul,
+      h2] at h3
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun l _ hl => ?_] at h3
+    · exact hm.smul_eq_zero.mp h3
+    · have h4 : e i b a * e l a b = e l a b * e i b a := by
+        have h5 := (isSuperSpinSystem_superSpinUnit (E := ConfigRing n R) p (fun _ => 0) (fun _ _ => 0) s).comm hl.symm
+          b a a b
+        rw [hp, Parity.add_self, Parity.koszulSign_even_left, one_smul] at h5
+        exact h5
+      rw [h4, sub_self, zero_add, ← h4, (trace_superSpinUnit hab hp i).1 l hl, zero_mul, smul_zero]
   -- the sum of the equations for `(a, b)` and for `(b, a)`
-  obtain ⟨u, hu⟩ := hm i
-  have h2 (x : ConfigRing n R) (hx : m i • x = 0) : x = 0 := by
-    rw [← one_smul R x, ← u.inv_mul, mul_smul, hu, hx, smul_zero]
-  have h3 := h2 _ (h1 a b hab)
-  have h4 := h2 _ (h1 b a hab.symm)
-  obtain ⟨k, hk, hk'⟩ := trace_spinUnit (R := R) (s := s) i a b
-  obtain ⟨l, -, hl⟩ := trace_spinUnit (R := R) (s := s) i b a
-  have h5 : ((k + l : ℕ) : ConfigRing n R) * g i = 0 := by
-    push_cast
-    rw [← hk', ← hl, add_mul]
-    have h6 : Matrix.trace ((e i b a * e i a b - e i a b * e i b a) * C i) +
-        Matrix.trace ((e i a b * e i b a - e i b a * e i a b) * C i) = 0 := by
-      rw [← Matrix.trace_add, ← add_mul, sub_add_sub_cancel, sub_self, zero_mul, Matrix.trace_zero]
-    linear_combination h3 + h4 - h6
-  have h7 : algebraMap ℚ (ConfigRing n R) (1 / ((k + l : ℕ) : ℚ)) * ((k + l : ℕ) : ConfigRing n R) = 1 := by
-    rw [← map_natCast (algebraMap ℚ (ConfigRing n R)), ← map_mul,
-      one_div_mul_cancel (Nat.cast_ne_zero.mpr (by omega)), map_one]
-  rw [← one_mul (g i), ← h7, mul_assoc, h5, mul_zero]
+  obtain ⟨k, hk, hk'⟩ := (trace_superSpinUnit (E := ConfigRing n R) (s := s) hab hp i).2
+  have h2 : (k : ConfigRing n R) * g i + k * g i = 0 := by
+    have h3 := h1 hab hp h
+    have h4 := h1 hab.symm hp.symm h'
+    rw [Matrix.trace_mul_comm (e i a b) (e i b a)] at h4
+    rw [← hk']
+    linear_combination h3 + h4
+  have h3 := eq_zero_of_add_self (R := R) h2
+  have h7 : algebraMap ℚ (ConfigRing n R) (1 / (k : ℚ)) * (k : ConfigRing n R) = 1 := by
+    rw [← map_natCast (algebraMap ℚ (ConfigRing n R)), ← map_mul, one_div_mul_cancel (Nat.cast_ne_zero.mpr hk), map_one]
+  rw [← one_mul (g i), ← h7, mul_assoc, h3, mul_zero]
 
-/-- **Uniqueness for first-order operators.** Let `U ∂^λ` commute with the operators
-`Q^{ab} = ∑ᵢ mᵢ e_ab^{(i)} ∂ᵢ + V^{ab}` for all `a ≠ b`, where the `mᵢ` are units. If the matrix elements of all
-coefficients of `U` are homogeneous polynomials of positive degree in the inverse differences, then `U = 0`. -/
-theorem eq_zero_of_firstOrder [Nontrivial I] (hm : ∀ i, IsUnit (m i))
+/-- **Uniqueness for first-order operators, for even and odd indices.** Let `U ∂^λ` commute with the operators
+`Q^{ab} = ∑ᵢ mᵢ e_ab^{(i)} ∂ᵢ + V^{ab}` for all `a ≠ b`, where the `mᵢ` are units, and let two different indices
+`a₀`, `b₀` have the same parity. If the matrix elements of all coefficients of `U` are homogeneous polynomials of
+positive degree in the inverse differences, then `U = 0`. -/
+theorem eq_zero_of_superFirstOrder {a₀ b₀ : I} (h₀ : a₀ ≠ b₀) (hp : p a₀ = p b₀) (hm : ∀ i, IsUnit (m i))
     {V : I → I → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
-    (hU : ∀ a b, a ≠ b → MatrixCommutesWith (spinFirstOrder m s (V a b) a b) lam U)
+    (hU : ∀ a b, a ≠ b → MatrixCommutesWith (superSpinFirstOrder p m s (V a b) a b) lam U)
     (hmem : ∀ x y α, ∃ k : ℕ, (U x y).coeffMono α ∈ invSpan R n ^ (k + 1)) : U = 0 := by
-  obtain ⟨a₀, b₀, hab₀⟩ := exists_pair_ne I
+  have : Nontrivial I := ⟨a₀, b₀, h₀⟩
+  -- for two indices of different parities there is a third one
+  have hp' (a b : I) (_ : a ≠ b) : p a = p b ∨ ∃ d, d ≠ a ∧ d ≠ b := by
+    by_contra! h
+    obtain ⟨h, h'⟩ := h
+    obtain rfl | ha := eq_or_ne a₀ a
+    · exact h (hp.trans (congrArg p (h' b₀ h₀.symm)))
+    · obtain rfl := h' a₀ ha
+      obtain rfl | hb := eq_or_ne b₀ a
+      · exact h hp.symm
+      · exact h₀ (h' b₀ hb).symm
   -- the coefficients of one degree, if those of higher degree vanish
   have step (j : ℤ) (h0 : ∀ x y, ∀ k < j, (U x y).toHahn.coeff k = 0) (α : Fin n → ℤ) (hα : -totalDegZ α = j) :
       coeffMatrix α U = 0 := by
     let x₀ : Fin n → I := fun _ => a₀
     let f : ConfigRing n R := coeffMatrix α U x₀ x₀
     -- they are multiples of the identity matrix
-    have h1 : coeffMatrix α U = Matrix.scalar (Fin n → I) f := by
-      refine eq_scalar_of_commute (fun i a b hab => ?_) x₀
-      cases hs : s i
-      · have h2 := (commute_top hm hU h0 i α hα hab.symm).eq
-        rw [spinUnit, hs, ite_eq_right Bool.false_ne_true] at h2
-        simpa only [neg_mul, mul_neg, neg_inj] using h2
-      · have h2 := (commute_top hm hU h0 i α hα hab).eq
-        rw [spinUnit, hs, ite_eq_left rfl] at h2
-        exact h2
+    have h1 : coeffMatrix α U = Matrix.scalar (Fin n → I) f :=
+      eq_scalar_of_commute_superSpinUnit p (fun i a b hab => (commute_top hp' hm hU h0 i α hα hab).eq) x₀
     -- the derivatives vanish
     have h3 (i : Fin n) : ConfigRing.pderiv i f = 0 := by
-      refine pderiv_top (m := m) (s := s) (g := fun l => ConfigRing.pderiv l f)
-        (C := fun l => coeffMatrix (α - Pi.single l 1) U) hm hab₀ (fun a b hab => ?_) i
-      have h4 := coeffMatrix_firstOrder (hU a b hab) α
-      rw [coeffMatrix_mul_tauVec α h0 hα.le, h1, ← (Matrix.scalar_commute f (fun r => Commute.all f r) (V a b)).eq,
-        add_eq_right] at h4
-      simpa only [map_scalar] using h4
+      have h4 (a b : I) (hab : a ≠ b) := coeffMatrix_superFirstOrder (hU a b hab) α
+      simp only [coeffMatrix_mul_tauVec α h0 hα.le, h1, ← (Matrix.scalar_commute f (fun r => Commute.all f r) _).eq,
+        add_eq_right, map_scalar] at h4
+      exact pderiv_top (hm i) h₀ hp (h4 _ _ h₀) (h4 _ _ h₀.symm)
     obtain ⟨k, hk⟩ := hmem x₀ x₀ α
     have h5 : f = 0 := eq_zero_of_pderiv hk h3
     rw [h1, h5, map_zero]
@@ -533,6 +624,17 @@ theorem eq_zero_of_firstOrder [Nontrivial I] (hm : ∀ i, IsUnit (m i))
       · exact key _ ih x y
   refine Matrix.ext fun x y => ext_coeff fun k => ?_
   exact hall (k - N + 1).toNat x y k (by omega)
+
+/-- **Uniqueness for first-order operators.** Let `U ∂^λ` commute with the operators
+`Q^{ab} = ∑ᵢ mᵢ e_ab^{(i)} ∂ᵢ + V^{ab}` for all `a ≠ b`, where the `mᵢ` are units. If the matrix elements of all
+coefficients of `U` are homogeneous polynomials of positive degree in the inverse differences, then `U = 0`. -/
+theorem eq_zero_of_firstOrder [Nontrivial I] (hm : ∀ i, IsUnit (m i))
+    {V : I → I → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
+    (hU : ∀ a b, a ≠ b → MatrixCommutesWith (spinFirstOrder m s (V a b) a b) lam U)
+    (hmem : ∀ x y α, ∃ k : ℕ, (U x y).coeffMono α ∈ invSpan R n ^ (k + 1)) : U = 0 := by
+  obtain ⟨a₀, b₀, h₀⟩ := exists_pair_ne I
+  exact eq_zero_of_superFirstOrder (p := fun _ => .even) h₀ rfl hm (V := V) (fun a b hab => by
+    rw [superSpinFirstOrder_even]; exact hU a b hab) hmem
 
 end Uniqueness
 

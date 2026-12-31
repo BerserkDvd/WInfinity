@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.LeadingTerms.Homotopies
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -38,7 +37,6 @@ arXiv:math/0507198.
 noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
-
 
 /-! ### Homotopies for a subset of the generators -/
 

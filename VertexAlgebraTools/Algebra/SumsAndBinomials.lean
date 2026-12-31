@@ -5,7 +5,6 @@ public import VertexAlgebraTools.Algebra.RationalScalars
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 
 /-!
 # Finite sums, falling factorials and binomial coefficients
@@ -22,11 +21,15 @@ contains the rules for these sums, and rules for the numbers in them. No vertex 
   Both are the sum of the sequence if it vanishes from some index on, and `0` otherwise.
 * `finiteSum_cut`: a sum over the integers with finitely many terms that are not zero may be cut at any point.
 * `sum_range_sum_range_eq_sum_diag`: a double sum over a box as a sum along the antidiagonals.
+* Sums over the pairs `(i, j)` with `i + j = n`: three and four summands in different orders (`sum_antidiagonal_assoc`,
+  `sum_antidiagonal_left_comm`, `sum_antidiagonal_medial`), the sum over all `n` (`finiteSum_antidiagonal`), and the
+  terms with `i = 0` (`sum_antidiagonal_first_zero`, `sum_antidiagonal_eq_add_sum_range`).
 * `map_invFact`, `map_descPoch`, `map_genChoose`, `map_intSign`: homomorphisms of rings preserve `1/n!`, the falling
   factorial `[x]ₖ = x(x-1)⋯(x-k+1)` (`descPoch x k`), the binomial coefficient `C(x,k) = [x]ₖ/k!` (`genChoose x k`) and
-  the sign `(-1)ᵏ`.
-* `descPoch_natCast`, `descPoch_succ_left`, `descPoch_add_natCast`: the values at natural numbers, the recursion
-  `[x]ₖ₊₁ = x[x-1]ₖ`, and `[x+k]ₖ = (x+1)(x+2)⋯(x+k)`.
+  the sign `(-1)ᵏ`. They also preserve the signs `(-1)^{pq}` for two parities (`LinearOPE.map_koszulSign`).
+* `descPoch_natCast`, `descPoch_succ_left`, `descPoch_add_one_succ`, `descPoch_add_natCast`: the values at natural
+  numbers, the recursions `[x]ₖ₊₁ = x[x-1]ₖ` and `[x+1]ₖ₊₁ = [x]ₖ₊₁ + (k+1)[x]ₖ`, and `[x+k]ₖ = (x+1)(x+2)⋯(x+k)`.
+* `poleNum e λ s k`: the number `(-e)ᵏ [λ-s+k]ₖ` in the derivatives of the powers `(-e∂)^{λ-s+k}`.
 * `genChoose_two`, `genChoose_three`: `C(x,2) = x(x-1)/2` and `C(x,3) = x(x-1)(x-2)/6`.
 * `sum_range_vandermonde`: the identity of Chu and Vandermonde `∑_{i,j} C(x,i) C(y,j) g(i+j) = ∑ₜ C(x+y,t) g(t)`, for a
   sequence `g` that vanishes from some index on.
@@ -39,7 +42,6 @@ The scalars `1/n` in a `ℚ`-algebra are in `VertexAlgebraTools.Algebra.Rational
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 /-! ### Finite sums of eventually vanishing sequences -/
 
@@ -140,6 +142,89 @@ theorem sum_range_sum_range_eq_sum_diag {G : Type*} [AddCommMonoid G] {T A B : �
 
 end FiniteSum
 
+/-! ### Sums over antidiagonals -/
+
+section Antidiagonals
+
+open Finset (range)
+open Finset.HasAntidiagonal (antidiagonal mem_antidiagonal)
+
+variable {G : Type*} [AddCommMonoid G]
+
+/-- The sums over `i + (j + k) = n` and over `(i + j) + k = n` agree. -/
+theorem sum_antidiagonal_assoc (n : ℕ) (f : ℕ → ℕ → ℕ → G) :
+    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f x.1 y.1 y.2 =
+      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, f y.1 y.2 x.2 := by
+  rw [Finset.sum_sigma', Finset.sum_sigma']
+  refine Finset.sum_nbij' (fun x => ⟨(x.1.1 + x.2.1, x.2.2), (x.1.1, x.2.1)⟩)
+    (fun x => ⟨(x.2.1, x.2.2 + x.1.2), (x.2.2, x.1.2)⟩) ?_ ?_ ?_ ?_ ?_
+  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ hx
+    simp only [Finset.mem_sigma, mem_antidiagonal, and_true] at hx ⊢
+    omega
+  · rintro ⟨⟨m, k⟩, ⟨i, j⟩⟩ hx
+    simp only [Finset.mem_sigma, mem_antidiagonal, and_true] at hx ⊢
+    omega
+  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ hx
+    simp only [Finset.mem_sigma, mem_antidiagonal] at hx ⊢
+    obtain ⟨-, rfl⟩ := hx
+    rfl
+  · rintro ⟨⟨m, k⟩, ⟨i, j⟩⟩ hx
+    simp only [Finset.mem_sigma, mem_antidiagonal] at hx ⊢
+    obtain ⟨-, rfl⟩ := hx
+    rfl
+  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ _
+    rfl
+
+/-- The sums over `i + (j + k) = n` and over `j + (i + k) = n` agree. -/
+theorem sum_antidiagonal_left_comm (n : ℕ) (f : ℕ → ℕ → ℕ → G) :
+    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f x.1 y.1 y.2 =
+      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f y.1 x.1 y.2 := by
+  rw [sum_antidiagonal_assoc, sum_antidiagonal_assoc n fun i j k => f j i k]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  exact (Finset.Nat.sum_antidiagonal_swap (n := x.1) (f := fun y => f y.1 y.2 x.2)).symm
+
+/-- The sums over `(i + j) + (k + l) = n` and over `(i + k) + (j + l) = n` agree. -/
+theorem sum_antidiagonal_medial (n : ℕ) (f : ℕ → ℕ → ℕ → ℕ → G) :
+    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, ∑ z ∈ antidiagonal x.2, f y.1 y.2 z.1 z.2 =
+      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, ∑ z ∈ antidiagonal x.2, f y.1 z.1 y.2 z.2 := by
+  rw [← sum_antidiagonal_assoc n fun i j m => ∑ z ∈ antidiagonal m, f i j z.1 z.2,
+    ← sum_antidiagonal_assoc n fun i j m => ∑ z ∈ antidiagonal m, f i z.1 j z.2]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  exact sum_antidiagonal_left_comm x.2 (f x.1)
+
+/-- A family on `ℕ × ℕ` with finite support can be summed along the antidiagonals. -/
+theorem finiteSum_antidiagonal {g : ℕ → ℕ → G} (hg : ∃ N, ∀ i j, N ≤ i + j → g i j = 0) :
+    finiteSum (fun k => ∑ x ∈ antidiagonal k, g x.1 x.2) = finiteSum fun i => finiteSum fun j => g i j := by
+  obtain ⟨N, hN⟩ := hg
+  have h1 : ∀ i, finiteSum (fun j => g i j) = ∑ j ∈ range N, g i j := fun i =>
+    finiteSum_eq_sum_range fun j hj => hN _ _ (by omega)
+  rw [finiteSum_eq_sum_range (N := N) fun k hk => Finset.sum_eq_zero fun x hx =>
+      hN _ _ (by rw [mem_antidiagonal.mp hx]; exact hk),
+    finiteSum_eq_sum_range (N := N) fun i hi => finiteSum_eq_zero fun j => hN _ _ (by omega)]
+  simp only [h1, Finset.Nat.sum_antidiagonal_eq_sum_range_succ g]
+  exact (sum_range_sum_range_eq_sum_diag g hN le_rfl le_rfl).symm
+
+/-- Only one pair `(i, j)` with `i + j = n` has `i = 0`. -/
+theorem sum_antidiagonal_first_zero (n : ℕ) (g : ℕ × ℕ → G) :
+    ∑ p ∈ antidiagonal n, (if p.1 = 0 then g p else 0) = g (0, n) := by
+  rw [Finset.sum_eq_single (0, n)]
+  · exact ite_eq_left rfl
+  · rintro ⟨k, r⟩ hp hne
+    refine ite_eq_right fun hk => hne ?_
+    rw [mem_antidiagonal] at hp
+    exact Prod.ext hk (by dsimp only at hk hp ⊢; omega)
+  · intro h
+    exact absurd (mem_antidiagonal.mpr (zero_add n)) h
+
+/-- A sum over the pairs `(i, j)` with `i + j = n` as a sum over `j`. The term with `i = 0` is written separately. -/
+theorem sum_antidiagonal_eq_add_sum_range (n : ℕ) (f : ℕ → ℕ → G) :
+    ∑ p ∈ antidiagonal n, f p.1 p.2 = f 0 n + ∑ t ∈ Finset.range n, f (n - t) t := by
+  rw [← Finset.Nat.sum_antidiagonal_swap]
+  refine (Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun t j => f j t) n).trans ?_
+  rw [Finset.sum_range_succ, Nat.sub_self, add_comm]
+
+end Antidiagonals
+
 /-! ### Scalars and ring homomorphisms -/
 
 section Scalars
@@ -169,6 +254,12 @@ theorem map_intSign (k : ℤ) : σ (intSign R k) = intSign S k := by
   unfold intSign
   split <;> simp
 
+omit [Algebra ℚ R] [Algebra ℚ S] in
+/-- Ring homomorphisms preserve the signs `(-1)^{pq}`. -/
+theorem LinearOPE.map_koszulSign (f : R →+* S) (p q : Parity) :
+    f (Parity.koszulSign R p q) = Parity.koszulSign S p q := by
+  cases p <;> cases q <;> simp [Parity.koszulSign]
+
 end Scalars
 
 /-! ### Falling factorials -/
@@ -185,6 +276,11 @@ theorem descPoch_natCast (i k : ℕ) : descPoch (i : R) k = (i.descFactorial k :
 theorem descPoch_succ_left (x : R) (k : ℕ) : descPoch x (k + 1) = x * descPoch (x - 1) k := by
   have h := descPoch_add_nat x 1 k
   rwa [add_comm 1 k, descPoch_one, Nat.cast_one] at h
+
+/-- `[x + 1]ₙ₊₁ = [x]ₙ₊₁ + (n + 1) [x]ₙ`. -/
+theorem descPoch_add_one_succ (x : R) (n : ℕ) :
+    descPoch (x + 1) (n + 1) = descPoch x (n + 1) + (n + 1) * descPoch x n := by
+  rw [descPoch_succ_left, add_sub_cancel_right, descPoch_succ]; ring
 
 /-- `[x+k]ₖ = (x+1)(x+2)⋯(x+k)`. -/
 theorem descPoch_add_natCast (x : R) (k : ℕ) :
@@ -282,5 +378,28 @@ theorem finiteSum_cut {A C : ℤ} (hA : ∀ k < A, f k = 0) (hC : ∀ k, C < k �
   rw [key a, key b]
 
 end Cut
+
+/-! ### The derivatives of powers -/
+
+section Powers
+
+variable {R : Type*} [CommRing R]
+
+/-- The number `cₖ(s) = (-e)ᵏ [λ-s+k]ₖ`, for `k ≤ s`. The operator `(-e∂)^{λ-s+k}` has the derivative of the order `k`
+with respect to `∂` equal to `cₖ(s) (-e∂)^{λ-s}`. -/
+def poleNum (e lam : R) (s k : ℕ) : R := (-e) ^ k * descPoch (lam - ((s - k : ℕ) : R)) k
+
+/-- `c₀(s) = 1`. -/
+theorem poleNum_zero (e lam : R) (s : ℕ) : poleNum e lam s 0 = 1 := by
+  rw [poleNum, pow_zero, descPoch_zero, one_mul]
+
+/-- `cₖ(s) = (-e)ᵏ k! C(λ-s+k, k)` for `k ≤ s`. -/
+theorem poleNum_eq [Algebra ℚ R] (e lam : R) {s k : ℕ} (hk : k ≤ s) :
+    poleNum e lam s k = (-e) ^ k * (k.factorial * genChoose (lam - s + k) k) := by
+  rw [poleNum, Nat.cast_sub hk, ← invFact_mul_descPoch, ← mul_assoc (k.factorial : R), fact_mul_invFact, one_mul]
+  congr 2
+  ring
+
+end Powers
 
 end VertexAlgebraTools

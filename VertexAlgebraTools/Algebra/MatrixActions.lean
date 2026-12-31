@@ -75,6 +75,8 @@ theorem map_linearCombination_of_matrix {T : Module.End R M} {Z : Matrix F F R} 
 
 namespace ActsByMatrices
 
+section
+
 variable [DecidableEq F] {A : κ → Module.End R M} {X : κ → Matrix F F R} {w : F → M} (h : ActsByMatrices A X w)
   (hX : Algebra.adjoin R (Set.range X) = ⊤)
 include h hX
@@ -129,11 +131,11 @@ theorem exists_smul_of_commute (hw : LinearIndependent R w) {T : Module.End R M}
   rwa [← hr, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.vecMul_smul, Matrix.vecMul_one, map_smul,
     Fintype.linearCombination_apply_single, one_smul] at h3
 
-end ActsByMatrices
+end
 
 /-! ### Vector spaces -/
 
-namespace ActsByMatrices
+section
 
 variable {K : Type*} [Field K] [Module K M] [DecidableEq F] {A : κ → Module.End K M} {X : κ → Matrix F F K} {w : F → M}
   (h : ActsByMatrices A X w) (hX : Algebra.adjoin K (Set.range X) = ⊤)
@@ -162,6 +164,8 @@ theorem eq_bot_or_eq_span {S : Submodule K M} (hS : S ≤ Submodule.span K (Set.
     exact hy0 (Finset.sum_eq_zero fun f _ => by rw [hc, zero_smul])
   rintro _ ⟨g, rfl⟩
   exact (S.smul_mem_iff hf).mp (h.smul_mem hX hA hy f g)
+
+end
 
 end ActsByMatrices
 

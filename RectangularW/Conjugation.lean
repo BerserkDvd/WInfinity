@@ -1,5 +1,6 @@
 module
 
+public import RectangularW.Miura.Adjoint
 public import RectangularW.Miura.Product
 public import RectangularW.ParameterChange
 public import RectangularW.Truncation
@@ -7,9 +8,8 @@ public import VertexAlgebraTools.Constructions.SubalgebraIsomorphisms
 
 import RectangularW.Points
 import VertexAlgebraTools.Basic.LowPoles
-import VertexAlgebraTools.Modules.ShiftByCurrent
+import VertexAlgebraTools.Constructions.Commutants
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Charge conjugation
@@ -45,7 +45,7 @@ opposite order
 
 So it is equal to `∑ₖ (α∂)ⁿ⁻ᵏ Xₖᵀ`. If the derivatives are moved to the right of the coefficients by the Leibniz rule,
 the coefficient of `(-1)ˢ (α∂)ⁿ⁻ˢ` is `(-1)ˢ ∑_{j+k=s} αʲ C(n - k, j) ∂ʲXₖᵀ`. This is the theorem
-`miuraOf_neg_transpose`. Its proof is an induction on `n`, with the product formula for one more factor on the right.
+`miuraOf_neg_transpose`. It is a case of the theorem on formal adjoints in `RectangularW.Miura.Adjoint`.
 
 The involution `copiesConj I α L` also reverses the order of the first `L` copies. So it maps the coefficients of the
 Miura operator with `L` factors to combinations of derivatives of the transposed coefficients of the same operator
@@ -66,91 +66,13 @@ noncomputable section
 namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra
-open Finset.HasAntidiagonal (antidiagonal mem_antidiagonal)
+open Finset.HasAntidiagonal (antidiagonal)
 
 /-! ### The formal adjoint of a product of operators -/
 
 section Adjoint
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-
-/-- The Leibniz rule `∂ᵐ(x₍₋₁₎y) = ∑_{r+i=m} C(m, r) (∂ⁱx)₍₋₁₎∂ʳy`. -/
-private theorem iter_T_prod (m : ℕ) (x y : V) : ((T (𝕜 := R))^[m]) (prod (𝕜 := R) (-1) x y) =
-    ∑ p ∈ antidiagonal m,
-      m.choose p.1 • prod (𝕜 := R) (-1) (((T (𝕜 := R))^[p.2]) x) (((T (𝕜 := R))^[p.1]) y) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Function.iterate_succ_apply', ih, map_sum, Finset.sum_antidiagonal_choose_succ_nsmul fun r i =>
-      prod (𝕜 := R) (-1) (((T (𝕜 := R))^[i]) x) (((T (𝕜 := R))^[r]) y), ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [map_nsmul, T_prod, ← Function.iterate_succ_apply' (T (𝕜 := R)), ← Function.iterate_succ_apply' (T (𝕜 := R)),
-      smul_add, Nat.choose_symm_of_eq_add (mem_antidiagonal.mp hp).symm]
-
-/-- The sum `Aₓ(X)ₛ = ∑_{j+k=s} αʲ C(x - k, j) ∂ʲXₖ`. By the Leibniz rule
-`∑ₖ (α∂)ˣ⁻ᵏ Xₖ = ∑ₛ Aₓ(X)ₛ (α∂)ˣ⁻ˢ`, so these are the coefficients on the left of the derivatives of an operator that is
-given by its coefficients on the right. -/
-private def leftCoeff (α x : R) (X : ℕ → V) (s : ℕ) : V :=
-  ∑ p ∈ antidiagonal s, (α ^ p.1 * genChoose (x - p.2) p.1) • ((T (𝕜 := R))^[p.1]) (X p.2)
-
-/-- The coefficients depend linearly on `X`. -/
-private theorem leftCoeff_sum {I : Type*} [Fintype I] (α x : R) (X : I → ℕ → V) (s : ℕ) :
-    leftCoeff α x (fun k => ∑ e, X e k) s = ∑ e, leftCoeff α x (X e) s := by
-  simp only [leftCoeff, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum]
-  exact Finset.sum_comm
-
-/-- One more factor: if `X'₀ = X₀` and `X'ₖ₊₁ = Xₖ₊₁ + Zₖ - α∂Xₖ`, then `Aₓ₊₁(X')ₛ₊₁ = Aₓ(X)ₛ₊₁ + Aₓ(Z)ₛ`. -/
-private theorem leftCoeff_add_one (α x : R) {X X' Z : ℕ → V} (h0 : X' 0 = X 0)
-    (h1 : ∀ k, X' (k + 1) = X (k + 1) + Z k - α • T (𝕜 := R) (X k)) (s : ℕ) :
-    leftCoeff α (x + 1) X' (s + 1) = leftCoeff α x X (s + 1) + leftCoeff α x Z s := by
-  -- the terms with `X' - X`
-  have h2 : leftCoeff α (x + 1) X' (s + 1) = leftCoeff α (x + 1) X (s + 1) +
-      (leftCoeff α x Z s - α • leftCoeff α x (fun k => T (𝕜 := R) (X k)) s) := by
-    simp only [leftCoeff, Finset.smul_sum, ← Finset.sum_sub_distrib]
-    rw [Finset.Nat.sum_antidiagonal_succ', Finset.Nat.sum_antidiagonal_succ', add_assoc, ← Finset.sum_add_distrib, h0]
-    congr 1
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [h1, show x + 1 - ((p.2 + 1 : ℕ) : R) = x - p.2 by push_cast; ring]
-    simp only [← pow_apply_eq_iterate, map_add, map_sub, map_smul]
-    module
-  -- Pascal's identity for the terms with `X`
-  have h3 : leftCoeff α (x + 1) X (s + 1) = leftCoeff α x X (s + 1) +
-      α • leftCoeff α x (fun k => T (𝕜 := R) (X k)) s := by
-    simp only [leftCoeff, Finset.smul_sum]
-    rw [Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ, add_assoc, ← Finset.sum_add_distrib]
-    simp only [genChoose_zero_right]
-    congr 1
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [show x + 1 - (p.2 : R) = x - p.2 + 1 by ring, ← genChoose_succ_succ, Function.iterate_succ_apply]
-    module
-  rw [h2, h3]
-  module
-
-/-- The products with a vector `y` on the right:
-`Aₓ(X₍₋₁₎y)ₛ = ∑_{p+r=s} αʳ C(x - p, r) Aₓ(X)ₚ₍₋₁₎∂ʳy`. -/
-private theorem leftCoeff_prod (α x : R) (X : ℕ → V) (y : V) (s : ℕ) :
-    leftCoeff α x (fun k => prod (𝕜 := R) (-1) (X k) y) s = ∑ p ∈ antidiagonal s,
-      (α ^ p.2 * genChoose (x - p.1) p.2) • prod (𝕜 := R) (-1) (leftCoeff α x X p.1) (((T (𝕜 := R))^[p.2]) y) := by
-  -- the term with `(∂ⁱXₖ)₍₋₁₎∂ʳy` on both sides
-  let f (r i k : ℕ) : V := (α ^ (i + r) * (genChoose (x - k) (i + r) * ((i + r).choose i : R))) •
-    prod (𝕜 := R) (-1) (((T (𝕜 := R))^[i]) (X k)) (((T (𝕜 := R))^[r]) y)
-  have h1 : leftCoeff α x (fun k => prod (𝕜 := R) (-1) (X k) y) s =
-      ∑ p ∈ antidiagonal s, ∑ q ∈ antidiagonal p.1, f q.1 q.2 p.2 := by
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [iter_T_prod, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun q hq => ?_
-    rw [mem_antidiagonal, add_comm] at hq
-    simp only [f]
-    rw [hq, Nat.choose_symm_of_eq_add hq.symm, ← Nat.cast_smul_eq_nsmul R, smul_smul, mul_assoc]
-  rw [h1, ← ModuleShift.sum_antidiagonal_assoc, ← Finset.Nat.sum_antidiagonal_swap]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [leftCoeff, map_sum, LinearMap.sum_apply, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun q hq => ?_
-  simp only [f, Prod.fst_swap]
-  rw [genChoose_mul_choose, map_smul, LinearMap.smul_apply, smul_smul,
-    show x - (q.2 : R) - q.1 = x - p.1 by rw [← mem_antidiagonal.mp hq]; push_cast; ring]
-  congr 1
-  ring
 
 variable {ι I : Type*} [DecidableEq I] [Fintype I]
 
@@ -166,43 +88,16 @@ theorem miuraOf_neg_transpose {J : ι → I → I → V} {l : List ι}
     (h : l.Pairwise fun i j => ∀ (a b c d : I) (n : ℕ), prod (𝕜 := R) (n : ℤ) (J i a b) (J j c d) = 0) (α : R) (s : ℕ)
     (a b : I) : miuraOf (fun i a b => -J i b a) α l s a b = (-1 : R) ^ s • ∑ p ∈ antidiagonal s,
       (α ^ p.1 * genChoose ((l.length : R) - p.2) p.1) • ((T (𝕜 := R))^[p.1]) (miuraOf J α l.reverse p.2 b a) := by
-  change _ = (-1 : R) ^ s • leftCoeff α l.length (fun k => miuraOf J α l.reverse k b a) s
-  induction l using List.reverseRecOn generalizing s a b with
-  | nil =>
-    cases s with
-    | zero => simp [leftCoeff, dl_comm b a]
-    | succ s => simp [leftCoeff, Finset.Nat.sum_antidiagonal_succ']
-  | append_singleton l i ih =>
-    cases s with
-    | zero => simp [leftCoeff, dl_comm b a]
-    | succ s =>
-      obtain ⟨hl, -, hi⟩ := List.pairwise_append.mp h
-      replace hi : ∀ j ∈ l, ∀ (a b c d : I) (n : ℕ), prod (𝕜 := R) (n : ℤ) (J j a b) (J i c d) = 0 := fun j hj =>
-        hi j hj i List.mem_cons_self
-      -- the product in the opposite order has one more factor on the left
-      have h1 : ∀ k, miuraOf J α (i :: l.reverse) (k + 1) b a = miuraOf J α l.reverse (k + 1) b a +
-          ∑ e, prod (𝕜 := R) (-1) (miuraOf J α l.reverse k e a) (J i b e) -
-            α • T (𝕜 := R) (miuraOf J α l.reverse k b a) := fun k => by
-        rw [miuraOf_cons_succ]
-        congr 2
-        refine Finset.sum_congr rfl fun e _ =>
-          prod_neg_one_comm_of_regular (prod_miuraOf_eq_zero (fun j hj c d => ?_) k e a)
-        exact prod_nonneg_symm (hi j (List.mem_reverse.mp hj) c d b e)
-      have h2 := leftCoeff_add_one α l.length (X := fun k => miuraOf J α l.reverse k b a)
-        (X' := fun k => miuraOf J α (i :: l.reverse) k b a) (by simp only [miuraOf_zero]) h1 s
-      rw [leftCoeff_sum] at h2
-      rw [miuraOf_append_singleton fun j hj a b c d n => by
-          simp only [map_neg, LinearMap.neg_apply, hi j hj, neg_zero],
-        List.reverse_append, List.reverse_singleton, List.singleton_append, List.length_append, List.length_singleton,
-        Nat.cast_add, Nat.cast_one, h2]
-      simp only [ih hl, leftCoeff_prod]
-      rw [Finset.sum_comm, smul_add, Finset.smul_sum]
-      congr 1
-      refine Finset.sum_congr rfl fun p hp => ?_
-      simp only [Finset.smul_sum, map_smul, LinearMap.smul_apply, iterate_map_neg, map_neg, ← neg_smul, smul_smul]
-      refine Finset.sum_congr rfl fun e _ => congrArg (· • _) ?_
-      rw [← mem_antidiagonal.mp hp, neg_pow α]
-      ring
+  refine miuraOf_neg_eq_sum (p := fun _ => .even) (K := fun i a b => J i b a)
+    (Y := fun l k a b => miuraOf J α l.reverse k b a) (fun _ _ _ _ => VertexAlgebra.proj_even_eq _)
+    (h.imp fun hij a b c d => hij b a d c) α (fun l' a b => by rw [miuraOf_zero, dl_comm]) (fun _ _ _ => rfl)
+    (fun l' i hl s a b => ?_) s a b
+  -- the product in the opposite order has one more factor on the left
+  have hi := (List.pairwise_append.mp (h.sublist hl.sublist)).2.2
+  rw [List.reverse_append, List.reverse_singleton, List.singleton_append, miuraOf_cons_succ]
+  congr 2
+  exact Finset.sum_congr rfl fun e _ => prod_neg_one_comm_of_regular (prod_miuraOf_eq_zero (fun j hj c d =>
+    prod_nonneg_symm (hi j (List.mem_reverse.mp hj) i List.mem_cons_self c d b e)) s e a)
 
 end Adjoint
 
@@ -225,21 +120,6 @@ theorem CopiesOPE.neg_transpose {J : ι → I → I → V} (h : CopiesOPE α J) 
   ge_two i a b c d n hn := by simp only [map_neg, LinearMap.neg_apply, neg_neg, h.ge_two i _ _ _ _ n hn]
   ne hij a b c d n := by simp only [map_neg, LinearMap.neg_apply, neg_neg, h.ne hij]
 
-/-- The reversal of the order of the numbers `0, 1, …, L - 1`. The numbers `i ≥ L` are fixed. -/
-def revIndex (L i : ℕ) : ℕ := if i < L then L - 1 - i else i
-
-/-- The reversal of the order is an involution. -/
-theorem revIndex_involutive (L : ℕ) : Function.Involutive (revIndex L) := fun i => by
-  unfold revIndex; split_ifs <;> omega
-
-/-- The reversal of the order maps the list `L - 1, …, 1, 0` to `0, 1, …, L - 1`. -/
-private theorem map_revIndex (L : ℕ) : (List.range L).reverse.map (revIndex L) = List.range L := by
-  refine List.ext_getElem (by simp) fun i _ h => ?_
-  rw [List.length_range] at h
-  simp only [revIndex, List.getElem_map, List.getElem_reverse, List.getElem_range, List.length_range]
-  rw [ite_eq_left (by omega)]
-  omega
-
 variable (I α) in
 /-- **Charge conjugation of the copies of the affine vertex algebra** for a number `L`: the homomorphism that maps the
 current `cur α i a b` to `-cur α (L - 1 - i) b a` for `i < L`, and to `-cur α i b a` for `i ≥ L`. -/
@@ -256,22 +136,6 @@ def copiesConj (L : ℕ) : VertexAlgHom R (AffineCopies I α) (AffineCopies I α
     change copiesConj I α L (copiesConj I α L (cur α i a b)) = cur α i a b
     rw [copiesConj_cur, map_neg, copiesConj_cur, neg_neg, revIndex_involutive]
   exact DFunLike.congr_fun h x
-
-/-- **The conjugate family** of a family of matrices `u₀, u₁, u₂, …` of vectors, where `uₛ` has the weight `s + 1`: the
-vectors `(-1)ˢ⁺¹ ∑_{j+k=s} ε₃ʲ C(x - (k + 1), j) ∂ʲu_k^{ba}`. For the generators of `MatW1Inf I R ε₁ ε₃ c` the parameter
-`x` is `ε₁c`. -/
-def conjFamily (ε₃ x : R) (u : ℕ → I → I → V) (s : ℕ) (a b : I) : V :=
-  (-1 : R) ^ (s + 1) • ∑ p ∈ antidiagonal s,
-    (ε₃ ^ p.1 * genChoose (x - ((p.2 + 1 : ℕ) : R)) p.1) • ((T (𝕜 := R))^[p.1]) (u p.2 b a)
-
-omit [DecidableEq I] in
-/-- A homomorphism of vertex algebras, which may be semilinear over a homomorphism of the base rings, maps the conjugate
-family to the conjugate family of the images. -/
-theorem map_conjFamily {S W : Type*} [CommRing S] [Algebra ℚ S] {σ : R →+* S} [AddCommGroup W] [Module S W]
-    [VertexAlgebra S W] {φ : V →ₛₗ[σ] W} (hφ : IsVertexHom φ) (ε₃ x : R) (u : ℕ → I → I → V) (s : ℕ) (a b : I) :
-    φ (conjFamily ε₃ x u s a b) = conjFamily (σ ε₃) (σ x) (fun s a b => φ (u s a b)) s a b := by
-  simp only [conjFamily, map_smulₛₗ, map_sum, hφ.map_iter_T, map_mul, map_pow, map_neg, map_one, map_genChoose, map_sub,
-    map_natCast]
 
 variable [Fintype I]
 
@@ -291,17 +155,8 @@ theorem copiesConj_miura (L s : ℕ) (a b : I) : copiesConj I α L (miura α L s
 mapped to the conjugate family. -/
 theorem copiesConj_normMiura {ε₁ ε₃ : R} (hα : ε₁ * α = ε₃) (L s : ℕ) (a b : I) :
     copiesConj I α L (normMiura ε₁ α L s a b) = conjFamily ε₃ L (normMiura ε₁ α L) s a b := by
-  have h : ((T (𝕜 := R))^[s + 1]) (dl R b a • vac (𝕜 := R) (V := AffineCopies I α)) = 0 := by
-    rw [Function.iterate_succ_apply, map_smul, T_vac, smul_zero, iterate_map_zero]
-  rw [normMiura, map_smul, copiesConj_miura, Finset.Nat.sum_antidiagonal_succ', miura_zero, h, smul_zero, zero_add,
-    conjFamily, smul_comm]
-  congr 1
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  simp only [normMiura, ← pow_apply_eq_iterate, map_smul, smul_smul]
-  rw [← mem_antidiagonal.mp hp, ← hα]
-  congr 1
-  ring
+  rw [normMiura, map_smul, copiesConj_miura]
+  exact smul_sum_eq_conjFamily hα L (miura_zero α L) s a b
 
 end Copies
 

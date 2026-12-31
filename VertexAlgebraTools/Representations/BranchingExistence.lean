@@ -2,6 +2,8 @@ module
 
 public import VertexAlgebraTools.Representations.SymmetricPowerType
 
+import VertexAlgebraTools.Representations.ContravariantTypes
+
 /-!
 # The existence half of the branching rule and of the Pieri rule for one cell
 
@@ -322,7 +324,6 @@ theorem finrank_hwSpace_of_equiv (f : (J →₀ K) ≃ₗ[K] (J' →₀ K)) (hf 
     rintro ⟨u, hu, rfl⟩
     exact map_mem_hwSpace (f := (f : (J →₀ K) →ₗ[K] (J' →₀ K))) hf hu
   rw [← h, LinearEquiv.finrank_map_eq]
-
 
 /-- The space of highest vectors of a direct sum of finitely many representations is the product of the spaces of the
 summands. -/

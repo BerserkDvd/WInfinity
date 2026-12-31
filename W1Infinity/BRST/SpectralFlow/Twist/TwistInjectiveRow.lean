@@ -127,7 +127,6 @@ theorem rowTheta_lowestTwist_ne_zero (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ 
       rowLift_injective Ψ hb hΨ ((closedFlow_one (0 : Fin 1) ![α] Ψ ρ).le x.2) h5
     exact lowestClosed_not_mem (g := ![α]) rfl Ψ ρ h0 (by rw [h6]; exact zero_mem _)
 
-
 end Kernel
 
 /-! ### One column -/

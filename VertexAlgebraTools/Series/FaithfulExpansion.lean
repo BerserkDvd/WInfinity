@@ -24,7 +24,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 variable {R : Type*} [CommRing R] {n : ℕ}
 
 /-- Expansion of rational functions with poles along the diagonals is faithful. -/

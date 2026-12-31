@@ -5,6 +5,7 @@ public import RectangularW.Coproduct
 public import RectangularW.Duality
 public import RectangularW.IndexMap
 
+import RectangularW.Generation
 import RectangularW.Points
 import VertexAlgebraTools.Basic.LowPoles
 import Mathlib.RingTheory.Regular.IsSMulRegular

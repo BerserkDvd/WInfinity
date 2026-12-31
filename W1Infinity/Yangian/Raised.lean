@@ -6,7 +6,6 @@ public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

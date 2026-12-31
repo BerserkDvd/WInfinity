@@ -2,6 +2,8 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowRanks
 
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
+import W1Infinity.BRST.SpectralFlow.Reduction.FlowComplex
 import VertexAlgebraTools.WeylModules.ShiftedExactness
 import VertexAlgebraTools.WeylModules.PerturbedElimination
 

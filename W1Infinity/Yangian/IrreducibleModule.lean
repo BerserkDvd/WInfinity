@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Algebra.Eigenvectors
 public import W1Infinity.Yangian.HighestModule
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

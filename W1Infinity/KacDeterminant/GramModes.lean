@@ -1,6 +1,5 @@
 module
 
-public import W1Infinity.KacDeterminant.Gram
 public import W1Infinity.Correlators.MiuraSeries
 
 import VertexAlgebraTools.Correlators.Reconstruction

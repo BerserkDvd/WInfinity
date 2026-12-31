@@ -5,20 +5,23 @@ public import VertexAlgebraTools.Basic.EvenAlgebras
 /-!
 # Creation words and strong generation
 
-Let `g : ι → V` be a family in a vertex algebra. A *creation word* is `g i₁ ₍₋₁₋ᵣ₁₎ (g i₂ ₍₋₁₋ᵣ₂₎ (⋯ |0⟩))`
+Let `g : ι → V` be a family in a vertex superalgebra. A *creation word* is `g i₁ ₍₋₁₋ᵣ₁₎ (g i₂ ₍₋₁₋ᵣ₂₎ (⋯ |0⟩))`
 (`modeWord`). Assign a positive degree to every generator and filter the span of the creation words by the total degree
-(`wordSpan`). Suppose that every singular product `g i ₍ₙ₎ g j`, `n ≥ 0`, lies in the part of degree at most
-`deg i + deg j - 1` (`PoleBound`). Then
+(`wordSpan`). Now let `V` be an algebra without odd vectors, and suppose that every singular product `g i ₍ₙ₎ g j`,
+`n ≥ 0`, lies in the part of degree at most `deg i + deg j - 1` (`PoleBound`). Then
 
 * the span of the creation words is closed under all products (`PoleBound.prod_mem`), and
 * two adjacent letters can be exchanged up to words of smaller degree, so every word is a combination of words in any
   chosen order (`PoleBound.wordSpan_le_sorted`).
 
-The base ring is any commutative `ℚ`-algebra. No basis and no grading is needed.
+The base ring is any commutative `ℚ`-algebra. No basis and no grading is needed. For generators that can be odd see
+`VertexAlgebraTools.Basic.WeightedWords`.
 
-If the words span the vertex algebra (`allWords R g = ⊤`), then a semilinear map that preserves the vacuum and
-intertwines the modes of the `g i` with the modes of vectors `g' i` is a homomorphism (`isVertexHom_of_modes`), and a
-homomorphism is determined by its values on the `g i` (`IsVertexHom.ext_of_words`).
+If the words span the vertex superalgebra (`allWords R g = ⊤`), then a homomorphism is determined by its values on the
+`g i` (`IsVertexHom.ext_of_words`). It preserves the parity, if every `g i` is even or odd and its image has the same
+parity (`IsVertexHom.map_proj_of_words`). A semilinear map that preserves the vacuum and intertwines the modes of the
+`g i` with the modes of vectors `g' i` is a homomorphism, if `g i` and `g' i` are both even or both odd, for every `i`
+(`isVertexHom_of_modes_of_homogeneous`). For algebras without odd vectors this is no condition (`isVertexHom_of_modes`).
 
 *Sources.* `PoleBound.prod_mem` and `PoleBound.wordSpan_le_sorted` are contained in Theorems 4.6 and 4.8 of H. Li,
 *Vertex algebras and vertex Poisson algebras*, arXiv:math/0209310v2, and in Lemmas 6.5 and 6.6 of A. De Sole and V. Kac,
@@ -34,8 +37,12 @@ namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
 
+/-! ### Words in a vertex superalgebra -/
+
+section Words
+
 variable {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-  [VertexAlgebra R V]
+  [VertexSuperAlgebra R V]
 
 variable (R) in
 /-- The creation word `g i₁ ₍₋₁₋ᵣ₁₎ (g i₂ ₍₋₁₋ᵣ₂₎ (⋯ |0⟩))` of a list of pairs `(i, r)`. -/
@@ -154,9 +161,57 @@ structure PoleBound (g : ι → V) (deg : ι → ℕ) : Prop where
   pole : ∀ (i j : ι) (n : ℕ),
     prod (𝕜 := R) (n : ℤ) (g i) (g j) ∈ wordSpan R g deg (deg i + deg j - 1)
 
+variable {g : ι → V} {deg : ι → ℕ}
+
+/-! ### The span of all words -/
+
+variable (R) in
+/-- The span of all creation words. -/
+def allWords (g : ι → V) : Submodule R V := Submodule.span R (Set.range (modeWord R g))
+
+theorem wordSpan_le_allWords (d : ℕ) : wordSpan R g deg d ≤ allWords R g :=
+  Submodule.span_mono fun _ ⟨l, _, h⟩ => ⟨l, h.symm⟩
+
+theorem exists_wordSpan (deg : ι → ℕ) {x : V} (hx : x ∈ allWords R g) :
+    ∃ d, x ∈ wordSpan R g deg d := by
+  induction hx using Submodule.span_induction with
+  | mem y hy => obtain ⟨l, rfl⟩ := hy; exact ⟨listDeg deg l, modeWord_mem le_rfl⟩
+  | zero => exact ⟨0, zero_mem _⟩
+  | add y z _ _ hy hz =>
+    obtain ⟨a, ha⟩ := hy
+    obtain ⟨b, hb⟩ := hz
+    exact ⟨max a b, add_mem (wordSpan_mono (le_max_left _ _) ha) (wordSpan_mono (le_max_right _ _) hb)⟩
+  | smul c y _ hy => obtain ⟨a, ha⟩ := hy; exact ⟨a, Submodule.smul_mem _ c ha⟩
+
+theorem gen_mem_allWords (g : ι → V) (i : ι) : g i ∈ allWords R g :=
+  wordSpan_le_allWords (deg := fun _ => 0) 0 (gen_mem_wordSpan i le_rfl)
+
+theorem vac_mem_allWords (g : ι → V) : vac (𝕜 := R) ∈ allWords R g :=
+  Submodule.subset_span ⟨[], rfl⟩
+
+theorem creation_mem_allWords (i : ι) (r : ℕ) {x : V} (hx : x ∈ allWords R g) :
+    prod (𝕜 := R) (-1 - (r : ℤ)) (g i) x ∈ allWords R g := by
+  obtain ⟨d, hd⟩ := exists_wordSpan (fun _ => 0) hx
+  exact wordSpan_le_allWords _ (creation_mem i (by omega) hd)
+
+/-- A subspace that contains the vacuum and is stable under creation modes contains all words. -/
+theorem allWords_le {M : Submodule R V} (hvac : vac (𝕜 := R) ∈ M)
+    (hmode : ∀ (i : ι) (r : ℕ) (x : V), x ∈ M → prod (𝕜 := R) (-1 - (r : ℤ)) (g i) x ∈ M) :
+    allWords R g ≤ M := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨l, rfl⟩
+  induction l with
+  | nil => exact hvac
+  | cons p l ih => exact hmode p.1 p.2 _ ih
+
+end Words
+
+/-! ### Products of words in an algebra without odd vectors -/
+
 section Closure
 
-variable {g : ι → V} {deg : ι → ℕ}
+variable {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
+  {g : ι → V} {deg : ι → ℕ}
 
 /-- Generators act with the expected degree on words, up to total degree `k`. -/
 private def GenActs (g : ι → V) (deg : ι → ℕ) (k : ℕ) : Prop :=
@@ -292,67 +347,22 @@ theorem PoleBound.wordSpan_le_sorted (hb : PoleBound R g deg)
     rintro y ⟨l', hl', rfl⟩
     exact ⟨l', by omega, rfl⟩
 
-end Closure
-
-/-! ### The subalgebra of words -/
-
-section Subalgebra
-
-variable (R) in
-/-- The span of all creation words. -/
-def allWords (g : ι → V) : Submodule R V := Submodule.span R (Set.range (modeWord R g))
-
-variable {g : ι → V} {deg : ι → ℕ}
-
-theorem wordSpan_le_allWords (d : ℕ) : wordSpan R g deg d ≤ allWords R g :=
-  Submodule.span_mono fun _ ⟨l, _, h⟩ => ⟨l, h.symm⟩
-
-theorem exists_wordSpan (deg : ι → ℕ) {x : V} (hx : x ∈ allWords R g) :
-    ∃ d, x ∈ wordSpan R g deg d := by
-  induction hx using Submodule.span_induction with
-  | mem y hy => obtain ⟨l, rfl⟩ := hy; exact ⟨listDeg deg l, modeWord_mem le_rfl⟩
-  | zero => exact ⟨0, zero_mem _⟩
-  | add y z _ _ hy hz =>
-    obtain ⟨a, ha⟩ := hy
-    obtain ⟨b, hb⟩ := hz
-    exact ⟨max a b, add_mem (wordSpan_mono (le_max_left _ _) ha) (wordSpan_mono (le_max_right _ _) hb)⟩
-  | smul c y _ hy => obtain ⟨a, ha⟩ := hy; exact ⟨a, Submodule.smul_mem _ c ha⟩
-
+/-- The span of all creation words is closed under all products. -/
 theorem PoleBound.allWords_prod_mem (hb : PoleBound R g deg) {x y : V} (hx : x ∈ allWords R g)
     (hy : y ∈ allWords R g) (n : ℤ) : prod (𝕜 := R) n x y ∈ allWords R g := by
   obtain ⟨d, hd⟩ := exists_wordSpan deg hx
   obtain ⟨e, he⟩ := exists_wordSpan deg hy
   exact wordSpan_le_allWords _ (hb.prod_mem hd he n)
 
-theorem gen_mem_allWords (g : ι → V) (i : ι) : g i ∈ allWords R g :=
-  wordSpan_le_allWords (deg := fun _ => 0) 0 (gen_mem_wordSpan i le_rfl)
-
-theorem vac_mem_allWords (g : ι → V) : vac (𝕜 := R) ∈ allWords R g :=
-  Submodule.subset_span ⟨[], rfl⟩
-
-theorem creation_mem_allWords (i : ι) (r : ℕ) {x : V} (hx : x ∈ allWords R g) :
-    prod (𝕜 := R) (-1 - (r : ℤ)) (g i) x ∈ allWords R g := by
-  obtain ⟨d, hd⟩ := exists_wordSpan (fun _ => 0) hx
-  exact wordSpan_le_allWords _ (creation_mem i (by omega) hd)
-
-/-- A subspace that contains the vacuum and is stable under creation modes contains all words. -/
-theorem allWords_le {M : Submodule R V} (hvac : vac (𝕜 := R) ∈ M)
-    (hmode : ∀ (i : ι) (r : ℕ) (x : V), x ∈ M → prod (𝕜 := R) (-1 - (r : ℤ)) (g i) x ∈ M) :
-    allWords R g ≤ M := by
-  refine Submodule.span_le.mpr ?_
-  rintro _ ⟨l, rfl⟩
-  induction l with
-  | nil => exact hvac
-  | cons p l ih => exact hmode p.1 p.2 _ ih
-
-end Subalgebra
+end Closure
 
 /-! ### Words under homomorphisms -/
 
 section Hom
 
-variable {S W : Type*} [CommRing S] [Algebra ℚ S] {σ : R →+* S} [AddCommGroup W] [Module S W]
-  [VertexAlgebra S W] {φ : V →ₛₗ[σ] W}
+variable {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+  {S W : Type*} [CommRing S] [Algebra ℚ S] {σ : R →+* S} [AddCommGroup W] [Module S W] [VertexSuperAlgebra S W]
+  {φ : V →ₛₗ[σ] W}
 
 theorem IsVertexHom.map_modeWord (h : IsVertexHom φ) (g : ι → V) (l : List (ι × ℕ)) :
     φ (modeWord R g l) = modeWord S (fun i => φ (g i)) l := by
@@ -366,40 +376,6 @@ theorem IsVertexHom.map_derivWord (h : IsVertexHom φ) (g : ι → V) (l : List 
   | nil => exact h.map_vac
   | cons p l ih => rw [derivWord_cons, derivWord_cons, h.map_prod, h.map_iter_T, ih]
 
-/-- A semilinear map that preserves the vacuum and intertwines all modes of a generating family is a homomorphism. -/
-theorem isVertexHom_of_modes {g : ι → V} {g' : ι → W} (htop : allWords R g = ⊤)
-    (hvac : φ (vac (𝕜 := R)) = vac (𝕜 := S))
-    (hmode : ∀ (i : ι) (n : ℤ) (v : V),
-      φ (prod (𝕜 := R) n (g i) v) = prod (𝕜 := S) n (g' i) (φ v)) : IsVertexHom φ := by
-  refine ⟨hvac, fun n a b => ?_⟩
-  have key : ∀ (l : List (ι × ℕ)) (n : ℤ) (b : V), φ (prod (𝕜 := R) n (modeWord R g l) b) =
-      prod (𝕜 := S) n (φ (modeWord R g l)) (φ b) := by
-    intro l
-    induction l with
-    | nil =>
-      intro n b
-      rw [modeWord_nil, hvac]
-      by_cases hn : n = -1
-      · rw [hn, vac_neg_one, vac_neg_one]
-      · rw [vac_prod_ne n b hn, vac_prod_ne n _ hn, map_zero]
-    | cons p l ih =>
-      intro n b
-      rw [modeWord_cons, hmode, iterate_formula, iterate_formula, map_finiteSum_add φ]
-      · refine finiteSum_congr fun j => ?_
-        rw [map_smulₛₗ, map_sub, map_smulₛₗ, hmode, ih, ih, hmode, map_mul, map_pow, map_neg,
-          map_one, map_genChoose, map_intCast, map_intSign]
-      · obtain ⟨N, hN⟩ := truncation (𝕜 := R) (modeWord R g l) b
-        obtain ⟨M, hM⟩ := truncation (𝕜 := R) (g p.1) b
-        exact ⟨max ((N : ℤ) - n).toNat M, fun j hj => by
-          rw [hN _ (by omega), hM _ (by omega), map_zero, map_zero, smul_zero, sub_zero,
-            smul_zero]⟩
-  have ha : a ∈ allWords R g := htop ▸ Submodule.mem_top
-  induction ha using Submodule.span_induction with
-  | mem x hx => obtain ⟨l, rfl⟩ := hx; exact key l n b
-  | zero => simp only [map_zero, LinearMap.zero_apply]
-  | add x y _ _ hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
-  | smul c x _ hx => simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply, hx]
-
 /-- Two homomorphisms that agree on a generating family are equal. -/
 theorem IsVertexHom.ext_of_words {φ ψ : V →ₛₗ[σ] W} (hφ : IsVertexHom φ) (hψ : IsVertexHom ψ)
     {g : ι → V} (htop : allWords R g = ⊤) (h : ∀ i, φ (g i) = ψ (g i)) : φ = ψ := by
@@ -412,6 +388,89 @@ theorem IsVertexHom.ext_of_words {φ ψ : V →ₛₗ[σ] W} (hφ : IsVertexHom 
   | zero => rw [map_zero, map_zero]
   | add x y _ _ hx hy => rw [map_add, map_add, hx, hy]
   | smul c x _ hx => rw [map_smulₛₗ, map_smulₛₗ, hx]
+
+/-- Let the vectors `g i` and `g' i` be both even or both odd, for every `i`. Then the words with the same letters in
+these two families are both even or both odd. -/
+private theorem exists_proj_modeWord {g : ι → V} {g' : ι → W}
+    (hg : ∀ i, ∃ q, proj (𝕜 := R) q (g i) = g i ∧ proj (𝕜 := S) q (g' i) = g' i) (l : List (ι × ℕ)) :
+    ∃ q, proj (𝕜 := R) q (modeWord R g l) = modeWord R g l ∧
+      proj (𝕜 := S) q (modeWord S g' l) = modeWord S g' l := by
+  induction l with
+  | nil => exact ⟨.even, proj_vac, proj_vac⟩
+  | cons x l ih =>
+    obtain ⟨p, hp, hp'⟩ := hg x.1
+    obtain ⟨q, hq, hq'⟩ := ih
+    exact ⟨p + q, isHomog_prod _ hp hq, isHomog_prod _ hp' hq'⟩
+
+/-- **A homomorphism preserves the parity if this holds on generators**: if the words in the vectors `g i` span the
+vertex superalgebra, and if `g i` and `φ (g i)` are both even or both odd, for every `i`, then `φ` maps the even and the
+odd part of a vector to the even and the odd part of its image. -/
+theorem IsVertexHom.map_proj_of_words (h : IsVertexHom φ) {g : ι → V} (htop : allWords R g = ⊤)
+    (hg : ∀ i, ∃ q, proj (𝕜 := R) q (g i) = g i ∧ proj (𝕜 := S) q (φ (g i)) = φ (g i)) (q : Parity) (v : V) :
+    φ (proj (𝕜 := R) q v) = proj (𝕜 := S) q (φ v) := by
+  have hv : v ∈ allWords R g := htop ▸ Submodule.mem_top
+  induction hv using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨l, rfl⟩ := hx
+    obtain ⟨r, h1, h2⟩ := exists_proj_modeWord hg l
+    rw [← h.map_modeWord] at h2
+    by_cases e : q = r
+    · rw [e, h1, h2]
+    · rw [proj_eq_zero_of_homog e h1, proj_eq_zero_of_homog e h2, map_zero]
+  | zero => simp only [map_zero]
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul c x _ hx => simp only [map_smul, map_smulₛₗ, hx]
+
+/-- **A criterion for homomorphisms.** Let the words in the vectors `g i` span the vertex superalgebra, and let the
+semilinear map `φ` preserve the vacuum and intertwine the modes of `g i` with the modes of vectors `g' i`. If `g i` and
+`g' i` are both even or both odd, for every `i`, then `φ` is a homomorphism. -/
+theorem isVertexHom_of_modes_of_homogeneous {g : ι → V} {g' : ι → W} (htop : allWords R g = ⊤)
+    (hg : ∀ i, ∃ q, proj (𝕜 := R) q (g i) = g i ∧ proj (𝕜 := S) q (g' i) = g' i)
+    (hvac : φ (vac (𝕜 := R)) = vac (𝕜 := S)) (hmode : ∀ (i : ι) (n : ℤ) (v : V),
+      φ (prod (𝕜 := R) n (g i) v) = prod (𝕜 := S) n (g' i) (φ v)) : IsVertexHom φ := by
+  have hw : ∀ l, φ (modeWord R g l) = modeWord S g' l := fun l => by
+    induction l with
+    | nil => exact hvac
+    | cons p l ih => rw [modeWord_cons, modeWord_cons, hmode, ih]
+  refine ⟨hvac, fun n a b => ?_⟩
+  have key : ∀ (l : List (ι × ℕ)) (n : ℤ) (b : V), φ (prod (𝕜 := R) n (modeWord R g l) b) =
+      prod (𝕜 := S) n (modeWord S g' l) (φ b) := by
+    intro l
+    induction l with
+    | nil =>
+      intro n b
+      rw [modeWord_nil, modeWord_nil]
+      by_cases hn : n = -1
+      · rw [hn, vac_neg_one, vac_neg_one]
+      · rw [vac_prod_ne n b hn, vac_prod_ne n _ hn, map_zero]
+    | cons p l ih =>
+      intro n b
+      obtain ⟨r, hr, hr'⟩ := hg p.1
+      obtain ⟨q, hq, hq'⟩ := exists_proj_modeWord hg l
+      rw [modeWord_cons, modeWord_cons, borcherds_iterate _ _ _ hr hq, borcherds_iterate _ _ _ hr' hq',
+        map_finiteSum_add φ]
+      · refine finiteSum_congr fun j => ?_
+        rw [map_smulₛₗ, map_sub, map_smulₛₗ, hmode, ih, ih, hmode, map_mul, map_pow, map_neg,
+          map_one, map_genChoose, map_intCast, map_mul, map_intSign, LinearOPE.map_koszulSign]
+      · obtain ⟨N, hN⟩ := truncation (𝕜 := R) (modeWord R g l) b
+        obtain ⟨M, hM⟩ := truncation (𝕜 := R) (g p.1) b
+        exact ⟨max ((N : ℤ) - n).toNat M, fun j hj => by
+          rw [hN _ (by omega), hM _ (by omega), map_zero, map_zero, smul_zero, sub_zero,
+            smul_zero]⟩
+  have ha : a ∈ allWords R g := htop ▸ Submodule.mem_top
+  induction ha using Submodule.span_induction with
+  | mem x hx => obtain ⟨l, rfl⟩ := hx; rw [key, hw]
+  | zero => simp only [map_zero, LinearMap.zero_apply]
+  | add x y _ _ hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
+  | smul c x _ hx => simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply, hx]
+
+/-- A semilinear map that preserves the vacuum and intertwines all modes of a generating family is a homomorphism, for
+algebras without odd vectors. -/
+theorem isVertexHom_of_modes [AllEven R V] [AllEven S W] {g : ι → V} {g' : ι → W} (htop : allWords R g = ⊤)
+    (hvac : φ (vac (𝕜 := R)) = vac (𝕜 := S))
+    (hmode : ∀ (i : ι) (n : ℤ) (v : V),
+      φ (prod (𝕜 := R) n (g i) v) = prod (𝕜 := S) n (g' i) (φ v)) : IsVertexHom φ :=
+  isVertexHom_of_modes_of_homogeneous htop (fun _ => ⟨.even, AllEven.proj_even_eq _, AllEven.proj_even_eq _⟩) hvac hmode
 
 end Hom
 

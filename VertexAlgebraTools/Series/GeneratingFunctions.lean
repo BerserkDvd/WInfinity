@@ -326,11 +326,7 @@ theorem eq_of_prod_one_sub_eq {A B : Multiset K} (hc : Multiset.card A = Multise
 
 end Products
 
-end GeneratingFunctions
-
 /-! ### Zeros and poles -/
-
-namespace GeneratingFunctions
 
 section Ring
 

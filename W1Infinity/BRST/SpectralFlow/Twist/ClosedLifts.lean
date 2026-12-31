@@ -1,10 +1,11 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlow
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLift
+public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlow
 public import VertexAlgebraTools.WeylModules.Freeness
 
 import W1Infinity.BRST.LineOperators.Columns.WeylWeights
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 import W1Infinity.BRST.SpectralFlow.Twist.TwistData
 
 /-!

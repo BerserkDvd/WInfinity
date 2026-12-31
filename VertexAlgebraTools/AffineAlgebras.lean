@@ -1,9 +1,11 @@
 module
 
+public import VertexAlgebraTools.AffineAlgebras.AffineSuperalgebras
 public import VertexAlgebraTools.AffineAlgebras.ConformalVectors
 public import VertexAlgebraTools.AffineAlgebras.FreeGhosts
 public import VertexAlgebraTools.AffineAlgebras.GhostCurrents
 public import VertexAlgebraTools.AffineAlgebras.Ghosts
+public import VertexAlgebraTools.AffineAlgebras.LieAlgebraConformalVectors
 public import VertexAlgebraTools.AffineAlgebras.LieAlgebras
 public import VertexAlgebraTools.AffineAlgebras.LieSuperalgebras
 public import VertexAlgebraTools.AffineAlgebras.ShiftedConformalVectors
@@ -16,9 +18,8 @@ What is the affine vertex algebra of a Lie algebra with an invariant form, what 
 currents have a conformal vector? The directory also contains the ghosts of a Lie superalgebra and the currents that
 are bilinear in them. The base ring is a commutative `ℚ`-algebra. There is no separate parameter for the level: the
 form `κ` in `x(z)y(w) ~ κ(x,y)/(z - w)² + [x,y](w)/(z - w)` contains it, and `κ` can be degenerate or zero. The Lie
-algebra is described in two ways, and no general theorem of the library connects them. In particular there is no
-conformal vector for the algebra `AffineVoa b κ` of the first description. The Sugawara vector is available for
-`AffineCurrents`, that is, for a Lie superalgebra that is given by its structure constants.
+algebra is described in two ways: as a Lie algebra of Mathlib with a basis, and by its structure constants, as it is
+done here for Lie superalgebras. For a finite basis `LieAlgebraConformalVectors` connects the two descriptions.
 
 **A Lie algebra `𝔤` in the sense of Mathlib** (`LieAlgebras`), with a basis `b`, finite or infinite, and a symmetric
 invariant bilinear form `κ`.
@@ -31,16 +32,34 @@ invariant bilinear form `κ`.
 * Over a field the quotient by the null vectors is simple (`simpleAffine_simple`). It contains `𝔤` if `κ` is not
   degenerate (`simpleAffine_cur_injective`). A vector that the positive modes of all currents annihilate is null, if
   its vacuum expectation value is zero (`mem_rad_of_singular`).
+* `LieAlgebraConformalVectors`, for a finite basis `b`: the Sugawara conformal vector `affineVirasoro` of
+  `AffineVoa b κ`, given by a family `u i` that is dual to the basis for the form `2κ + killing`. Over a field it
+  exists if this form is not degenerate (`exists_affineVirasoro`). The currents of all elements of `𝔤` are primary
+  fields of weight one (`affineVirasoro_cur`). If `κ = k κ₀`, and if the Killing form is `2h κ₀`, the central charge
+  is `k dim 𝔤/(k + h)` (`add_mul_affineVirasoro_centralCharge`). The translation to the second description:
+  `SuperLie.ofBasis`, `InvariantForm.ofBilinForm`, `IsLieCurrent.affineCurrents`, `superLieOPE_ofBilinForm`.
 
 **A Lie superalgebra `g : SuperLie I 𝕜`** (`LieSuperalgebras`), given by the parities `|a|` and the structure
 constants `f_ab^c` for a homogeneous basis with a finite index set `I`.
-* `InvariantForm g` is an even, supersymmetric, invariant form, and `InverseForm κ` its inverse. `AffineCurrents κ V`
-  are currents `J` of `g` with the form `κ` in some vertex superalgebra `V`.
+* `InvariantForm g` is an even, supersymmetric, invariant form, and `InverseForm κ` its inverse. It exists if the
+  matrix of `κ` is invertible (`InverseForm.ofIsUnitDet`). The Killing form is an invariant form
+  (`SuperLie.killingForm`), and so are the multiple `k κ` (`InvariantForm.smul`) and the sum `2κ + killing`
+  (`InvariantForm.sugawaraForm`). `AffineCurrents κ V` are currents `J` of `g` with the form `κ` in some vertex
+  superalgebra `V`.
+* `AffineSuperalgebras`: `SuperAffineVoa κ` is the universal affine vertex superalgebra. It is `Voa D` for the list
+  `D = superLieOPE κ`, which satisfies the Jacobi identity (`superLieOPE_isLie`). The homomorphisms from it to a
+  vertex superalgebra `W` are the elements of `AffineCurrents κ W` (`superAffineHomEquiv`). Over a field the quotient
+  by the null vectors is simple (`simpleSuperAffine_simple`). Singular vectors: `mem_rad_of_positive_modes` in
+  `SimpleQuotients.FromOperatorProducts`.
 * `Sugawara`, `ConformalVectors`: let `Y` be the inverse of the form `2κ + killing` (`IsSugawaraForm`). For the vector
   `Ω = ∑ Y_ac J_a₍₋₁₎J_c` the currents are primary fields of weight one (`AffineCurrents.Ω_X`). If `Ω₍₀₎` is the
-  translation operator, then `Ω` is a conformal vector of the central charge `2 ∑ Y_ac κ_ac`
-  (`AffineCurrents.virasoro`). This is so if the currents generate `V`; to prove it see `zeroMode_eq_T` in
-  `OperatorProducts.ProductWeights`.
+  translation operator, then `Ω` is a conformal vector (`AffineCurrents.virasoro`). This is so if the currents
+  generate `V` (`AffineCurrents.virasoroOfClosure` in `AffineSuperalgebras`), in particular for the universal algebra
+  (`superAffineVirasoro`). The central charge is `2 ∑ Y_ac κ_ac = sdim g - ∑ Y_ac killing_ac`
+  (`AffineCurrents.virasoro_centralCharge`, `superAffineVirasoro_centralCharge`).
+* `exists_superAffineVirasoro` (`AffineSuperalgebras`): let `κ = k κ₀` for an invertible form `κ₀`, and let the
+  Killing form be `2h κ₀`. If `k + h` is invertible, the Sugawara vector exists, and its central charge is
+  `k sdim g/(k + h)`. For any currents with these forms see `AffineCurrents.add_mul_centralCharge`.
 * `Ghosts`: ghosts `b`, `c` of the parity `|a| + 1` with `c^a(z)b_e(w) ~ δ/(z - w)` in some vertex superalgebra
   (`GhostFields g W`), with the ghost number `+1` for `c` and `-1` for `b` (`GhostFields.num`). Over a field a vector
   of positive ghost number is zero if all modes `b_a₍ₘ₎`, `m ≥ 0`, annihilate it (`GhostFields.detect`). This assumes
@@ -52,16 +71,19 @@ constants `f_ab^c` for a homogeneous basis with a finite index set `I`.
 * `ConformalVectors`: for ghosts the conformal vector `Ω = -∑ b_a₍₋₁₎∂c^a`, if `Ω₍₀₎ = T` (`GhostFields.virasoro`).
   `ShiftedConformalVectors`: the conformal vector `ω + ∂h` for a current `h` (`exists_shifted`).
 
-Begin with `LieAlgebras` or with `LieSuperalgebras`; all other files use the second one.
+Begin with `LieAlgebras`, or with `LieSuperalgebras` and `AffineSuperalgebras`. The files on conformal vectors and on
+ghosts use the second description.
+
 **In other directories.** The universal affine algebra of `𝔤𝔩(M|L)`: `AffineGl` and `VGl` in `OperatorProducts`. Its
 currents as `AffineCurrents` (`GeneralLinear.glCurrents`), its Killing form, its invariant forms:
-`GeneralLinear.Definition`. For other Lie superalgebras one writes down a list of operator products
-(`OperatorProducts`) and checks the conditions `IsLie`; the library has no such list for a given `SuperLie`. The BRST
-operator: `BRST.Charge`. Induced modules: `WeylModules`. A single current: `FreeBosons`.
+`GeneralLinear.Definition`. The BRST operator: `BRST.Charge`. Induced modules: `WeylModules`. A single current:
+`FreeBosons`.
 
 **Sources.** Universal affine vertex algebras: Frenkel and Zhu, Duke Math. J. 66 (1992), 123; for any Lie algebra with
-an invariant form Lian, Comm. Math. Phys. 163 (1994), 307. The Sugawara vector for the inverse of `2κ + killing`:
-Mohammedi, arXiv:hep-th/9312182, section 2; for Lie superalgebras Figueroa-O'Farrill and Stanciu, arXiv:hep-th/9506151,
-section 7. Ghosts and their currents: Kac, Roan and Wakimoto, arXiv:math-ph/0302015, Example 1.3, Lemma 2.1 and
-Theorem 2.4. The conformal vector `ω + ∂h`: Chodos and Thorn, Nucl. Phys. B 72 (1974), 509.
+an invariant form Lian, Comm. Math. Phys. 163 (1994), 307; for simple Lie superalgebras Kac, Roan and Wakimoto,
+arXiv:math-ph/0302015, Example 1.4, with the central charge (1.8). The Sugawara vector for the inverse of
+`2κ + killing`: Mohammedi, arXiv:hep-th/9312182, section 2; for Lie superalgebras Figueroa-O'Farrill and Stanciu,
+arXiv:hep-th/9506151, section 7, and Mohammedi, arXiv:hep-th/9404132, section 2. Ghosts and their currents: Kac, Roan
+and Wakimoto, arXiv:math-ph/0302015, Example 1.3, Lemma 2.1 and Theorem 2.4. The conformal vector `ω + ∂h`: Chodos and
+Thorn, Nucl. Phys. B 72 (1974), 509.
 -/

@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.Series.VacuumChannel
 public import VertexAlgebraTools.Basic.EvenAlgebras
 
-import Mathlib.Tactic.Ring
-
 /-!
 # Two fields with a simple pole are in the channel of the vacuum
 

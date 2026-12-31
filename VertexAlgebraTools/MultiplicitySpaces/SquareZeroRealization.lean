@@ -4,8 +4,6 @@ public import VertexAlgebraTools.Modules.SquareZeroExtension
 public import VertexAlgebraTools.GeneralLinear.IntegrableModules
 public import VertexAlgebraTools.MultiplicitySpaces.RealizedModules
 
-import Mathlib.Tactic.Module
-
 /-!
 # Realizing current modules in the square-zero extension
 

@@ -1,8 +1,9 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
-public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
 public import VertexAlgebraTools.GeneralLinear.IntegrableModules
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
+public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
+public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
 
 /-!
 # The energy and the charge on the modules with the twist

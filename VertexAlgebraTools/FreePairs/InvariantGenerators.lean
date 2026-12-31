@@ -8,7 +8,6 @@ import VertexAlgebraTools.FreePairs.FirstFundamentalTheorem
 import VertexAlgebraTools.OperatorProducts.TensorZeroModes
 import VertexAlgebraTools.OperatorProducts.ProductWeights
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

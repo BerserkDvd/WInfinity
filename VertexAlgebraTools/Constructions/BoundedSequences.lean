@@ -4,13 +4,15 @@ public import VertexAlgebraTools.Basic.WeightedWords
 public import VertexAlgebraTools.Constructions.Transfer
 
 /-!
-# Bounded sequences in a filtered vertex algebra
+# Bounded sequences in a filtered vertex superalgebra
 
-Let `V` be a vertex algebra over `R` with an increasing filtration `F n`, `n ∈ ℤ`, such that `F n = 0` for `n < 0` and
-`x₍ₖ₎y ∈ F(m + n - k - 1)` for `x ∈ F m`, `y ∈ F n` (`VertexFiltration`). An example is the filtration by the conformal
-weight. The families `(xⱼ)` of vectors of `V`, indexed by a set `J`, which are contained in some `F n`, form a vertex
-algebra over the ring of functions `J → R`, with the products of `V` in each component (`BoundedSeq`). The bound is
-needed because `x₍ₖ₎y = 0` has to hold for large `k`, uniformly in `j`.
+Let `V` be a vertex superalgebra over `R` with an increasing filtration `F n`, `n ∈ ℤ`, such that `F n = 0` for `n < 0`
+and `x₍ₖ₎y ∈ F(m + n - k - 1)` for `x ∈ F m`, `y ∈ F n` (`VertexFiltration`). An example is the filtration by the
+conformal weight. Let every `F n` contain the even and the odd part of each of its vectors
+(`VertexFiltration.IsGraded`). The families `(xⱼ)` of vectors of `V`, indexed by a set `J`, which are contained in some
+`F n`, form a vertex superalgebra over the ring of functions `J → R`, with the products of `V` in each component
+(`BoundedSeq`). The bound is needed because `x₍ₖ₎y = 0` has to hold for large `k`, uniformly in `j`. If `V` has no odd
+vectors, the condition on the parity holds for every filtration, and the bounded families form a vertex algebra.
 
 * The evaluation at `j` is a homomorphism (`BoundedSeq.eval_isVertexHom`), and a sequence is determined by its values
   (`BoundedSeq.ext`). So an identity between bounded families holds if it holds in every component.
@@ -18,6 +20,8 @@ needed because `x₍ₖ₎y = 0` has to hold for large `k`, uniformly in `j`.
   (`BoundedSeq.modeWord_apply`).
 * If every vector lies in some `F n`, the map from a vector to the constant family is a homomorphism
   (`BoundedSeq.const_isVertexHom`).
+* The words of weight at most `n` in generators with a bound for all singular products form such a filtration
+  (`VertexFiltration.ofWords`, and `VertexFiltration.ofHomogeneousWords` for generators that are even or odd).
 
 *Proof of the Borcherds identity.* For `x ∈ F m` and `y ∈ F n` the product `x₍ₖ₎y` vanishes for `k ≥ m + n`. So the
 sums in the identity for three bounded families have only finitely many terms, with a bound for their number that does
@@ -33,9 +37,9 @@ namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
 
-variable (R V : Type*) [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
+variable (R V : Type*) [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
 
-/-- An increasing filtration of a vertex algebra that behaves like the filtration by the conformal weight. -/
+/-- An increasing filtration of a vertex superalgebra that behaves like the filtration by the conformal weight. -/
 structure VertexFiltration where
   /-- The subspace of the vectors of weight at most `n`. -/
   F : ℤ → Submodule R V
@@ -63,14 +67,38 @@ theorem prod_eq_zero (Φ : VertexFiltration R V) {m n k : ℤ} (hk : m + n ≤ k
   have h := Φ.prod_mem k hx hy
   rwa [Φ.neg _ (by omega), Submodule.mem_bot] at h
 
-/-- The words of weight at most `n` in a family of generators with a bound for all singular products. -/
-def ofWords {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-    [VertexAlgebra R V] (g : ι → V) (wt : ι → ℕ) (hb : ∀ Δ, WtBound R g wt Δ) : VertexFiltration R V where
+/-- **The filtration is compatible with the parity**: every subspace contains the even and the odd part of each of its
+vectors. -/
+class IsGraded (Φ : VertexFiltration R V) : Prop where
+  /-- The even and the odd part of a vector have at most its weight. -/
+  proj_mem : ∀ (q : Parity) {n : ℤ} {x : V}, x ∈ Φ.F n → proj (𝕜 := R) q x ∈ Φ.F n
+
+/-- In an algebra without odd vectors every filtration is compatible with the parity. -/
+instance {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] (Φ : VertexFiltration R V) : Φ.IsGraded where
+  proj_mem q n x hx := by
+    cases q
+    · rwa [VertexAlgebra.proj_even_eq]
+    · rw [VertexAlgebra.odd_eq_zero]; exact zero_mem _
+
+/-- The words of weight at most `n` in a family of even and odd generators with a bound for all singular products. -/
+def ofHomogeneousWords {ι : Type*} (g : ι → V) (wt : ι → ℕ) (hb : ∀ Δ, WtBound R g wt Δ)
+    (hg : ∀ i, IsHomogeneous R (g i)) : VertexFiltration R V where
   F n := wtSpan R g wt n n.toNat
   mono _ _ h := wtSpan_mono h (Int.toNat_le_toNat h)
   neg _ hn := wtSpan_neg hn
   vac_mem := vac_mem_wtSpan le_rfl
-  prod_mem k hx hy := wtSpan_le_weight (Int.self_le_toNat _) ((hb _).prod_mem le_rfl hx hy k)
+  prod_mem k hx hy := wtSpan_le_weight (Int.self_le_toNat _) ((hb _).prod_mem_of_homogeneous hg le_rfl hx hy k)
+
+/-- The filtration by words in even and odd generators is compatible with the parity. -/
+instance {ι : Type*} (g : ι → V) (wt : ι → ℕ) (hb : ∀ Δ, WtBound R g wt Δ) (hg : ∀ i, IsHomogeneous R (g i)) :
+    (ofHomogeneousWords g wt hb hg).IsGraded where
+  proj_mem q _ _ hx := proj_mem_wtSpan hg q hx
+
+/-- The words of weight at most `n` in a family of generators with a bound for all singular products, in an algebra
+without odd vectors. -/
+def ofWords {R V ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
+    [VertexAlgebra R V] (g : ι → V) (wt : ι → ℕ) (hb : ∀ Δ, WtBound R g wt Δ) : VertexFiltration R V :=
+  ofHomogeneousWords g wt hb fun _ => isHomogeneous_of_vertexAlgebra _
 
 end VertexFiltration
 
@@ -135,7 +163,7 @@ def mk (x : J → V) (n : ℤ) (h : ∀ j, x j ∈ Φ.F n) : BoundedSeq Φ J := 
 theorem finiteSum_apply {x : ℕ → BoundedSeq Φ J} (h : ∃ N : ℕ, ∀ i : ℕ, N ≤ i → x i = 0) (j : J) :
     (finiteSum x).1 j = finiteSum fun i => (x i).1 j := map_finiteSum_add (eval (Φ := Φ) j) h
 
-/-! ### The vertex algebra structure -/
+/-! ### The structure of a vertex superalgebra -/
 
 /-- The `n`-th product of bounded families, computed in each component. -/
 def seqProd (n : ℤ) : BoundedSeq Φ J →ₗ[J → R] BoundedSeq Φ J →ₗ[J → R] BoundedSeq Φ J :=
@@ -169,35 +197,42 @@ theorem seqProd_truncation (x y : BoundedSeq Φ J) :
   obtain ⟨l, hl⟩ := y.2
   exact ⟨(k + l).toNat, fun n hn => ext fun j => Φ.prod_eq_zero (by omega) (hk j) (hl j)⟩
 
-/-- The Borcherds identity for bounded families. It holds in each component, and there is a common bound for the number
-of terms of the sums in all components. -/
-theorem seqProd_borcherds (a b c : BoundedSeq Φ J) (m n k : ℤ) :
-    finiteSum (borcherdsL (seqProd (Φ := Φ)) a b c m n k) = finiteSum (borcherdsR (seqProd (Φ := Φ)) a b c m n k) := by
-  refine ext fun j => ?_
-  have hT := seqProd_truncation (Φ := Φ) (J := J)
-  have hL := map_finiteSum_add (eval (Φ := Φ) j) (borcherdsL_eventually (seqProd (Φ := Φ)) hT a b c m n k)
-  have hR := map_finiteSum_add (eval (Φ := Φ) j) (borcherdsR_eventually (seqProd (Φ := Φ)) hT a b c m n k)
-  have h := borcherds (𝕜 := R) (p := Parity.even) (q := Parity.even) (eval (Φ := Φ) j c) m n k
-    (VertexAlgebra.proj_even_eq (eval (Φ := Φ) j a)) (VertexAlgebra.proj_even_eq (eval (Φ := Φ) j b))
-  simp only [Parity.koszulSign_even_left, mul_one] at h
-  rw [← eval_apply, ← eval_apply, hL, hR]
-  refine Eq.trans (finiteSum_congr fun i => ?_) (h.trans (finiteSum_congr fun i => ?_))
-  · simp only [borcherdsL, map_smulₛₗ, eval_seqProd, map_genChoose, map_intCast]
-  · simp only [borcherdsR, map_smulₛₗ, map_sub, eval_seqProd, map_mul, map_pow, map_neg, map_one, map_genChoose,
-      map_intCast, map_intSign]
+section Super
 
-/-- **The vertex algebra of bounded families.** -/
-instance : VertexAlgebra (J → R) (BoundedSeq Φ J) where
-  proj := evenProj (J → R) (BoundedSeq Φ J)
-  proj_add a := by simp
-  proj_comp p q a := by cases p <;> cases q <;> simp
+variable [Φ.IsGraded]
+
+/-- The even or the odd part of a bounded family, computed in each component. -/
+def seqProj (q : Parity) : BoundedSeq Φ J →ₗ[J → R] BoundedSeq Φ J where
+  toFun x := ⟨fun j => proj (𝕜 := R) q (x.1 j), x.2.imp fun _ hn j => VertexFiltration.IsGraded.proj_mem q (hn j)⟩
+  map_add' x y := ext fun j => map_add _ (x.1 j) (y.1 j)
+  map_smul' c x := ext fun j => map_smul _ (c j) (x.1 j)
+
+/-- The Borcherds identity for bounded families that are even or odd. It holds in each component, and there is a common
+bound for the number of terms of the sums in all components. -/
+theorem seqProd_superBorcherds {p q : Parity} {a b : BoundedSeq Φ J} (c : BoundedSeq Φ J) (m n k : ℤ)
+    (ha : seqProj (Φ := Φ) p a = a) (hb : seqProj (Φ := Φ) q b = b) :
+    finiteSum (borcherdsL (seqProd (Φ := Φ)) a b c m n k) =
+      finiteSum (superBorcherdsR (seqProd (Φ := Φ)) (Parity.koszulSign (J → R) p q) a b c m n k) := by
+  refine ext fun j => ?_
+  have hP (n : ℤ) (x y : BoundedSeq Φ J) := eval_seqProd n x y j
+  have hT := seqProd_truncation (Φ := Φ) (J := J)
+  rw [finiteSum_apply (borcherdsL_eventually (seqProd (Φ := Φ)) hT a b c m n k),
+    finiteSum_apply (superBorcherdsR_eventually (seqProd (Φ := Φ)) hT _ a b c m n k)]
+  simp only [← eval_apply, map_borcherdsL hP, map_superBorcherdsR hP]
+  exact borcherds (𝕜 := R) (eval (Φ := Φ) j c) m n k (congrArg (eval (Φ := Φ) j) ha) (congrArg (eval (Φ := Φ) j) hb)
+
+/-- **The vertex superalgebra of bounded families.** -/
+instance : VertexSuperAlgebra (J → R) (BoundedSeq Φ J) where
+  proj := seqProj
+  proj_add a := ext fun j => proj_add (a.1 j)
+  proj_comp p q a := ext fun j => (proj_comp p q (a.1 j)).trans (by split_ifs <;> rfl)
   vac := ⟨fun _ => vac (𝕜 := R), 0, fun _ => Φ.vac_mem⟩
-  proj_vac := rfl
+  proj_vac := ext fun _ => proj_vac
   T := seqT
-  proj_T p a := by cases p <;> simp
+  proj_T p a := ext fun j => proj_T p (a.1 j)
   T_vac := ext fun _ => T_vac
   prod := seqProd
-  proj_prod n p q a b := by cases p <;> cases q <;> simp
+  proj_prod n p q a b := ext fun j => proj_prod n p q (a.1 j) (b.1 j)
   truncation := seqProd_truncation
   vac_neg_one b := ext fun j => vac_neg_one (b.1 j)
   vac_prod_ne n b hn := ext fun j => vac_prod_ne n (b.1 j) hn
@@ -205,16 +240,11 @@ instance : VertexAlgebra (J → R) (BoundedSeq Φ J) where
   prod_vac_nonneg n a hn := ext fun j => prod_vac_nonneg n (a.1 j) hn
   prod_T_left n a b := ext fun j => prod_T_left n (a.1 j) (b.1 j)
   T_prod n a b := ext fun j => T_prod n (a.1 j) (b.1 j)
-  borcherds {p q a b} c m n k ha _ := by
-    cases p with
-    | odd =>
-      have h0 : a = 0 := ha.symm
-      subst h0
-      simp only [map_zero, LinearMap.zero_apply, smul_zero, sub_self, finiteSum_zero]
-    | even =>
-      simp only [Parity.koszulSign_even_left, mul_one]
-      exact seqProd_borcherds a b c m n k
-  odd_eq_zero _ := rfl
+  borcherds := seqProd_superBorcherds
+
+/-- The even and the odd part of a family are computed in each component. -/
+@[simp] theorem proj_apply (q : Parity) (x : BoundedSeq Φ J) (j : J) :
+    (proj (𝕜 := J → R) q x).1 j = proj (𝕜 := R) q (x.1 j) := rfl
 
 /-- The products are computed in each component. -/
 @[simp] theorem prod_apply (n : ℤ) (x y : BoundedSeq Φ J) (j : J) :
@@ -238,6 +268,29 @@ theorem eval_isVertexHom (j : J) : IsVertexHom (eval (Φ := Φ) j) :=
 @[simp] theorem modeWord_apply {ι : Type*} (g : ι → BoundedSeq Φ J) (l : List (ι × ℕ)) (j : J) :
     (modeWord (J → R) g l).1 j = modeWord R (fun i => (g i).1 j) l := (eval_isVertexHom (Φ := Φ) j).map_modeWord g l
 
+end Super
+
+/-! ### Algebras without odd vectors -/
+
+section Even
+
+variable {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] {Φ : VertexFiltration R V}
+
+/-- **The vertex algebra of bounded families**, for algebras without odd vectors. -/
+instance : VertexAlgebra (J → R) (BoundedSeq Φ J) where
+  odd_eq_zero x := ext fun j => VertexAlgebra.odd_eq_zero (x.1 j)
+
+instance : AllEven (J → R) (BoundedSeq Φ J) := ⟨fun x => ext fun j => VertexAlgebra.odd_eq_zero (x.1 j)⟩
+
+/-- The Borcherds identity for bounded families, for algebras without odd vectors. -/
+theorem seqProd_borcherds (a b c : BoundedSeq Φ J) (m n k : ℤ) :
+    finiteSum (borcherdsL (seqProd (Φ := Φ)) a b c m n k) = finiteSum (borcherdsR (seqProd (Φ := Φ)) a b c m n k) := by
+  rw [← superBorcherdsR_one]
+  exact seqProd_superBorcherds (p := .even) (q := .even) c m n k (VertexAlgebra.proj_even_eq a)
+    (VertexAlgebra.proj_even_eq b)
+
+end Even
+
 /-! ### Constant families -/
 
 /-- The constant family with the member `v`. The hypothesis says that every vector lies in some `F n`. The map is
@@ -252,7 +305,7 @@ def const (h : ∀ v : V, ∃ n : ℤ, v ∈ Φ.F n) : V →ₛₗ[Pi.constRingH
     (const (J := J) h v).1 j = v := rfl
 
 /-- The map from a vector to the constant family is a homomorphism. -/
-theorem const_isVertexHom (h : ∀ v : V, ∃ n : ℤ, v ∈ Φ.F n) : IsVertexHom (const (J := J) h) :=
+theorem const_isVertexHom [Φ.IsGraded] (h : ∀ v : V, ∃ n : ℤ, v ∈ Φ.F n) : IsVertexHom (const (J := J) h) :=
   ⟨rfl, fun _ _ _ => rfl⟩
 
 end BoundedSeq

@@ -1,7 +1,9 @@
 module
 
-public import VertexAlgebraTools.Representations.BranchingExistence
 public import VertexAlgebraTools.Representations.SymmetricAlgebra
+public import VertexAlgebraTools.Representations.BranchingExistence
+
+import VertexAlgebraTools.Representations.ContravariantTypes
 
 /-!
 # The existence half of the Pieri rule for `𝔤𝔩(M|L)`

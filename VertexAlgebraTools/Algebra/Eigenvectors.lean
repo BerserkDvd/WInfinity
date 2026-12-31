@@ -84,10 +84,6 @@ theorem eq_zero_of_eigen {R : Type*} [CommRing R] {V : Type*} [AddCommGroup V] [
   obtain ⟨P, hP, h0⟩ := key v hvs
   exact hP.smul_eq_zero.mp ((Module.End.aeval_apply_of_mem_apply_eq_smul hv).symm.trans h0)
 
-end VertexAlgebraTools
-
-namespace VertexAlgebraTools
-
 /-- Over a commutative `ℚ`-algebra the eigenspaces of an operator for different integers are independent. -/
 theorem iSupIndep_eigenspace {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M]
     {f : Module.End R M} : iSupIndep fun n : ℤ => f.eigenspace (n : R) := by
@@ -153,10 +149,6 @@ theorem linearIndependent_of_sub_mem {R M κ : Type*} [CommRing R] [AddCommGroup
   refine ((Finsupp.linearIndependent_single_one R κ).linearIndepOn _).congr fun k hk => ?_
   exact ((hf n k (le_of_eq hk)).trans (Finsupp.filter_single_of_pos _ hk)).symm
 
-end VertexAlgebraTools
-
-namespace VertexAlgebraTools
-
 /-- **Eigenvectors in a sum of eigenspaces.** Let `T` act on `S n` by the number `h + n`, `n = 0, 1, 2, …`. A vector of
 `∑ₙ S n` with the eigenvalue `h - k`, `k ∈ ℕ`, belongs to `S 0`, and it vanishes for `k ≠ 0`. -/
 theorem mem_of_mem_iSup_eigenspace {R M : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup M] [Module R M]
@@ -179,11 +171,9 @@ theorem mem_of_mem_iSup_eigenspace {R M : Type*} [CommRing R] [Algebra ℚ R] [A
     have h0 : x = 0 := (Submodule.mem_bot R).mp key
     exact ⟨h0 ▸ zero_mem _, fun _ => h0⟩
 
-end VertexAlgebraTools
-
 /-! ### One operator over a field -/
 
-namespace VertexAlgebraTools
+section
 
 open Module.End
 
@@ -206,9 +196,9 @@ theorem mem_of_add_mem (hμ : ∀ i, μ i ≠ h) {N : Submodule K M} (hN : ∀ x
   have h3 : N.mkQ u ∈ ⨆ i, L'.eigenspace (μ i) := h2 ▸ neg_mem (h1 hy)
   exact (Submodule.Quotient.mk_eq_zero N).mp (eq_zero_of_mem_iSup hμ (congrArg N.mkQ hu) h3)
 
-end VertexAlgebraTools
+end
 
-namespace VertexAlgebraTools
+section
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {f : Module.End K V} {ι : Type*} {μ : ι → K}
   {S : ι → Submodule K V}
@@ -224,11 +214,11 @@ theorem eigenspace_eq_bot_of_iSup (hS : ∀ i, S i ≤ f.eigenspace (μ i)) (hto
   (Submodule.eq_bot_iff _).mpr fun _ hx => VertexAlgebraTools.eq_zero_of_mem_iSup hc
     (Module.End.mem_eigenspace_iff.mp hx) (iSup_mono hS (htop ▸ Submodule.mem_top))
 
-end VertexAlgebraTools
+end
 
 /-! ### Several operators over a field -/
 
-namespace VertexAlgebraTools
+section
 
 variable {K M ι σ : Type*} [Field K] [AddCommGroup M] [Module K M] {D : ι → Module.End K M} {μ : σ → ι → K}
   {P : Submodule K M}
@@ -268,9 +258,9 @@ theorem inf_iSup_le_iSup_inf (hμ : Function.Injective μ) {S : σ → Submodule
   exact Submodule.sum_mem _ fun l hl => Submodule.mem_iSup_of_mem l
     ⟨mem_of_sum_mem hP hμ.injOn (fun k _ => hS k _ (hf k)) hx l hl, hf l⟩
 
-end VertexAlgebraTools
+end
 
-namespace VertexAlgebraTools
+section
 
 variable {𝕜 W : Type*} [Field 𝕜] [AddCommGroup W] [Module 𝕜 W]
 
@@ -289,9 +279,9 @@ theorem le_iSup_inf {ι σ : Type*} {D : ι → Module.End 𝕜 W} {μ : σ → 
     {S : σ → Submodule 𝕜 W} (hS : ∀ l, ∀ x ∈ S l, ∀ i, D i x = μ l i • x) (htop : ⨆ l, S l = ⊤) {P : Submodule 𝕜 W}
     (hP : ∀ i, ∀ x ∈ P, D i x ∈ P) : P ≤ ⨆ l, P ⊓ S l := le_iSup_inf_of_le hμ hS (htop ▸ le_top) hP
 
-end VertexAlgebraTools
+end
 
-namespace VertexAlgebraTools
+section
 
 variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] {Ψ : ℕ → Module.End K M}
 
@@ -311,9 +301,9 @@ theorem linearIndepOn_of_eigenvalues {ι : Type*} {y : ι → M} {ξ : ι → �
     have h1 := smul_mem_of_sum_mem hy hξ (N := ⊥) (by simp) ht ((Submodule.mem_bot K).mpr h) i hi
     exact (smul_eq_zero.mp ((Submodule.mem_bot K).mp h1)).resolve_right (h0 i (ht hi))
 
-end VertexAlgebraTools
+end
 
-namespace VertexAlgebraTools
+section
 
 /-- A subspace that is stable under a diagonalizable operator `L` with the eigenvalues `0, 1, 2, …` is spanned by the
 eigenvectors of `L` that it contains. -/
@@ -335,5 +325,7 @@ theorem exists_dual [DecidableEq ι] (hm : LinearIndependent K m) (i : ι) :
   have h := LinearMap.congr_fun hg (Finsupp.single i' 1)
   rw [LinearMap.comp_apply, Finsupp.linearCombination_single, one_smul, LinearMap.id_apply] at h
   rw [LinearMap.comp_apply, h, Finsupp.lapply_apply, Finsupp.single_apply]
+
+end
 
 end VertexAlgebraTools

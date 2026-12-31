@@ -1,8 +1,10 @@
 module
 
-public import W1Infinity.BRST.LineSystems
-public import W1Infinity.Boxes.BosonModules
+public import VertexAlgebraTools.OperatorProducts.BaseChange
+public import VertexAlgebraTools.OperatorProducts.CommutingCurrents
+public import W1Infinity.Boxes.Ideals
 
+import W1Infinity.Boxes.BosonModules
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 

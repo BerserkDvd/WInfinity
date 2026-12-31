@@ -9,7 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Correlators of sums and of sequences of fields
 
-Let `ε` be a linear functional on a vertex algebra. All correlators are formed with `ε`.
+Let `ε` be a linear functional on a vertex superalgebra. All correlators are formed with `ε`. The formulas contain no
+signs, and the fields need not be even or odd.
 
 * `corMulti`: the correlator as a multilinear function of the fields. `cor_smul_all`: the correlator of the fields
   `cᵢ bᵢ`. `cor_add`: the correlator of the fields `zᵢ + yᵢ` is the sum over all choices of one of the two terms at
@@ -34,7 +35,7 @@ open Ser
 universe u v
 
 variable {R : Type u} [CommRing R] [Algebra ℚ R] {V : Type v} [AddCommGroup V] [Module R V]
-  [VertexAlgebra R V] (ε : V →ₗ[R] R)
+  [VertexSuperAlgebra R V] (ε : V →ₗ[R] R)
 
 /-! ### Expansion of sums -/
 
@@ -74,7 +75,7 @@ theorem cor_add {n : ℕ} (y z : Fin n → V) (v : V) : cor ε (fun i => z i + y
 
 section Steps
 
-omit [CommRing R] [Algebra ℚ R] [Module R V] [VertexAlgebra R V] in
+omit [CommRing R] [Algebra ℚ R] [Module R V] [VertexSuperAlgebra R V] in
 /-- The sequence `0, f₀, f₁, …`. -/
 def prependZero (f : ℕ → V) : ℕ → V
   | 0 => 0

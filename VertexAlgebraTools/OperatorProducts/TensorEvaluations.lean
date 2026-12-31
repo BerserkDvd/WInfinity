@@ -3,7 +3,9 @@ module
 public import VertexAlgebraTools.Constructions.SuperTensorInclusions
 public import VertexAlgebraTools.Algebra.TensorFamilies
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
+public import VertexAlgebraTools.Basic.ParityOperators
 
+import VertexAlgebraTools.Constructions.TensorProducts
 import Mathlib.Algebra.CharP.Algebra
 
 /-!
@@ -14,9 +16,9 @@ Let `A₁` and `A₂` be vertex superalgebras over a field `K`. For a linear for
 are defined in `VertexAlgebraTools.Algebra.TensorFamilies`. This file contains their relations with the modes of the
 vectors `a ⊗ 1` and `1 ⊗ b`.
 
-* `signTwist q` is the operator `v ↦ (-1)^{q|v|} v` for a parity `q`. The modes of `1 ⊗ b` for a vector `b`
-  of the parity `q` are `(1 ⊗ b)₍ₙ₎(v ⊗ w) = (-1)^{q|v|} v ⊗ b₍ₙ₎w` (`prod_inr_tmul`). The square of
-  `signTwist q` is the identity (`signTwist_self`).
+* The modes of `1 ⊗ b` for a vector `b` of the parity `q` are `(1 ⊗ b)₍ₙ₎(v ⊗ w) = (-1)^{q|v|} v ⊗ b₍ₙ₎w`
+  (`prod_inr_tmul`). The operator `v ↦ (-1)^{q|v|} v` is `signTwist q`
+  (`VertexAlgebraTools.Basic.ParityOperators`).
 * `evalSnd_prod_inl`, `evalSnd_prod_inr`, `evalFst_prod_inr`: the partial evaluations of `(a ⊗ 1)₍ₙ₎t` and
   `(1 ⊗ b)₍ₙ₎t`.
 * `eq_zero_of_evalSnd_singular`: **a criterion for the vanishing of a tensor.** Let `A₂ = Voa D` for a list `D` of
@@ -40,76 +42,15 @@ namespace VertexAlgebraTools
 open VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
-/-! ### Signs -/
-
-section
-
-variable {𝕜 V W : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V] [AddCommGroup W] [Module 𝕜 W] [Algebra ℚ 𝕜]
-  [VertexSuperAlgebra 𝕜 V]
-
-/-- **The operator `v ↦ (-1)^{q|v|} v`** for a parity `q`. -/
-def signTwist (q : Parity) : Module.End 𝕜 V :=
-  proj (𝕜 := 𝕜) Parity.even + Parity.koszulSign 𝕜 q Parity.odd • proj (𝕜 := 𝕜) Parity.odd
-
-/-- The value of `signTwist q` on a homogeneous vector. -/
-theorem signTwist_of_homog (q : Parity) {p : Parity} {v : V} (hv : proj (𝕜 := 𝕜) p v = v) :
-    signTwist (𝕜 := 𝕜) q v = Parity.koszulSign 𝕜 q p • v := by
-  rw [signTwist, LinearMap.add_apply, LinearMap.smul_apply]
-  cases p with
-  | even => rw [hv, proj_eq_zero_of_homog (by decide) hv, smul_zero, add_zero, Parity.koszulSign_even_right, one_smul]
-  | odd => rw [hv, proj_eq_zero_of_homog (by decide) hv, zero_add]
-
-/-- The operator `v ↦ (-1)^{q|v|} v` commutes with the modes of a homogeneous vector `u` up to the sign
-`(-1)^{q|u|}`. -/
-theorem signTwist_prod (q : Parity) {p : Parity} {u : V} (hu : proj (𝕜 := 𝕜) p u = u) (n : ℤ) (v : V) :
-    signTwist (𝕜 := 𝕜) q (prod (𝕜 := 𝕜) n u v) =
-      Parity.koszulSign 𝕜 q p • prod (𝕜 := 𝕜) n u (signTwist (𝕜 := 𝕜) q v) := by
-  have h : ∀ r, signTwist (𝕜 := 𝕜) q (prod (𝕜 := 𝕜) n u (proj (𝕜 := 𝕜) r v)) =
-      Parity.koszulSign 𝕜 q p • prod (𝕜 := 𝕜) n u (signTwist (𝕜 := 𝕜) q (proj (𝕜 := 𝕜) r v)) := fun r => by
-    rw [signTwist_of_homog q (isHomog_prod n hu (proj_self r v)), signTwist_of_homog q (proj_self r v),
-      Parity.koszulSign_add_right, map_smul, smul_smul]
-  rw [← proj_add (𝕜 := 𝕜) v]
-  simp only [map_add, h, smul_add]
-
-variable [VertexSuperAlgebra 𝕜 W]
+/-! ### The modes of the second factor -/
 
 /-- The modes of `1 ⊗ b` for a homogeneous vector `b` of the parity `q`:
 `(1 ⊗ b)₍ₙ₎(v ⊗ w) = (-1)^{q|v|} v ⊗ b₍ₙ₎w`. -/
-theorem prod_inr_tmul {q : Parity} {b : W} (hb : proj (𝕜 := 𝕜) q b = b) (n : ℤ) (v : V) (w : W) :
+theorem prod_inr_tmul {𝕜 V W : Type*} [Field 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V]
+    [VertexSuperAlgebra 𝕜 V] [AddCommGroup W] [Module 𝕜 W] [VertexSuperAlgebra 𝕜 W] {q : Parity} {b : W}
+    (hb : proj (𝕜 := 𝕜) q b = b) (n : ℤ) (v : V) (w : W) :
     prod (𝕜 := 𝕜) n (tensorInrHom (𝕜 := 𝕜) (V := V) b) (v ⊗ₜ[𝕜] w) =
-      signTwist (𝕜 := 𝕜) q v ⊗ₜ[𝕜] prod (𝕜 := 𝕜) n b w := by
-  have h : ∀ p, prod (𝕜 := 𝕜) n (tensorInrHom (𝕜 := 𝕜) (V := V) b) (proj (𝕜 := 𝕜) p v ⊗ₜ[𝕜] w) =
-      signTwist (𝕜 := 𝕜) q (proj (𝕜 := 𝕜) p v) ⊗ₜ[𝕜] prod (𝕜 := 𝕜) n b w := fun p => by
-    rw [tensorInrHom_apply, tensor_prod_vac_left_homog_tmul n hb (proj_self p v), signTwist_of_homog q (proj_self p v),
-      TensorProduct.smul_tmul']
-  rw [← proj_add (𝕜 := 𝕜) v, TensorProduct.add_tmul, map_add, h, h, map_add, TensorProduct.add_tmul]
-
-end
-
-section Signs
-
-
-variable {K A : Type*} [Field K] [Algebra ℚ K] [AddCommGroup A] [Module K A] [VertexSuperAlgebra K A]
-
-/-- The product of the operators `v ↦ (-1)^{q|v|} v` for two parities. -/
-theorem signTwist_signTwist (q q' : Parity) (v : A) :
-    signTwist (𝕜 := K) q (signTwist (𝕜 := K) q' v) = signTwist (𝕜 := K) (q + q') v := by
-  have h : ∀ r, signTwist (𝕜 := K) q (signTwist (𝕜 := K) q' (proj (𝕜 := K) r v)) =
-      signTwist (𝕜 := K) (q + q') (proj (𝕜 := K) r v) := fun r => by
-    rw [signTwist_of_homog q' (proj_self r v), map_smul, signTwist_of_homog q (proj_self r v),
-      signTwist_of_homog _ (proj_self r v), smul_smul, Parity.koszulSign_add_left, mul_comm]
-  rw [← proj_add (𝕜 := K) v]
-  simp only [map_add, h]
-
-/-- The operator `v ↦ (-1)^{q|v|} v` for the even parity `q` is the identity. -/
-theorem signTwist_even (v : A) : signTwist (𝕜 := K) Parity.even v = v := by
-  rw [signTwist, LinearMap.add_apply, LinearMap.smul_apply, Parity.koszulSign_even_left, one_smul, proj_add]
-
-/-- The square of the operator `v ↦ (-1)^{q|v|} v` is the identity. -/
-theorem signTwist_self (q : Parity) (v : A) : signTwist (𝕜 := K) q (signTwist (𝕜 := K) q v) = v := by
-  rw [signTwist_signTwist, Parity.add_self, signTwist_even]
-
-end Signs
+      signTwist (𝕜 := 𝕜) q v ⊗ₜ[𝕜] prod (𝕜 := 𝕜) n b w := prod_right_signTwist n v w hb
 
 /-! ### Partial evaluations and modes -/
 

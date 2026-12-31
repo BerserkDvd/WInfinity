@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.CalogeroHamiltonians
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # A ground state with particles of all three kinds

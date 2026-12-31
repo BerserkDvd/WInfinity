@@ -49,6 +49,8 @@ open VertexAlgebraTools VertexSuperAlgebra LinearOPE Hook
 
 namespace Hook
 
+section
+
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)
 
@@ -696,9 +698,9 @@ theorem lowestTwist_add_smul (hg : IsFlowShape q g) {t t₁ t₂ : J →₀ K} (
 
 end Reduction
 
-end Hook
+end
 
-namespace Hook
+section
 
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J J' : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n} (hq : (q : ℕ) = 0) (Ψ : K) {g : Fin n → ℕ} (ρ : GlRep K (rowParity (n := n) p) J) [Finite J]
@@ -781,6 +783,8 @@ theorem exists_lowestTwist_mem_twistLine (hΨ : ∀ r : ℚ, algebraMap ℚ K r 
     have h2 := mul_right_cancel₀ (Finsupp.mem_support_iff.mp hi) h1
     rw [← Int.cast_neg] at h2
     rw [Int.cast_injective h2, mul_neg]
+
+end
 
 end Hook
 

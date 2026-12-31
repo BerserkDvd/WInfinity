@@ -351,8 +351,8 @@ theorem wSlVirasoro_centralCharge (hN : 1 ≤ N) :
   rfl
 
 /-- The inverse of an isomorphism, from an equation for the isomorphism. -/
-private theorem symm_eq_of_apply_eq {V W : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-    [AddCommGroup W] [Module R W] [VertexAlgebra R W] (e : VertexAlgEquiv R V W) {x : V} {y : W}
+private theorem symm_eq_of_apply_eq {V W : Type*} [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+    [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W] (e : VertexAlgEquiv R V W) {x : V} {y : W}
     (h : e x = y) : e.symm y = x := by
   rw [← h, VertexAlgEquiv.symm_apply_apply]
 

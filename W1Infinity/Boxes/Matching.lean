@@ -5,7 +5,6 @@ public import W1Infinity.Boxes.HeightFunction
 
 import Mathlib.Combinatorics.Hall.Basic
 import Mathlib.Order.Int.LeastGreatest
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Bosons between poles and zeros

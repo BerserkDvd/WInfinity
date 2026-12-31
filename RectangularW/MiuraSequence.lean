@@ -3,7 +3,6 @@ module
 public import RectangularW.MatrixOPE
 
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # The coefficients of the Miura operator and their products with the fields of weight one and two
@@ -25,6 +24,9 @@ the coefficients in the Leibniz rule for powers of `-ε₃∂`. The products are
 The products of the currents with all fields are (B.1) in Gaiotto, Rapčák and Zhou, arXiv:2309.16929v3, with the
 coefficients on the other side of the derivatives. The operator `u₁^{ab}₍₀₎` is computed in
 `RectangularW.Miura.SpinTwo`.
+
+The definition of the `tₛ` and of the numbers `cₖ(s)`, and the identities for the sums with a current are in
+`RectangularW.ModeSums`.
 -/
 
 @[expose] public section
@@ -36,52 +38,11 @@ namespace RectangularW
 open VertexAlgebraTools VertexSuperAlgebra
 open Finset (range)
 
-section Fields
-
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {I : Type*}
+  [DecidableEq I]
 
 /-- `P m a b` is the product `a₍ₘ₎b`. -/
 local notation "P" => prod (𝕜 := R) (V := V)
-
-/-! ### The coefficients of the Miura operator and their operator products -/
-
-section Numbers
-
-omit [Algebra ℚ R]
-
-/-- The number `cₖ(s) = (-ε₃)ᵏ [λ-s+k]ₖ`, for `k ≤ s`, in the operator products of the currents with `tₛ`. -/
-def poleNum (ε₃ lam : R) (s k : ℕ) : R := (-ε₃) ^ k * descPoch (lam - ((s - k : ℕ) : R)) k
-
-/-- The number `ε₁ (-ε₃)ᵏ⁻¹ [λ-s+k]ₖ` for `1 ≤ k ≤ s`, and zero for `k = 0`, in the terms with `δ_{ab}` in the operator
-products of the currents `u₀^{ab}` with `tₛ`. -/
-def traceNum (ε₁ ε₃ lam : R) (s k : ℕ) : R :=
-  if k = 0 then 0 else ε₁ * (-ε₃) ^ (k - 1) * descPoch (lam - ((s - k : ℕ) : R)) k
-
-/-- `c₀(s) = 1`. -/
-theorem poleNum_zero (ε₃ lam : R) (s : ℕ) : poleNum ε₃ lam s 0 = 1 := by
-  rw [poleNum, pow_zero, descPoch_zero, one_mul]
-
-/-- The number for `k = 0` is zero. -/
-theorem traceNum_zero (ε₁ ε₃ lam : R) (s : ℕ) : traceNum ε₁ ε₃ lam s 0 = 0 := ite_eq_left rfl
-
-end Numbers
-
-omit [AddCommGroup V] [Module R V] [VertexAlgebra R V] in
-/-- `cₖ(s) = (-ε₃)ᵏ k! C(λ-s+k, k)` for `k ≤ s`. -/
-theorem poleNum_eq (ε₃ lam : R) {s k : ℕ} (hk : k ≤ s) :
-    poleNum ε₃ lam s k = (-ε₃) ^ k * (k.factorial * genChoose (lam - s + k) k) := by
-  rw [poleNum, Nat.cast_sub hk, ← invFact_mul_descPoch, ← mul_assoc (k.factorial : R), fact_mul_invFact, one_mul]
-  congr 2
-  ring
-
-
-variable [DecidableEq I]
-
-/-- **The coefficients of the Miura operator** `M(z) = ∑ₛ tₛ(z) (-ε₃∂)^{λ-s}`: `t₀^{ab} = δ_{ab}|0⟩` and
-`tₛ₊₁^{ab} = ε₁uₛ^{ab}`. -/
-def miuraSeq (ε₁ : R) (u : ℕ → I → I → V) : ℕ → I → I → V
-  | 0, a, b => dl R a b • vac (𝕜 := R)
-  | s + 1, a, b => ε₁ • u s a b
 
 namespace MatrixOPE
 
@@ -143,42 +104,12 @@ theorem zeroMode_miuraSeq {a b : I} (hab : a ≠ b) (s : ℕ) (a' b' : I) : P 0 
       prod_vac_nonneg _ _ le_rfl]
     simp only [miuraSeq, Nat.sub_self, map_smul, T_vac, Nat.cast_zero, sub_zero, prod_vac_neg_one]
     module
-  · have h (f : ℕ → R) (d e d' e' : I) : tail f (ε₁ * c) u s d e d' e' = ∑ k ∈ range (s + 1),
-        (f k * descPoch (ε₁ * c - ((s - k + 1 : ℕ) : R)) k) • P (-1 - (k : ℤ)) (u 0 d e) (u (s - k) d' e') :=
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun k r => (f k * descPoch (ε₁ * c - ((r + 1 : ℕ) : R)) k) •
-        P (-1 - (k : ℤ)) (u 0 d e) (u r d' e')) s
-    have hs : ∀ k ∈ range (s + 1), s + 1 - k = s - k + 1 := fun k hk => by
-      rw [Finset.mem_range] at hk; omega
-    have h1 (d e d' e' : I) : ∑ k ∈ range (s + 1 + 1), poleNum ε₃ (ε₁ * c) (s + 1) k •
-        P (-1 - (k : ℤ)) (u 0 d e) (miuraSeq ε₁ u (s + 1 - k) d' e') =
-          ε₁ • tail (fun k => (-ε₃) ^ k) (ε₁ * c) u s d e d' e' + ((-ε₃) ^ (s + 1) * descPoch (ε₁ * c) (s + 1) *
-            dl R d' e') • P (-1 - ((s + 1 : ℕ) : ℤ)) (u 0 d e) (vac (𝕜 := R)) := by
-      rw [Finset.sum_range_succ, h, Finset.smul_sum]
-      congr 1
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        rw [poleNum, hs k hk, miuraSeq, map_smul, smul_comm ε₁]
-      · rw [poleNum, Nat.sub_self, Nat.cast_zero, sub_zero, miuraSeq, map_smul, smul_smul]
-    have h2 (d e d' e' : I) : ∑ k ∈ range (s + 1 + 1), traceNum ε₁ ε₃ (ε₁ * c) (s + 1) k •
-        P (-1 - (k : ℤ)) (u 0 d e) (miuraSeq ε₁ u (s + 1 - k) d' e') =
-          ε₁ ^ 2 • tail (fun k => if k = 0 then 0 else (-ε₃) ^ (k - 1)) (ε₁ * c) u s d e d' e' +
-            (ε₁ * (-ε₃) ^ s * descPoch (ε₁ * c) (s + 1) * dl R d' e') •
-              P (-1 - ((s + 1 : ℕ) : ℤ)) (u 0 d e) (vac (𝕜 := R)) := by
-      rw [Finset.sum_range_succ, h, Finset.smul_sum]
-      congr 1
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        rw [traceNum, hs k hk, miuraSeq, map_smul]
-        split_ifs
-        · simp
-        · module
-      · rw [traceNum, ite_eq_right (Nat.succ_ne_zero s), Nat.add_sub_cancel, Nat.sub_self, Nat.cast_zero, sub_zero,
-          miuraSeq, map_smul, smul_smul]
-    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, h1, h2, Finset.sum_range_succ', Finset.sum_eq_zero fun k _ => by
-      rw [ite_eq_right (Nat.succ_ne_zero k), zero_smul], ite_eq_left rfl]
+  · rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_poleNum_miuraSeq, sum_traceNum_miuraSeq,
+      Finset.sum_range_succ', Finset.sum_eq_zero fun k _ => by rw [ite_eq_right (Nat.succ_ne_zero k), zero_smul],
+      ite_eq_left rfl]
     simp only [miuraSeq, Nat.sub_zero, map_smul, H.two_zero a b hab, Nat.cast_zero, sub_zero]
     module
 
 end MatrixOPE
-
-end Fields
 
 end RectangularW

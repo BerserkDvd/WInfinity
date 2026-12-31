@@ -2,9 +2,6 @@ module
 
 public import VertexAlgebraTools.FreePairs.LetterNumbers
 
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Taylor's formula in the algebra of the free pairs
 

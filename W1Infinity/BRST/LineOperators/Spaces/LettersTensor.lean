@@ -1,7 +1,9 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
+public import VertexAlgebraTools.Constructions.TensorSubspaces
 public import VertexAlgebraTools.WeylModules.Reindexing
+public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
+public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
 /-!
 # Letters and tensor products

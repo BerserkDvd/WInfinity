@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Modules.Definition
 public import VertexAlgebraTools.Constructions.TensorProducts
 
 import Mathlib.Algebra.FiniteSupport.Basic
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 

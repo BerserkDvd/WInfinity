@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.PlainCharge
 public import VertexAlgebraTools.Modules.SpectralFlow
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

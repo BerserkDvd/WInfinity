@@ -5,8 +5,6 @@ public import W1Infinity.Yangian.Axes
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # The image of the algebra of M2 branes in the affine Yangian: the family and its first values

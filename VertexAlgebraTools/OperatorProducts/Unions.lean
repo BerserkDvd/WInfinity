@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.OperatorProducts.BaseChange
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
 
-import Mathlib.Tactic.Ring
-
 /-!
 # The union of two lists of operator products: Jacobi identity and change of the base ring
 

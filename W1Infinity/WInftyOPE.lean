@@ -188,12 +188,7 @@ theorem wMap_isVertexHom : IsVertexHom (wMap f h₁ h₂ h₃) where
   map_vac := Subtype.ext (map_isVertexHom f h₁ h₂ h₃).map_vac
   map_prod n x y := Subtype.ext ((map_isVertexHom f h₁ h₂ h₃).map_prod n x.1 y.1)
 
-include h₃ in
-omit [Algebra ℚ R] [Algebra ℚ S] in
-/-- A parameter map carrying one unit level to another also carries their inverses to one another. -/
-theorem map_inv_unit : f ((ψ⁻¹ : Rˣ) : R) = ((ψ'⁻¹ : Sˣ) : S) := by
-  have h : Units.map f.toMonoidHom ψ = ψ' := Units.ext h₃
-  rw [← h, ← map_inv]; rfl
+export VertexAlgebraTools (map_inv_unit)
 
 /-- Specialization preserves the conformal vector of the commutant. -/
 theorem wMap_wT : wMap f h₁ h₂ h₃ (wT ε₁ ε₂ ψ) = wT ε₁' ε₂' ψ' := by

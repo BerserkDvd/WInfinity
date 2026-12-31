@@ -3,10 +3,6 @@ module
 public import VertexAlgebraTools.Constructions.SuperTensorProducts
 public import VertexAlgebraTools.Basic.ConformalVectors
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # The two factors of a tensor product, and its conformal vector

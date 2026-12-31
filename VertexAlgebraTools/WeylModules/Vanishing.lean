@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.WeylModules.Elimination
 
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module

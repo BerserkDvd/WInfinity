@@ -6,7 +6,6 @@ public import W1Infinity.Yangian.TensorAction
 
 import W1Infinity.Yangian.ModeTensor
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
 /-!
