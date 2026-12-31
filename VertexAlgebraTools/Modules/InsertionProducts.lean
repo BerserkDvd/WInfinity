@@ -4,8 +4,6 @@ public import VertexAlgebraTools.Modules.Insertions
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 
 /-!
 # Products of any number of insertions

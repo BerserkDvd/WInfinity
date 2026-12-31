@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.Representations.PolynomialRepresentations
 
-import Mathlib.Tactic.Abel
-
 /-!
 # Tensors as products of operators
 

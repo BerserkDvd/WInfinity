@@ -2,15 +2,16 @@ module
 
 public import RectangularW.Definition
 public import RectangularW.Miura.Algebra
+public import VertexAlgebraTools.OperatorProducts.SignedAffineGl
+public import VertexAlgebraTools.Constructions.Commutants
 public import VertexAlgebraTools.FreeBosons.CurrentModes
 
 import RectangularW.Miura.Independence
 import RectangularW.Points
-import VertexAlgebraTools.OperatorProducts.Injectivity
-import VertexAlgebraTools.Basic.LowPoles
-import VertexAlgebraTools.Constructions.GeneratedImages
 import RectangularW.Truncation
 import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
+import VertexAlgebraTools.OperatorProducts.Injectivity
+import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -95,8 +96,7 @@ variable [Fintype I]
 def traceCurrent (u : ℕ → I → I → V) : V := ∑ a, u 0 a a
 
 /-- **The current of a matrix** `x`: the vector `J(x) = ∑ x_{ab} u₀^{ab}`. -/
-def matCurrent (u : ℕ → I → I → V) : Matrix I I R →ₗ[R] V :=
-  Matrix.liftLinear R fun a b => LinearMap.toSpanSingleton R V (u 0 a b)
+def matCurrent (u : ℕ → I → I → V) : Matrix I I R →ₗ[R] V := glCurrent fun x => u 0 x.1 x.2
 
 section
 
@@ -104,11 +104,11 @@ omit [Algebra ℚ R] [VertexAlgebra R V]
 
 /-- The current of a matrix as a sum. -/
 theorem matCurrent_apply (u : ℕ → I → I → V) (x : Matrix I I R) : matCurrent u x = ∑ a, ∑ b, x a b • u 0 a b :=
-  Matrix.liftLinear_apply R _ x
+  glCurrent_apply _ x
 
 /-- The current of a multiple of a matrix unit. -/
 theorem matCurrent_single (u : ℕ → I → I → V) (a b : I) (r : R) :
-    matCurrent u (Matrix.single a b r) = r • u 0 a b := Matrix.liftLinear_single R _ a b r
+    matCurrent u (Matrix.single a b r) = r • u 0 a b := glCurrent_single _ a b r
 
 /-- The trace current is the current of the identity matrix. -/
 theorem traceCurrent_eq (u : ℕ → I → I → V) : traceCurrent u = matCurrent u (1 : Matrix I I R) := by
@@ -128,46 +128,20 @@ include H
 /-- The simple pole of the currents of two matrices is the current of the commutator. -/
 theorem matCurrent_zero (x y : Matrix I I R) :
     prod (𝕜 := R) 0 (matCurrent u x) (matCurrent u y) = matCurrent u (x * y - y * x) := by
-  induction x using Matrix.induction_on' with
-  | h_zero => simp
-  | h_add x x' hx hx' =>
-    rw [map_add, map_add, LinearMap.add_apply, hx, hx', ← map_add, Matrix.add_mul, Matrix.mul_add, add_sub_add_comm]
-  | h_std_basis a b r =>
-    induction y using Matrix.induction_on' with
-    | h_zero => simp
-    | h_add y y' hy hy' =>
-      rw [map_add, map_add, hy, hy', ← map_add, Matrix.add_mul, Matrix.mul_add, add_sub_add_comm]
-    | h_std_basis a' b' s =>
-      simp only [single_mul_single, dl_comm b a', dl_comm b' a, map_sub, map_smul, LinearMap.smul_apply,
-        matCurrent_single, H.one_zero]
-      module
+  have h := glCurrent_zero H.hasOPE (q := .even) (r := .even) (x := x) (y := y) (fun _ _ h => absurd rfl h)
+    fun _ _ h => absurd rfl h
+  rwa [Parity.koszulSign_even_left, one_smul] at h
 
 /-- The double pole of the currents of two matrices is the invariant form `c (ε₃ tr(xy) + ε₁ tr(x) tr(y))`. -/
 theorem matCurrent_one (x y : Matrix I I R) :
     prod (𝕜 := R) 1 (matCurrent u x) (matCurrent u y) =
-      (c * (ε₃ * (x * y).trace + ε₁ * (x.trace * y.trace))) • vac (𝕜 := R) := by
-  have h : ∀ a b a' b' : I, prod (𝕜 := R) 1 (u 0 a b) (u 0 a' b') = _ := H.one_top 0
-  induction x using Matrix.induction_on' with
-  | h_zero => simp
-  | h_add x x' hx hx' =>
-    rw [map_add, map_add, LinearMap.add_apply, hx, hx', Matrix.add_mul, Matrix.trace_add, Matrix.trace_add]
-    module
-  | h_std_basis a b r =>
-    induction y using Matrix.induction_on' with
-    | h_zero => simp
-    | h_add y y' hy hy' =>
-      rw [map_add, map_add, hy, hy', Matrix.mul_add, Matrix.trace_add, Matrix.trace_add]
-      module
-    | h_std_basis a' b' s =>
-      simp only [single_mul_single, dl_comm b a', Matrix.trace_smul, trace_single, map_smul, LinearMap.smul_apply,
-        matCurrent_single, h, pow_zero, descPoch_zero]
-      module
+      (c * (ε₃ * (x * y).trace + ε₁ * (x.trace * y.trace))) • vac (𝕜 := R) :=
+  (glCurrent_one H.hasOPE x y).trans (congrArg (· • _) (by simp only [supertrace_eq_trace]; ring))
 
 /-- The currents of matrices have no poles of higher order. -/
 theorem matCurrent_ge_two (x y : Matrix I I R) {n : ℕ} (hn : 2 ≤ n) :
-    prod (𝕜 := R) (n : ℤ) (matCurrent u x) (matCurrent u y) = 0 := by
-  simp only [matCurrent_apply, map_sum, LinearMap.sum_apply, map_smul, LinearMap.smul_apply,
-    H.one_gt (by omega : 0 + 1 < n), smul_zero, Finset.sum_const_zero]
+    prod (𝕜 := R) (n : ℤ) (matCurrent u x) (matCurrent u y) = 0 :=
+  glCurrent_ge_two H.hasOPE x y (by exact_mod_cast hn)
 
 /-! #### The products of the trace current -/
 

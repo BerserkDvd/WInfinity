@@ -3,8 +3,6 @@ module
 public import RectangularW.Miura.Operator
 public import VertexAlgebraTools.OperatorProducts.VacuumFunctional
 
-import VertexAlgebraTools.Basic.EvenAlgebras
-
 /-!
 # The vacuum expectation value on the copies of the affine vertex algebra
 

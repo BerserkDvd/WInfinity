@@ -399,14 +399,6 @@ theorem dualStep_eq_sum (he : e * α = 1) (hK : α + β + Fintype.card I = 0) (h
 
 /-! ### The coefficient of weight two -/
 
-omit [Fintype I] in
-/-- The sums `rowSum` are linear in the first field. -/
-private theorem rowSum_add_smul (f : ℕ → R) (X X' : AffineCopies I β) (κ : R) (U : ℕ → I → I → AffineCopies I β) (s : ℕ)
-    (c d : I) : rowSum f l (X + κ • X') U s c d = rowSum f l X U s c d + κ • rowSum f l X' U s c d := by
-  simp only [rowSum, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_add, Finset.sum_add_distrib,
-    Finset.smul_sum]
-  simp only [smul_comm κ]
-
 /-- **The products `U₂^{ab}₍₀₎Uₛ`, `a ≠ b`.** -/
 theorem dualFactor_two_prod_zero (he : e * α = 1) (hK : α + β + Fintype.card I = 0) (hl : l * α = β) {a b : I}
     (hab : a ≠ b) (s : ℕ) (c d : I) :
@@ -477,27 +469,25 @@ theorem dualFactor_two_prod_zero (he : e * α = 1) (hK : α + β + Fintype.card 
       simp only [U, dualFactor_one, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
         Finset.sum_add_distrib, mul_smul]
       rw [sum_dl_smul' b fun x => e • prod (𝕜 := R) (-1 - (j : ℤ)) (∑ x, cur β i x x) (dualFactor β α e i r c x)]
-    rw [dualStep_eq_sum i he hK hl, rowSum, Finset.smul_sum, ← Finset.sum_add_distrib,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    rw [dualStep_eq_sum i he hK hl, rowSum_eq_sum_range, Finset.smul_sum,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [h]
     module
-  have h5 : ∀ (f : ℕ → R) (X : AffineCopies I β) (c d : I), rowSum f l X U s c d = ∑ j ∈ Finset.range (s + 1),
-      (f j * descPoch (l - ((s - j : ℕ) : R)) j) • prod (𝕜 := R) (-1 - (j : ℤ)) X (U (s - j) c d) := fun f X c d =>
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk _ s
   change prod (𝕜 := R) 0 (U 2 a b) (U s c d) = _
   rw [h1, Finset.sum_add_distrib, Finset.sum_congr rfl h2, Finset.sum_congr rfl h3, Finset.sum_add_distrib,
     Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq' (Finset.range (s + 1)) 0,
     Finset.sum_ite_eq' (Finset.range (s + 1)) 0, ite_eq_left (Finset.mem_range.mpr (Nat.succ_pos s)),
     ite_eq_left (Finset.mem_range.mpr (Nat.succ_pos s))]
   simp only [mul_smul (dl R a d), ← Finset.smul_sum]
-  rw [h4, ← h5 (fun k => (-α) ^ k), ← h5 fun k => if k = 0 then 0 else (-α) ^ (k - 1), dualFactor_one (e := e) i a d,
-    dualFactor_one (e := e) i a b, dl_ne hab, zero_mul, zero_smul, add_zero, rowSum_add_smul, dualFactor_succ,
-    dualFactor_succ, dualStep, dualStep]
+  rw [h4, ← rowSum_eq_sum_range (fun k => (-α) ^ k), ← rowSum_eq_sum_range fun k => if k = 0 then 0 else (-α) ^ (k - 1),
+    dualFactor_one (e := e) i a d, dualFactor_one (e := e) i a b, dl_ne hab, zero_mul, zero_smul, add_zero,
+    rowSum_add_smul, dualFactor_succ, dualFactor_succ, dualStep, dualStep]
   module
 
-/-- **The coefficients of the second kind of Miura factor**: the products of `U₁` with all `Uₛ` and the products
-`U₂^{ab}₍₀₎Uₛ`, `a ≠ b`, are those of a Miura operator of the order `l = β/α`. -/
+/-- **The coefficients of the second kind of Miura factor**: if `α` has the inverse `e` and `α + β + K = 0`, then the
+products of `U₁` with all `Uₛ` and the products `U₂^{ab}₍₀₎Uₛ`, `a ≠ b`, are those of a Miura operator of the order
+`l = β/α`. -/
 theorem dualFactor_rows (he : e * α = 1) (hK : α + β + Fintype.card I = 0) (hl : l * α = β) :
     MiuraRows α l (dualFactor (I := I) β α e i) where
   zero _ _ := rfl

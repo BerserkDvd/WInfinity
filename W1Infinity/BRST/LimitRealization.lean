@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.LineGenerators
 
+import W1Infinity.BRST.LineSystems
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -177,8 +178,6 @@ theorem Parameters.exists_limit_realization (P : Parameters f g (s ^ 3) e ε₁ 
     simp only [q, map_pow, map_neg], rfl⟩
   have hq' : ∀ i r : ℕ, ∃ y, ScalarLimit f g (genChoose (g (s ^ 3 * a) - (i + 1)) r) y := fun i r =>
     ⟨_, genChoose (s ^ 3 * a - (i + 1)) r, by simp only [map_genChoose, map_sub, map_add, map_natCast, map_one], rfl⟩
-  have hT : ∀ (r : ℕ) (b : F) (x : D'.Voa), (T (𝕜 := F))^[r] (b • x) = b • (T (𝕜 := F))^[r] x := fun r b x =>
-    (Function.Semiconj.iterate_right (f := (b • · : D'.Voa → D'.Voa)) (fun x => (map_smul _ b x).symm) r x).symm
   -- the limit of a multiple `b ρ(u_{m+1})`
   have key : ∀ (b : F) (m : ℕ) {z z' : V}, HasLimit (P.bosonLinesOPE_baseChange n p) Φ (b • L m) z →
       HasLimit (P.bosonLinesOPE_baseChange n p) Φ ((b * (g s ^ 2)⁻¹) • U m) z' →
@@ -196,7 +195,7 @@ theorem Parameters.exists_limit_realization (P : Parameters f g (s ^ 3) e ε₁ 
     refine Eq.subst (motive := fun x => HasLimit (P.bosonLinesOPE_baseChange n p) Φ x (z + z')) ?_ h₇
     simp only [hgen, Sum.elim_inl, P.lam_eq, P.eps₃_eq, hU₂]
     rw [Finset.sum_range_succ', smul_add, smul_add, smul_add]
-    simp only [Finset.smul_sum, hT, map_smul, smul_smul, pow_zero, genChoose_zero_right, one_mul,
+    simp only [Finset.smul_sum, iter_T_smul, map_smul, smul_smul, pow_zero, genChoose_zero_right, one_mul,
       Function.iterate_zero, id_eq, Nat.sub_zero]
     refine congrArg₂ (· + ·) (congrArg (_ + ·) (congrArg (· + _) ?_)) ?_
     · exact Finset.sum_congr rfl fun r _ => congrArg (· • _) (by ring)

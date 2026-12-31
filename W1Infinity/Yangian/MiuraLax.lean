@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.Yangian.Lax
 
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

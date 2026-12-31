@@ -3,7 +3,6 @@ module
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
 public import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

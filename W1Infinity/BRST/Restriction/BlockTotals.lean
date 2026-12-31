@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.BRST.Restriction.Homomorphism
 
-import Mathlib.Tactic.Abel
-
 /-!
 # The total currents of two blocks in the free field realization
 
@@ -90,17 +88,6 @@ theorem killPairs_normal_of_commute (j k : J) {v : FreePairs K q ⊗[K] T}
 
 end Kill
 
-/-- The normal ordered product `(sy)x` of three fields is `s(yx)`, if the operator products of `s` and `y` with `x` are
-regular. -/
-private theorem normal_assoc {K W : Type*} [Field K] [Algebra ℚ K] [AddCommGroup W] [Module K W]
-    [VertexSuperAlgebra K W] {r r' : Parity} {s y x : W} (hs : proj (𝕜 := K) r s = s) (hy : proj (𝕜 := K) r' y = y)
-    (h1 : ∀ n : ℕ, prod (𝕜 := K) (n : ℤ) s x = 0) (h2 : ∀ n : ℕ, prod (𝕜 := K) (n : ℤ) y x = 0) :
-    prod (𝕜 := K) (-1) (prod (𝕜 := K) (-1) s y) x = prod (𝕜 := K) (-1) s (prod (𝕜 := K) (-1) y x) := by
-  rw [borcherds_normal_order (𝕜 := K) x (-1) hs hy, finiteSum_eq_single 0 fun j hj => ?_]
-  · rw [h1, map_zero, smul_zero, add_zero]; simp
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
-    rw [h1, map_zero, smul_zero, add_zero, show (-1 : ℤ) + (k.succ : ℕ) = (k : ℕ) by push_cast; ring, h2, map_zero]
-
 /-! ### The total currents of the blocks -/
 
 section Total
@@ -153,7 +140,8 @@ theorem blockHom_total₁ (b c : I₁) :
       ∑ i, prod (𝕜 := K) (-1) (freeFields K p₁ p₂ τ (.inl (.inr (i, b)))) (freeFields K p₁ p₂ τ (.inl (.inl (i, c))))
   rw [map_add, LinearMap.add_apply, map_sum, LinearMap.sum_apply]
   simp only [map_smul, LinearMap.smul_apply]
-  rw [Finset.sum_congr rfl fun i _ => congrArg (sg K p₂ i i • ·) (normal_assoc (hf.homog (.inl (.inr (i, b))))
+  rw [Finset.sum_congr rfl fun i _ => congrArg (sg K p₂ i i • ·)
+    (VertexAlgebraTools.normal_assoc_of_killed (hf.homog (.inl (.inr (i, b))))
     (hf.homog (.inr (.inr (.inr (.inr i))))) (fun n => hf.comm_of_eq_zero rfl rfl rfl n)
       (fun n => hf.comm_of_eq_zero rfl rfl rfl n))]
   abel

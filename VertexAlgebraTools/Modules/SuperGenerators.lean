@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.Modules.SuperModules
 public import VertexAlgebraTools.OperatorProducts.UniversalAlgebra
 
-import Mathlib.Tactic.Module
-
 /-!
 # Modules over vertex superalgebras: spanning sets and generators
 

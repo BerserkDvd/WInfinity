@@ -43,7 +43,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 /-! ### The assumptions -/
 
 variable {K G₀ G₁ G : Type*} [Field K]

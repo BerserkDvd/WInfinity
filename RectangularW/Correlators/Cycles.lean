@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Algebra.ConstantMatrices
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Sums over permutations with weights for the cycles

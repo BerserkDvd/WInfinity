@@ -4,8 +4,6 @@ public import W1Infinity.Coproduct
 public import W1Infinity.Spin3
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!

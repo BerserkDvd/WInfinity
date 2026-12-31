@@ -46,9 +46,9 @@ determine it? The directory also has Laurent series with coefficients in a modul
 * `expand_injective` (`FaithfulExpansion`): **the expansion in this one region determines the function.** The same
   holds for every localization of the polynomials to which the expansion extends, also if the coordinates are inverted
   (`localization_expand_injective` in `LocalizationExpansion`).
-* `InverseDifferences`: `Ser.dInv i j` is the expansion of `1/(xᵢ - xⱼ)`, and zero for `i = j`. `invSpan R n` is the
-  span of the functions `1/(zᵢ - zⱼ)`, and the power `invSpan R n ^ d` consists of the homogeneous polynomials of
-  degree `d` in them.
+* `InverseDifferences`: `Ser.dInv i j` is the expansion of `1/(xᵢ - xⱼ)`, and zero for `i = j`. Its derivatives are
+  given by `Ser.D_dInv`. `invSpan R n` is the span of the functions `1/(zᵢ - zⱼ)`, and the power `invSpan R n ^ d`
+  consists of the homogeneous polynomials of degree `d` in them.
 * Partial fractions for three points: `ConfigRing.invDiff_arnold`, and `dInv_mul_dInv` in `RationalExpansions`.
 
 **Laurent series with coefficients in a module** `M` (`HahnSeries ℤ M` of Mathlib), such as `φ(x)v` for a field `φ`.

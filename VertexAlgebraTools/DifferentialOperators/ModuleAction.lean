@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Series.LaurentProducts
 public import VertexAlgebraTools.DifferentialOperators.ModuleSymbols
 
 import VertexAlgebraTools.Algebra.FiniteSums
-import Mathlib.Tactic.Ring
 
 /-!
 # Differential operators acting on functions with values in a module

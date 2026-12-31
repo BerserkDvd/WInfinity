@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.LineOperators.Blocks.PairVacuum
 public import W1Infinity.BRST.Restriction.BlockTotals
+public import W1Infinity.BRST.StressFormulas
 
 import W1Infinity.BRST.Restriction.Words
 

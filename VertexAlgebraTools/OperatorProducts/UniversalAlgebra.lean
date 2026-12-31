@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Basic.Reconstruction
 public import VertexAlgebraTools.OperatorProducts.Definition
 public import VertexAlgebraTools.Algebra.RationalScalars
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -41,30 +40,11 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-! ### Superspaces from an involution -/
 
 section Involution
 
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-
-variable (R) in
-omit [Algebra ℚ R] in
-/-- The sign of the even parity is `1`. -/
-theorem sgn_even : sgn R Parity.even = 1 := Parity.koszulSign_even_right R _
-
-variable (R) in
-omit [Algebra ℚ R] in
-/-- The sign of the odd parity is `-1`. -/
-theorem sgn_odd : sgn R Parity.odd = -1 := Parity.koszulSign_odd_odd R
-
-omit [Algebra ℚ R] in
-/-- The square of a sign is one. -/
-theorem sgn_mul_self (p : Parity) : sgn R p * sgn R p = 1 := Parity.koszulSign_mul_self R _ _
-
-omit [Algebra ℚ R] in
-/-- The sign of a sum of parities is the product of the signs. -/
-theorem sgn_add (p q : Parity) : sgn R (p + q) = sgn R p * sgn R q := Parity.koszulSign_add_right R _ _ _
 
 /-- The projection `(1 + (-1)^p α)/2` to the vectors of parity `p`. -/
 def invProj (α : V →ₗ[R] V) (p : Parity) : V →ₗ[R] V :=

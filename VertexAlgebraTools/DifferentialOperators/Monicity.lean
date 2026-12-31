@@ -1,11 +1,6 @@
 module
 
 public import VertexAlgebraTools.DifferentialOperators.FractionalPowers
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # A criterion for monicity of finite sums of monomials

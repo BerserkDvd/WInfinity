@@ -2,10 +2,7 @@ module
 
 public import W1Infinity.Yangian.Particles.AddParticle
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Actions of the algebra of M2 branes with creation operators

@@ -5,7 +5,6 @@ public import VertexAlgebraTools.Algebra.MonicDivision
 public import W1Infinity.Construction.PairIndex
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.GroupTheory.Perm.Fin

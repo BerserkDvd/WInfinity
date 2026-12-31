@@ -1,12 +1,11 @@
 module
 
-public import VertexAlgebraTools.Constructions.Commutants
 public import VertexAlgebraTools.Constructions.Transfer
 
 /-!
 # Isomorphisms of vertex subalgebras
 
-Two constructions of isomorphisms between vertex subalgebras, for even vertex algebras over a commutative `ℚ`-algebra.
+Two constructions of isomorphisms between vertex subalgebras, for vertex superalgebras over a commutative `ℚ`-algebra.
 
 ## Main statements
 
@@ -32,8 +31,8 @@ open VertexSuperAlgebra
 
 namespace VertexAlgEquiv
 
-variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W]
+variable {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+  [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
 
 /-- **Restriction of an isomorphism to subalgebras**: if `e` maps the subalgebra `S` onto the subalgebra `S'`, then
 `e` is an isomorphism of `S` with `S'`. -/

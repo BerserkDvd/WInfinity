@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.SubstitutionOperators
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
 /-!

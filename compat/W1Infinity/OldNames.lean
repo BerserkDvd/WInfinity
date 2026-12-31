@@ -2,6 +2,7 @@ module
 
 public import VertexAlgebraTools.Algebra.Eigenvectors
 public import VertexAlgebraTools.Algebra.FiniteSums
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import VertexAlgebraTools.Algebra.LocallyFiniteSums
 public import VertexAlgebraTools.Algebra.RationalScalars
@@ -30,7 +31,6 @@ public import VertexAlgebraTools.ModeLocalization.Towers
 public import VertexAlgebraTools.Modules.InsertionProducts
 public import VertexAlgebraTools.Modules.Insertions
 public import VertexAlgebraTools.Modules.MatrixCoefficients
-public import VertexAlgebraTools.OperatorProducts.Commutants
 public import VertexAlgebraTools.OperatorProducts.CommutingCurrents
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
 public import VertexAlgebraTools.OperatorProducts.Unions

@@ -134,8 +134,6 @@ theorem eq_zero_of_pr_eq_zero_lowest {l : YoungDiagram} (hρ : ρ.IsContravarian
   have h1 := (hmemT v).mp (hT ▸ Submodule.mem_top) [] (by simp)
   simpa using h1
 
-
-
 omit [Finite J] [Finite J₁] [Finite J₂] in
 /-- **The projection maps `R₊V` into `V₁ ⊗ R₊V₂`**: a functional on `V₁ ⊗ V₂` that vanishes on the vectors `a ⊗ e_j b`
 vanishes on the projections of the vectors of `R₊V`. -/
@@ -478,7 +476,6 @@ theorem mem_twistLetterRange_of_splitNeg_lowest {l : YoungDiagram} (hρ : ρ.IsC
   · obtain ⟨j, hj⟩ := htw
     exact Submodule.smul_mem _ _ (basis_mem_twistLetterRange_of_mem (castSucc_eq_zero hq) hD h1 u j hj)
   · exact absurd (hcoord u (not_exists.mp htw)) hu
-
 
 /-- **The lowest component of a closed vector outside `R₊V`.** Let `Ψ` be irrational, `g` a flow of `n + 1` columns with
 `IsFlowShape`, `ρ` of contravariant type and `pr ≠ 0` the projection of the letter split. Let `x` be a closed vector

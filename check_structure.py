@@ -20,7 +20,7 @@ MAY_IMPORT = {
     "OperatorProducts": ["Algebra", "Basic", "Constructions"],
     "SimpleQuotients": ["Algebra", "Basic", "Constructions", "Conformal", "OperatorProducts"],
     "Correlators": ["Algebra", "Series", "DifferentialOperators", "Basic", "Constructions", "Conformal", "FreeBosons",
-        "SimpleQuotients"],
+        "OperatorProducts", "SimpleQuotients"],
     "LeadingTerms": ["Algebra", "Basic", "OperatorProducts"],
     "IndexCalculus": ["Algebra", "Basic", "OperatorProducts"],
     "AffineAlgebras": ["Algebra", "Basic", "Constructions", "OperatorProducts", "SimpleQuotients"],
@@ -38,6 +38,8 @@ MAY_IMPORT = {
 }
 # The files on matrices of fields that compare with the algebra with one field in every weight.
 COMPARISONS = {MATRICES + ".RankOne", MATRICES + ".Correlators.RankOneFormula"}
+# The files on matrices with even and odd indices. The other files do not import them.
+SIGNS = MATRICES + ".Super."
 IMPORT = re.compile(r"^[ \t]*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)", re.M)
 
 
@@ -84,6 +86,8 @@ def errors():
                 elif library == ALGEBRA and name.startswith(MATRICES + ".") or (
                         library == MATRICES and name.startswith(ALGEBRA + ".") and module not in COMPARISONS):
                     yield f"{module}: may not import {name}"
+                elif name.startswith(SIGNS) and not module.startswith(SIGNS):
+                    yield f"{module}: may not import {name}, a file on even and odd matrix indices"
     yield from lists(TOOLS, guides)
     for guide in sorted(guides):
         yield from lists(guide, {m for m in files[TOOLS] if m.startswith(guide + ".")})

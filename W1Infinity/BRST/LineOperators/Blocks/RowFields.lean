@@ -5,6 +5,7 @@ public import W1Infinity.BRST.Hook.Reduction
 public import VertexAlgebraTools.GeneralLinear.Reindexing
 
 import W1Infinity.BRST.LineOperators.Columns.CurrentFields
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module

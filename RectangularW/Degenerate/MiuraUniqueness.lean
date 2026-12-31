@@ -582,11 +582,6 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I] [F
   {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
   [VertexModule R (MatW1Inf I R ε₁ (ε₃ : R) c) M] [VertexModule R (MatW1Inf I R ε₁ (ε₃ : R) c) N]
 
-omit [Algebra ℚ R] in
-/-- The mass and the exponent of the Miura operator of each kind satisfy `eλ = ε₁ε₃c`. -/
-theorem kindMass_mul_kindExponent : (kindMass ε₂ ε₃ k : R) * kindExponent ε₁ ε₂ ε₃ c k = ε₁ * ε₃ * c := by
-  rw [kindExponent, mul_left_comm, Units.mul_inv_cancel_left, mul_assoc]
-
 variable {ε₁ ε₂ ε₃ c k} in
 /-- A line of the kind `k` with the exponent of the Miura operator vanishes if its leading coefficient vanishes. -/
 private theorem eq_zero_of_kind {O : (I × I × ℤ × ℕ →₀ R) →ₗ[R] M →ₗ[R] N}

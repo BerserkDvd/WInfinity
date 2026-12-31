@@ -43,8 +43,11 @@ not part of the definition; they are additional data (`Conformal`).
   `[Field K] [CharZero K]` in your own files. Mathlib then finds `Algebra ℚ K`, which the theorems need. From
   `[Field K] [Algebra ℚ K]`, the form in this library, Lean does not conclude `2 ≠ 0`; in a proof the line
   `have : CharZero K := algebraRat.charZero K` helps.
-* *Two versions.* The statements for vertex algebras contain no parities. Those for vertex superalgebras have signs
-  such as `(-1)^{|a||b|}`, and often they are for even or odd vectors. Many of their files are called `Super…`.
+* *Parities.* A `VertexAlgebra` is a `VertexSuperAlgebra`, so the statements for vertex superalgebras hold for both. If
+  odd vectors change a formula, there are two versions. The one for vertex algebras contains no parities. The one for
+  vertex superalgebras has signs such as `(-1)^{|a||b|}`, and often it is for even or odd vectors. The names of these
+  versions usually contain "super" or end with "of_homogeneous", and many of their files are called `Super…`. The class
+  `AllEven R V` says that a vertex superalgebra has no odd vectors.
 * *Operator products.* `Voa D` is the vertex superalgebra of a list `D` of operator products that are linear in the
   generators (`OperatorProducts`). Currents, free fermions, symplectic bosons and ghosts are examples.
 * *Names.* The guides write names as they are after `open VertexAlgebraTools VertexSuperAlgebra LinearOPE`. Some

@@ -4,7 +4,6 @@ public import RectangularW.Sphere.MiuraOperators
 public import RectangularW.Sphere.FirstKind
 public import VertexAlgebraTools.Correlators.Rationality
 
-import RectangularW.Correlators.Universal
 import RectangularW.VacuumWeights
 import VertexAlgebraTools.DifferentialOperators.MatrixComposition
 import Mathlib.Tactic.Ring
@@ -164,11 +163,8 @@ theorem map_expand_miuraCorrelator {R' : Type*} [CommRing R'] [Algebra ℚ R'] {
     (a b : Fin n → I) (s : Fin n → ℕ) :
     Ser.map f n (expand R n (coeffFam (miuraCorrelator ε₁ ε₂ ε₃ hε c kind a b) s)) =
       expand R' n (coeffFam (miuraCorrelator ε₁' ε₂' ε₃' hε' c' kind a b) s) := by
-  have hu (k : Bool) : f ((-kindMass ε₂ ε₃ k)⁻¹ : Rˣ) = ((-kindMass ε₂' ε₃' k)⁻¹ : R'ˣ) := by
-    have h : Units.map (f : R →* R') (-kindMass ε₂ ε₃ k) = -kindMass ε₂' ε₃' k :=
-      Units.ext ((map_neg f _).trans (congrArg _ (map_kindMass f h₂ h₃ k)))
-    rw [← h, ← map_inv]
-    rfl
+  have hu (k : Bool) : f ((-kindMass ε₂ ε₃ k)⁻¹ : Rˣ) = ((-kindMass ε₂' ε₃' k)⁻¹ : R'ˣ) :=
+    map_inv_unit f ((map_neg f _).trans (congrArg _ (map_kindMass f h₂ h₃ k)))
   have hφ := map_isVertexHom (I := I) f h₁ h₃ hc
   have h := map_cor hφ (ε := vacExp I _ _ _) (ε' := vacExp I _ _ _) (fun _ => rfl) (fun i =>
     (((-kindMass ε₂ ε₃ (kind i))⁻¹ : Rˣ) : R) ^ s i • miuraField ε₁ ε₂ ε₃ hε c (kind i) (s i) (a i) (b i))
@@ -206,11 +202,9 @@ theorem eq_miuraCorrelator_iff_charge {A : Matrix (Fin n → I) (Fin n → I) (M
 operators `𝒟ₙ` of `RectangularW.Correlators.SphereOperator`. -/
 theorem miuraCorrelator_const_true :
     miuraCorrelator ε₁ ε₂ ε₃ hε c (fun _ : Fin n => true) = spherePow (n := n) (I := I) ε₁ ε₃ (ε₁ * c) := by
-  have h (s : ℕ) (a b : I) : miuraField ε₁ ε₂ ε₃ hε c true s a b = tgen ε₁ (ε₃ : R) c s a b := by
-    cases s <;> rfl
-  refine Matrix.ext fun x y => congrArg ofFam (funext fun s => congrArg _ (ratCor_eq ?_))
-  simp only [h]
-  exact (cor_tgen ε₁ (ε₃ : R) c s x y).symm
+  have h := commutesWith_miuraCorrelator (I := I) ε₁ ε₂ ε₃ hε c fun _ : Fin n => true
+  simp only [kindExponent_true] at h
+  exact eq_spherePow_iff.mpr ⟨isNormalizedMatrix_miuraCorrelator ε₁ ε₂ ε₃ hε c _, h⟩
 
 /-! ### The exchange of the parameters `ε₂` and `ε₃` -/
 

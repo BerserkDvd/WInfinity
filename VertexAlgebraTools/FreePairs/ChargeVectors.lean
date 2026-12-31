@@ -4,7 +4,6 @@ public import VertexAlgebraTools.OperatorProducts.ProductWeights
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
 

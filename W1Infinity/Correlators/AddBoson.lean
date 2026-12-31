@@ -3,6 +3,7 @@ module
 public import W1Infinity.Correlators.Family
 public import VertexAlgebraTools.Correlators.FieldFamilies
 public import VertexAlgebraTools.Correlators.TensorProducts
+public import VertexAlgebraTools.Correlators.Wick
 public import VertexAlgebraTools.FreeBosons.Decoupling
 
 /-!

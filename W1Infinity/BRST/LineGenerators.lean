@@ -4,8 +4,6 @@ public import W1Infinity.BRST.LimitFields
 public import VertexAlgebraTools.OperatorProducts.Limits
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

@@ -1,8 +1,12 @@
 module
 
+public import VertexAlgebraTools.Representations.DefiningRepresentation
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowComplex
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowStress
 
+import VertexAlgebraTools.Modules.ShiftedModes
 import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
+import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

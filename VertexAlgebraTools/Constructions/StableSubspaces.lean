@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import VertexAlgebraTools.Basic.EvenAlgebras
 
-import Mathlib.Tactic.Module
-
 /-!
 # The vectors whose modes preserve a subspace
 

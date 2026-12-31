@@ -3,9 +3,6 @@ module
 public import VertexAlgebraTools.Algebra.RationalScalars
 public import Mathlib.Algebra.Lie.OfAssociative
 
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 
 /-!

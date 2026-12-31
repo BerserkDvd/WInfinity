@@ -3,9 +3,6 @@ module
 public import W1Infinity.Triality
 
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!

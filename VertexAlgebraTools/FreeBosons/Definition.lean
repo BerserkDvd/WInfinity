@@ -5,12 +5,7 @@ public import VertexAlgebraTools.Algebra.DualNumbers
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Data.Fintype.BigOperators
 
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # The vertex algebra of several free bosons

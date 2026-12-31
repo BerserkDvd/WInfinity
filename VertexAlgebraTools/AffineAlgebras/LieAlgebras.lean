@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.OperatorProducts.EvenGenerators
 public import VertexAlgebraTools.SimpleQuotients.FromOperatorProducts
 public import Mathlib.Algebra.Lie.InvariantForm
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -7,7 +8,6 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 import VertexAlgebraTools.Algebra.ConstantMatrices
 import Mathlib.LinearAlgebra.Basis.Bilinear
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 /-!
 # The affine vertex algebra of a Lie algebra with an invariant form
@@ -32,6 +32,9 @@ algebra, `AffineVoa b κ`, the universal affine vertex algebra, with a basis of 
 * `exists_affineVoa_equiv`, `exists_simpleAffine_equiv`: different bases of `𝔤` give isomorphic vertex algebras.
 * `glOPE_eq_lieOPE`: for the Lie algebra of matrices and the form `α tr(xy) + β tr(x) tr(y)` these are the currents of
   `𝔤𝔩(I)` in the list `glOPE`.
+
+The Sugawara conformal vector, for a finite basis, is in `VertexAlgebraTools.AffineAlgebras.LieAlgebraConformalVectors`,
+and the affine vertex superalgebra of a Lie superalgebra in `VertexAlgebraTools.AffineAlgebras.AffineSuperalgebras`.
 
 There is no condition on the dimension of `𝔤` and no further condition on the form. For example, `κ` can be zero, or the
 multiple of the Killing form of a simple Lie algebra that belongs to the critical level. The word graded is needed if
@@ -257,24 +260,8 @@ variable {b} in
 /-- **Singular vectors are null.** A vector that is annihilated by the positive modes of all currents, and whose vacuum
 expectation value is zero, is a null vector. For example `e₍₋₁₎e` is null for `𝔰𝔩₂` at the level one. -/
 theorem mem_rad_of_singular (h : IsLie (lieOPE b κ)) {x : AffineVoa b κ} (h0 : voaVacExp h x = 0)
-    (hx : ∀ (y : 𝔤) (m : ℕ), prod (𝕜 := R) (m + 1) (affineCur b κ y) x = 0) : x ∈ rad (voaVacExp h) := by
-  have hzero : ∀ (a : G) (v : AffineVoa b κ), voaVacExp h (Voa.op _ a 0 v) = 0 := fun a v => by
-    rw [← Voa.prod_gen]; exact voaVacExp_zero_mode h (fun _ => rfl) v
-  let S : Submodule R (AffineVoa b κ) :=
-    { carrier := {v | voaVacExp h v = 0 ∧ ∀ (a : G) (m : ℕ), Voa.op _ a (m + 1) v = 0}
-      add_mem' := fun hx hy => ⟨by rw [map_add, hx.1, hy.1, add_zero], fun a m => by rw [map_add, hx.2, hy.2, add_zero]⟩
-      zero_mem' := ⟨map_zero _, fun a m => map_zero _⟩
-      smul_mem' := fun c x hx => ⟨by rw [map_smul, hx.1, smul_zero], fun a m => by rw [map_smul, hx.2, smul_zero]⟩ }
-  refine le_rad_of_nonneg_modes (S := S) h (fun x hx => hx.1) (fun a m v hv => ?_)
-    ⟨h0, fun a m => by rw [← Voa.prod_gen, ← affineCur_basis]; exact hx _ _⟩
-  rw [Voa.prod_gen]
-  rcases m with _ | m
-  · refine ⟨hzero a v, fun c m => ?_⟩
-    rw [Nat.cast_zero, Voa.op_op, hv.2, map_zero, smul_zero, zero_add, const, ite_eq_right (by omega),
-      ite_eq_right (by omega), add_zero (0 : R), zero_smul, add_zero]
-    exact LinearOPE.linComb_eq_zero (fun e => by have := hv.2 e m; rwa [add_zero]) _
-  · push_cast
-    rw [hv.2]; exact S.zero_mem
+    (hx : ∀ (y : 𝔤) (m : ℕ), prod (𝕜 := R) (m + 1) (affineCur b κ y) x = 0) : x ∈ rad (voaVacExp h) :=
+  mem_rad_of_positive_modes h (fun _ _ => rfl) h0 fun a m => by rw [← affineCur_basis]; exact hx _ _
 
 variable (hs : κ.IsSymm) (hi : κ.lieInvariant 𝔤)
 

@@ -357,9 +357,7 @@ theorem MatW1Inf.eq_zero_of_mem_vertexClosure_gen {R : Type*} [CommRing R] [Alge
     (hc : ε₁ * c = L) (ι : J ↪ I) {y : AffineCopies J α}
     (hy : ((0 : MatW1Inf I R ε₁ ε₃ c), y) ∈ vertexClosure R (Set.range fun i : ℕ × J × J =>
       (gen ε₁ ε₃ c i.1 (ι i.2.1) (ι i.2.2), normMiura ε₁ α L i.1 i.2.1 i.2.2))) : y = 0 := by
-  let φ :=
-    pairMap (RectangularW.MatW1Inf.truncation (I := I) hε hα hc).toLinearMap
-      (VertexAlgHom.id (AffineCopies J α)).toLinearMap
+  let φ := pairMap (truncation (I := I) hε hα hc).toLinearMap (VertexAlgHom.id (AffineCopies J α)).toLinearMap
   have hφ : IsVertexHom φ := pairMap_isVertexHom (isVertexHom_of_hom _) (isVertexHom_of_hom _)
   have h (i : ℕ × J × J) : φ (gen ε₁ ε₃ c i.1 (ι i.2.1) (ι i.2.2), normMiura ε₁ α L i.1 i.2.1 i.2.2) =
       ε₁ ^ i.1 • (miura α L (i.1 + 1) (ι i.2.1) (ι i.2.2), miura α L (i.1 + 1) i.2.1 i.2.2) :=

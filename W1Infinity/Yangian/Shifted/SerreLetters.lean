@@ -3,7 +3,6 @@ module
 public import W1Infinity.Yangian.Shifted.SerreSequence
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # Brackets of the letters `a₂`, `a₃` with the iterated commutators of a sequence with the Serre relations

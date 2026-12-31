@@ -1,11 +1,6 @@
 module
 
 public import VertexAlgebraTools.DifferentialOperators.FractionalPowers
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Coefficients of products and of powers of operators
@@ -39,7 +34,6 @@ formula for the coefficients of the product of two arbitrary operators. This pro
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 section Coefficients
 

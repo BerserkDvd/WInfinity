@@ -6,7 +6,6 @@ public import W1Infinity.Parameters
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

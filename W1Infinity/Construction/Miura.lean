@@ -2,11 +2,6 @@ module
 
 public import VertexAlgebraTools.FreeBosons.Definition
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Miura coefficients and their coproduct

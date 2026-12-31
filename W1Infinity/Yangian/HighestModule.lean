@@ -6,7 +6,6 @@ public import W1Infinity.Yangian.Action
 public import W1Infinity.Yangian.HighestWeight
 public import VertexAlgebraTools.Series.HankelForms
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

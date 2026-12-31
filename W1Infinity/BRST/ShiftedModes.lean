@@ -1,9 +1,8 @@
 module
 
-public import W1Infinity.BRST.Lines
+public import VertexAlgebraTools.FreePairs.WithBosons
 
 import VertexAlgebraTools.LeadingTerms.CreationOperators
-import W1Infinity.BRST.LineSystems
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Ring
 

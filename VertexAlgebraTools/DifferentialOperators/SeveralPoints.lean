@@ -3,10 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.FractionalPowers
 public import VertexAlgebraTools.Series.RationalFunctions
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Pseudodifferential operators on ordered configurations
@@ -36,7 +32,6 @@ algebra. So if `𝕜` is a `ℚ`-algebra, the theorems about the composition of 
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 namespace CommDerivFamily
 

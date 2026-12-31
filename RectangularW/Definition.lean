@@ -2,8 +2,6 @@ module
 
 public import RectangularW.Construction.Sequences
 
-import Mathlib.Tactic.FinCases
-
 /-!
 # `W_{1+∞}` with matrix coefficients
 
@@ -71,7 +69,7 @@ theorem range_wordMap : LinearMap.range (wordMap I) = allWords MatPar (matGen (P
     exact Submodule.span_mono (by rintro _ ⟨m, rfl⟩; exact ⟨ordered m, rfl⟩)
   · refine Submodule.span_le.mpr ?_
     rintro _ ⟨l, rfl⟩
-    have h1 := (PointSeq.gen_wtBound (listDeg matWt l)).le_sorted PointSeq.ordered_perm le_rfl
+    have h1 := (PointSeq.gen_wtBound (listDeg matWt l)).le_sorted ordered_perm le_rfl
       (word_mem_wtSpan (R := MatPar) (g := matGen (PointSeq.gen (I := I))) (wt := matWt) (l := l) le_rfl le_rfl)
     refine (Submodule.span_le (p := LinearMap.range (wordMap I))).mpr ?_ h1
     rintro _ ⟨l', _, _, rfl⟩
@@ -153,41 +151,6 @@ it is a vertex algebra (`MatW1Inf.instVertexAlgebra`). -/
 structure MatW1Inf (I : Type*) (R : Type*) [CommRing R] [Algebra ℚ R] (ε₁ ε₃ c : R) where
   /-- The coordinates in the basis of ordered words. -/
   coeff : MatMonomial I →₀ R
-
-/-- Specialization of the parameters: the homomorphism `ℚ[ε₁, ε₃, c] → R`. -/
-def matParHom {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₃ c : R) : MatPar →+* R :=
-  MvPolynomial.eval₂Hom (algebraMap ℚ R) ![ε₁, ε₃, c]
-
-section ParHom
-
-variable {R : Type*} [CommRing R] [Algebra ℚ R] (ε₁ ε₃ c : R)
-
-/-- The value of the variable `ε₁`. -/
-@[simp] theorem matParHom_e₁ : matParHom ε₁ ε₃ c MatPar.e₁ = ε₁ := MvPolynomial.eval₂Hom_X' _ _ 0
-
-/-- The value of the variable `ε₃`. -/
-@[simp] theorem matParHom_e₃ : matParHom ε₁ ε₃ c MatPar.e₃ = ε₃ := MvPolynomial.eval₂Hom_X' _ _ 1
-
-/-- The value of the variable `c`. -/
-@[simp] theorem matParHom_c : matParHom ε₁ ε₃ c MatPar.c = c := MvPolynomial.eval₂Hom_X' _ _ 2
-
-/-- Two homomorphisms on the ring of the parameters are equal if they agree on `ε₁`, `ε₃` and `c`. -/
-theorem matPar_hom_ext {f g : MatPar →+* R} (h₁ : f MatPar.e₁ = g MatPar.e₁) (h₃ : f MatPar.e₃ = g MatPar.e₃)
-    (hc : f MatPar.c = g MatPar.c) : f = g := by
-  refine MvPolynomial.ringHom_ext (fun q => ?_) fun i => ?_
-  · exact (map_ratAlgebraMap (f.comp (algebraMap ℚ MatPar)) q).trans
-      (map_ratAlgebraMap (g.comp (algebraMap ℚ MatPar)) q).symm
-  · fin_cases i
-    · exact h₁
-    · exact h₃
-    · exact hc
-
-/-- The specialization of the parameters is compatible with ring homomorphisms. -/
-theorem ringHom_comp_matParHom {R' : Type*} [CommRing R'] [Algebra ℚ R'] (f : R →+* R') :
-    f.comp (matParHom ε₁ ε₃ c) = matParHom (f ε₁) (f ε₃) (f c) :=
-  matPar_hom_ext (by simp) (by simp) (by simp)
-
-end ParHom
 
 namespace MatW1Inf
 

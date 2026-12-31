@@ -2,10 +2,7 @@ module
 
 public import VertexAlgebraTools.WeylModules.LetterCount
 
-import VertexAlgebraTools.Basic.EvenAlgebras
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

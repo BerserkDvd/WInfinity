@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.FreeBosons
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

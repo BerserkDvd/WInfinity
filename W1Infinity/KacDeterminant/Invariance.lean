@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.NullVectors
+public import W1Infinity.LowSpin
 
 import VertexAlgebraTools.Conformal.Modes
 import W1Infinity.Yangian.RationalModules

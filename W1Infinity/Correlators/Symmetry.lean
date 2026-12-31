@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.Correlators.Miura
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

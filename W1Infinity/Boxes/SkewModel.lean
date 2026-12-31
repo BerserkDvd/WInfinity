@@ -4,9 +4,7 @@ public import W1Infinity.Boxes.BoxModel
 public import W1Infinity.Boxes.PartialFractions
 public import W1Infinity.Boxes.SkewPartition
 
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The box model of the finite extensions of a set of boxes

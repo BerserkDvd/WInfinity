@@ -4,11 +4,6 @@ public import W1Infinity.Construction.RankTwo
 public import W1Infinity.Construction.PairIndex
 public import VertexAlgebraTools.Constructions.SubalgebraOperations
 public import VertexAlgebraTools.FreeBosons.TensorProducts
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # The adjacent-pair subalgebras and their PBW inclusions

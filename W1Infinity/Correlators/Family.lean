@@ -1,7 +1,9 @@
 module
 
-public import VertexAlgebraTools.Correlators.Wick
+public import VertexAlgebraTools.Correlators.Hafnians
 public import VertexAlgebraTools.Algebra.UnipotentPowers
+
+import VertexAlgebraTools.Algebra.SumsAndBinomials
 
 /-!
 # Powers of the Miura operator of one boson

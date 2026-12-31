@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.MvPolynomial.Eval
+public import RectangularW.Construction.Parameters
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.RingTheory.Localization.Away.Basic
 
@@ -126,23 +126,18 @@ end GenRing
 
 /-! ### Values of polynomials in the parameters -/
 
-/-- The value of a polynomial in `ε₁ = X₀`, `ε₃ = X₁`, `c = X₂` at `c = L/ε₁`. -/
-def genPt (L : ℕ) : MvPolynomial (Fin 3) ℚ →+* GenRing :=
-  MvPolynomial.eval₂Hom (algebraMap ℚ GenRing) ![GenRing.eps₁, GenRing.eps₃, L * GenRing.inv]
+/-- The value of a polynomial in `ε₁ = X₀`, `ε₃ = X₁`, `c = X₂` at `c = L/ε₁`: a case of the specialization
+`matParHom`. -/
+def genPt (L : ℕ) : MatPar →+* GenRing := matParHom GenRing.eps₁ GenRing.eps₃ (L * GenRing.inv)
 
 /-- The value of `ε₁` at a point. -/
-@[simp] theorem genPt_X_zero (L : ℕ) : genPt L (MvPolynomial.X 0) = GenRing.eps₁ := MvPolynomial.eval₂Hom_X' _ _ 0
+@[simp] theorem genPt_X_zero (L : ℕ) : genPt L (MvPolynomial.X 0) = GenRing.eps₁ := matParHom_e₁ _ _ _
 
 /-- The value of `ε₃` at a point. -/
-@[simp] theorem genPt_X_one (L : ℕ) : genPt L (MvPolynomial.X 1) = GenRing.eps₃ := MvPolynomial.eval₂Hom_X' _ _ 1
+@[simp] theorem genPt_X_one (L : ℕ) : genPt L (MvPolynomial.X 1) = GenRing.eps₃ := matParHom_e₃ _ _ _
 
 /-- The value of `c` at a point is `L/ε₁`. -/
-@[simp] theorem genPt_X_two (L : ℕ) : genPt L (MvPolynomial.X 2) = L * GenRing.inv := MvPolynomial.eval₂Hom_X' _ _ 2
-
-/-- Two ring homomorphisms on the polynomials in the parameters are equal if they agree on the three parameters. -/
-private theorem hom_ext {A : Type*} [Ring A] {f g : MvPolynomial (Fin 3) ℚ →+* A} (h0 : f (.X 0) = g (.X 0))
-    (h1 : f (.X 1) = g (.X 1)) (h2 : f (.X 2) = g (.X 2)) : f = g :=
-  MvPolynomial.ringHom_ext' (Subsingleton.elim _ _) fun i => by fin_cases i; exacts [h0, h1, h2]
+@[simp] theorem genPt_X_two (L : ℕ) : genPt L (MvPolynomial.X 2) = L * GenRing.inv := matParHom_c _ _ _
 
 /-- **Polynomials in the parameters are determined by their values at `c = L/ε₁`** for large `L`. -/
 theorem eq_zero_of_genPt {p : MvPolynomial (Fin 3) ℚ} (L₀ : ℕ) (h : ∀ L, L₀ ≤ L → genPt L p = 0) : p = 0 := by
@@ -151,9 +146,11 @@ theorem eq_zero_of_genPt {p : MvPolynomial (Fin 3) ℚ} (L₀ : ℕ) (h : ∀ L,
     MvPolynomial.eval₂Hom (algebraMap ℚ _) ![.C (.X 0), .C (.X 1), .X]
   let ψ : Polynomial (MvPolynomial (Fin 2) ℚ) →+* MvPolynomial (Fin 3) ℚ :=
     Polynomial.eval₂RingHom (MvPolynomial.eval₂Hom MvPolynomial.C ![.X 0, .X 1]) (.X 2)
-  have hψ : ψ.comp φ = .id _ := hom_ext (by simp [φ, ψ]) (by simp [φ, ψ]) (by simp [φ, ψ])
+  have hψ : ψ.comp φ = .id _ := matPar_hom_ext (by simp [φ, ψ, MatPar.e₁]) (by simp [φ, ψ, MatPar.e₃])
+    (by simp [φ, ψ, MatPar.c])
   have hφ (L : ℕ) : (Polynomial.eval₂RingHom (algebraMap _ GenRing) (L * GenRing.inv)).comp φ = genPt L :=
-    hom_ext (by simp [φ, GenRing.eps₁]) (by simp [φ, GenRing.eps₃]) (by simp [φ])
+    matPar_hom_ext (by simp [φ, GenRing.eps₁, MatPar.e₁]) (by simp [φ, GenRing.eps₃, MatPar.e₃])
+      (by simp [φ, MatPar.c])
   have h0 : φ p = 0 := eq_zero_of_eval₂_natCast_mul GenRing.algebraMap_injective
     (right_ne_zero_of_mul_eq_one GenRing.eps₁_mul_inv) L₀ fun L hL => (RingHom.congr_fun (hφ L) p).trans (h L hL)
   exact (RingHom.congr_fun hψ p).symm.trans (by rw [RingHom.comp_apply, h0, map_zero])
@@ -167,10 +164,11 @@ theorem dvd_of_genPt {p : MvPolynomial (Fin 3) ℚ} (L₀ : ℕ) (h : ∀ L, L�
   -- the polynomial with `ε₃ = 0` is zero, and it is equal to `p` modulo `ε₃`
   let σ : MvPolynomial (Fin 3) ℚ →+* MvPolynomial (Fin 3) ℚ := MvPolynomial.eval₂Hom MvPolynomial.C ![.X 0, 0, .X 2]
   have hσ (L : ℕ) : (genPt L).comp σ = genZero.comp (genPt L) :=
-    hom_ext (by simp [σ, genZero]) (by simp [σ, genZero]) (by simp [σ, genZero])
+    matPar_hom_ext (by simp [σ, genZero, MatPar.e₁]) (by simp [σ, genZero, MatPar.e₃])
+      (by simp [σ, genZero, MatPar.c])
   have h0 : σ p = 0 := eq_zero_of_genPt L₀ fun L hL => (RingHom.congr_fun (hσ L) p).trans (h L hL)
   have h1 : (Ideal.Quotient.mk (Ideal.span {(.X 1 : MvPolynomial (Fin 3) ℚ)})).comp σ = Ideal.Quotient.mk _ :=
-    hom_ext (by simp [σ]) (by simp [σ]) (by simp [σ])
+    matPar_hom_ext (by simp [σ, MatPar.e₁]) (by simp [σ, MatPar.e₃]) (by simp [σ, MatPar.c])
   rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem, ← h1, RingHom.comp_apply, h0, map_zero]
 
 end RectangularW

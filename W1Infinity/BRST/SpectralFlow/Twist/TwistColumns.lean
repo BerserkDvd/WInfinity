@@ -51,6 +51,8 @@ universe u
 
 namespace W1Infinity.BRST.Hook
 
+section
+
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 open scoped TensorProduct
 
@@ -430,7 +432,6 @@ theorem rowPairEquiv_symm_act (α : ℕ) (n : ℤ) (b : FreePairs K p)
     show (pairFlow (R := K) p fun _ => (0 : ℤ)).charge x = 0 by rcases x with x | x <;> simp [pairFlow], add_zero]
   exact (Voa.prod_gen _ _ _ _).symm
 
-
 omit [IsEmpty I₀] [Finite J] [Finite J₂] in
 /-- The representative of a class of the reduction of one column intertwines the modes through `representative`. -/
 theorem flowRepresentative_one_act (n : ℤ) (a : HookReduction p₀ (0 : Fin 1) Ψ)
@@ -529,7 +530,6 @@ theorem rowTheta_act (c : NegAlgebra p (0 : Fin 1) Ψ) (m : ℤ) (w : (twistFlow
   rw [superTensorHom_representative_rowHom] at e4
   exact ((congrArg _ ((congrArg _ ((congrArg _ e1).trans e2)).trans e3)).trans e4)
 
-
 /-- **The image of the twist of the free field realization lies in the tensor product of the Weyl modules.** -/
 theorem rowTheta_mem (w : (twistFlowModule (0 : Fin 1) rfl Ψ ![α] ρ).carrier) :
     rowTheta Ψ hb w ∈ tmulSpan (closedFlow (0 : Fin 1) ![α] Ψ ρ₁) (matterModule Ψ ρ₂) := by
@@ -582,9 +582,9 @@ theorem exists_closedFlow_homog (hb₁ : ρ₁.IsIrreducible) :
 
 end RowBase
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE GeneratingFunctions W1Infinity.W1Inf W1Infinity.Fock
 open scoped TensorProduct
@@ -679,5 +679,7 @@ theorem isHom_twistColumnMapRow :
     exact rowFlowAct_superTensorHom Ψ ρ₁ ρ₂ g₁ g₂ α n _ _
 
 end Row
+
+end
 
 end W1Infinity.BRST.Hook

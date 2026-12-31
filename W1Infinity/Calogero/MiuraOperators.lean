@@ -6,6 +6,7 @@ public import W1Infinity.StressWeights
 public import W1Infinity.Triality
 public import W1Infinity.WeightGrading
 
+import VertexAlgebraTools.Correlators.Rationality
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -45,7 +46,7 @@ noncomputable section
 
 namespace W1Infinity.Calogero
 
-open VertexAlgebraTools Calogero W1Infinity.Fock VertexSuperAlgebra
+open VertexAlgebraTools W1Infinity.Fock VertexSuperAlgebra
 open W1Inf
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]

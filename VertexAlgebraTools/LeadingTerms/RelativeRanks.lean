@@ -35,7 +35,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 variable {R G : Type*} [CommRing R] {D : LinearOPE R G} {ρ : G → ℕ}
 
 /-! ### Permutations of the letters -/

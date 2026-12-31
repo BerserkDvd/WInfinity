@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Count.FlowFinite
 
+import Mathlib.Data.Fintype.Order
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 

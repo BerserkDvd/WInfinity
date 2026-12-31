@@ -26,7 +26,6 @@ noncommutative, and the values are in `R`.
 
 noncomputable section
 
-
 namespace VertexAlgebraTools
 
 /-- A derivation of an associative algebra `R` with unit over a commutative ring `𝕜`: a `𝕜`-linear map `D : R → R` with

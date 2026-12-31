@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.LineOperators.Blocks.RowFields
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowOperators
 
 import Mathlib.Tactic.Ring
 

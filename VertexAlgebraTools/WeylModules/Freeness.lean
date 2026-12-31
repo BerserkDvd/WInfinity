@@ -48,7 +48,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 variable {R G J : Type*} [CommRing R] [Algebra ℚ R] {D : LinearOPE R G} (ρ : LetterRep D J) {r : ℕ}
   (e : Fin r → G × ℤ)
 

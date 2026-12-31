@@ -2,7 +2,9 @@ module
 
 public import W1Infinity.BRST.LineEven
 public import W1Infinity.Boxes.BosonModules
+public import W1Infinity.VertexAlgebra.WInfinityOPE
 
+import W1Infinity.BRST.CompositeFour
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination

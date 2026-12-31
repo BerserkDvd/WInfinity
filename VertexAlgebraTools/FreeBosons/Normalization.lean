@@ -16,7 +16,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 variable {R : Type*} [CommRing R] {L : ℕ} {κ κ' : R}
 
 /-- Successive inverse rescalings of the creation variables cancel. -/

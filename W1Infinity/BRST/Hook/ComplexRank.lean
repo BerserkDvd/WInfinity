@@ -1,6 +1,7 @@
 module
 
 public import W1Infinity.BRST.Hook.HatCharge
+public import VertexAlgebraTools.OperatorProducts.TensorProducts
 public import VertexAlgebraTools.LeadingTerms.Ranks
 
 import VertexAlgebraTools.BRST.DrinfeldSokolovCharge

@@ -84,6 +84,10 @@ theorem sum_dl_self {M : Type*} [AddCommGroup M] [Module R M] [Fintype I] (x : M
 theorem map_dl {S : Type*} [CommRing S] (f : R →+* S) (a b : I) : f (dl R a b) = dl S a b := by
   rw [dl, dl]; split_ifs <;> simp
 
+/-- An injective map preserves the Kronecker symbol. -/
+theorem dl_embedding {J : Type*} [DecidableEq J] (ι : J ↪ I) (a b : J) : dl R (ι a) (ι b) = dl R a b := by
+  simp only [dl, ι.apply_eq_iff_eq]
+
 /-- **The product of two matrix units**, with coefficients: `(r E_ab)(s E_cd) = δ_bc rs E_ad`. -/
 theorem single_mul_single [Fintype I] (a b c d : I) (r s : R) :
     Matrix.single a b r * Matrix.single c d s = dl R b c • Matrix.single a d (r * s) := by

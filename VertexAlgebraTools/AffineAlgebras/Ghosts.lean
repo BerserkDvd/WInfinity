@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.Algebra.LocallyFiniteOperators
 public import VertexAlgebraTools.AffineAlgebras.LieSuperalgebras
 
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Module
 

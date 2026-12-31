@@ -53,7 +53,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 namespace LinearOPE
 
 /-! ### Orders of the letters -/

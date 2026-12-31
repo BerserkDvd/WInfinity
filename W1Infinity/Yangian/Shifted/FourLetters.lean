@@ -2,8 +2,6 @@ module
 
 public import W1Infinity.Yangian.Shifted.Family
 
-import Mathlib.Tactic.Module
-
 /-!
 # A relation between four letters `f_j` of the affine Yangian
 

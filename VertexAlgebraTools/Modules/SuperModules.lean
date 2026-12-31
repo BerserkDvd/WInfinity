@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.Constructions.SuperQuotients
 public import VertexAlgebraTools.Modules.Submodules
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
 /-!

@@ -2,10 +2,7 @@ module
 
 public import Mathlib.Data.Fin.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Moving an adjacent pair to the first two positions

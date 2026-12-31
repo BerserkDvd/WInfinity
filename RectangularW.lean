@@ -6,14 +6,18 @@ public import RectangularW.Calogero.FamilyOperators
 public import RectangularW.Calogero.FamilyProducts
 public import RectangularW.Calogero.KindFamilies
 public import RectangularW.Calogero.MiuraFamilies
+public import RectangularW.Calogero.OperatorProducts
 public import RectangularW.Calogero.SpinPairCorrelators
 public import RectangularW.Calogero.TransposedFamilies
 public import RectangularW.Character
 public import RectangularW.Closure
 public import RectangularW.Coincidences
 public import RectangularW.Conjugation
+public import RectangularW.Construction.DualityParameters
+public import RectangularW.Construction.FactorParameters
 public import RectangularW.Construction.GenericPoint
 public import RectangularW.Construction.OrderedWords
+public import RectangularW.Construction.Parameters
 public import RectangularW.Construction.Sequences
 public import RectangularW.Coproduct
 public import RectangularW.Correlators.Currents
@@ -57,28 +61,35 @@ public import RectangularW.LargeCharge
 public import RectangularW.Linear
 public import RectangularW.MatrixOPE
 public import RectangularW.MatrixWords
+public import RectangularW.Miura.Adjoint
 public import RectangularW.Miura.Algebra
 public import RectangularW.Miura.BaseChange
 public import RectangularW.Miura.Classical
 public import RectangularW.Miura.Copies
+public import RectangularW.Miura.CoproductFormula
 public import RectangularW.Miura.CurrentProducts
 public import RectangularW.Miura.DualFactor
 public import RectangularW.Miura.DualRealization
+public import RectangularW.Miura.ElementarySymmetric
 public import RectangularW.Miura.Filtration
 public import RectangularW.Miura.Independence
 public import RectangularW.Miura.Operator
+public import RectangularW.Miura.OperatorProducts
 public import RectangularW.Miura.Product
 public import RectangularW.Miura.Rows
 public import RectangularW.Miura.SpinTwo
 public import RectangularW.Miura.SpinTwoAll
 public import RectangularW.Miura.SpinTwoDouble
 public import RectangularW.Miura.Stress
+public import RectangularW.Miura.StressRows
 public import RectangularW.Miura.Sugawara
 public import RectangularW.Miura.Vacuum
 public import RectangularW.MiuraSequence
+public import RectangularW.ModeSums
 public import RectangularW.NullVectors
 public import RectangularW.ParameterChange
 public import RectangularW.Points
+public import RectangularW.PoleSums
 public import RectangularW.Presentation
 public import RectangularW.Quadratic
 public import RectangularW.RankOne
@@ -109,19 +120,83 @@ public import RectangularW.Sphere.Coproduct
 public import RectangularW.Sphere.Correlators
 public import RectangularW.Sphere.FirstKind
 public import RectangularW.Sphere.FourPoint
+public import RectangularW.Sphere.KindParameters
 public import RectangularW.Sphere.MiuraOperators
 public import RectangularW.Sphere.PairCorrelators
 public import RectangularW.Sphere.PairReconstruction
 public import RectangularW.Sphere.Powers
 public import RectangularW.Sphere.Reconstruction
+public import RectangularW.Sphere.Submatrices
 public import RectangularW.Sphere.TwoPoint
+public import RectangularW.Sphere.UniversalParameters
 public import RectangularW.Stress
+public import RectangularW.Super.Calogero.CalogeroCorrelators
+public import RectangularW.Super.Calogero.FamilyOperators
+public import RectangularW.Super.Calogero.FamilyProducts
+public import RectangularW.Super.Calogero.KindFamilies
+public import RectangularW.Super.Calogero.MiuraFamilies
+public import RectangularW.Super.Calogero.SpinPairCorrelators
+public import RectangularW.Super.Calogero.TransposedFamilies
+public import RectangularW.Super.Character
+public import RectangularW.Super.Closure
+public import RectangularW.Super.Conjugation
+public import RectangularW.Super.Construction.OrderedWords
+public import RectangularW.Super.Construction.Sequences
+public import RectangularW.Super.Coproduct
+public import RectangularW.Super.Currents
+public import RectangularW.Super.Definition
+public import RectangularW.Super.Duality
+public import RectangularW.Super.EvenIndices
+public import RectangularW.Super.Generation
+public import RectangularW.Super.IndexMap
+public import RectangularW.Super.MatrixOPE
+public import RectangularW.Super.MatrixWords
+public import RectangularW.Super.Miura.Algebra
+public import RectangularW.Super.Miura.BaseChange
+public import RectangularW.Super.Miura.Copies
+public import RectangularW.Super.Miura.CurrentProducts
+public import RectangularW.Super.Miura.DualFactor
+public import RectangularW.Super.Miura.DualRealization
+public import RectangularW.Super.Miura.Filtration
+public import RectangularW.Super.Miura.Independence
+public import RectangularW.Super.Miura.Operator
+public import RectangularW.Super.Miura.Product
+public import RectangularW.Super.Miura.Rows
+public import RectangularW.Super.Miura.SpinTwo
+public import RectangularW.Super.Miura.SpinTwoDouble
+public import RectangularW.Super.Miura.Stress
+public import RectangularW.Super.Miura.Sugawara
+public import RectangularW.Super.Miura.Vacuum
+public import RectangularW.Super.MiuraSequence
+public import RectangularW.Super.NullVectors
+public import RectangularW.Super.ParameterChange
+public import RectangularW.Super.ParityShift
+public import RectangularW.Super.Points
+public import RectangularW.Super.Presentation
+public import RectangularW.Super.Sphere.Coproduct
+public import RectangularW.Super.Sphere.Correlators
+public import RectangularW.Super.Sphere.FirstKind
+public import RectangularW.Super.Sphere.FourPoint
+public import RectangularW.Super.Sphere.MiuraOperators
+public import RectangularW.Super.Sphere.PairCorrelators
+public import RectangularW.Super.Sphere.PairReconstruction
+public import RectangularW.Super.Sphere.Powers
+public import RectangularW.Super.Sphere.Reconstruction
+public import RectangularW.Super.Sphere.TwoPoint
+public import RectangularW.Super.Stress
+public import RectangularW.Super.Symmetries
+public import RectangularW.Super.Truncation
+public import RectangularW.Super.TruncationWeights
+public import RectangularW.Super.Vacuum
+public import RectangularW.Super.VacuumWeights
+public import RectangularW.Super.Weights
 public import RectangularW.Symmetries
 public import RectangularW.Truncation
 public import RectangularW.TruncationWeights
 public import RectangularW.Vacuum
 public import RectangularW.VacuumWeights
 public import RectangularW.Weights
+public import RectangularW.WordSpans
 
 /-!
 # Rectangular W-algebras and `W_{1+∞}` with matrix coefficients
@@ -130,7 +205,9 @@ public import RectangularW.Weights
 columns in a finite set `I` with at least two elements, over a commutative `ℚ`-algebra `R`. `RectangularW.miuraW I α L`
 is the vertex algebra that is generated by the coefficients of the matrix Miura operator with `L` factors. Over a field
 it is the rectangular W-algebra of length `L`, that is, the quantum Drinfeld–Sokolov reduction for a nilpotent matrix
-with Jordan blocks of equal size `L` (`RectangularW.Reduction.rectReduction_main`).
+with Jordan blocks of equal size `L` (`RectangularW.Reduction.rectReduction_main`). The files in `RectangularW.Super`
+treat matrices with even and odd indices: `RectangularW.Super.MatW1Inf p R ε₁ ε₃ c` is the vertex superalgebra for the
+parities `p : I → Parity`.
 
 The guides on matrices of fields and on matrices on the sphere of this package have the conventions, the main results,
 and what is not proved. The second one is about the directories `Calogero`, `Sphere` and `Degenerate`. The general

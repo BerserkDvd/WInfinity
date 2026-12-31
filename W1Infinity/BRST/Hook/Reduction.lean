@@ -1,8 +1,9 @@
 module
 
+public import VertexAlgebraTools.FreePairs.WithBosons
+public import W1Infinity.BRST.Hook.Fields
 public import W1Infinity.BRST.Hook.HatCharge
 public import W1Infinity.BRST.Hook.HatLie
-public import W1Infinity.BRST.Hook.Fields
 
 /-!
 # The closed vectors, the coset, and the invariants for the upper bound

@@ -1,9 +1,10 @@
 module
 
 public import W1Infinity.BRST.LineOperators.LeadingTerms.HomWeights
-public import W1Infinity.BRST.LineOperators.Weights.LineEnergy
 public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
+public import W1Infinity.BRST.LineOperators.Weights.LineEnergy
 
+import Mathlib.RingTheory.Flat.Basic
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

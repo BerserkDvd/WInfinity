@@ -4,7 +4,6 @@ public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LineSubstitution
 public import W1Infinity.BRST.LineOperators.Count.EquivariantMaps
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

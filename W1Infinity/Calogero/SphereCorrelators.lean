@@ -3,10 +3,11 @@ module
 public import W1Infinity.Calogero.MiuraOperators
 public import VertexAlgebraTools.DifferentialOperators.CalogeroUniqueness
 public import W1Infinity.Correlators.Pseudo
+public import VertexAlgebraTools.Correlators.Rationality
 
+import W1Infinity.Calogero.Commutation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.Calogero.Commutation
 
 /-!
 # The sphere correlators of Miura operators

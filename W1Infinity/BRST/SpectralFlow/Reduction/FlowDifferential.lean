@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowOperators
 
 import W1Infinity.BRST.Hook.ComplexCurrents
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
+import W1Infinity.BRST.SpectralFlow.Reduction.FlowComplex
 import VertexAlgebraTools.WeylModules.PerturbedElimination
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module

@@ -1,6 +1,9 @@
 module
 
+public import VertexAlgebraTools.Representations.PolynomialRepresentations
 public import VertexAlgebraTools.Representations.TensorAssociativity
+
+import VertexAlgebraTools.Representations.ContravariantTypes
 
 /-!
 # The type of the symmetric powers

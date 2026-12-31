@@ -4,9 +4,6 @@ public import VertexAlgebraTools.Basic.Fields
 public import VertexAlgebraTools.Basic.Locality
 public import VertexAlgebraTools.Basic.Homomorphisms
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Reconstruction from strong generators

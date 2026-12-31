@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.OperatorProducts.UniversalAlgebra
 
-import Mathlib.Tactic.Ring
-
 /-!
 # The affine vertex superalgebra of `gl(I)` and systems of free pairs
 
@@ -41,10 +39,6 @@ def glBracket (p : I → Parity) (x y : I × I) : I × I →₀ R :=
   (if x.2 = y.1 then Finsupp.single (x.1, y.2) 1 else 0) -
     Parity.koszulSign R (p x.1 + p x.2) (p y.1 + p y.2) •
       (if y.2 = x.1 then Finsupp.single (y.1, x.2) 1 else 0)
-
-/-- A parity that occurs twice cancels. -/
-theorem parity_cancel (a b c : Parity) : a + b + (b + c) = a + c := by
-  cases a <;> cases b <;> cases c <;> rfl
 
 /-- A parity that occurs twice cancels (second form). -/
 private theorem parity_cancel' (a b c : Parity) : a + b + (c + a) = c + b := by
@@ -177,9 +171,6 @@ end Data
 /-! ### Bilinears in free pairs -/
 
 section Bilinear
-
-/-- The sign `(-1)^p` is `(-1)^{pp}`. -/
-theorem sgn_eq (p : Parity) : sgn R p = Parity.koszulSign R p p := by cases p <;> rfl
 
 variable [Algebra ℚ R] {J : Type*} [DecidableEq J] {q : J → Parity} {W : Type*} [AddCommGroup W]
   [Module R W] [VertexSuperAlgebra R W] {φ : J ⊕ J → W}

@@ -2,12 +2,13 @@ module
 
 public import W1Infinity.BRST.LineOperators.Weights.HookWeights
 public import W1Infinity.BRST.LineOperators.Weights.LineLevels
+public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowClosedStress
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowLegsWeight
-public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLetters
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowLineEnergy
+import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

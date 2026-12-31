@@ -2,11 +2,6 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.Coefficients
 public import VertexAlgebraTools.DifferentialOperators.SeveralPoints
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Operators without positive powers of the derivatives
@@ -34,7 +29,6 @@ operator of this kind, and it contains the formula for the coefficients of a com
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 section NonPositive
 

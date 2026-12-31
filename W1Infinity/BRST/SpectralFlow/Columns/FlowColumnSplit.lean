@@ -3,7 +3,9 @@ module
 public import W1Infinity.BRST.LineOperators.Columns.MiuraWeyl
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
+import W1Infinity.BRST.LineOperators.Spaces.HookWeyl
 import W1Infinity.BRST.SpectralFlow.Reduction.FlowExactness
+import VertexAlgebraTools.OperatorProducts.TensorEvaluations
 import Mathlib.Tactic.Abel
 
 /-!

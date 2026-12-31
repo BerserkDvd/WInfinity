@@ -57,66 +57,12 @@ open scoped PowerSeries
 
 namespace ModuleShift
 
-/-! ### Sums over antidiagonals and finite sums -/
+/-! ### Sums over antidiagonals
 
-section Sums
+The rules for these sums are in `VertexAlgebraTools.Algebra.SumsAndBinomials`. -/
 
-variable {G : Type*} [AddCommMonoid G]
-
-/-- The sums over `i + (j + k) = n` and over `(i + j) + k = n` agree. -/
-theorem sum_antidiagonal_assoc (n : ℕ) (f : ℕ → ℕ → ℕ → G) :
-    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f x.1 y.1 y.2 =
-      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, f y.1 y.2 x.2 := by
-  rw [Finset.sum_sigma', Finset.sum_sigma']
-  refine Finset.sum_nbij' (fun x => ⟨(x.1.1 + x.2.1, x.2.2), (x.1.1, x.2.1)⟩)
-    (fun x => ⟨(x.2.1, x.2.2 + x.1.2), (x.2.2, x.1.2)⟩) ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ hx
-    simp only [Finset.mem_sigma, mem_antidiagonal, and_true] at hx ⊢
-    omega
-  · rintro ⟨⟨m, k⟩, ⟨i, j⟩⟩ hx
-    simp only [Finset.mem_sigma, mem_antidiagonal, and_true] at hx ⊢
-    omega
-  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ hx
-    simp only [Finset.mem_sigma, mem_antidiagonal] at hx ⊢
-    obtain ⟨-, rfl⟩ := hx
-    rfl
-  · rintro ⟨⟨m, k⟩, ⟨i, j⟩⟩ hx
-    simp only [Finset.mem_sigma, mem_antidiagonal] at hx ⊢
-    obtain ⟨-, rfl⟩ := hx
-    rfl
-  · rintro ⟨⟨i, m⟩, ⟨j, k⟩⟩ _
-    rfl
-
-/-- The sums over `i + (j + k) = n` and over `j + (i + k) = n` agree. -/
-theorem sum_antidiagonal_left_comm (n : ℕ) (f : ℕ → ℕ → ℕ → G) :
-    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f x.1 y.1 y.2 =
-      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.2, f y.1 x.1 y.2 := by
-  rw [sum_antidiagonal_assoc, sum_antidiagonal_assoc n fun i j k => f j i k]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  exact (Finset.Nat.sum_antidiagonal_swap (n := x.1) (f := fun y => f y.1 y.2 x.2)).symm
-
-/-- The sums over `(i + j) + (k + l) = n` and over `(i + k) + (j + l) = n` agree. -/
-theorem sum_antidiagonal_medial (n : ℕ) (f : ℕ → ℕ → ℕ → ℕ → G) :
-    ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, ∑ z ∈ antidiagonal x.2, f y.1 y.2 z.1 z.2 =
-      ∑ x ∈ antidiagonal n, ∑ y ∈ antidiagonal x.1, ∑ z ∈ antidiagonal x.2, f y.1 z.1 y.2 z.2 := by
-  rw [← sum_antidiagonal_assoc n fun i j m => ∑ z ∈ antidiagonal m, f i j z.1 z.2,
-    ← sum_antidiagonal_assoc n fun i j m => ∑ z ∈ antidiagonal m, f i z.1 j z.2]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  exact sum_antidiagonal_left_comm x.2 (f x.1)
-
-/-- A family on `ℕ × ℕ` with finite support can be summed along the antidiagonals. -/
-theorem finiteSum_antidiagonal {g : ℕ → ℕ → G} (hg : ∃ N, ∀ i j, N ≤ i + j → g i j = 0) :
-    finiteSum (fun k => ∑ x ∈ antidiagonal k, g x.1 x.2) = finiteSum fun i => finiteSum fun j => g i j := by
-  obtain ⟨N, hN⟩ := hg
-  have h1 : ∀ i, finiteSum (fun j => g i j) = ∑ j ∈ range N, g i j := fun i =>
-    finiteSum_eq_sum_range fun j hj => hN _ _ (by omega)
-  rw [finiteSum_eq_sum_range (N := N) fun k hk => Finset.sum_eq_zero fun x hx =>
-      hN _ _ (by rw [mem_antidiagonal.mp hx]; exact hk),
-    finiteSum_eq_sum_range (N := N) fun i hi => finiteSum_eq_zero fun j => hN _ _ (by omega)]
-  simp only [h1, Finset.Nat.sum_antidiagonal_eq_sum_range_succ g]
-  exact (sum_range_sum_range_eq_sum_diag g hN le_rfl le_rfl).symm
-
-end Sums
+export VertexAlgebraTools (sum_antidiagonal_assoc sum_antidiagonal_left_comm sum_antidiagonal_medial
+  finiteSum_antidiagonal)
 
 /-! ### Binomial coefficients -/
 

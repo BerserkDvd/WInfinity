@@ -3,9 +3,7 @@ module
 public import VertexAlgebraTools.BRST.OddCharge
 public import W1Infinity.BRST.LineOperators.OddElement.OddRows
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # Contracted sums and the reduction by an odd zero mode

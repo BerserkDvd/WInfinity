@@ -4,7 +4,6 @@ public import W1Infinity.BRST.LineOperators.LeadingTerms.MatterLeading
 public import W1Infinity.BRST.LineOperators.Weights.MatterWeights
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

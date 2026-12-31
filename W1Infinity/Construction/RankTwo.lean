@@ -1,11 +1,6 @@
 module
 
 public import W1Infinity.Construction.Monomials
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # The Miura fields of two bosons: closure under all products

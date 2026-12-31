@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.Modules.SignOperators
 public import VertexAlgebraTools.Modules.LoopModules
-public import VertexAlgebraTools.Modules.ShiftedModes
 public import VertexAlgebraTools.OperatorProducts.TensorProducts
 
 /-!

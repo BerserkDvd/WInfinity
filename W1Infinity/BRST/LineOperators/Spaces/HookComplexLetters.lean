@@ -4,8 +4,6 @@ public import VertexAlgebraTools.BRST.ModuleStructure
 public import W1Infinity.BRST.LineOperators.Spaces.HookData
 public import W1Infinity.BRST.LineOperators.Spaces.HookSpaces
 
-import Mathlib.Tactic.Module
-
 /-!
 # The BRST operator of the Drinfeld–Sokolov reduction on the letters
 

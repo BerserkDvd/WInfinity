@@ -249,7 +249,6 @@ end Energy
 
 section Bound
 
-
 /-- **The joint eigenspaces for a basis of joint eigenvectors**, over a field of characteristic zero: the joint
 eigenspace of `(D, C)` for `(d, c)` is contained in the span of the basis vectors with these eigenvalues. -/
 theorem jointEigen_le_span_basis {K : Type*} [Field K] [CharZero K] {ι V : Type*} [AddCommGroup V] [Module K V]

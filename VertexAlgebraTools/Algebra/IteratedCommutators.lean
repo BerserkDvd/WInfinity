@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Lie.OfAssociative
 
-import Mathlib.Tactic.Abel
-
 /-!
 # Derivations and iterated commutators in associative algebras
 

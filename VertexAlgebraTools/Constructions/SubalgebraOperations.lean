@@ -3,10 +3,6 @@ module
 public import VertexAlgebraTools.Constructions.SuperTensorProducts
 public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Images, intersections and tensor products of vertex subalgebras

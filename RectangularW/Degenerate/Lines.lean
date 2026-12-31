@@ -1,10 +1,6 @@
 module
 
 public import RectangularW.Degenerate.Modes
-public import RectangularW.MiuraSequence
-
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Lines with matrix indices that end on the surface or cross it

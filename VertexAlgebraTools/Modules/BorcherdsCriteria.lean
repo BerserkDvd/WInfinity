@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.Modules.TensorProducts
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

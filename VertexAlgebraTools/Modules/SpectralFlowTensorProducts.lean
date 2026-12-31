@@ -3,6 +3,8 @@ module
 public import VertexAlgebraTools.Modules.SuperTensorProducts
 public import VertexAlgebraTools.Modules.SpectralFlow
 
+import VertexAlgebraTools.OperatorProducts.TensorEvaluations
+
 /-!
 # Tensor products of modules with spectral flows
 

@@ -45,12 +45,6 @@ private abbrev curOPE (I : Type*) [DecidableEq I] (α : R) : LinearOPE R (ℕ ×
 variable (α : R)
 
 omit [Algebra ℚ R] [Fintype I] in
-/-- All currents have the rank one. -/
-private theorem isRank_one : IsRank (curOPE I α) fun _ => 1 where
-  lin _ _ _ _ := Nat.one_lt_two
-  const _ _ _ := Nat.two_pos
-
-omit [Algebra ℚ R] [Fintype I] in
 /-- The vacuum has the rank zero. -/
 private theorem vac_mem : Voa.vac (curOPE I α) ∈ rankLT (curOPE I α) (fun _ => 1) (0 + 1) :=
   word_mem_rankLT (l := []) (by simp) Nat.zero_lt_one
@@ -70,7 +64,7 @@ private theorem miura_mem (L s : ℕ) (a b : I) : miura α L s a b ∈ rankLT (c
       refine sub_mem (add_mem (ih _ _ _) (sum_mem fun e _ => ?_)) (Submodule.smul_mem _ _ ?_)
       · rw [cur, Voa.prod_gen]
         exact rankLT_mono (by omega) (creation_mem_rankLT _ (by omega) (ih s e b))
-      · exact rankLT_mono (Nat.le_succ _) (T_mem_rankLT (isRank_one α) (ih s a b))
+      · exact rankLT_mono (Nat.le_succ _) (T_mem_rankLT isRank_one (ih s a b))
 
 variable {α}
 
@@ -94,7 +88,7 @@ private theorem symbol_miura {σ : ℕ → AffineCopies I α →ₗ[R] SymbolAlg
           MvPolynomial.X ((L, a, e), 0) * classicalMiura R L s e b := fun e => by
         rw [cur, Voa.prod_gen, add_comm s, hσ.op _ (by omega) (miura_mem α L s e b), ← ih]
         exact toPoly_op _ _ 0 _
-      rw [miura_succ, map_sub, map_add, map_smul, hσ.low _ _ (T_mem_rankLT (isRank_one α) (miura_mem α L s a b)),
+      rw [miura_succ, map_sub, map_add, map_smul, hσ.low _ _ (T_mem_rankLT isRank_one (miura_mem α L s a b)),
         smul_zero, sub_zero,
         map_add, ih, map_sum, map_sum, classicalMiura_succ]
       simp only [h1]
@@ -106,9 +100,9 @@ letter `((s, a, b), r)` stands for the `r`-th derivative of `Uₛ₊₁^{ab}`, d
 theorem linearIndependent_miura_word (α : R) (L : ℕ) {κ : Type*} (l : κ → List ((ℕ × I × I) × ℕ))
     (hl : Function.Injective fun k => (l k : Multiset ((ℕ × I × I) × ℕ))) (hL : ∀ k, ∀ p ∈ l k, p.1.1 < L) :
     LinearIndependent R fun k => modeWord R (miuraGen α L) (l k) := by
-  obtain ⟨σ, hσ⟩ := exists_isSymbol (IsLie.copies (currentOPE_isLie α)) (isRank_one (I := I) α)
-  refine linearIndependent_modeWord_of_leading (isRank_one α) hσ (u := miuraGen α L) (d := fun x => x.1 + 1)
-    (fun x => miura_mem α L (x.1 + 1) x.2.1 x.2.2) ?_
+  obtain ⟨σ, hσ⟩ := exists_isSymbol (IsLie.copies (currentOPE_isLie α)) (isRank_one (D := curOPE I α))
+  refine linearIndependent_modeWord_of_leading (isRank_one (D := curOPE I α)) hσ (u := miuraGen α L)
+    (d := fun x => x.1 + 1) (fun x => miura_mem α L (x.1 + 1) x.2.1 x.2.2) ?_
   convert (linearIndependent_classicalLetter (R := R) (I := I) L).comp (fun k => ⟨(l k : Multiset _), hL k⟩)
     fun _ _ h => hl (congrArg Subtype.val h) using 1
   funext k

@@ -1,12 +1,13 @@
 module
 
-public import W1Infinity.BRST.Lines
 public import VertexAlgebraTools.IndexCalculus.Models
+public import VertexAlgebraTools.IndexCalculus.Weights
+public import W1Infinity.BRST.Fields
+public import W1Infinity.BRST.Lines
 public import VertexAlgebraTools.FreeBosons.CurrentModes
 public import VertexAlgebraTools.Constructions.GeneratedSubalgebras
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # One index: the calculus for operator products, and the current `J`

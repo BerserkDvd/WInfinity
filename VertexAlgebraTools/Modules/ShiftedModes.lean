@@ -2,9 +2,6 @@ module
 
 public import VertexAlgebraTools.Modules.SuperModules
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
-
 /-!
 # Products of elements with shifted modes
 

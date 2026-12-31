@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.AffineAlgebras.Ghosts
 public import VertexAlgebraTools.Constructions.SuperTensorInclusions
 
-import Mathlib.Tactic.Module
-
 /-!
 # The free ghosts
 

@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Correlators.OperatorComposition
 public import W1Infinity.Calogero.SphereCorrelators
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
@@ -47,10 +46,6 @@ open Finset (range)
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-! ### The coproduct of the Miura operators -/
-
-private theorem iter_T_smul {V : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] (r : ℕ) (c : R) (x : V) :
-    (T (𝕜 := R))^[r] (c • x) = c • (T (𝕜 := R))^[r] x := by
-  rw [← pow_apply_eq_iterate, map_smul, pow_apply_eq_iterate]
 
 /-- The coproduct of the coefficients `tgen s` of the Miura operator `M = ∑ₛ tgen s (-ε₃ ∂)^(λ-s)`:
 `Δ M(x) = M(x) M(x)`. -/

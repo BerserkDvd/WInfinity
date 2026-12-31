@@ -172,4 +172,3 @@ theorem exists_twistAbsorption :
   · intro g' c hgc γ' _ g₁ hg₁ v hv1 hv2 hv3 lt' _
     rw [hl]
     exact absorptionMap_basis hq Ψ g ρ _ g₀ hg₀ hb hg g' c hgc g₁ hg₁ v hv1 hv2 hv3 lt'
-

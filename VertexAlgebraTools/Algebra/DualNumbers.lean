@@ -29,7 +29,6 @@ definitions are not compared here.
 
 noncomputable section
 
-
 namespace VertexAlgebraTools
 
 /-- The dual numbers `a + a'ε` over a ring `R`, where `ε` commutes with `R` and `ε² = 0`. In Lean an element is the pair

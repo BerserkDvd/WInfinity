@@ -107,6 +107,8 @@ theorem virasoroElement_mode_apply (ω : VirasoroElement 𝕜 V) (n : ℤ) (v : 
 
 namespace WeightGrading
 
+section
+
 variable {𝕜 V} (G : WeightGrading 𝕜 V)
 
 /-- Every space of a fixed weight is a finitely generated module. Over a field: every space of a fixed weight is
@@ -145,11 +147,11 @@ structure IsCompatible (ω : VirasoroElement 𝕜 V) : Prop where
   /-- `L₀ v = n v` for `v` of weight `n`. -/
   mode_zero : ∀ {n : ℤ} {v : V}, v ∈ G.wt n → ω.mode 0 v = (n : 𝕜) • v
 
-end WeightGrading
+end
 
 /-! ### The grading of a `ZGradedVA` -/
 
-namespace WeightGrading
+section
 
 variable {𝕜 V}
 
@@ -181,6 +183,8 @@ def ofZGraded [ZGradedVA 𝕜 V] : WeightGrading 𝕜 V where
 /-- The space of weight `n` of `ofZGraded` is the image of the projection onto the degree `-n`. -/
 theorem ofZGraded_wt [ZGradedVA 𝕜 V] (n : ℤ) :
     (ofZGraded (𝕜 := 𝕜) (V := V)).wt n = LinearMap.range (ZGradedVA.gradeProj (𝕜 := 𝕜) (V := V) (-n)) := rfl
+
+end
 
 end WeightGrading
 

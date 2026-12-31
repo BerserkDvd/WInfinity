@@ -6,7 +6,6 @@ public import Mathlib.Data.Int.Interval
 import VertexAlgebraTools.Algebra.FiniteSums
 import VertexAlgebraTools.Algebra.SumsAndBinomials
 import Mathlib.Algebra.FiniteSupport.Basic
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -33,7 +32,6 @@ The factor `1/(x - x')` that the derivatives of `(x - x')^μ` produce is avoided
 noncomputable section
 
 namespace VertexAlgebraTools.FormalCalculus
-
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {G : Type*} [AddCommGroup G] [Module R G]
 

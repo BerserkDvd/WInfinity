@@ -1,9 +1,12 @@
 module
 
-public import W1Infinity.Boxes.LegChains
-public import W1Infinity.Boxes.SlicesRecursion
+public import W1Infinity.BRST.Fields
 public import W1Infinity.BRST.Hook.Basic
 public import W1Infinity.BRST.LineOperators.Count.LineBranching
+public import W1Infinity.Boxes.LegChains
+public import W1Infinity.Boxes.SlicesRecursion
+
+import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Counting equivariant maps by chains of horizontal strips

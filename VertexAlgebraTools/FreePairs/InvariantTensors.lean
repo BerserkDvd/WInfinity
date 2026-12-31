@@ -39,7 +39,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.SignedTensors
 
-
 /-! ### Combinations of vectors with a matrix of coefficients -/
 
 section Comb

@@ -1,12 +1,9 @@
 module
 
-public import W1Infinity.BRST.CompositeFour
 public import W1Infinity.BRST.LineCalculus
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -44,7 +41,7 @@ noncomputable section
 
 namespace W1Infinity.BRST.Line
 
-open VertexAlgebraTools VertexSuperAlgebra LinearOPE W1Inf IndexCalculus IndexCalculus.Poly
+open VertexAlgebraTools VertexSuperAlgebra LinearOPE IndexCalculus IndexCalculus.Poly
 
 /-! ### Computations -/
 

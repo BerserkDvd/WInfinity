@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.OperatorProducts.Basis
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

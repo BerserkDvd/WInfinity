@@ -1,12 +1,12 @@
 module
 
-public import W1Infinity.BRST.CosetStress
 public import W1Infinity.BRST.LineOperators.Blocks.EnergyOperators
 public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
+public import W1Infinity.BRST.MatterStress
 public import VertexAlgebraTools.MultiplicitySpaces.IrreducibleWeylModules
 
 import VertexAlgebraTools.MultiplicitySpaces.HomSpaceMaps
-import W1Infinity.BRST.UpperBound
+import VertexAlgebraTools.OperatorProducts.VacuumFunctional
 import Mathlib.Tactic.Module
 
 /-!

@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.BRST.Hook.ExtDifferential
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

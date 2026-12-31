@@ -2,6 +2,8 @@ module
 
 public import W1Infinity.BRST.OneSignature
 
+import VertexAlgebraTools.IndexCalculus.Weights
+
 /-!
 # The fields of low spin in the coset of `𝔤𝔩(M|L)` in `𝔤𝔩(M+1|L)`
 

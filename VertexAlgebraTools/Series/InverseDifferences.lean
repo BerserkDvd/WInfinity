@@ -10,9 +10,9 @@ the homogeneous polynomials of degree `d` in the inverse differences. A derivati
 (`pderiv_mem_invSpan`).
 
 In the ring `Ser R n` of iterated Laurent series the functions are expanded in the region `|x₀| < |x₁| < ⋯`. The element
-`dInv i j` is the expansion of `1/(xᵢ - xⱼ)`, and zero for `i = j`. For `|x₀| < |xⱼ|` the coefficient of `x₀^e` in
-`(xⱼ - x₀)^(-p-1) F` is `∑ₗ C(p+l, p) xⱼ^(-p-1-l) F_{e-l}`, where `F_e` is the coefficient of `x₀^e` in `F`
-(`head_dInv_pow_mul`).
+`dInv i j` is the expansion of `1/(xᵢ - xⱼ)`, and zero for `i = j`. Its derivatives at the two points are
+`-dInv i j ^ 2` and `dInv i j ^ 2` (`Ser.D_dInv`). For `|x₀| < |xⱼ|` the coefficient of `x₀^e` in `(xⱼ - x₀)^(-p-1) F`
+is `∑ₗ C(p+l, p) xⱼ^(-p-1-l) F_{e-l}`, where `F_e` is the coefficient of `x₀^e` in `F` (`head_dInv_pow_mul`).
 
 *Source.* Over the complex numbers the sum of the spaces `invSpan R n ^ d`, `d ≥ 0`, is the Orlik–Terao algebra of type
 `A`, see D. Moseley, N. Proudfoot and B. Young, *The Orlik-Terao algebra and the cohomology of configuration space*,
@@ -98,6 +98,13 @@ theorem dInv_mul {i j : Fin n} (h : i ≠ j) : (dInv i j : Ser R n) * (x i - x j
 theorem eq_dInv {i j : Fin n} (h : i ≠ j) {f : Ser R n} (hf : f * (x i - x j) = 1) : f = dInv i j := by
   calc f = f * (x i - x j) * dInv i j := by rw [mul_assoc, mul_comm (x i - x j), dInv_mul h, mul_one]
     _ = dInv i j := by rw [hf, one_mul]
+
+/-- **The derivatives of the inverse differences**: `∂ᵢ (xᵢ - xⱼ)⁻¹ = -(xᵢ - xⱼ)⁻²` and `∂ⱼ (xᵢ - xⱼ)⁻¹ = (xᵢ - xⱼ)⁻²`,
+and the derivatives at the other points are zero. For `i = j` both sides are zero. -/
+theorem D_dInv (k i j : Fin n) :
+    D k (dInv i j : Ser R n) = if k = i then -dInv i j ^ 2 else if k = j then dInv i j ^ 2 else 0 := by
+  rw [dInv, ← expand_pderiv, ConfigRing.pderiv_invDiff0, ← map_pow, ← map_neg]
+  split_ifs <;> simp only [map_zero]
 
 /-- The inverse differences of the outer points do not depend on `x₀`. -/
 theorem dInv_succ_succ (i j : Fin n) : (dInv i.succ j.succ : Ser R (n + 1)) = lift n (dInv i j) := by

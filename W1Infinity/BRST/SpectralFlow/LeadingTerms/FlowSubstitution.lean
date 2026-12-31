@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowFreeModes
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LetterOperators
 
-import Mathlib.Tactic.Abel
-
 /-!
 # The substitution of the creation operators by free letters, for a flow
 

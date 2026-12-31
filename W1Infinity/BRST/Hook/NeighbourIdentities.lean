@@ -3,12 +3,12 @@ module
 public import W1Infinity.BRST.Hook.ColumnTriples
 public import W1Infinity.BRST.Hook.NeighbourRealization
 
+import W1Infinity.BRST.OneFields
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import W1Infinity.BRST.OneFields
 
 /-!
 # Two neighbouring columns: the action of the ghost on `T` and `V`

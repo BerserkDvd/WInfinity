@@ -40,7 +40,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-! ### The height of a weight -/
 
 section Height

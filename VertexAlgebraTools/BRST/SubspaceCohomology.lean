@@ -3,8 +3,6 @@ module
 public import VertexAlgebraTools.BRST.RelativeCohomology
 public import VertexAlgebraTools.Constructions.StableSubspaces
 
-import Mathlib.Tactic.Module
-
 /-!
 # BRST cohomology with coefficients in a stable subspace
 

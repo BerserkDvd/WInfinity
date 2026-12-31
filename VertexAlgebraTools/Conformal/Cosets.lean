@@ -2,11 +2,6 @@ module
 
 public import VertexAlgebraTools.Basic.Homomorphisms
 public import VertexAlgebraTools.Basic.ConformalVectors
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # The conformal vector of a commutant

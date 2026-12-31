@@ -3,9 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.ModuleAction
 public import VertexAlgebraTools.DifferentialOperators.ModuleTranspose
 
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Differential operators of finite order on Laurent series: bounds, finite sums and matrices
 

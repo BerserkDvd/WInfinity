@@ -5,14 +5,16 @@ public import VertexAlgebraTools.SimpleQuotients.Quotients
 
 import VertexAlgebraTools.Algebra.Eigenvectors
 import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The null vectors and the simple quotient
 
-A vertex algebra is simple if it has no ideals except zero and the whole algebra (`IsSimpleVertexAlgebra`). An ideal is
-here a subspace that is stable under all operators `a₍ₙ₎`.
+A vertex superalgebra is simple if it has no ideals except zero and the whole algebra (`IsSimpleVertexAlgebra`). An
+ideal is here a subspace that is stable under all operators `a₍ₙ₎`. Algebras without odd vectors are a special case of
+all statements.
 
-Let `V` be a vertex algebra with nonnegative weights in the following sense (`NonnegWeights`). The weights are the
+Let `V` be a vertex superalgebra with nonnegative weights in the following sense (`NonnegWeights`). The weights are the
 numbers `d/s`, `d = 0, 1, 2, …`, for some natural number `s`, for example `s = 1`, or `s = 2` for half-integral weights.
 Every vector is a sum of homogeneous vectors, the vectors of weight zero are the multiples of the vacuum, and the weight
 of `x₍ₙ₎y` is the weight of `x` plus the weight of `y` minus `n + 1`. An example is a grading of CFT type
@@ -22,9 +24,11 @@ Let `χ` be a linear functional that vanishes on the vectors of every weight dif
 expectation value. The null vectors are the vectors `x` with `χ(b₍ₙ₎x) = 0` for all `b` and `n`, that is, the elements
 of `rad χ`. Over a field:
 
+* `NonnegWeights.isEvenFunctional`: the functional `χ` vanishes on the odd vectors. So the null vectors are a two-sided
+  ideal, and the quotient by them is a vertex superalgebra.
 * `NonnegWeights.nullQuotient_simple`: **the quotient of `V` by the null vectors has no ideals except zero and the whole
   quotient.** If `χ(|0⟩) ≠ 0`, then the vacuum is not a null vector, and the quotient is not zero. So it is a simple
-  vertex algebra. (If `χ(|0⟩) = 0`, then `χ = 0`, and the quotient is zero.)
+  vertex superalgebra. (If `χ(|0⟩) = 0`, then `χ = 0`, and the quotient is zero.)
 * `NonnegWeights.isGreatest_rad`: if `χ(|0⟩) ≠ 0`, **the null vectors are the largest proper graded ideal**, where
   graded means that the ideal is the sum of its homogeneous components. So the quotient by the null vectors is the only
   simple graded quotient. This holds also in algebras without a conformal vector.
@@ -39,18 +43,19 @@ grading of CFT type.
 Two statements need no grading. `isSimpleVertexAlgebra_iff_of_le_rad`: if all proper ideals of `V` consist of null
 vectors, and if the vacuum is not a null vector, then a homomorphic image `A ≠ 0` of `V` is simple if and only if the
 kernel is the space of all null vectors. `exists_nullQuotient_equiv_of_surjective` compares two quotients of the same
-vertex algebra: if the functionals agree there, the quotients by the null vectors are isomorphic.
+vertex superalgebra: if the functionals agree there, the quotients by the null vectors are isomorphic.
 
 A functional `χ` as above with `χ(|0⟩) = 1` exists for every grading over a field, if the vacuum is not zero
-(`exists_vacuumFunctional`). So **every vertex algebra over a field with a grading of CFT type and `|0⟩ ≠ 0` has a
+(`exists_vacuumFunctional`). So **every vertex superalgebra over a field with a grading of CFT type and `|0⟩ ≠ 0` has a
 simple quotient** (`exists_simple_quotient`).
 
-It is not assumed that an ideal is stable under the derivative or two-sided. The null vectors have these properties.
-So, if there is a functional `χ` as above with `χ(|0⟩) ≠ 0`, the notion of simplicity is the same as with the stronger
-definition of an ideal. (In general the two notions differ. Take the polynomials in one variable `x` with `(∂ⁿa/n!) b`
-as the product `a₍₋ₙ₋₁₎b`. The multiples of `x` are stable under all operators `a₍ₙ₎`, but an ideal different from zero
-that is also stable under the derivative contains the constants. These polynomials have weights as above, with all
-polynomials as the vectors of every positive weight, but then `χ = 0`.)
+It is not assumed that an ideal is stable under the derivative, that it is two-sided, or that it contains the even and
+the odd part of each of its elements. The null vectors have these properties. So, if there is a functional `χ` as above
+with `χ(|0⟩) ≠ 0`, the notion of simplicity is the same as with the stronger definition of an ideal. (In general the two
+notions differ. Take the polynomials in one variable `x` with `(∂ⁿa/n!) b` as the product `a₍₋ₙ₋₁₎b`. The multiples of
+`x` are stable under all operators `a₍ₙ₎`, but an ideal different from zero that is also stable under the derivative
+contains the constants. These polynomials have weights as above, with all polynomials as the vectors of every positive
+weight, but then `χ = 0`.)
 
 *Proof of `le_rad`.* Let `J` be the ideal, let `x ∈ J`, and let `x_d` be the component of `x` of the largest weight.
 Suppose that `χ(b₍ₙ₎x_d) ≠ 0` for some vector `b` and some `n`. One can take `b` homogeneous, and then `b₍ₙ₎x_d` has the
@@ -58,6 +63,9 @@ weight zero, because `χ` does not vanish on it. So `b₍ₙ₎` lowers the weig
 components of `x` of smaller weight. Hence `b₍ₙ₎x = b₍ₙ₎x_d` is a nonzero multiple of the vacuum, and it belongs to `J`.
 This is a contradiction, so `x_d` is a null vector. The vector `x - x_d` belongs to `J` as well, and the statement
 follows by induction on the largest weight.
+
+*Odd vectors.* Only the components of weight zero contribute to `χ(x₍₋₁₎y)`, so `χ(|0⟩) χ(x₍₋₁₎y) = χ(x) χ(y)`. If `x`
+is odd, then skew symmetry gives `χ(x₍₋₁₎x) = -χ(x₍₋₁₎x)`. Hence `χ(x)² = 0`.
 
 *Proof for graded ideals.* The homogeneous elements of `J` of weight zero are multiples of the vacuum, so they are zero.
 Hence `χ` vanishes on `J`. Since `J` contains `b₍ₙ₎x` for all `x ∈ J`, it consists of null vectors.
@@ -77,24 +85,25 @@ namespace VertexAlgebraTools
 
 open VertexSuperAlgebra
 
-/-! ### Simple vertex algebras -/
+/-! ### Simple vertex superalgebras -/
 
-/-- A vertex algebra `V` is simple if it has no ideals except zero and `V`. Here an ideal is a subspace `I` that is
+/-- A vertex superalgebra `V` is simple if it has no ideals except zero and `V`. Here an ideal is a subspace `I` that is
 stable under all operators `a₍ₙ₎` with `a ∈ V`. If the derivative is one of these operators, for example `ω₍₀₎` for a
-conformal vector `ω`, then `I` is stable under the derivative, and by skew symmetry it contains the products `x₍ₙ₎a`
-with `x ∈ I` as well. So in this case the ideals are the two-sided ones.
+conformal vector `ω`, then `I` is stable under the derivative. If `I` also contains the even and the odd part of each of
+its elements, which is no condition for algebras without odd vectors, then by skew symmetry it contains the products
+`x₍ₙ₎a` with `x ∈ I` as well, so it is a two-sided ideal.
 
 The zero algebra also has this property. So the statement that a vertex algebra is simple in the usual sense consists of
 `IsSimpleVertexAlgebra` and `|0⟩ ≠ 0`. -/
 def _root_.VertexAlgebraTools.IsSimpleVertexAlgebra (R V : Type*) [CommRing R] [Algebra ℚ R] [AddCommGroup V]
     [Module R V]
-    [VertexAlgebra R V] : Prop :=
+    [VertexSuperAlgebra R V] : Prop :=
   ∀ I : Submodule R V, (∀ (a : V) (n : ℤ) (x : V), x ∈ I → prod (𝕜 := R) n a x ∈ I) → I = ⊥ ∨ I = ⊤
 
 section Images
 
-variable {R V A : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup A] [Module R A] [VertexAlgebra R A] {φ : VertexAlgHom R V A}
+variable {R V A : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+  [AddCommGroup A] [Module R A] [VertexSuperAlgebra R A] {φ : VertexAlgHom R V A}
 
 /-- **A criterion for simplicity.** Let `φ` be a homomorphism from `V` onto `A`. If every ideal of `V` that contains the
 kernel of `φ` and does not contain the vacuum is equal to the kernel, then `A` is simple. -/
@@ -119,7 +128,7 @@ theorem isSimpleVertexAlgebra_of_surjective (hφ : Function.Surjective φ)
 
 /-- **The simple images.** Let `χ` be a functional on `V` such that the vacuum is not a null vector and every ideal that
 does not contain the vacuum consists of null vectors (`le_rad_of_conformal`). Let `φ` be a homomorphism from `V` onto a
-vertex algebra `A ≠ 0`. Then `A` is simple if and only if the kernel of `φ` is the space of all null vectors. -/
+vertex superalgebra `A ≠ 0`. Then `A` is simple if and only if the kernel of `φ` is the space of all null vectors. -/
 theorem isSimpleVertexAlgebra_iff_of_le_rad {χ : V →ₗ[R] R} (h0 : vac (𝕜 := R) ∉ rad χ)
     (h : ∀ J : Submodule R V, (∀ (a : V) (n : ℤ), ∀ x ∈ J, prod (𝕜 := R) n a x ∈ J) → vac (𝕜 := R) ∉ J → J ≤ rad χ)
     [Nontrivial A] (hφ : Function.Surjective φ) :
@@ -159,14 +168,15 @@ theorem map_mem_rad_iff (hφ : Function.Surjective φ) {χ : A →ₗ[R] R} {x :
 
 end Images
 
-/-- If two vertex algebras are quotients of the same vertex algebra, and if the vacuum functionals agree there, then
-their quotients by the null vectors are isomorphic. -/
+/-- If two vertex superalgebras are quotients of the same vertex superalgebra, and if the vacuum functionals agree
+there, then their quotients by the null vectors are isomorphic. The isomorphism preserves the parity
+(`VertexAlgEquiv.map_proj_of_surjective`). -/
 theorem _root_.VertexAlgebraTools.exists_nullQuotient_equiv_of_surjective {R U V W : Type*} [CommRing R] [Algebra ℚ R]
     [AddCommGroup U]
-    [Module R U] [VertexAlgebra R U] [AddCommGroup V] [Module R V] [VertexAlgebra R V] [AddCommGroup W] [Module R W]
-    [VertexAlgebra R W] {χ : V →ₗ[R] R} {ω : W →ₗ[R] R} (hχ : ∀ v, χ (T (𝕜 := R) v) = 0)
-    (hω : ∀ w, ω (T (𝕜 := R) w) = 0) {f : VertexAlgHom R U V} {g : VertexAlgHom R U W} (hf : Function.Surjective f)
-    (hg : Function.Surjective g) (h : ∀ x, χ (f x) = ω (g x)) :
+    [Module R U] [VertexSuperAlgebra R U] [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] [AddCommGroup W]
+    [Module R W] [VertexSuperAlgebra R W] {χ : V →ₗ[R] R} [IsEvenFunctional χ] {ω : W →ₗ[R] R} [IsEvenFunctional ω]
+    (hχ : ∀ v, χ (T (𝕜 := R) v) = 0) (hω : ∀ w, ω (T (𝕜 := R) w) = 0) {f : VertexAlgHom R U V}
+    {g : VertexAlgHom R U W} (hf : Function.Surjective f) (hg : Function.Surjective g) (h : ∀ x, χ (f x) = ω (g x)) :
     ∃ e : VertexAlgEquiv R (NullQuotient hχ) (NullQuotient hω),
       ∀ x, e ((nullIdeal hχ).quot (f x)) = (nullIdeal hω).quot (g x) := by
   have h1 : χ ∘ₗ f.toLinearMap = ω ∘ₗ g.toLinearMap := LinearMap.ext h
@@ -178,12 +188,12 @@ theorem _root_.VertexAlgebraTools.exists_nullQuotient_equiv_of_surjective {R U V
 
 /-! ### Nonnegative weights -/
 
-/-- **Nonnegative weights** on a vertex algebra. The space `wt d` consists of the vectors of weight `d/s`, where the
-scale `s` is a natural number. Every vector is a sum of homogeneous vectors, the vectors of weight zero are the
+/-- **Nonnegative weights** on a vertex superalgebra. The space `wt d` consists of the vectors of weight `d/s`, where
+the scale `s` is a natural number. Every vector is a sum of homogeneous vectors, the vectors of weight zero are the
 multiples of the vacuum, and the weight of `x₍ₙ₎y` is the weight of `x` plus the weight of `y` minus `n + 1`. The
 product vanishes if this number is negative. The sum of the spaces `wt d` need not be direct. -/
 structure NonnegWeights (𝕜 V : Type*) [CommRing 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V]
-    [VertexAlgebra 𝕜 V] where
+    [VertexSuperAlgebra 𝕜 V] where
   /-- The weights are the multiples of `1/scale`. -/
   scale : ℕ
   /-- The vectors of weight `d/scale`. -/
@@ -203,7 +213,7 @@ namespace NonnegWeights
 
 section Ring
 
-variable {𝕜 V : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexAlgebra 𝕜 V]
+variable {𝕜 V : Type*} [CommRing 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexSuperAlgebra 𝕜 V]
 
 /-- A grading of CFT type gives nonnegative weights with the scale one. -/
 def ofGrading {G : WeightGrading 𝕜 V} (hG : G.CFTType) : NonnegWeights 𝕜 V where
@@ -251,6 +261,36 @@ theorem apply_T (v : V) : χ (T (𝕜 := 𝕜) v) = 0 := by
     · exact W.apply_prod_eq_zero hχ hx h0 (by push_cast; omega)
   exact h (W.iSup_wt ▸ Submodule.mem_top)
 
+/-- **The projection to the weight zero is multiplicative**: `χ(|0⟩) χ(x₍₋₁₎y) = χ(x) χ(y)`, because only the components
+of weight zero contribute to both sides. -/
+theorem apply_vac_mul_apply_prod (x y : V) :
+    χ (vac (𝕜 := 𝕜)) * χ (prod (𝕜 := 𝕜) (-1) x y) = χ x * χ y := by
+  have hx : x ∈ ⨆ d, W.wt d := W.iSup_wt ▸ Submodule.mem_top
+  have hy : y ∈ ⨆ d, W.wt d := W.iSup_wt ▸ Submodule.mem_top
+  induction hx using Submodule.iSup_induction' with
+  | zero => simp
+  | add x x' _ _ hx hx' => simp only [map_add, LinearMap.add_apply, mul_add, add_mul, hx, hx']
+  | mem a x hx =>
+    induction hy using Submodule.iSup_induction' with
+    | zero => simp
+    | add y y' _ _ hy hy' => simp only [map_add, mul_add, hy, hy']
+    | mem b y hy =>
+      by_cases ha : a = 0
+      · subst ha
+        obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp (W.wt_zero ▸ hx)
+        rw [map_smul, LinearMap.smul_apply, vac_neg_one, map_smul, map_smul, smul_eq_mul, smul_eq_mul, mul_left_comm,
+          mul_assoc]
+      · rw [W.apply_prod_eq_zero hχ hx hy (by push_cast; omega), hχ a ha x hx, mul_zero, zero_mul]
+
+/-- **The functional vanishes on the odd vectors**, if the base ring is reduced, for example a field. For an odd vector
+`x` skew symmetry gives `χ(x₍₋₁₎x) = -χ(x₍₋₁₎x)`, so `χ(x)² = χ(|0⟩) χ(x₍₋₁₎x) = 0`. -/
+theorem isEvenFunctional [IsReduced 𝕜] : IsEvenFunctional χ where
+  apply_odd v := by
+    have h0 (t : 𝕜) (h : t = -t) : t = 0 := by linear_combination ratHalf 𝕜 * h - t * two_mul_ratHalf (R := 𝕜)
+    have h1 := apply_prod_skew_of_homogeneous (W.apply_T hχ) (proj_self .odd v) (proj_self .odd v) (-1)
+    rw [Parity.koszulSign_odd_odd, neg_add_cancel, intSign_zero, one_mul, neg_one_mul] at h1
+    exact IsReduced.eq_zero _ ⟨2, by rw [sq, ← W.apply_vac_mul_apply_prod hχ, h0 _ h1, mul_zero]⟩
+
 /-- **The null vectors are a graded subspace**: every null vector is a sum of homogeneous null vectors. -/
 theorem rad_le_iSup : rad χ ≤ ⨆ d, rad χ ⊓ W.wt d := fun x hx => by
   classical
@@ -270,7 +310,7 @@ end Ring
 
 section Field
 
-variable {𝕜 V : Type*} [Field 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexAlgebra 𝕜 V]
+variable {𝕜 V : Type*} [Field 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexSuperAlgebra 𝕜 V]
   (W : NonnegWeights 𝕜 V) {χ : V →ₗ[𝕜] 𝕜} (hχ : ∀ d ≠ 0, ∀ x ∈ W.wt d, χ x = 0) {J : Submodule 𝕜 V}
 
 /-- The space of the vectors that are sums of homogeneous vectors of weight smaller than `d/s`. -/
@@ -366,9 +406,10 @@ theorem le_rad_of_conformal {ω : V}
       W.iSup_wt fun _ x hx => J.smul_mem _ (hJ ω 1 x hx)) hJ hvac
 
 /-- **The quotient by the null vectors is simple.** Let `χ` vanish on the vectors of weight different from zero. A
-subspace of the quotient that is stable under all operators `a₍ₙ₎` is zero or the whole quotient. The hypothesis `hT` is
-part of the definition of the quotient, and it follows from the first one (`apply_T`). -/
-theorem nullQuotient_simple (hT : ∀ v, χ (T (𝕜 := 𝕜) v) = 0) {J : Submodule 𝕜 (NullQuotient hT)}
+subspace of the quotient that is stable under all operators `a₍ₙ₎` is zero or the whole quotient. The hypothesis `hT`
+and the condition that `χ` vanishes on the odd vectors are part of the definition of the quotient, and they follow from
+the first hypothesis (`apply_T`, `isEvenFunctional`). -/
+theorem nullQuotient_simple [IsEvenFunctional χ] (hT : ∀ v, χ (T (𝕜 := 𝕜) v) = 0) {J : Submodule 𝕜 (NullQuotient hT)}
     (hJ : ∀ (a : NullQuotient hT) (n : ℤ), ∀ x ∈ J, prod (𝕜 := 𝕜) n a x ∈ J) : J = ⊥ ∨ J = ⊤ := by
   have hk : LinearMap.ker (nullIdeal hT).quot.toLinearMap = rad χ := Submodule.ker_mkQ _
   exact isSimpleVertexAlgebra_of_surjective (nullIdeal hT).quot_surjective (fun I hI hI' hvac =>
@@ -382,7 +423,7 @@ end NonnegWeights
 
 section Grading
 
-variable {𝕜 V : Type*} [Field 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexAlgebra 𝕜 V]
+variable {𝕜 V : Type*} [Field 𝕜] [Algebra ℚ 𝕜] [AddCommGroup V] [Module 𝕜 V] [VertexSuperAlgebra 𝕜 V]
   {G : WeightGrading 𝕜 V} {χ : V →ₗ[𝕜] 𝕜}
 
 /-- **A proper ideal that contains all null vectors consists of null vectors.** Let `V` have a grading of CFT type, and
@@ -421,12 +462,12 @@ theorem le_rad_of_conformal (hG : G.CFTType) (hχ : ∀ d : ℤ, d ≠ 0 → ∀
 vectors of every weight `d ≠ 0`. A subspace of the quotient that is stable under all operators `a₍ₙ₎` is zero or the
 whole quotient. -/
 theorem nullQuotient_simple (hG : G.CFTType) (hχ : ∀ d : ℤ, d ≠ 0 → ∀ x ∈ G.wt d, χ x = 0)
-    (hT : ∀ v, χ (T (𝕜 := 𝕜) v) = 0) {J : Submodule 𝕜 (NullQuotient hT)}
+    [IsEvenFunctional χ] (hT : ∀ v, χ (T (𝕜 := 𝕜) v) = 0) {J : Submodule 𝕜 (NullQuotient hT)}
     (hJ : ∀ (a : NullQuotient hT) (n : ℤ), ∀ x ∈ J, prod (𝕜 := 𝕜) n a x ∈ J) : J = ⊥ ∨ J = ⊤ :=
   (NonnegWeights.ofGrading hG).nullQuotient_simple (fun d hd => hχ d (Nat.cast_ne_zero.mpr hd)) hT hJ
 
 variable (G) in
-/-- **The vacuum expectation value** of a graded vertex algebra over a field: if the vacuum is not zero, there is a
+/-- **The vacuum expectation value** of a graded vertex superalgebra over a field: if the vacuum is not zero, there is a
 functional that is one on the vacuum and vanishes on the vectors of every weight `d ≠ 0`. -/
 theorem exists_vacuumFunctional (hv : vac (𝕜 := 𝕜) (V := V) ≠ 0) :
     ∃ χ : V →ₗ[𝕜] 𝕜, χ (vac (𝕜 := 𝕜)) = 1 ∧ ∀ d : ℤ, d ≠ 0 → ∀ x ∈ G.wt d, χ x = 0 := by
@@ -438,13 +479,15 @@ theorem exists_vacuumFunctional (hv : vac (𝕜 := 𝕜) (V := V) ≠ 0) :
   · rw [LinearMap.smul_apply, LinearMap.mem_ker.mp (hker (le_iSup₂ (f := fun d (_ : d ≠ 0) => G.wt d) d hd hx)),
       smul_zero]
 
-/-- **Every vertex algebra over a field with a grading of CFT type has a simple quotient**, if the vacuum is not zero:
-the quotient by the null vectors of the vacuum expectation value. -/
+/-- **Every vertex superalgebra over a field with a grading of CFT type has a simple quotient**, if the vacuum is not
+zero: the quotient by the null vectors of the vacuum expectation value. -/
 theorem exists_simple_quotient (hG : G.CFTType) (hv : vac (𝕜 := 𝕜) (V := V) ≠ 0) :
     ∃ I : VertexIdeal 𝕜 V, vac (𝕜 := 𝕜) ∉ I.carrier ∧ ∀ J : Submodule 𝕜 I.Quotient,
       (∀ (a : I.Quotient) (n : ℤ), ∀ x ∈ J, prod (𝕜 := 𝕜) n a x ∈ J) → J = ⊥ ∨ J = ⊤ := by
   obtain ⟨χ, h1, hχ⟩ := exists_vacuumFunctional G hv
-  have hT := (NonnegWeights.ofGrading hG).apply_T fun d hd => hχ d (Nat.cast_ne_zero.mpr hd)
+  have hχ' : ∀ d ≠ 0, ∀ x ∈ (NonnegWeights.ofGrading hG).wt d, χ x = 0 := fun d hd => hχ d (Nat.cast_ne_zero.mpr hd)
+  have hT := NonnegWeights.apply_T _ hχ'
+  have := NonnegWeights.isEvenFunctional _ hχ'
   exact ⟨nullIdeal hT, fun h => one_ne_zero (h1.symm.trans (apply_eq_zero_of_mem_rad h)),
     fun J hJ => nullQuotient_simple hG hχ hT hJ⟩
 

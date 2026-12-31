@@ -2,11 +2,6 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.IteratedDerivations
 public import VertexAlgebraTools.Algebra.MultiIndices
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Commuting derivations and the multivariate Leibniz rule

@@ -209,7 +209,6 @@ end OddWords
 
 end W1Infinity.BRST.Hook
 
-
 namespace W1Infinity.BRST.Twisting
 
 open VertexAlgebraTools ModeLocalization VertexSuperAlgebra
@@ -264,6 +263,8 @@ theorem coord_comp_act_towerE (Ds : List (TwistDatum K V)) (X : BundledSignedMod
 end W1Infinity.BRST.Twisting
 
 namespace W1Infinity.BRST.Hook
+
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -370,9 +371,9 @@ theorem lowestTwistLin_injective (hΨ : ∀ r : ℚ, algebraMap ℚ K r ≠ Ψ) 
 
 end LowestLin
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -513,9 +514,9 @@ theorem repr_eq_zero_of_act_oddRoot {W : Set (List (Neg I (0 : Fin 1) × ℤ) ×
 
 end OddBasis
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -591,9 +592,9 @@ theorem eq_smul_of_pairwise_op_eq_zero (hρ : ρ.IsIrreducible) {o : List I'} (h
 
 end Unique
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -673,9 +674,9 @@ theorem sum_letterCharge_oddRootWord :
 
 end Letters
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -764,9 +765,9 @@ theorem exists_act_reductionRoot_lowestTwistLin (a : I) : ∃ ε : K, ε ≠ 0 �
 
 end Roots
 
-end W1Infinity.BRST.Hook
+end
 
-namespace W1Infinity.BRST.Hook
+section
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
@@ -1007,6 +1008,6 @@ theorem exists_eq_lowestTwistLin (h : ∀ kb, B.repr z kb ≠ 0 → kb.1 = 0 ∧
 
 end Support
 
-
+end
 
 end W1Infinity.BRST.Hook

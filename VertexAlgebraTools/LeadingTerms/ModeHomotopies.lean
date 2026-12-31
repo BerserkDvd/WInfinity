@@ -40,7 +40,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 variable {K G : Type*} [Field K]
 
 /-! ### Derivations -/

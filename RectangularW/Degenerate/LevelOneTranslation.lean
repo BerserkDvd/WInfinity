@@ -5,6 +5,7 @@ public import RectangularW.Sphere.MiuraOperators
 
 import RectangularW.Degenerate.ExchangeLines
 import RectangularW.Degenerate.IrreducibleSpin
+import RectangularW.Generation
 import VertexAlgebraTools.Modules.ModesOfProducts
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination

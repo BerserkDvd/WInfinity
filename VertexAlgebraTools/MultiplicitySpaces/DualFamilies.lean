@@ -4,8 +4,6 @@ public import VertexAlgebraTools.BRST.InvariantFamilies
 public import VertexAlgebraTools.Representations.DefiningRepresentation
 public import VertexAlgebraTools.MultiplicitySpaces.HomSpaces
 
-import Mathlib.Tactic.Abel
-
 /-!
 # Invariants in a tensor product as homomorphisms from the dual representation
 

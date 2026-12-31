@@ -25,7 +25,7 @@ level `κ ∈ R` is arbitrary, also zero, if nothing else is said.
   products `Jᵢ(z)Jⱼ(w) ~ δᵢⱼ κ/(z-w)²`. The bosons `FreeBosons.J i` are numbered from `0` to `L - 1`. The space is the
   polynomial ring in variables `x_{i,r}`, `r ≥ 0`, which stand for the operators `Jᵢ₍₋₁₋ᵣ₎`. The zero modes `Jᵢ₍₀₎`
   vanish.
-* `IsCurrent a κ` (`CurrentModes`): the vector `a` of a vertex algebra is a current of level `κ`, that is
+* `IsCurrent a κ` (`CurrentModes`): the vector `a` of a vertex superalgebra is a current of level `κ`, that is
   `a₍₁₎a = κ|0⟩`, and `a₍ₙ₎a = 0` for all other `n ≥ 0`. `IsBosonFamily b κ` (`UniversalProperty`): the `bᵢ` are
   currents of level `κ`, and `bᵢ₍ₙ₎bⱼ = 0` for `i ≠ j` and `n ≥ 0`.
 * `IsKilledByModes R a N v` (`CurrentEnergy`): all products of at least `N` positive modes of `a` annihilate `v`.
@@ -38,7 +38,8 @@ level `κ ∈ R` is arbitrary, also zero, if nothing else is said.
   vanishes on `V`, and that every vector is annihilated by all products of sufficiently many positive modes of `a`.
   Then `V` is isomorphic to the tensor product of `FreeBosons R 1 κ` and the commutant `commutantOf R a`, by
   `x ⊗ c ↦ x₍₋₁₎c` and `J ↦ a`. Both conditions can be checked on generators (`prod_zero_of_closure` in
-  `Constructions.GeneratedImages`, `exists_isKilledByModes_of_closure` in `Nilpotency`).
+  `Constructions.GeneratedImages`, `exists_isKilledByModes_of_closure` in `Nilpotency`). `commutantOf R a` is also the
+  commutant of the image of `FreeBosons R 1 κ` (`commutantOfSubalgebra_heisenbergHom`, for any level).
 * `commutantBasis` (`DecouplingBasis`): in this situation let `g₀, g₁, …` belong to the commutant. If the ordered
   words in `a, g₀, g₁, …` and their derivatives are a basis of `V`, then those in `g₀, g₁, …` are a basis of the
   commutant.

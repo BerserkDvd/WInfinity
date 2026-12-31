@@ -5,7 +5,6 @@ public import W1Infinity.Correlators.Miura
 public import VertexAlgebraTools.DifferentialOperators.NonPositive
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

@@ -27,7 +27,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.SignedTensors
 
-
 /-- Creation operators `y_i(a)` and annihilation operators `d_i(a)`, both of the parity of `a`, for a set `S` of
 copies. The supercommutator of `d_i(a)` and `y_j(b)` is `δ_ij δ_ab`, and the other supercommutators vanish. -/
 structure Oscillators (K : Type*) {I : Type*} [CommRing K] [DecidableEq I] (p : I → Parity) (S : Type*) [DecidableEq S]

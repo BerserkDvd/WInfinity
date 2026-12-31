@@ -3,7 +3,6 @@ module
 public import Mathlib.RingTheory.PowerSeries.Basic
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # The substitution `x ↦ x/(1 - ax)` in power series with noncommuting coefficients

@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.OperatorProducts.Basis
 
-import Mathlib.Tactic.Ring
-
 /-!
 # The projection along a subalgebra with a linear functional
 
@@ -39,7 +37,6 @@ Valeri, arXiv:1207.6286.
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 namespace LinearOPE
 

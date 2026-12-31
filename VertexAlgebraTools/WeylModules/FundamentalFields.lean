@@ -5,7 +5,6 @@ public import VertexAlgebraTools.WeylModules.PrimaryFields
 
 import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistData
-public import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 
 /-!

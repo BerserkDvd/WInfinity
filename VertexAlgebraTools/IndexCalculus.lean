@@ -57,6 +57,7 @@ weights and sorts (`Sig.WF`). This is proved by a computation, too (`Sig.WF.of_t
 
 Begin with `ZeroCriterion` and `Models`. `Signs`, `NormalForm`, `Products` and `Linear` prove that the steps of the
 algorithm do not change the value of a formula.
+
 **In other directories.** The lists `glOPE` and `pairOPE`, and the bilinears in free pairs:
 `OperatorProducts.AffineGlAndPairs`. The Sugawara vector and the ghost currents for arbitrary structure constants:
 `AffineAlgebras`.

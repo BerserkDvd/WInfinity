@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.OperatorProducts.Commutants
 public import VertexAlgebraTools.Constructions.SuperGenerators
 
-import VertexAlgebraTools.Basic.EvenAlgebras
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

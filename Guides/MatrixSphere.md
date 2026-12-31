@@ -135,8 +135,8 @@ equation with $a$ and $b$ exchanged. Only $\partial_iC$ remains, multiplied by $
 homogeneous polynomial of positive degree in the $1/(x_i-x_j)$ vanishes. For $K=1$ there are no
 operators $Q^{ab}$, and one needs the field of weight three and the Hamiltonian.
 
-*Why the equation with $H$ follows.* $H$ commutes with the $Q^{ab}$. This is a calculation with matrices at two and three
-points. For two points of different kinds it uses that $P^{\mathsf t}$ has the square $KP^{\mathsf t}$, and the terms with
+*Why the equation with the Hamiltonian follows.* $H$ commutes with the $Q^{ab}$. This is a calculation with matrices at two
+and three points. For two points of different kinds it uses that $P^{\mathsf t}$ has the square $KP^{\mathsf t}$, and the terms with
 $(x_i-x_j)^{-3}$ cancel only for masses with $K\varepsilon_1+\varepsilon_2+\varepsilon_3=0$. So the commutator of $H$ with the
 correlator commutes with the $Q^{ab}$ as well, and by the argument above it vanishes
 ([`MatrixCommutesWith.twoKindCalogero`](../VertexAlgebraTools/DifferentialOperators/TwoKinds.lean)).
@@ -426,6 +426,84 @@ zero modes of generators on its vectors of the lowest energy
 ([`existsUnique_isHom_of_families`](../VertexAlgebraTools/Modules/LowestSpaces.lean)). It goes back to Zhu,
 [J. Amer. Math. Soc. 9 (1996) 237](https://doi.org/10.1090/S0894-0347-96-00182-8).
 
+## Even and odd indices
+
+The spins can also be vectors of the superspace $`\mathbb C^{K_1|K_2}`$ with $K_1+K_2\ge2$. The algebra is then the one for
+[even and odd indices](Matrices.md#even-and-odd-indices) of the previous guide, with $(K_1-K_2)\varepsilon_1+\varepsilon_2+\varepsilon_3=0$. The
+results of this guide on Miura operators and on pairs of degenerate fields in the channel of the vacuum hold for all $K_1$ and $K_2$, with the following signs.
+
+* *The order of the points.* The entry $(a,b)$ of a Miura operator is a field of the parity $|a|+|b|$, so the order of the fields matters. The
+  matrix element of the correlator with the rows $a_1,\ldots,a_n$ and the columns $b_1,\ldots,b_n$ is
+  $`\langle M^{a_nb_n}(x_n)\cdots M^{a_1b_1}(x_1)\rangle`$, multiplied by $\prod_{i<k}(-1)^{(|a_i|+|b_i|)|b_k|}$. With this sign products of matrices of fields give products of the
+  matrices of correlators.
+* *The spins* are $e_{ab}=(-1)^{|a|}E_{ab}$ for the kind 3 and $e_{ab}=-(-1)^{|a||b|}E_{ba}$ for the kind 2. The matrix $e_{ab}^{(i)}$ at the point $x_i$
+  gets in addition the sign $\prod_{k>i}(-1)^{(|a|+|b|)|a_k|}$, where $a_k$ is the row index at $x_k$. So odd matrices at different points anticommute. The formula for the operators $Q^{ab}$ is the one above, without other signs. The commutators of the Miura operators with the currents are supercommutators, with
+  $`X_k^{ab}=e_{ba}`$ and for $k=3$ in addition $(\varepsilon_1/\varepsilon_3)\delta_{ab}$. In the product $`M^{(k)}X_k^{ab}`$ the term $`M^{cf}X_{fd}`$ has the sign $(-1)^{(|c|+|f|)(|f|+|d|)}$; the product $`X_k^{ab}M^{(k)}`$ has no sign.
+* *The second operator* is defined with the duality and the inverse of the conjugation, which is not an involution any more.
+* *The interaction.* $P_{ij}$ is the graded exchange of the spins, and $P_{ij}^{\mathsf t}$ is a contraction with signs, which depend on the kind of the first point. Its square is
+  $(K_1-K_2)P_{ij}^{\mathsf t}$. For $K_1=K_2$ it is nilpotent, but not zero.
+* *The exchange* of $\varepsilon_2$ and $\varepsilon_3$ exchanges the two kinds, and it also multiplies the matrix element with the rows $a_i$ and the columns $b_i$ by
+  $\prod_i(-1)^{|a_i|+|b_i|}$, where $i$ runs over the points of the kind 3 ([`Super.MatW1Inf.miuraCorrelator_exchange`](../RectangularW/Super/Sphere/Correlators.lean)).
+* *To recover the algebra*, take vectors $U_s^{ab}$ of a vertex superalgebra with the parities $|a|+|b|$.
+
+*One even and one odd index.* If these are the only indices, $a$ and $b$, then the two kinds have opposite masses, and
+
+$$
+Q^{ab}Q^{ba}+Q^{ba}Q^{ab}=-\varepsilon_3H
+$$
+
+([`Super.MatW1Inf.charge_anticommutator`](../RectangularW/Super/Sphere/Correlators.lean)), so an operator that commutes with $Q^{ab}$ and $Q^{ba}$ commutes with $H$, and only one normalized operator commutes with $H$. This replaces the proof in *Why first order is enough*, which needs two indices of the same parity. For one
+kind of particles $H$ is then the Hamiltonian of the supersymmetric Calogero model of Freedman and Mende, [Nucl. Phys. B 344 (1990) 317](https://doi.org/10.1016/0550-3213%2890%2990364-J), without the harmonic
+potential, and $Q^{ab}$, $Q^{ba}$ are its supercharges.
+
+```lean
+import RectangularW.Super.Sphere.Correlators
+
+open VertexAlgebraTools RectangularW MatW1Inf
+
+/-- One even and one odd index, any number of particles of both kinds: the Hamiltonian from two supercharges. -/
+example {n : ℕ} (ε₁ : ℚ) (ε₂ ε₃ : ℚˣ) (hε : sdim ℚ ![.even, .odd] * ε₁ + ε₂ + ε₃ = 0) (k : Fin n → Bool) :
+    let Q := superTwoKindCharge ![.even, .odd] (fun i => (kindMass ε₂ ε₃ (k i) : ℚ)) ε₁ k
+    Q 0 1 * Q 1 0 + Q 1 0 * Q 0 1 = -(ε₃ : ℚ) • Super.MatW1Inf.miuraHamiltonian ![.even, .odd] ε₁ ε₂ ε₃ k :=
+  Super.MatW1Inf.charge_anticommutator _ ε₁ ε₂ ε₃ hε k rfl rfl (by decide)
+```
+
+*One formula for all sizes.* If all operators are of the kind 3, the Hamiltonian contains the spins only through the exchanges $P_{ij}$. By the uniqueness the correlator for ordinary matrices does not change if the values
+of the indices are permuted. So the equation for it is an equation in the group algebra of the permutations of the points, and this equation is the same for all $K_1$ and $K_2$. (That only the relations of the exchanges matter is an observation of
+Basu-Mallick, [arXiv:hep-th/9602107](https://arxiv.org/abs/hep-th/9602107), §1.) Take ordinary matrices with at least $n$ rows (and at least two) and with the same
+$\varepsilon_1,\varepsilon_3,\mathsf c$, and let $A_\sigma$ be the correlator of the entries $(1,\sigma(1)),\ldots,(n,\sigma(n))$ of the $n$ operators. Then for all $K_1$ and $K_2$
+
+$$
+\langle M^{(3)}(x_n)\cdots M^{(3)}(x_1)\rangle=\sum_{\sigma\in S_n}A_\sigma\thinspace P_\sigma ,
+$$
+
+([`Super.MatW1Inf.famCor_miuraSeq_eq_sum`](../RectangularW/Super/Sphere/FirstKind.lean)). The matrix element of $P_\sigma$ with the rows $a_i$ and the columns $b_i$ is zero unless
+$`b_i=a_{\sigma(i)}`$ for all $i$. Then it is a sign, with a factor $-1$ for every two odd spins whose order changes. (For even indices it is the matrix $P_z$ of the previous guide
+for $z=\sigma^{-1}$.) The same formula holds for the correlators of the generators $`u_{s_i}`$, and also for $\varepsilon_1=0$
+([`Super.MatW1Inf.famCor_gen_eq_sum`](../RectangularW/Super/Sphere/FirstKind.lean)). For example, the two-point function of the generators is the one above, with the sign
+$(-1)^{|a||b|+|b||a'|+|a'||a|}$ in front of $\delta_{ab'}\delta_{a'b}$ ([`Super.MatW1Inf.vacExp_prod_gen_gen`](../RectangularW/Super/Sphere/TwoPoint.lean)).
+
+*Two pairs.* The correlators of [pairs of degenerate fields](#pairs-of-degenerate-fields) get the same sign for the order of the points. The functions $h(\eta)$ of two pairs are those
+above, with the graded exchange $P$ and the contraction $P^{\mathsf t}$ with signs, and the sizes $K_1$ and $K_2$ do not occur in them. Let $a,a'$ be the indices of the fields $\varphi^-$
+and $b,b'$ those of the fields $\varphi^+$. For two pairs of the same kind write $h(\eta)=A(\eta)+B(\eta)P$, so that $B$ contains the factor $\eta/\lambda_1$. The matrix elements are
+
+$$
+A(\eta)\thinspace\delta_{ab}\delta_{a'b'}+(-1)^{|a||a'|}B(\eta)\thinspace\delta_{ab'}\delta_{a'b} .
+$$
+
+For two pairs of different kinds they are $\delta_{ab}\delta_{a'b'}-s\frac{\eta}{\lambda_1}\delta_{aa'}\delta_{bb'}$ with $s=(-1)^{|a|}$, if the first pair has the kind 3, and $s=(-1)^{|b|}$ otherwise
+([`Super.MatW1Inf.pairCorrelator_two_same`, `Super.MatW1Inf.pairCorrelator_two_ne`](../RectangularW/Super/Sphere/FourPoint.lean)). For
+$K_1=K_2$ the two kinds have opposite masses and opposite exponents, $\varepsilon_2=-\varepsilon_3$ and $\lambda_2=-\lambda_3$.
+
+The names of the theorems are those above with the prefix `Super`, and their files are in the directory `RectangularW/Super/Sphere`. The general theorem behind them is
+[`MatrixCommutesWith.superTwoKindCalogero`](../VertexAlgebraTools/DifferentialOperators/TwoKinds.lean). Degenerate fields as operators between modules, and their modules, are not treated for
+even and odd indices.
+
+*Source.* For one kind of particles with spins in $`\mathbb C^{K_1|K_2}`$ the Hamiltonian, as the rational limit of a trigonometric or hyperbolic one, and the operators $Q^{ab}$ (their $T_1^{ab}$)
+are in Ahn and Koo, [arXiv:hep-th/9505060](https://arxiv.org/abs/hep-th/9505060), §§3 and 4; for the rational model see also Ju, Wang and Wu, [arXiv:q-alg/9710005](https://arxiv.org/abs/q-alg/9710005), (2.1), (2.9) and (3.8). Ahn and Koo also show that for $K_1=K_2$ it is a sum of anticommutators, and that for $1|1$ the operators are those of
+Freedman and Mende. Gaiotto and Zeng, [arXiv:2603.08783](https://arxiv.org/abs/2603.08783), §3.5, point to the algebras and the Calogero operators for $\mathfrak{gl}(K_1|K_2)$. For particles of two kinds a classical Hamiltonian with masses of opposite sign and spins of $SU(p|q)$ is in Okazaki and Smith,
+[arXiv:1712.01370](https://arxiv.org/abs/1712.01370), (3.29)–(3.32); it comes from the matrix quantum mechanics with the group $U(N|M)$.
+
 ## The first direction
 
 For $K=1$ there are three kinds of fields, one for each $\varepsilon_i$. For $K\ge2$ the one with the mass
@@ -463,5 +541,6 @@ tools](Tools.md) says where they are.
 * The equation of Knizhnik and Zamolodchikov for several fields, and the action of the deformed double current algebra on products of degenerate
   fields. For $K=1$ see [Guide 5](Yangian.md).
 * Bases of the irreducible modules, and modules for larger representations of $\mathfrak{gl}_K$.
+* For even and odd indices: degenerate fields as operators, and the modules that they generate.
 
 [Previous · Matrices of fields](Matrices.md) · [Tools](Tools.md) · [Return to the library](../README.md)

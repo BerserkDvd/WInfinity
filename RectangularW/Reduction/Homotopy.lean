@@ -3,9 +3,6 @@ module
 public import RectangularW.Reduction.ExtRank
 public import VertexAlgebraTools.LeadingTerms.Homotopies
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
-
 /-!
 # The homotopy for the leading part of the differential
 

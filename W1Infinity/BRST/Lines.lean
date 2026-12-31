@@ -1,7 +1,9 @@
 module
 
-public import W1Infinity.BRST.Fields
-public import VertexAlgebraTools.FreePairs.WithBosons
+public import VertexAlgebraTools.OperatorProducts.CommutingCurrents
+public import W1Infinity.BRST.TotalCurrents
+
+import VertexAlgebraTools.OperatorProducts.ProductWeights
 
 /-!
 # Free fields for the limit of large level

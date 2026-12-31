@@ -9,6 +9,7 @@ public import VertexAlgebraTools.Algebra.DoubleCommutant
 public import VertexAlgebraTools.Algebra.DualNumbers
 public import VertexAlgebraTools.Algebra.Eigenvectors
 public import VertexAlgebraTools.Algebra.FiniteSums
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import VertexAlgebraTools.Algebra.JointEigenbases
 public import VertexAlgebraTools.Algebra.LocallyFiniteOperators
@@ -18,11 +19,13 @@ public import VertexAlgebraTools.Algebra.MonicDivision
 public import VertexAlgebraTools.Algebra.MultiIndices
 public import VertexAlgebraTools.Algebra.Multisets
 public import VertexAlgebraTools.Algebra.OperatorFamilies
+public import VertexAlgebraTools.Algebra.PassingSigns
 public import VertexAlgebraTools.Algebra.PolynomialDerivatives
 public import VertexAlgebraTools.Algebra.PolynomialFunctions
 public import VertexAlgebraTools.Algebra.RationalScalars
 public import VertexAlgebraTools.Algebra.SignsAndSums
 public import VertexAlgebraTools.Algebra.SumsAndBinomials
+public import VertexAlgebraTools.Algebra.Supertraces
 public import VertexAlgebraTools.Algebra.TensorCoordinates
 public import VertexAlgebraTools.Algebra.TensorFamilies
 public import VertexAlgebraTools.Algebra.UnipotentPowers
@@ -38,9 +41,18 @@ and Young diagrams does it have? No vertex algebra occurs in this directory. Alm
 * `SignsAndSums`: the parities `Parity`, the sign `(-1)^{pq}` for two parities (`Parity.koszulSign 𝕜 p q`), the sign
   `(-1)ᵏ` of an integer (`intSign 𝕜 k`), and the sum `finiteSum f = f(0) + f(1) + ⋯` of a sequence that vanishes from
   some index on. For every other sequence it is zero, so rules such as `finiteSum_add` have this condition.
+* `IndexSigns`: for a set of even and odd indices, the sign `(-1)^{|a|}` of an index (`sgn`), the sign of three
+  indices in the operator products of matrices of fields (`triSign`) and the sign of the transposition of such matrices
+  (`transposeSign`), the superdimension (`sdim`), and the numbers of the even and odd indices.
+* `Supertraces`: matrices with even and odd indices, with entries in a ring or a module: contracted indices, supertraces
+  (`supertrace`, `supertrace_swap`), and the product with a constant matrix with signs (`superMulConst`).
+* `PassingSigns`: signs for a line of even and odd objects at the points `0, …, n-1`: for an operator that passes the
+  objects at the points after `i` (`passSign`) or those between two points (`betweenSign`), and for the tensor product
+  of `n` matrices (`orderSign`).
 * `Binomials`: the binomial coefficient `a(a-1)⋯(a-r+1)/r!` of an element `a ∈ 𝕜` (`genChoose a r`) and of an operator
   (`genChooseR a r`), the number `1/r!` (`invFact 𝕜 r`), and the identity of Chu and Vandermonde (`genChoose_add`).
-* `SumsAndBinomials`, `MultiIndices`: further rules, and binomial coefficients in several variables.
+* `SumsAndBinomials`: further rules, sums over the pairs with `i + j = n` (`sum_antidiagonal_assoc`), and the falling
+  factorials `[x]ₖ = x(x-1)⋯(x-k+1)` (`descPoch`). `MultiIndices`: binomial coefficients in several variables.
   `RationalScalars`: the numbers `1/n` (`ratInv`). `FiniteSums`: the sums `∑ᶠ` of Mathlib over `ℕ`, `ℤ` and `ℕ × ℕ`.
 
 **Operators on a vector space** over a field; the dimension can be infinite.
@@ -76,11 +88,13 @@ and Young diagrams does it have? No vertex algebra occurs in this directory. Alm
   in `S` and those with linear forms on `V` in `T` (`exists_mapIncl_eq`). `TensorCoordinates`: components for a basis.
 * `Determinants`: over a domain, a separating set of linear forms has a nonzero maximal minor (`exists_det_ne_zero`).
 * `DiamondLemma`: confluent rewriting rules for pairs of letters (`RewritingRules.normal_good`). `Multisets`: the
-  generating function of the multisets of letters with positive weights (`mk_ncard_multisetsIn_mul_prod`).
+  generating function of the multisets of letters with positive weights (`mk_ncard_multisetsIn_mul_prod`), also if some
+  letters, for example the odd ones, occur at most once (`mk_ncard_nodup_mul_prod`).
 * `YoungDiagrams`: the diagram without its first `m` rows and `n` columns (`innerPart μ m n`), the other cells
   (`outerPart μ m n`), horizontal strips (`IsHorizontalStrip`). Cells are pairs `(row, column)`, from zero on.
 
 Begin with `SignsAndSums` and `Binomials`, which the definition of a vertex algebra uses. The other files are tools.
+
 **In other directories.** Laurent series: `Series`. Commuting derivations: `DifferentialOperators`. Supercommuting
 variables: `LeadingTerms`. Tensors with signs: `FreePairs.SignedTensors`. Hafnians: `Correlators.Hafnians`. Readings
 of diagrams: `Representations.DiagramReadings`. Comparison with Mathlib: `Basic.MathlibComparison`.

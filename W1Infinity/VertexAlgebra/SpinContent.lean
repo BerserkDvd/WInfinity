@@ -2,7 +2,6 @@ module
 
 public import W1Infinity.VertexAlgebra.WInfinityOPE
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum

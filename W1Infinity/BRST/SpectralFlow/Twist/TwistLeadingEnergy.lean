@@ -3,8 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Count.BiCount
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistEnergy
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 /-!
 # The weights and the letters of the leading map of the twist

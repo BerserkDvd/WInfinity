@@ -30,7 +30,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 variable {R G J : Type*} [CommRing R]
 
 section Leading

@@ -10,17 +10,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Correlators are polynomials in the inverse differences
 
-Let `V` be a vertex algebra with a grading of CFT type: there are no vectors of negative weight, and the space of weight
-`0` is spanned by the vacuum. Let `ω` be a functional that vanishes on the vectors of nonzero weight, for example the
-vacuum expectation value. Then the correlator of fields of the weights `d₀, …, d_{n-1}` is the expansion of a
-homogeneous polynomial of degree `d₀ + ⋯ + d_{n-1}` in the inverse differences `1/(xᵢ - xⱼ)` (`exists_rational_cor`).
-This holds over every commutative `ℚ`-algebra.
+Let `V` be a vertex superalgebra with a grading of CFT type: there are no vectors of negative weight, and the space of
+weight `0` is spanned by the vacuum. Let `ω` be a functional that vanishes on the vectors of nonzero weight, for example
+the vacuum expectation value. Let the fields `b₀, …, b_{n-1}` have the weights `d₀, …, d_{n-1}`, and let each of them be
+even or odd. Then their correlator is the expansion of a homogeneous polynomial of degree `d₀ + ⋯ + d_{n-1}` in the
+inverse differences `1/(xᵢ - xⱼ)` (`exists_rational_cor_of_homogeneous`, and `exists_rational_cor` if there are no odd
+vectors). This holds over every commutative `ℚ`-algebra.
 
 `ratCor ω b` is the correlator as a rational function.
 
 The proof is an induction on the sum of the weights. A field `bᵢ` of positive weight is the normally ordered product
-`(bᵢ)₍₋₁₎|0⟩`. By the insertion identity (`cor_insert_vac`) its modes act on the other fields. This lowers the sum of
-the weights and gives the inverse differences.
+`(bᵢ)₍₋₁₎|0⟩`. By the insertion identity (`cor_insert_vac_of_homogeneous`) its modes act on the other fields. This
+lowers the sum of the weights and gives the inverse differences. The signs for odd fields are constants, and the new
+fields are even or odd as well.
 
 *Sources.* The rationality of correlators is Proposition 3.5.1 of I. B. Frenkel, Y.-Z. Huang and J. Lepowsky, Mem. Amer.
 Math. Soc. 104, no. 494 (1993). That it follows from the recursion is Remark 3.2 of M. P. Tuite and M. Welby,
@@ -34,11 +36,13 @@ noncomputable section
 namespace VertexAlgebraTools
 
 open VertexSuperAlgebra Ser
+open Function (update)
 open Finset (range)
 
 universe u v
 
-variable {R : Type u} [CommRing R] [Algebra ℚ R] {V : Type v} [AddCommGroup V] [Module R V] [VertexAlgebra R V] {n : ℕ}
+variable {R : Type u} [CommRing R] [Algebra ℚ R] {V : Type v} [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V]
+  {n : ℕ}
 
 /-! ### The correlator as a rational function -/
 
@@ -96,12 +100,12 @@ theorem sum_update_add (f : Fin n → ℕ) (i : Fin n) (x : ℕ) : ∑ k, Functi
   ring
 
 private theorem exists_rational_aux (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) : ∀ (D : ℕ) (b : Fin n → V)
-    (d : Fin n → ℕ) (_ : ∀ i, b i ∈ G.wt (d i)) (_ : ∑ i, d i = D),
-    ∃ f ∈ invSpan R n ^ D, expand R n f = cor ω b (vac (𝕜 := R)) := by
+    (π : Fin n → Parity) (d : Fin n → ℕ) (_ : ∀ i, proj (𝕜 := R) (π i) (b i) = b i) (_ : ∀ i, b i ∈ G.wt (d i))
+    (_ : ∑ i, d i = D), ∃ f ∈ invSpan R n ^ D, expand R n f = cor ω b (vac (𝕜 := R)) := by
   intro D
   induction D using Nat.strong_induction_on with
   | _ D ih =>
-  intro b d hb hD
+  intro b π d hπ hb hD
   by_cases h0 : ∀ i, d i = 0
   · -- all fields are multiples of the vacuum
     have h1 (i : Fin n) : ∃ c : R, c • vac (𝕜 := R) = b i := by
@@ -118,25 +122,34 @@ private theorem exists_rational_aux (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x �
     have hle (j : Fin n) : d j ≤ D := hD ▸ Finset.single_le_sum (fun k _ => Nat.zero_le (d k)) (Finset.mem_univ j)
     have hz {k j : ℕ} {q : ℤ} {x y : V} (hx : x ∈ G.wt k) (hy : y ∈ G.wt j) (hq : (k : ℤ) + j ≤ q) :
         prod (𝕜 := R) q x y = 0 := G.prod_eq_zero_of_cftType hG hx hy (by omega)
-    have h1 : cor ω b (vac (𝕜 := R)) = cor ω (Function.update b i (prod (𝕜 := R) (-1) (b i) (vac (𝕜 := R))))
-        (vac (𝕜 := R)) := by rw [prod_vac_neg_one, Function.update_eq_self]
-    rw [h1, cor_insert_vac (killsCreation_of_wt hG hω (by omega) (hb i)) _ b (Q := 2 * D) (fun j q hq =>
-      hz (hb i) (hb j) (by have := hle i; have := hle j; omega)) i]
+    -- the signs in the insertion identity are constants
+    let c (j : Fin n) : R := passSign R (π i) π i * passSign R (π i) (update π i .even) j
+    have h1 : cor ω b (vac (𝕜 := R)) = ∑ j, ∑ q ∈ range (2 * D), dInv i j ^ (q + 1) * (const R n (c j) *
+        cor ω (update (update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j))) (vac (𝕜 := R))) := by
+      have h := cor_insert_vac_of_homogeneous (killsCreation_of_wt hG hω (by omega) (hb i)) (hπ i) proj_vac b π i
+        (fun j _ => hπ j) (Q := 2 * D) fun j _ q hq => hz (hb i) (hb j) (by have := hle i; have := hle j; omega)
+      rw [prod_vac_neg_one, Function.update_eq_self] at h
+      rw [← one_mul (cor ω b _), ← map_one (const R n), ← passSign_mul_self (π i) π i, map_mul, mul_assoc, h,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun q _ => by rw [mul_left_comm, map_mul, mul_assoc]
+    rw [h1]
     -- every term is a polynomial in the inverse differences
-    have h2 (j : Fin n) (q : ℕ) : ∃ f ∈ invSpan R n ^ D, expand R n f = dInv i j ^ (q + 1) *
-        cor ω (Function.update (Function.update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j)))
-          (vac (𝕜 := R)) := by
+    have h2 (j : Fin n) (q : ℕ) : ∃ f ∈ invSpan R n ^ D, expand R n f = dInv i j ^ (q + 1) * (const R n (c j) *
+        cor ω (update (update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j))) (vac (𝕜 := R))) := by
       by_cases hij : i = j
       · exact ⟨0, zero_mem _, by rw [← hij, dInv_self, pow_succ, mul_zero, zero_mul, map_zero]⟩
       by_cases hq : d i + d j ≤ q
       · refine ⟨0, zero_mem _, ?_⟩
-        rw [hz (hb i) (hb j) (by exact_mod_cast hq), cor_eq_zero ω _ j (Function.update_self _ _ _), mul_zero, map_zero]
+        rw [hz (hb i) (hb j) (by exact_mod_cast hq), cor_eq_zero ω _ j (Function.update_self _ _ _), mul_zero, mul_zero,
+          map_zero]
       -- the sum of the weights is lower by `q + 1`
       have h3 := sum_update_add d i 0
-      have h4 := sum_update_add (Function.update d i 0) j (d i + d j - (q + 1))
+      have h4 := sum_update_add (update d i 0) j (d i + d j - (q + 1))
       rw [Function.update_of_ne (Ne.symm hij)] at h4
-      have h5 (k : Fin n) : Function.update (Function.update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j)) k ∈
-          G.wt (Function.update (Function.update d i 0) j (d i + d j - (q + 1)) k) := by
+      have h5 (k : Fin n) : update (update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j)) k ∈
+          G.wt (update (update d i 0) j (d i + d j - (q + 1)) k) := by
         by_cases hkj : k = j
         · rw [hkj, Function.update_self, Function.update_self]
           have h6 := G.prod_mem (hb i) (hb j) q
@@ -146,11 +159,20 @@ private theorem exists_rational_aux (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x �
           by_cases hki : k = i
           · rw [hki, Function.update_self, Function.update_self]; exact G.vac_mem
           · rw [Function.update_of_ne hki, Function.update_of_ne hki]; exact hb k
-      obtain ⟨f, hf, hf'⟩ := ih (D - (q + 1)) (by omega) _ _ h5 (by omega)
-      refine ⟨ConfigRing.invDiff0 i j ^ (q + 1) * f, ?_, ?_⟩
+      have h6 (k : Fin n) : proj (𝕜 := R) (update (update π i .even) j (π i + π j) k)
+          (update (update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j)) k) =
+            update (update b i (vac (𝕜 := R))) j (prod (𝕜 := R) q (b i) (b j)) k := by
+        by_cases hkj : k = j
+        · rw [hkj, Function.update_self, Function.update_self, isHomog_prod _ (hπ i) (hπ j)]
+        · rw [Function.update_of_ne hkj, Function.update_of_ne hkj]
+          by_cases hki : k = i
+          · rw [hki, Function.update_self, Function.update_self, proj_vac]
+          · rw [Function.update_of_ne hki, Function.update_of_ne hki, hπ k]
+      obtain ⟨f, hf, hf'⟩ := ih (D - (q + 1)) (by omega) _ _ _ h6 h5 (by omega)
+      refine ⟨ConfigRing.invDiff0 i j ^ (q + 1) * (c j • f), ?_, ?_⟩
       · rw [show D = q + 1 + (D - (q + 1)) by omega, pow_add]
-        exact Submodule.mul_mem_mul (Submodule.pow_mem_pow _ (invDiff_mem_invSpan i j) _) hf
-      · rw [map_mul, map_pow, hf']; rfl
+        exact Submodule.mul_mem_mul (Submodule.pow_mem_pow _ (invDiff_mem_invSpan i j) _) (Submodule.smul_mem _ _ hf)
+      · rw [map_mul, map_pow, expand_smul, hf']; rfl
     choose f hf hf' using h2
     refine ⟨∑ j, ∑ q ∈ range (2 * D), f j q, sum_mem fun j _ => sum_mem fun q _ => hf j q, ?_⟩
     rw [map_sum]
@@ -158,18 +180,35 @@ private theorem exists_rational_aux (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x �
     rw [map_sum]
     exact Finset.sum_congr rfl fun q _ => hf' j q
 
-/-- **Correlators are polynomials in the inverse differences.** In a vertex algebra with a grading of CFT type the
-correlator of fields of the weights `dᵢ` is the expansion of a homogeneous polynomial of degree `∑ dᵢ` in the
-`1/(xᵢ - xⱼ)`. The functional `ω` vanishes on the vectors of nonzero weight. -/
-theorem exists_rational_cor (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V} {d : Fin n → ℕ}
-    (hb : ∀ i, b i ∈ G.wt (d i)) : ∃ f ∈ invSpan R n ^ (∑ i, d i), expand R n f = cor ω b (vac (𝕜 := R)) :=
-  exists_rational_aux hG hω _ b d hb rfl
+/-- **Correlators of even and odd fields are polynomials in the inverse differences.** In a vertex superalgebra with a
+grading of CFT type let the field `bᵢ` have the weight `dᵢ` and the parity `πᵢ`. Then the correlator is the expansion of
+a homogeneous polynomial of degree `∑ dᵢ` in the `1/(xᵢ - xⱼ)`. The functional `ω` vanishes on the vectors of nonzero
+weight. -/
+theorem exists_rational_cor_of_homogeneous (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V}
+    {π : Fin n → Parity} (hπ : ∀ i, proj (𝕜 := R) (π i) (b i) = b i) {d : Fin n → ℕ} (hb : ∀ i, b i ∈ G.wt (d i)) :
+    ∃ f ∈ invSpan R n ^ (∑ i, d i), expand R n f = cor ω b (vac (𝕜 := R)) :=
+  exists_rational_aux hG hω _ b π d hπ hb rfl
 
-/-- The correlator of fields of the weights `dᵢ` as a rational function is homogeneous of degree `∑ dᵢ` in the inverse
-differences. -/
-theorem ratCor_mem (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V} {d : Fin n → ℕ}
-    (hb : ∀ i, b i ∈ G.wt (d i)) : ratCor ω b ∈ invSpan R n ^ (∑ i, d i) := by
-  obtain ⟨f, hf, hf'⟩ := exists_rational_cor hG hω hb
+/-- **Correlators are polynomials in the inverse differences.** In an algebra without odd vectors and with a grading of
+CFT type the correlator of fields of the weights `dᵢ` is the expansion of a homogeneous polynomial of degree `∑ dᵢ` in
+the `1/(xᵢ - xⱼ)`. The functional `ω` vanishes on the vectors of nonzero weight. -/
+theorem exists_rational_cor [AllEven R V] (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V}
+    {d : Fin n → ℕ} (hb : ∀ i, b i ∈ G.wt (d i)) :
+    ∃ f ∈ invSpan R n ^ (∑ i, d i), expand R n f = cor ω b (vac (𝕜 := R)) :=
+  exists_rational_cor_of_homogeneous hG hω (fun _ => AllEven.proj_even_eq _) hb
+
+/-- The correlator of even and odd fields of the weights `dᵢ` as a rational function is homogeneous of degree `∑ dᵢ` in
+the inverse differences. -/
+theorem ratCor_mem_of_homogeneous (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V}
+    {π : Fin n → Parity} (hπ : ∀ i, proj (𝕜 := R) (π i) (b i) = b i) {d : Fin n → ℕ} (hb : ∀ i, b i ∈ G.wt (d i)) :
+    ratCor ω b ∈ invSpan R n ^ (∑ i, d i) := by
+  obtain ⟨f, hf, hf'⟩ := exists_rational_cor_of_homogeneous hG hω hπ hb
   rwa [ratCor_eq hf']
+
+/-- In an algebra without odd vectors the correlator of fields of the weights `dᵢ` as a rational function is homogeneous
+of degree `∑ dᵢ` in the inverse differences. -/
+theorem ratCor_mem [AllEven R V] (hG : G.CFTType) (hω : ∀ d ≠ 0, ∀ x ∈ G.wt d, ω x = 0) {b : Fin n → V} {d : Fin n → ℕ}
+    (hb : ∀ i, b i ∈ G.wt (d i)) : ratCor ω b ∈ invSpan R n ^ (∑ i, d i) :=
+  ratCor_mem_of_homogeneous hG hω (fun _ => AllEven.proj_even_eq _) hb
 
 end VertexAlgebraTools

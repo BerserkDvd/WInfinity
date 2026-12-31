@@ -1,14 +1,15 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
-public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
+public import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
+public import W1Infinity.BRST.OneUpperBound
 public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnAction
-public import VertexAlgebraTools.FreePairs.LocalizedFlow
+public import W1Infinity.BRST.SpectralFlow.Columns.FlowColumnMaps
 public import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
 public import W1Infinity.BRST.SpectralFlow.Columns.RowFlow
-public import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
 public import VertexAlgebraTools.MultiplicitySpaces.HomTensorActions
-public import W1Infinity.BRST.OneUpperBound
+public import W1Infinity.BRST.SpectralFlow.Reduction.FlowShape
+public import W1Infinity.BRST.SpectralFlow.Twist.TwistModules
+public import VertexAlgebraTools.FreePairs.LocalizedFlow
 public import VertexAlgebraTools.ModeLocalization.TowerMaps
 public import VertexAlgebraTools.Modules.TensorHomomorphisms
 

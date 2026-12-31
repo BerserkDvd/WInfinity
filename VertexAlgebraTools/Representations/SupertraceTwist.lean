@@ -3,10 +3,6 @@ module
 public import VertexAlgebraTools.Representations.DefiningRepresentation
 public import VertexAlgebraTools.Representations.Casimir
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Representations of `𝔤𝔩(M|L)` with a multiple of the supertrace
 

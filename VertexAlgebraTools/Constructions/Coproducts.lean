@@ -12,12 +12,15 @@ import Mathlib.Tactic.Abel
 
 Tools for coproducts, that is, for homomorphisms `Δ : U → V ⊗ W`.
 
-* `prod_neg_one_primitive`: the normally ordered product of two vectors of the form `p ⊗ 1 + 1 ⊗ r`.
-* `map_tensorAssoc`: the associativity isomorphism commutes with semilinear maps of the factors.
-* `map_word_sub_mem`: **leading terms.** Let the vectors `gᵢ` have positive degrees, and let their singular products
-  `gᵢ₍ₙ₎gⱼ`, `n ≥ 0`, be combinations of words of a degree less than the sum of the two degrees (`PoleBound`). If
-  `Δ(hᵢ) - gᵢ ⊗ 1` is a combination of vectors `x ⊗ y`, where `x` has a smaller degree than `gᵢ`, then the same is true
-  for words in the `hᵢ` and the `gᵢ`.
+* `prod_neg_one_primitive`: the normally ordered product of two vectors of the form `p ⊗ 1 + 1 ⊗ r`. If there are odd
+  vectors, it contains a sign (`prod_neg_one_primitive_of_homogeneous`).
+* `map_tensorAssoc`: the associativity isomorphism commutes with semilinear maps of the factors, also for vertex
+  superalgebras. `map_superTensorComm`: the exchange of the factors commutes with semilinear maps of the factors that
+  preserve the parity.
+* `map_word_sub_mem`: **leading terms.** Let `V` and `W` be algebras without odd vectors. Let the vectors `gᵢ` have
+  positive degrees, and let their singular products `gᵢ₍ₙ₎gⱼ`, `n ≥ 0`, be combinations of words of a degree less than
+  the sum of the two degrees (`PoleBound`). If `Δ(hᵢ) - gᵢ ⊗ 1` is a combination of vectors `x ⊗ y`, where `x` has a
+  smaller degree than `gᵢ`, then the same is true for words in the `hᵢ` and the `gᵢ`.
 * `injective_of_leading`: so `Δ` is injective, if the ordered words in the `hᵢ` span `U`, the ordered words in the `gᵢ`
   are linearly independent, and a linear functional on `W` has the value one on the vacuum.
 * `EventuallyIndependent`: **detection.** Let `P` be a ring of parameters. A family of semilinear maps `φⱼ` from a free
@@ -40,24 +43,35 @@ open scoped TensorProduct
 
 /-! ### Maps and products -/
 
-/-- The normally ordered product of two vectors of the form `p ⊗ 1 + 1 ⊗ r`. -/
-theorem prod_neg_one_primitive {R V W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V]
-    [VertexAlgebra R V] [AddCommGroup W] [Module R W] [VertexAlgebra R W] (p q : V) (r s : W) :
-    prod (𝕜 := R) (-1) (p ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] r) (q ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] s) =
-      prod (𝕜 := R) (-1) p q ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ prod (𝕜 := R) (-1) r s +
-        (p ⊗ₜ[R] s + q ⊗ₜ[R] r) := by
-  simp only [map_add, LinearMap.add_apply, prod_tmul_vac_left, prod_vac_tmul_right, prod_neg_one_vac]
-  abel
-
 section Maps
 
 variable {R S V V' W W' : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S] {σ : R →+* S}
-  [AddCommGroup V] [Module R V] [VertexAlgebra R V] [AddCommGroup W] [Module R W] [VertexAlgebra R W]
-  [AddCommGroup V'] [Module S V'] [VertexAlgebra S V'] [AddCommGroup W'] [Module S W'] [VertexAlgebra S W']
+  [AddCommGroup V] [Module R V] [VertexSuperAlgebra R V] [AddCommGroup W] [Module R W] [VertexSuperAlgebra R W]
+  [AddCommGroup V'] [Module S V'] [VertexSuperAlgebra S V'] [AddCommGroup W'] [Module S W'] [VertexSuperAlgebra S W']
+
+/-- **The normally ordered product of two vectors of the form `p ⊗ 1 + 1 ⊗ r`** in a tensor product of vertex
+superalgebras, if `q` and `r` are even or odd:
+`(p ⊗ 1 + 1 ⊗ r)₍₋₁₎(q ⊗ 1 + 1 ⊗ s) = p₍₋₁₎q ⊗ 1 + 1 ⊗ r₍₋₁₎s + p ⊗ s + (-1)^{|q||r|} q ⊗ r`. -/
+theorem prod_neg_one_primitive_of_homogeneous {a b : Parity} (p : V) {q : V} {r : W} (s : W)
+    (hq : proj (𝕜 := R) a q = q) (hr : proj (𝕜 := R) b r = r) :
+    prod (𝕜 := R) (-1) (p ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] r) (q ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] s) =
+      prod (𝕜 := R) (-1) p q ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ prod (𝕜 := R) (-1) r s +
+        (p ⊗ₜ[R] s + Parity.koszulSign R b a • (q ⊗ₜ[R] r)) := by
+  simp only [map_add, LinearMap.add_apply, prod_tmul_vac_left, prod_right_vac,
+    prod_right_of_homogeneous (-1) (vac (𝕜 := R)) hq hr, prod_neg_one_vac]
+  abel
+
+/-- The normally ordered product of two vectors of the form `p ⊗ 1 + 1 ⊗ r`, for algebras without odd vectors. -/
+theorem prod_neg_one_primitive [AllEven R V] [AllEven R W] (p q : V) (r s : W) :
+    prod (𝕜 := R) (-1) (p ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] r) (q ⊗ₜ[R] vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ[R] s) =
+      prod (𝕜 := R) (-1) p q ⊗ₜ vac (𝕜 := R) + vac (𝕜 := R) ⊗ₜ prod (𝕜 := R) (-1) r s +
+        (p ⊗ₜ[R] s + q ⊗ₜ[R] r) := by
+  rw [prod_neg_one_primitive_of_homogeneous p s (AllEven.proj_even_eq (R := R) q) (AllEven.proj_even_eq (R := R) r),
+    Parity.koszulSign_even_left, one_smul]
 
 /-- The associativity isomorphism of the tensor product commutes with semilinear maps of the three factors. -/
-theorem map_tensorAssoc {U U' : Type*} [AddCommGroup U] [Module R U] [VertexAlgebra R U] [AddCommGroup U']
-    [Module S U'] [VertexAlgebra S U'] (f : V →ₛₗ[σ] V') (g : W →ₛₗ[σ] W') (h : U →ₛₗ[σ] U')
+theorem map_tensorAssoc {U U' : Type*} [AddCommGroup U] [Module R U] [VertexSuperAlgebra R U] [AddCommGroup U']
+    [Module S U'] [VertexSuperAlgebra S U'] (f : V →ₛₗ[σ] V') (g : W →ₛₗ[σ] W') (h : U →ₛₗ[σ] U')
     (t : (V ⊗[R] W) ⊗[R] U) : TensorProduct.map f (TensorProduct.map g h) (tensorAssoc R V W U t) =
       tensorAssoc S V' W' U' (TensorProduct.map (TensorProduct.map f g) h t) := by
   induction t using TensorProduct.inductionOn with
@@ -65,6 +79,40 @@ theorem map_tensorAssoc {U U' : Type*} [AddCommGroup U] [Module R U] [VertexAlge
     induction x using TensorProduct.inductionOn with
     | tmul x y => rfl
     | add x y hx hy => simp only [TensorProduct.add_tmul, map_add, hx, hy]
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+/-- The exchange of the factors maps `a ⊗ 1` to `1 ⊗ a`, also if the vector `a` is neither even nor odd. -/
+theorem superTensorComm_tmul_vac (a : V) :
+    superTensorComm R V W (a ⊗ₜ vac (𝕜 := R)) = vac (𝕜 := R) ⊗ₜ a := by
+  have h (p : Parity) : superTensorComm R V W (proj (𝕜 := R) p a ⊗ₜ vac (𝕜 := R)) =
+      vac (𝕜 := R) ⊗ₜ proj (𝕜 := R) p a := by
+    rw [superTensorComm_tmul (proj_self p a) proj_vac, Parity.koszulSign_even_right, one_smul]
+  rw [← proj_add (𝕜 := R) a]
+  simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, h]
+
+/-- The exchange of the factors maps `1 ⊗ b` to `b ⊗ 1`, also if the vector `b` is neither even nor odd. -/
+theorem superTensorComm_vac_tmul (b : W) :
+    superTensorComm R V W (vac (𝕜 := R) ⊗ₜ b) = b ⊗ₜ vac (𝕜 := R) := by
+  have h (p : Parity) : superTensorComm R V W (vac (𝕜 := R) ⊗ₜ proj (𝕜 := R) p b) =
+      proj (𝕜 := R) p b ⊗ₜ vac (𝕜 := R) := by
+    rw [superTensorComm_tmul proj_vac (proj_self p b), Parity.koszulSign_even_left, one_smul]
+  rw [← proj_add (𝕜 := R) b]
+  simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, h]
+
+/-- The exchange of the factors of a tensor product commutes with semilinear maps of the two factors that preserve the
+parity. -/
+theorem map_superTensorComm {f : V →ₛₗ[σ] V'} {g : W →ₛₗ[σ] W'}
+    (hf : ∀ (q : Parity) (a : V), f (proj (𝕜 := R) q a) = proj (𝕜 := S) q (f a))
+    (hg : ∀ (q : Parity) (b : W), g (proj (𝕜 := R) q b) = proj (𝕜 := S) q (g b)) (t : V ⊗[R] W) :
+    TensorProduct.map g f (superTensorComm R V W t) = superTensorComm S V' W' (TensorProduct.map f g t) := by
+  induction t using TensorProduct.inductionOn with
+  | tmul a b =>
+    have h (p q : Parity) : TensorProduct.map g f (superTensorComm R V W (proj (𝕜 := R) p a ⊗ₜ proj (𝕜 := R) q b)) =
+        superTensorComm S V' W' (f (proj (𝕜 := R) p a) ⊗ₜ g (proj (𝕜 := R) q b)) := by
+      rw [superTensorComm_tmul (proj_self p a) (proj_self q b), map_smulₛₗ, LinearOPE.map_koszulSign,
+        TensorProduct.map_tmul, superTensorComm_tmul (by rw [← hf, proj_self]) (by rw [← hg, proj_self])]
+    rw [← proj_add (𝕜 := R) a, ← proj_add (𝕜 := R) b]
+    simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, TensorProduct.map_tmul, h]
   | add x y hx hy => simp only [map_add, hx, hy]
 
 end Maps

@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.LineOperators.LeadingTerms.LetterOperators
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # Products of odd letters

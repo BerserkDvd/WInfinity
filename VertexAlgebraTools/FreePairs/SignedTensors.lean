@@ -6,7 +6,6 @@ public import Mathlib.GroupTheory.Perm.Sign
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 /-!
 # Products of supercommuting operators over multi-indices
@@ -36,7 +35,6 @@ of operators `o_i(a)` that commute up to the sign `(-1)^{|a||b|}`. All signs com
 noncomputable section
 
 namespace VertexAlgebraTools.SignedTensors
-
 
 /-! ### Products over multi-indices -/
 

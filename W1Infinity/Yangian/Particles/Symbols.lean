@@ -4,9 +4,7 @@ public import W1Infinity.Yangian.Particles.Functions
 public import VertexAlgebraTools.DifferentialOperators.ModuleSymbols
 
 import VertexAlgebraTools.Algebra.SumsAndBinomials
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

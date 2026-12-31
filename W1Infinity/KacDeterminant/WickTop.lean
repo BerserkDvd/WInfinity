@@ -2,8 +2,11 @@ module
 
 public import W1Infinity.Correlators.Family
 
+import Mathlib.Algebra.Module.Rat
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
@@ -51,7 +54,6 @@ noncomputable section
 namespace W1Infinity
 
 open VertexAlgebraTools
-
 
 variable {A : Type*} [CommRing A] {n : ℕ}
 

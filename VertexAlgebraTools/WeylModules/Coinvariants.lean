@@ -39,7 +39,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 section Tensor
 
 open VertexSuperAlgebra

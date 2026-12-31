@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.IndexCalculus.ZeroCriterion
 public import W1Infinity.BRST.Restriction.Homomorphism
 
 import Mathlib.Algebra.CharP.Algebra

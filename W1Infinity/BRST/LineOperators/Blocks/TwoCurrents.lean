@@ -3,7 +3,6 @@ module
 public import W1Infinity.BRST.MatterStress
 
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

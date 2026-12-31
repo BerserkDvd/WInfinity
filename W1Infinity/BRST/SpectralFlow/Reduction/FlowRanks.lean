@@ -3,9 +3,6 @@ module
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowDifferential
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowRankNumbers
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-
 /-!
 # The leading part of the differential with a flow
 

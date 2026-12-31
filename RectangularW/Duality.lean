@@ -1,6 +1,7 @@
 module
 
-public import RectangularW.Generation
+public import RectangularW.Construction.DualityParameters
+import RectangularW.Generation
 public import RectangularW.Miura.DualRealization
 public import RectangularW.Stress
 
@@ -9,7 +10,6 @@ import RectangularW.Currents
 import VertexAlgebraTools.Basic.LowPoles
 import VertexAlgebraTools.Constructions.GeneratedImages
 import VertexAlgebraTools.Constructions.CommutingImages
-import Mathlib.Algebra.Polynomial.Laurent
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -64,7 +64,8 @@ which changes the sign of the current. Its matrix version is `MatW1Inf.conj`.
    the field of fractions of `A`, at `X = L/ε₁`, the homomorphism `f_L` on the first algebra and the truncation to `L`
    factors on the second one agree on `E`. So the truncations of `y` at all these points are zero, and `y = 0`. Hence
    `E` is the graph of a homomorphism.
-3. *All parameters* (`exists_dualHom`): specialization from `A = ℚ[κ][ε₃, ε₃⁻¹]` and `ε₁ = κε₃`.
+3. *All parameters* (`exists_dualHom`): specialization from `A = ℚ[κ][ε₃, ε₃⁻¹]` and `ε₁ = κε₃`
+   (`exists_dualParameters`).
 4. *The inverse.* The composition with the homomorphism in the other direction fixes `u₀` and `u₁` by a direct
    computation (`dualOne_dualOne`, `dualTwo_dualTwo`), so it is the identity.
 -/
@@ -211,19 +212,7 @@ end Realization
 
 section Detection
 
-variable {A F : Type*} [CommRing A] [Field F]
-
-/-- The value at the point `X = L e`. -/
-def pointEval (j : A →+* F) (e : F) (L : ℕ) : Polynomial A →+* F := Polynomial.eval₂RingHom j (L * e)
-
-/-- The value of a constant polynomial. -/
-theorem pointEval_C (j : A →+* F) (e : F) (L : ℕ) (a : A) : pointEval j e L (Polynomial.C a) = j a :=
-  Polynomial.eval₂_C j _
-
-/-- The value of the variable. -/
-theorem pointEval_X (j : A →+* F) (e : F) (L : ℕ) : pointEval j e L Polynomial.X = L * e := Polynomial.eval₂_X j _
-
-variable [Algebra ℚ A] [Algebra ℚ F]
+variable {A F : Type*} [CommRing A] [Algebra ℚ A] [Field F] [Algebra ℚ F]
 
 omit [Nontrivial I] in
 /-- **Detection at the points.** A vector over the polynomial ring `A[X]`, with the parameter `c = X`, is zero if its
@@ -326,48 +315,20 @@ section Duality
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {ε₁ ε₂ ε₃ c c' : R}
 
-open Polynomial LaurentPolynomial in
 /-- **The duality homomorphism**, for all parameters with `ε₃` a unit. -/
 theorem exists_dualHom {κ : R} (hκ : κ * ε₃ = ε₁) (hε₃ : IsUnit ε₃) (hK : Fintype.card I * ε₁ + ε₂ + ε₃ = 0)
     (hc : ε₃ * c = ε₂ * c') :
     ∃ D : VertexAlgHom R (MatW1Inf I R ε₁ ε₃ c) (MatW1Inf I R ε₁ ε₂ c'),
       ∀ i, D (lowGen (gen ε₁ ε₃ c) i) = dualLow ε₁ ε₂ κ c' i := by
-  obtain ⟨t, rfl⟩ := hε₃
-  -- the universal ring `ℚ[κ][ε₃, ε₃⁻¹][c']`
-  let A := LaurentPolynomial (Polynomial ℚ)
-  let k : A := LaurentPolynomial.C Polynomial.X
-  let e₃ : A := LaurentPolynomial.T 1
-  have h3 : LaurentPolynomial.T (-1) * e₃ = 1 := by rw [← LaurentPolynomial.T_add]; exact LaurentPolynomial.T_zero
-  have h1 : k * e₃ ≠ 0 := fun h => by
-    have h' := congrArg (LaurentPolynomial.eval₂ (RingHom.id (Polynomial ℚ)) 1) h
-    rw [map_mul, LaurentPolynomial.eval₂_C, LaurentPolynomial.eval₂_T, one_zpow, Units.val_one, mul_one, map_zero] at h'
-    exact Polynomial.X_ne_zero h'
-  let e₂ : A := -(Fintype.card I * (k * e₃) + e₃)
-  let c₀ : Polynomial A := Polynomial.C (LaurentPolynomial.T (-1) * e₂) * Polynomial.X
-  obtain ⟨D, hD⟩ := exists_dualHom_polynomial (I := I) (ε₁ := k * e₃) (ε₂ := e₂) (ε₃ := e₃) (κ := k) h1 rfl
-    (LaurentPolynomial.isUnit_T 1) (by ring) (c := c₀) (by
-      rw [← mul_assoc, ← Polynomial.C_mul, ← mul_assoc, mul_comm e₃, h3, one_mul])
-  -- the specialization
-  let f₀ : A →+* R := LaurentPolynomial.eval₂ (Polynomial.eval₂RingHom (algebraMap ℚ R) κ) t
-  let f : Polynomial A →+* R := Polynomial.eval₂RingHom f₀ c'
-  have fC : ∀ a, f (Polynomial.C a) = f₀ a := fun a => Polynomial.eval₂_C f₀ c'
-  have fX : f Polynomial.X = c' := Polynomial.eval₂_X f₀ c'
-  have hk : f₀ k = κ := (LaurentPolynomial.eval₂_C _ _ _).trans (Polynomial.eval₂_X _ _)
-  have he₃ : f₀ e₃ = t := (LaurentPolynomial.eval₂_T _ _ _).trans (by rw [zpow_one])
-  have h₁ : f (Polynomial.C (k * e₃)) = ε₁ := by rw [fC, map_mul, hk, he₃, hκ]
-  have h₃ : f (Polynomial.C e₃) = t := by rw [fC, he₃]
-  have h₂ : f (Polynomial.C e₂) = ε₂ := by
-    rw [fC, map_neg, map_add, map_mul, map_natCast, map_mul, hk, he₃, hκ]
-    linear_combination -hK
-  have hc₀ : f c₀ = c := by
-    refine t.isUnit.mul_left_cancel ?_
-    rw [hc, ← h₂, ← fX, ← h₃, ← map_mul, ← map_mul, ← mul_assoc, ← Polynomial.C_mul, ← mul_assoc, mul_comm e₃, h3,
-      one_mul]
-  have hφ := (map_isVertexHom (I := I) f h₁ h₂ fX).comp (isVertexHom_of_hom D)
-  refine ⟨(eval_isVertexHom_of_map h₁ h₃ hc₀ hφ).toHom, fun i => ?_⟩
+  -- the parameters are specializations of parameters over a polynomial ring
+  obtain ⟨A, _, _, _, k, e₁, e₂, e₃, d, f, ⟨h₁, hk, h₃, h, hd⟩, fk, f₁, f₂, f₃, fd, fX⟩ :=
+    exists_dualParameters (K := Fintype.card I) hκ hε₃ (by rwa [Int.cast_natCast]) hc
+  obtain ⟨D, hD⟩ := exists_dualHom_polynomial (I := I) h₁ hk h₃ (by rwa [Int.cast_natCast] at h) hd
+  have hφ := (map_isVertexHom (I := I) f f₁ f₂ fX).comp (isVertexHom_of_hom D)
+  refine ⟨(eval_isVertexHom_of_map f₁ f₃ fd hφ).toHom, fun i => ?_⟩
   rw [lowGen, IsVertexHom.toHom_apply, eval_gen, LinearMap.comp_apply]
   refine (congrArg _ (hD i)).trans ?_
-  rw [map_dualLow, fC, hk]
+  rw [map_dualLow, fk]
 
 end Duality
 
@@ -421,9 +382,7 @@ theorem dualHom_dualHom (hκ' : κ' * ε₂ = ε₁) (hε₂ : IsUnit ε₂) (hK
     dualHom I hκ' hε₂ hK' hc' (dualHom I hκ hε₃ hK hc x) = x := by
   let D := dualHom I hκ hε₃ hK hc
   let D' := dualHom I hκ' hε₂ hK' hc'
-  have hκκ : κ + κ' + Fintype.card I * κ * κ' = 0 := by
-    refine hε₃.mul_left_cancel (hε₂.mul_left_cancel ?_)
-    linear_combination (ε₂ + Fintype.card I * κ' * ε₂) * hκ + (ε₃ + Fintype.card I * ε₁) * hκ' + ε₁ * hK
+  have hκκ := dualParameters_add hκ hε₃ hκ' hε₂ hK
   have h : ((D'.comp D).toLinearMap : MatW1Inf I R ε₁ ε₃ c →ₗ[R] _) = (VertexAlgHom.id (𝕜 := R) _).toLinearMap := by
     refine isVertexHom_ext_of_low (isVertexHom_of_hom _) (isVertexHom_of_hom _) (hε₃.isSMulRegular _) (fun a b => ?_)
       fun a b _ => ?_

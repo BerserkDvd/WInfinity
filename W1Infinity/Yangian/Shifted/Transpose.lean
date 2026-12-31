@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.Yangian.Shifted.TopRelations
 
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # The transpose on the algebra of M2 branes
 

@@ -73,6 +73,8 @@ end Zero
 
 namespace MatW1Inf
 
+section
+
 variable {R I : Type*} [CommRing R] [Algebra ℚ R] [DecidableEq I] [Fintype I] [Nontrivial I] (ε₁ ε₃ c : R)
 
 /-- At `c = 0` the linear map that maps all nonempty words in the generators to zero is a homomorphism. -/
@@ -121,11 +123,11 @@ theorem counit_right : (tensorHom (VertexAlgHom.id (𝕜 := R) (MatW1Inf I R ε�
   simp only [counit_gen]
   exact deltaOf_zero_right ε₁ ε₃ _ _ s a b
 
-end MatW1Inf
+end
 
 /-! ### Injectivity of the coproduct -/
 
-namespace MatW1Inf
+section
 
 variable {R I : Type*} [CommRing R] [Algebra ℚ R] [DecidableEq I] [Fintype I] [Nontrivial I] (ε₁ ε₃ c₁ c₂ : R)
 
@@ -151,6 +153,8 @@ theorem coprod_injective : Function.Injective (coprod (I := I) ε₁ ε₃ c₁ 
   · simpa only [← basis_eq_modeWord] using (basis (I := I) (ε₁ := ε₁) (ε₃ := ε₃) (c := c₁)).linearIndependent
   · change (vac (𝕜 := R) : MatW1Inf I R ε₁ ε₃ c₂).coeff 0 = 1
     rw [vac_eq_basis, coeff_basis, Finsupp.single_eq_same]
+
+end
 
 end MatW1Inf
 

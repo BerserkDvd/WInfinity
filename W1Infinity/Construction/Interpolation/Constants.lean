@@ -2,9 +2,6 @@ module
 
 public import W1Infinity.Construction.Interpolation.Coordinates
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!

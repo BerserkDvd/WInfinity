@@ -4,8 +4,6 @@ public import VertexAlgebraTools.Representations.SymmetricPowers
 public import VertexAlgebraTools.Algebra.TensorCoordinates
 
 import Mathlib.Algebra.Module.Torsion.Field
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 /-!
 # The symmetric algebra of the defining representation of `𝔤𝔩(M|L)`

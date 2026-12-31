@@ -3,7 +3,6 @@ module
 public import RectangularW.Reduction.ExtDifferential
 
 import RectangularW.Reduction.HatLie
-import VertexAlgebraTools.LeadingTerms.FreeGeneration
 import VertexAlgebraTools.LeadingTerms.LinearComplexes
 import Mathlib.Tactic.Ring
 

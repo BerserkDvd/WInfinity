@@ -1,9 +1,11 @@
 module
 
-public import VertexAlgebraTools.BRST.Complex
-public import W1Infinity.BRST.GradedCurrents
+public import VertexAlgebraTools.AffineAlgebras.FreeGhosts
+public import VertexAlgebraTools.GeneralLinear.Definition
+public import VertexAlgebraTools.BRST.RelativeCohomology
 public import VertexAlgebraTools.BRST.DrinfeldSokolovCurrents
 
+import VertexAlgebraTools.BRST.Complex
 import Mathlib.Tactic.Ring
 
 /-!

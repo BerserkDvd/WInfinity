@@ -3,7 +3,6 @@ module
 public import W1Infinity.Character
 
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import W1Infinity.Generation

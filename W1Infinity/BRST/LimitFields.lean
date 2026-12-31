@@ -3,8 +3,8 @@ module
 public import VertexAlgebraTools.FreePairs.InvariantBilinears
 public import W1Infinity.BRST.LineSums
 
+import W1Infinity.BRST.LineSystems
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 

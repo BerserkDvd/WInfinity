@@ -3,7 +3,6 @@ module
 public import W1Infinity.Degenerate.FockFields
 
 import W1Infinity.Degenerate.InverseSquare
-import W1Infinity.Degenerate.MiuraInsertions
 import VertexAlgebraTools.Algebra.FiniteSums
 import W1Infinity.Yangian.ModeTensor
 import Mathlib.Tactic.FieldSimp

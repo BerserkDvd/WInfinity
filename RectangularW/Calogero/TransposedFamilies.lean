@@ -6,7 +6,6 @@ public import RectangularW.Miura.DualRealization
 import VertexAlgebraTools.Basic.LowPoles
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # The transposed Miura family

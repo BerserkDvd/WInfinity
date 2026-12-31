@@ -4,7 +4,6 @@ public import W1Infinity.Boxes.Ideals
 public import W1Infinity.Corner
 
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import W1Infinity.StressWeights
 import W1Infinity.Truncation

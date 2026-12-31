@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.FreeAlgebra
 public import VertexAlgebraTools.Algebra.DualNumbers
-public import VertexAlgebraTools.Algebra.SignsAndSums
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import Mathlib.Algebra.RingQuot
 
 import Mathlib.Tactic.LinearCombination
@@ -35,7 +35,6 @@ generators `a₍ₘ₎`, `m : ℤ`, and the relations
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 /-- Linear operator products with vacuum terms. -/
 structure LinearOPE (R : Type*) [CommRing R] (G : Type*) where
@@ -324,9 +323,6 @@ theorem IsDegree.isDer {δ : G → ℤ → R} (h : IsDegree R D δ) : IsDer D fu
   linear_combination (norm := module) hc
 
 /-! ### The parity automorphism -/
-
-/-- The sign `(-1)^p`. -/
-def _root_.VertexAlgebraTools.sgn (R : Type*) [Ring R] (p : Parity) : R := Parity.koszulSign R Parity.odd p
 
 /-- The parity automorphism `a₍ₘ₎ ↦ (-1)^{|a|} a₍ₘ₎`. -/
 def parityHom : D.ModeAlg →ₐ[R] D.ModeAlg :=

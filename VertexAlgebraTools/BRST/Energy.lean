@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.BRST.Homotopy
 
-import Mathlib.Tactic.Module
-
 /-!
 # The energy of the BRST complex
 

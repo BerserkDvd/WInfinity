@@ -1,11 +1,7 @@
 module
 
 public import VertexAlgebraTools.DifferentialOperators.SymbolProduct
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Conjugation of symbols by powers with arbitrary exponents

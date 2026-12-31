@@ -3,8 +3,9 @@ module
 public import VertexAlgebraTools.OperatorProducts.JacobiCriterion
 public import VertexAlgebraTools.LeadingTerms.Homotopies
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
+public import Mathlib.Algebra.Lie.Basic
 
-import Mathlib.Tactic.Abel
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Lists of operator products with letters
@@ -24,6 +25,8 @@ that is on the levels.
   on the vertex superalgebra `Voa D` also hold for `Voa (D.extend ρ)`.
 * `Weight.extend`, `IsRank.extend`, `LetterHomotopy.extend`: conformal weights, ranks and homotopies of the generators
   of `D` extend to the letters.
+* `LetterRep.ofLieModule`: a module of a Lie algebra `𝔤` of Mathlib, with a basis, is a representation in this sense, if
+  the linear parts of the simple poles of `D` are the brackets of a basis of `𝔤`.
 
 The Weyl module in the vertex superalgebra `Voa (D.extend ρ)` is defined in `WeylModules.Definition`.
 
@@ -367,5 +370,33 @@ theorem LetterHomotopy.extend_n_inl (a : G) : (H.extend par' r').n (.inl a) = (H
 theorem LetterHomotopy.extend_n_inr (j : J) : (H.extend par' r').n (.inr j) = 0 := anticomm_ext H.d H.k (.inr j)
 
 end Homotopy
+
+/-! ### Modules of a Lie algebra -/
+
+section LieModule
+
+variable {R G J 𝔤 E : Type*} [CommRing R] [LieRing 𝔤] [LieAlgebra R 𝔤] [AddCommGroup E] [Module R E]
+  [LieRingModule 𝔤 E] [LieModule R 𝔤 E] {D : LinearOPE R G}
+
+/-- **A module of a Lie algebra as a representation** in the sense of `LetterRep`. Let the generators of `D` be even,
+and let the linear parts of their simple poles be the brackets of the basis vectors `b_a` of a Lie algebra `𝔤`, for
+example for the currents of `𝔤` at any level. Let `E` be a module of `𝔤` with the basis `m_j`. The numbers `act a j` are
+the coordinates of the vectors `b_a·m_j`. -/
+def LetterRep.ofLieModule (b : Module.Basis G R 𝔤) (hp : ∀ a, D.par a = .even)
+    (hD : ∀ a c, D.lin a c = b.repr ⁅b a, b c⁆) (m : Module.Basis J R E) : LetterRep D J where
+  par _ := .even
+  act a j := m.repr ⁅b a, m j⁆
+  act_par a _ _ _ := by rw [hp]; rfl
+  act_lin a c j := by
+    -- the coordinates of `x·m_j` are linear in `x`, and those of `x·e` are linear in `e`
+    have h1 (x : 𝔤) : Finsupp.linearCombination R (fun c => m.repr ⁅b c, m j⁆) (b.repr x) = m.repr ⁅x, m j⁆ :=
+      LinearMap.congr_fun (b.ext (f₁ := Finsupp.linearCombination R (fun c => m.repr ⁅b c, m j⁆) ∘ₗ b.repr.toLinearMap)
+        (f₂ := m.repr.toLinearMap ∘ₗ (LieModule.toEnd R 𝔤 E : 𝔤 →ₗ[R] Module.End R E).flip (m j)) fun i => by simp) x
+    have h2 (x : 𝔤) (e : E) : Finsupp.linearCombination R (fun j => m.repr ⁅x, m j⁆) (m.repr e) = m.repr ⁅x, e⁆ :=
+      LinearMap.congr_fun (m.ext (f₁ := Finsupp.linearCombination R (fun j => m.repr ⁅x, m j⁆) ∘ₗ m.repr.toLinearMap)
+        (f₂ := m.repr.toLinearMap ∘ₗ LieModule.toEnd R 𝔤 E x) fun i => by simp) e
+    rw [hD, h1, h2, h2, lie_lie, map_sub, sg, hp a, Parity.koszulSign_even_left, one_smul]
+
+end LieModule
 
 end VertexAlgebraTools.LinearOPE

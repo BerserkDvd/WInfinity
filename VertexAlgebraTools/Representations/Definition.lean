@@ -27,7 +27,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 /-- **A representation of `𝔤𝔩(I)`** on the space with the basis `J`. All basis vectors are homogeneous, and they are
 weight vectors with integral weights. The matrix unit `E_x`, `x = (a, b)`, maps the basis vector `j` to
 `∑_i (act x j i) i`. -/

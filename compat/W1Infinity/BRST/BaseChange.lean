@@ -1,14 +1,16 @@
 module
 
 public import W1Infinity.OldName
+public import VertexAlgebraTools.Algebra.SumsAndBinomials
 public import VertexAlgebraTools.OperatorProducts.BaseChange
 public import W1Infinity.BRST.LimitBound
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.OperatorProducts.BaseChange` and
-`W1Infinity.BRST.LimitBound`. This file declares the old names of the definitions and theorems.
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.SumsAndBinomials`,
+`VertexAlgebraTools.OperatorProducts.BaseChange` and `W1Infinity.BRST.LimitBound`. This file declares the old names of
+the definitions and theorems.
 -/
 
 public section

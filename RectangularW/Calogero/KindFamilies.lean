@@ -5,7 +5,6 @@ public import VertexAlgebraTools.DifferentialOperators.TwoKinds
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Miura families of two kinds and the spin Calogero Hamiltonian
@@ -184,16 +183,6 @@ private theorem sum_prod_dl (m : ℤ) (w : I → V) (κ : R) (a c : I) (x y : V)
     Finset.sum_eq_single_of_mem a (Finset.mem_univ a) fun f _ hf => by rw [dl_ne hf.symm, mul_zero, zero_smul], dl_self,
     dl_self, one_smul, mul_one]
 
-omit [Algebra ℚ R] in
-/-- The number in the terms with `δ_ab`. -/
-private theorem traceNum_eq {κ : R} (hκ : κ * ε₃ = ε₁) (lam : R) (s k : ℕ) :
-    traceNum ε₁ ε₃ lam s k = (if k = 0 then κ else 0) - κ * poleNum ε₃ lam s k := by
-  rw [traceNum, poleNum]
-  split_ifs with h0
-  · subst h0; rw [pow_zero, descPoch_zero]; ring
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero h0
-    rw [Nat.succ_eq_add_one, Nat.add_sub_cancel, pow_succ, ← hκ]; ring
-
 /-- **The coefficients of the Miura operator are a Miura family of the first kind.** Let the matrices `u₀, u₁, …` of
 vectors of a vertex algebra have the operator products of `W_{1+∞}` with matrix coefficients, and let `κ ε₃ = ε₁`. The
 fields `t₀ = 1`, `tₛ₊₁ = ε₁uₛ` are a Miura family with the matrices `X^{ab} = E_ba + κ δ_ab`, the mass `ε₃` and the
@@ -232,16 +221,6 @@ theorem MatrixOPE.isMatrixMiura (H : MatrixOPE ε₁ ε₃ c u) {κ : R} (hκ : 
 end FirstKind
 
 /-! ### The Hamiltonian -/
-
-/-- The operator `∑ₛ F(s) ∏ᵢ (-eᵢ∂ᵢ)^(-sᵢ)` is normalized if `F(0)` is the identity matrix and if the matrix elements of
-`F(s)` are homogeneous polynomials of degree `|s|` in the inverse differences. -/
-theorem isNormalizedMatrix_familyOperator {R : Type*} [CommRing R] {n : ℕ} {I : Type*} [DecidableEq I] {e : Fin n → Rˣ}
-    {F : (Fin n → ℕ) → Matrix (Fin n → I) (Fin n → I) (ConfigRing n R)}
-    (h0 : ∀ x y, F 0 x y = if x = y then 1 else 0) (h : ∀ s x y, F s x y ∈ invSpan R n ^ natWeight s) :
-    IsNormalizedMatrix (familyOperator e F) where
-  nonPos _ _ := nonPos_ofFam _
-  leading x y := by rw [familyOperator, coeffFam_ofFam, invPow_zero, one_smul, h0]
-  mem x y s := by rw [familyOperator, coeffFam_ofFam]; exact Submodule.smul_mem _ _ (h s x y)
 
 section Hamiltonian
 

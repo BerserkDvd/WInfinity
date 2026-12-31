@@ -2,12 +2,12 @@ module
 
 public import W1Infinity.BRST.LineEvenHom
 
+import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
+import W1Infinity.BRST.LineOdd
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-import VertexAlgebraTools.OperatorProducts.AffineGlAndPairsBasis
-import W1Infinity.BRST.LineOdd
 
 /-!
 # One index: the homomorphism from `W_{1+∞}`

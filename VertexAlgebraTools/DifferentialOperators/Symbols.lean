@@ -2,11 +2,7 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.CommutingDerivations
 public import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Homogeneous Laurent symbols and the Poisson bracket

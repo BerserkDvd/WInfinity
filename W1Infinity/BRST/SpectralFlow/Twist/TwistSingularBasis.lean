@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistOneColumn
 
+import W1Infinity.BRST.SpectralFlow.Weights.FlowCasimir
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

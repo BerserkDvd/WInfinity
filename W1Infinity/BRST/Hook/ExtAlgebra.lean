@@ -5,7 +5,6 @@ public import VertexAlgebraTools.LeadingTerms.Degrees
 
 import VertexAlgebraTools.LeadingTerms.LinearComplexes
 
-
 /-!
 # The subcomplex of the hatted currents and the ghosts `c`
 

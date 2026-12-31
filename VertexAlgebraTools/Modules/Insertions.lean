@@ -4,9 +4,7 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # Insertions: operators between modules that depend on points

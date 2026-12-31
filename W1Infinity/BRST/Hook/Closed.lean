@@ -2,6 +2,7 @@ module
 
 public import W1Infinity.BRST.Hook.LiftDifferential
 
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module

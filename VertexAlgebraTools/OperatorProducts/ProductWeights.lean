@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.OperatorProducts.ConformalWeights
 
 import VertexAlgebraTools.Basic.SuperLowPoles
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

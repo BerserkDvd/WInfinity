@@ -1,9 +1,10 @@
 module
 
-public import W1Infinity.LowSpin
+public import W1Infinity.Definition
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.TensorProduct.Free
 
+import W1Infinity.LowSpin
 import Mathlib.Tactic.Ring
 
 /-!

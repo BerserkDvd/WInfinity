@@ -4,9 +4,10 @@ public import W1Infinity.BRST.Hook.HatCharge
 public import W1Infinity.BRST.Hook.PositiveTrace
 public import W1Infinity.BRST.MatterStress
 
+import VertexAlgebraTools.BRST.Complex
+import VertexAlgebraTools.AffineAlgebras.ShiftedConformalVectors
 import W1Infinity.BRST.Hook.GhostEnergy
 import VertexAlgebraTools.BRST.DrinfeldSokolovCharge
-import VertexAlgebraTools.AffineAlgebras.ShiftedConformalVectors
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

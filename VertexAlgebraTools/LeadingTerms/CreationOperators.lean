@@ -40,7 +40,6 @@ noncomputable section
 
 namespace VertexAlgebraTools.LinearOPE
 
-
 variable {R G : Type*} [CommRing R]
 
 /-! ### Modes of combinations of generators -/

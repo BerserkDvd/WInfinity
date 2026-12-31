@@ -1,10 +1,11 @@
 module
 
+public import VertexAlgebraTools.DifferentialOperators.CalogeroHamiltonians
 public import VertexAlgebraTools.DifferentialOperators.PairDerivatives
 public import W1Infinity.Calogero.WardIdentity
 
+import VertexAlgebraTools.Series.FaithfulExpansion
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

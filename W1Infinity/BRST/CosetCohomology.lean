@@ -1,6 +1,5 @@
 module
 
-public import VertexAlgebraTools.GeneralLinear.EvenCohomology
 public import W1Infinity.BRST.GradedCurrents
 public import VertexAlgebraTools.GeneralLinear.UniversalComplex
 

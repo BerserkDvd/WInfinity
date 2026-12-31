@@ -2,11 +2,8 @@ module
 
 public import W1Infinity.Yangian.Shifted.TopRelations
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Adding a particle to an action of the algebra of M2 branes

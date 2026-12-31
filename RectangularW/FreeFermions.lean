@@ -1,12 +1,9 @@
 module
 
 public import RectangularW.Linear
-public import VertexAlgebraTools.OperatorProducts.Commutants
 public import VertexAlgebraTools.Constructions.GeneratedSubalgebras
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # The algebra at `ε₁ = 0` in free fermions and symplectic bosons
@@ -60,11 +57,6 @@ variable {R W : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup W] [Module R W
 /-! ### Products with derivatives -/
 
 section Derivatives
-
-/-- Iterated derivatives commute with scalars. -/
-private theorem iterate_T_smul (r : ℕ) (t : R) (x : W) :
-    (T (𝕜 := R))^[r] (t • x) = t • (T (𝕜 := R))^[r] x := by
-  rw [← pow_apply_eq_iterate, map_smul, pow_apply_eq_iterate]
 
 /-- Let `x₍₀₎y = t z`, and let `x₍ₙ₎y = 0` for `n ≥ 1`. Then `x₍ₙ₎∂ˢy = t [s]ₙ ∂ˢ⁻ⁿz`. -/
 private theorem prod_iter_T {x y z : W} {t : R}
@@ -260,7 +252,7 @@ private theorem two_prod (a b c d : I) (r : ℕ) :
         dl R c b • T (𝕜 := R) (prod (𝕜 := R) (-1) (φ (.inr (a, i))) ((T (𝕜 := R))^[r] (φ (.inl (d, i))))) :=
     fun i => by
       rw [prod_zero_deriv (𝕜 := R) _ _ (pairField_even h 1 a b) (h.homog (.inr (c, i))), hT, two_inr h, two_inl h,
-        T_prod, ← Function.iterate_succ_apply' (T (𝕜 := R)), Parity.koszulSign_even_left, iterate_T_smul,
+        T_prod, ← Function.iterate_succ_apply' (T (𝕜 := R)), Parity.koszulSign_even_left, iter_T_smul,
         ← Function.iterate_succ_apply (T (𝕜 := R)), map_smul, map_smul, LinearMap.smul_apply]
       module
   have h2 : pairField R φ r c d =

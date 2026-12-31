@@ -2,11 +2,8 @@ module
 
 public import VertexAlgebraTools.Algebra.Derivations
 public import Mathlib.Data.Matrix.Basic
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Ordered products and iterated algebra derivations

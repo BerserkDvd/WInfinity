@@ -6,11 +6,12 @@ public import VertexAlgebraTools.FreePairs.LocalizedFlow
 public import W1Infinity.Boxes.FlowLegs
 public import W1Infinity.Boxes.SlicesRecursion
 public import W1Infinity.Boxes.TightBoxes
+public import VertexAlgebraTools.DifferentialOperators.PairDerivatives
 public import W1Infinity.Calogero.WardIdentity
+public import W1Infinity.Correlators.Family
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-import VertexAlgebraTools.DifferentialOperators.PairDerivatives
 
 /-!
 # Statements of version 0.2.0 that are special cases
@@ -289,6 +290,8 @@ namespace W1Infinity
 
 namespace FlowChain
 
+section
+
 variable {G : Finset ℕ} {l m ν : YoungDiagram} {D E : ℕ}
 
 /-- One more step `r_{D+1} = l` on the right. -/
@@ -321,9 +324,9 @@ def const (G : Finset ℕ) (l : YoungDiagram) : FlowChain G l l 0 0 := (flowChai
 /-- The chain without steps has the weight zero. -/
 theorem weight_const : (const G l).weight = 0 := BiChain.weight_const (G := G) (G' := ∅) (l := l)
 
-end FlowChain
+end
 
-namespace FlowChain
+section
 
 variable {l m : YoungDiagram} {D E : ℕ}
 
@@ -394,6 +397,8 @@ theorem mem_toSkewPartition_iff {L M : ℕ} :
 /-- The number of the boxes outside of the legs is the weight of the chain minus the weight of the legs. -/
 theorem size_toSkewPartition_add : ((F.toSkewPartition hg).size : ℤ) + flowLegsWeight g l m = F.weight :=
   F.toBiChain.size_toSkewPartition_add (isBiGaps_flowDiagram hg)
+
+end
 
 end FlowChain
 

@@ -282,8 +282,6 @@ theorem exists_eq_smul_tmul_of_size_one (hR : IsTightModule ε₁ ε₂ ψ (oute
   calc x₀ ⊗ₜ w = x₀ ⊗ₜ (y.repr w S₁ • y S₁) := congrArg _ hw_eq
     _ = _ := TensorProduct.tmul_smul _ _ _
 
-
-
 include hε in
 /-- **The bound on the lowest piece with one missing box, with the first factor.** Let `R` and `P` be as in
 `lt_finrank_of_cutPolesCondition`, let there be one missing box, let `N₀` be the first box on the line of `N₂` outside

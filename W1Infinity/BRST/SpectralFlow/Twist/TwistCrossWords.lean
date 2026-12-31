@@ -1,8 +1,8 @@
 module
 
-public import W1Infinity.BRST.SpectralFlow.Twist.ClosedFree
-public import W1Infinity.BRST.LineOperators.Columns.ColumnEnergy
+public import W1Infinity.BRST.SpectralFlow.Twist.ClosedLifts
 
+import W1Infinity.BRST.LineOperators.Columns.WeylWeights
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -95,7 +95,6 @@ theorem const_cross {z y : Neg I q} (hy : deg q y.1 < 0) (m k : ℤ) :
   rw [h1]
   simp
 
-
 omit [Algebra ℚ K] in
 /-- **Prepending a cross letter** to a word of `crossSpan w` raises the mode weight by `-m`. -/
 theorem op_mem_crossSpan_of_cross {y : Neg I q × ℤ} (hy : IsCrossLetter q y) {w : ℤ} {v : NegExt q Ψ ρ}
@@ -152,7 +151,6 @@ theorem op_mem_crossSpan (z : Neg I q) {d : ℤ} (hd : 0 ≤ d) {w : ℤ} {v : N
   rintro _ ⟨c, j, hc, rfl, rfl⟩
   exact op_word_mem_crossSpan j c hc z d hd
 
-
 /-- The modes of a generator of the algebra with letters are the modes of the hatted current. -/
 theorem op_inl_eq (x : Neg I q) (m : ℤ) (v : NegExt q Ψ ρ) :
     Voa.op ((negOPE p q Ψ).extend (negRep q Ψ ρ)) (.inl x) m v =
@@ -207,7 +205,6 @@ theorem flowLineEnergy_of_mem_crossSpan (g : Fin n → ℕ) {w : ℤ} {v : NegEx
       ring
   rw [key]
   ring
-
 
 variable (q Ψ ρ) in
 /-- **The induced module of the cross words of mode weight at most `w`**: the span of the vectors `u y` with a word `u`
@@ -277,7 +274,6 @@ theorem map_mem_indSpan (X : Module.End K (NegExt q Ψ ρ))
   show X (negWordOp q Ψ ρ u y) ∈ indSpan q Ψ ρ w
   rw [e u hu]
   exact negWordOp_mem_indSpan hu (h w' hw' y hy)
-
 
 /-! ### The Casimir operator of the column algebra -/
 
@@ -432,7 +428,6 @@ theorem exists_columnCasimirOp_factors (hwt : ⨆ l, rowWeight f l = ⊤) (P : S
 
 end ColumnCasimir
 
-
 /-! ### The Sugawara operators of the columns on the cross words -/
 
 section ColumnModes
@@ -506,7 +501,6 @@ theorem finiteDimensional_crossSpan [Finite J] (w : ℤ) : FiniteDimensional K (
     fun cj => negWordOp q Ψ ρ cj.1 (letterVec (negRep q Ψ ρ) cj.2)).subset ?_
   rintro _ ⟨c, j, hc, hw, rfl⟩
   exact ⟨(c, j), ⟨⟨hc, hw⟩, trivial⟩, rfl⟩
-
 
 /-! ### The triangular structure -/
 
@@ -655,7 +649,6 @@ theorem exists_prod_mem_indSpan_zero [Finite J] :
       simp only [List.map_map, Function.comp_def]
 
 end Triangular
-
 
 /-! ### The spanning -/
 

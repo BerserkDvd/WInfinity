@@ -4,7 +4,7 @@ public import RectangularW.Miura.Operator
 
 import RectangularW.Miura.CurrentProducts
 import RectangularW.Miura.SpinTwoDouble
-import VertexAlgebraTools.Basic.EvenAlgebras
+import RectangularW.ModeSums
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -62,12 +62,7 @@ open VertexAlgebraTools VertexSuperAlgebra
 
 /-! ### Sums of products of two modes -/
 
-/-- A sum over the pairs `(j, t)` with `j + t = n` as a sum over `t`. The term with `j = 0` is written separately. -/
-theorem sum_antidiagonal_eq_add_sum_range {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → M) :
-    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, f p.1 p.2 = f 0 n + ∑ t ∈ Finset.range n, f (n - t) t := by
-  rw [← Finset.Nat.sum_antidiagonal_swap]
-  refine (Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun t j => f j t) n).trans ?_
-  rw [Finset.sum_range_succ, Nat.sub_self, add_comm]
+export VertexAlgebraTools (sum_antidiagonal_eq_add_sum_range)
 
 section Modes
 

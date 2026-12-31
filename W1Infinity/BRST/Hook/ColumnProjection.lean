@@ -2,6 +2,8 @@ module
 
 public import W1Infinity.BRST.Hook.Hat
 
+import VertexAlgebraTools.OperatorProducts.TensorProducts
+
 /-!
 # The projection of `𝔭` to its columns
 

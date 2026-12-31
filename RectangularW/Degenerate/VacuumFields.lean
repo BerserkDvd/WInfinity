@@ -4,10 +4,6 @@ public import RectangularW.Degenerate.Lines
 public import RectangularW.Degenerate.Multiplets
 public import VertexAlgebraTools.Modules.FieldsFromVectors
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
-
 /-!
 # Lines that start from the vacuum module
 

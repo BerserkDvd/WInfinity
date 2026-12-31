@@ -45,12 +45,6 @@ open VertexSuperAlgebra LinearOPE
 
 /-! ### Symbols as polynomials -/
 
-/-- The derivative does not raise the rank. -/
-theorem T_mem_rankLT {R G : Type*} [CommRing R] [Algebra ℚ R] {D : LinearOPE R G} {ρ : G → ℕ} (hρ : IsRank D ρ) {k : ℕ}
-    {v : D.Voa} (hv : v ∈ rankLT D ρ k) : T (𝕜 := R) v ∈ rankLT D ρ k := by
-  rw [← prod_neg_two_vac]
-  exact prod_mem_rankLT hρ hv (l := 0) (word_mem_rankLT (l := []) (by simp) Nat.zero_lt_one) _
-
 section Symbols
 
 variable {R G : Type*} [CommRing R]

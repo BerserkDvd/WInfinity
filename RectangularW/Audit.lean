@@ -220,6 +220,73 @@ open VertexAlgebraTools RectangularW MatW1Inf W1Infinity
 #check @MatW1Inf.cor_gen_zero
 #check @sphereCor_of_subsingleton
 
+-- even and odd matrix indices
+#check @Super.miura_one_prod_succ
+#check @Super.miura_two_prod_zero
+#check @Super.miura_two_prod_one
+#check @Super.linearIndependent_miura
+#check @Super.SpinTwoData.wtBound
+#check @Super.MatW1Inf.basis
+#check @Super.MatW1Inf.gen_matrixOPE
+#check @Super.MatW1Inf.eval_isVertexHom
+#check @Super.MatW1Inf.homEquiv
+#check @Super.MatW1Inf.truncation
+#check @Super.MatW1Inf.truncation_eq_zero_iff
+#check @Super.miuraWBasis
+#check @Super.MatW1Inf.weightGrading
+#check @Super.matCharacter_mul_prod
+#check @Super.miuraCharacter_mul_prod
+#check @Super.MatW1Inf.vacExp_unique
+#check @Super.MatW1Inf.indexMap_injective
+#check @Super.MatW1Inf.range_indexMap
+#check @Super.MatW1Inf.vertexClosure_lowGen
+#check @Super.miuraW_eq_generated
+#check @Super.MatW1Inf.parityShift
+#check @Super.MatW1Inf.evenEquiv
+
+-- even and odd matrix indices: symmetries, currents, null vectors
+#check @Super.MatW1Inf.coprod_gen
+#check @Super.MatW1Inf.coprod_coassoc
+#check @Super.MatW1Inf.conj_gen
+#check @Super.MatW1Inf.conj_conj
+#check @Super.MatW1Inf.virasoro_centralCharge
+#check @Super.MatW1Inf.glHom_injective
+#check @Super.MatW1Inf.isCurrent_trace
+#check @Super.dualFactor_rows
+#check @Super.MatW1Inf.dualEquiv
+#check @Super.MatW1Inf.dualConjHom_dualConjHom
+#check @Super.MatW1Inf.coprod_dualConjHom
+#check @Super.MatW1Inf.IsIdeal.le_rad
+#check @Super.MatW1Inf.isSimple_iff
+#check @Super.MatW1Inf.simpleQuotient_simple
+
+-- even and odd matrix indices: correlators
+#check @Super.eq_spherePow_iff
+#check @Super.MatW1Inf.famCor_miuraSeq
+#check @Super.MatW1Inf.famCor_miuraSeq_eq_sum
+#check @Super.MatW1Inf.famCor_gen_eq_sum
+#check @Super.MatW1Inf.isMatrixMiura_miuraField
+#check @Super.MatW1Inf.coprod_miuraField
+#check @Super.MatW1Inf.eq_miuraCorrelator_iff
+#check @Super.MatW1Inf.charge_anticommutator
+#check @Super.MatW1Inf.eq_miuraCorrelator_iff_charge
+#check @Super.MatW1Inf.expand_miuraCorrelator
+#check @Super.MatW1Inf.miuraCorrelator_add
+#check @Super.MatW1Inf.coeffFam_miuraCorrelator_mul
+#check @Super.HasSpinCalogeroCorrelators.exists_equiv_generated
+#check @Super.HasSpinCalogeroCorrelators.existsUnique_hom
+#check @Super.HasSpinCalogeroCorrelators.exists_equiv_generated_both
+#check @Super.HasSpinCalogeroCorrelators.of_at_most_one
+#check @Super.MatW1Inf.eq_pairCorrelator_iff
+#check @Super.MatW1Inf.eq_pairCorrelator_iff_charge
+#check @Super.MatW1Inf.pairCorrelator_two_same
+#check @Super.MatW1Inf.pairCorrelator_two_ne
+#check @Super.MatW1Inf.hasSpinPairCorrelators_pairField
+#check @Super.HasSpinPairCorrelators.exists_equiv_generated
+#check @Super.MatW1Inf.vacExp_prod_gen_gen
+#check @Super.MatW1Inf.vacExp_prod_miuraField_same
+#check @Super.MatW1Inf.vacExp_prod_miuraField_ne
+
 /-! The hypotheses can be satisfied: matrices of size two over the rational numbers. -/
 
 /-- The duality for `ε₁ = 1`, `ε₂ = -3`, `ε₃ = 1`. -/
@@ -266,3 +333,60 @@ example (c : ℚ) : ∃ (L : Type) (_ : AddCommGroup L) (_ : Module ℚ L)
   let ⟨L, h1, h2, h3, w, h4, h5, _⟩ := exists_irreducible_left (I := Fin 2) (ε₁ := (1 : ℚ))
     (ε₂ := Units.mk0 (-3 : ℚ) (by norm_num)) (ε₃ := 1) (by norm_num) c false
   ⟨L, h1, h2, h3, w, h4, h5⟩
+
+/-! One even and one odd matrix index. -/
+
+/-- One even and one odd index. -/
+def oneOne : Fin 2 → Parity := ![.even, .odd]
+
+/-- An operator product in the algebra for `𝔤𝔩(1|1)` with the parameters `ε₁ = 1`, `ε₃ = 2`, `c = 3`:
+`u₀^{01}₍₁₎u₀^{10} = -6 |0⟩`. -/
+example : (VertexSuperAlgebra.prod (𝕜 := ℚ) 1 (Super.MatW1Inf.gen oneOne 1 2 3 0 0 1)
+    (Super.MatW1Inf.gen oneOne 1 2 3 0 1 0) : Super.MatW1Inf oneOne ℚ 1 2 3) =
+      (-6 : ℚ) • VertexSuperAlgebra.vac (𝕜 := ℚ) := by
+  have h := (Super.MatW1Inf.gen_matrixOPE (p := oneOne) (ε₁ := (1 : ℚ)) (ε₃ := 2) (c := 3)).one_top 0 0 1 1 0
+  norm_num [triSign, oneOne, dl] at h
+  rwa [neg_smul]
+
+/-- The exchange of the two indices of `𝔤𝔩(1|1)` maps the parameters `ε₁, ε₃, c` to `-ε₁, ε₃, -c`. -/
+noncomputable example (ε₁ ε₃ c : ℚ) :
+    VertexAlgEquiv ℚ (Super.MatW1Inf oneOne ℚ ε₁ ε₃ c) (Super.MatW1Inf oneOne ℚ (-ε₁) ε₃ (-c)) :=
+  Super.MatW1Inf.exchangeEquiv (Equiv.swap 0 1) (by decide)
+
+/-- The homomorphism from the algebra for `𝔤𝔩(1|1)` to the one for `𝔤𝔩(2|1)` with the same parameters. -/
+noncomputable example (ε₁ ε₃ c : ℚ) : VertexAlgHom ℚ (Super.MatW1Inf oneOne ℚ ε₁ ε₃ c)
+    (Super.MatW1Inf (![.even, .even, .odd] : Fin 3 → Parity) ℚ ε₁ ε₃ c) :=
+  Super.MatW1Inf.indexMap ⟨![0, 2], by decide⟩ (by decide)
+
+/-- For one even and one odd index the superdimension is zero. -/
+theorem sdim_oneOne : VertexAlgebraTools.sdim ℚ oneOne = 0 := by
+    simp [VertexAlgebraTools.sdim, VertexAlgebraTools.sgn, oneOne, Parity.koszulSign]
+
+/-- The duality for `𝔤𝔩(1|1)`: here `ε₂ = -ε₃`. -/
+noncomputable example (c : ℚ) :
+    VertexAlgEquiv ℚ (Super.MatW1Inf oneOne ℚ 1 2 c) (Super.MatW1Inf oneOne ℚ 1 (-2) (-c)) :=
+  Super.MatW1Inf.dualEquiv oneOne (ε₂ := -2) (ε₃ := 2) (κ := 1 / 2) (κ' := -1 / 2) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by rw [sdim_oneOne]; norm_num) (by ring)
+
+/-- The invertible number `2`. -/
+def two : ℚˣ := Units.mk0 2 two_ne_zero
+
+/-- A two-point function of the two Miura operators for `𝔤𝔩(1|1)` with `ε₁ = 1`, `ε₂ = -2`, `ε₃ = 2`, `c = 3`:
+`⟨0|(t₁^{01})₍₁₎ t̃₁^{01}⟩ = -6`. -/
+example : Super.MatW1Inf.vacExp oneOne 1 (two : ℚ) 3 (VertexSuperAlgebra.prod (𝕜 := ℚ) 1
+    (Super.MatW1Inf.miuraField oneOne 1 (-two) two (by rw [sdim_oneOne]; simp [two]) 3 true 1 0 1)
+    (Super.MatW1Inf.miuraField oneOne 1 (-two) two (by rw [sdim_oneOne]; simp [two]) 3 false 1 0 1)) = -6 := by
+  have h := Super.MatW1Inf.vacExp_prod_miuraField_ne (p := oneOne) (1 : ℚ) (-two) two
+    (by rw [sdim_oneOne]; simp [two]) 3 (j := true) (j' := false) (by decide) 0 0 0 1 0 1
+  norm_num [oneOne, two, dl, Parity.koszulSign, descPoch_zero] at h ⊢
+  exact h
+
+/-- The correlators of the two Miura operators for `𝔤𝔩(1|1)`: for every `ε₁`, every invertible `ε₃` and every `c`, with
+`ε₂ = -ε₃`, the correlator of operators of any kinds is the only normalized matrix that commutes with the Hamiltonian.
+-/
+example (ε₁ c : ℚ) (ε₃ : ℚˣ) {n : ℕ} (kind : Fin n → Bool)
+    {A : Matrix (Fin n → Fin 2) (Fin n → Fin 2) (MultivarPsiDO n ℚ)} :
+    A = Super.MatW1Inf.miuraCorrelator oneOne ε₁ (-ε₃) ε₃ (by rw [sdim_oneOne]; simp) c kind ↔
+      IsNormalizedMatrix A ∧ MatrixCommutesWith (Super.MatW1Inf.miuraHamiltonian oneOne ε₁ (-ε₃) ε₃ kind)
+        (fun i => kindExponent ε₁ (-ε₃) ε₃ c (kind i)) A :=
+  Super.MatW1Inf.eq_miuraCorrelator_iff _ _ _ _ _ _ _

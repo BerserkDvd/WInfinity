@@ -13,6 +13,7 @@ for `i = j`.
 
 * `dInv_mul_dInv`: partial fractions.
 * `map_dInv`: the change of the ring of constants.
+* `const_mul_dInv_pow_injective`: a number `r` is determined by the expansion of `r/(x₀ - x₁)ⁿ`.
 * `propagator`: the series `q(i, j)` for `1/(xⱼ - xᵢ)`.
 -/
 
@@ -45,6 +46,14 @@ theorem map_dInv {R' : Type*} [CommRing R'] (f : R →+* R') (i j : Fin n) : Ser
   · rw [h, dInv_self, dInv_self, map_zero]
   · refine eq_dInv h ?_
     rw [← map_x f, ← map_x f, ← map_sub, ← map_mul, dInv_mul h, map_one]
+
+/-- A number is determined by its product with a power of `1/(x₀ - x₁)`. -/
+theorem const_mul_dInv_pow_injective (n : ℕ) :
+    Function.Injective fun r : R => (const R 2 r * dInv 0 1 ^ n : Ser R 2) := fun r r' h => by
+  have hu : IsUnit (dInv 0 1 : Ser R 2) := .of_mul_eq_one _ (dInv_mul (by decide))
+  have h1 (r : R) : head (head (const R 2 r) 0) 0 = r := by
+    rw [const_succ, head_lift, ite_eq_left rfl, const_succ, head_lift, ite_eq_left rfl]; rfl
+  exact (h1 r).symm.trans ((congrArg (fun f => head (head f 0) 0) ((hu.pow n).mul_right_cancel h)).trans (h1 r'))
 
 variable (R) in
 /-- The propagator `q(i, j) = 1/(xⱼ - xᵢ)`, expanded in the region `|x₀| < |x₁| < ⋯`. -/

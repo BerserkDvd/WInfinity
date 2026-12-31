@@ -54,13 +54,48 @@ open VertexAlgebraTools
 #check @GeneralLinear.brst_main
 #check @JointEigenbasis.inf_iSup_le
 
+#check @add_mul_affineVirasoro_centralCharge
 #check @affineHomEquiv
+#check @affineVirasoro
+#check @affineVirasoro_cur
+#check @affineVirasoro_centralCharge
 #check @algebraicIndependent_derivatives
 #check @algebraicIndependent_derivatives_of_point
 #check @BoundedSeq.eval_isVertexHom
 #check @coeffFam_mul_tauVec_invDiff
+#check @commutantOfSubalgebra_eq_commutantOf
+#check @commutantOfSubalgebra_heisenbergHom
 #check @VertexAlgebraTools.commutator_mem_modeSpan
+
+-- superalgebras: words in even and odd vectors, transfer of the structure, signs of the currents of `𝔤𝔩(K₁|K₂)`
+#check @WtBound.prod_mem_of_homogeneous
+#check @WtBound.perm_of_homogeneous
+#check @WtBound.le_oddNodup
+#check @VertexSuperAlgebra.ofInjective
+#check @VertexSuperAlgebra.ofSpanning
+#check @VertexSuperAlgebra.specialize
+#check @vertexClosure_superGenerated
+#check @linearIndependent_modeWord_of_linear_part
+#check @signedCurrent_zero
+#check @hasOPE_of_signed
+
+-- Lie superalgebras that are given by structure constants
+#check @AffineCurrents.virasoroOfClosure
+#check @AffineCurrents.add_mul_centralCharge
+#check @AffineCurrents.virasoro_centralCharge
+#check @SuperLie.killingForm
+#check @exists_superAffineVirasoro
+#check @simpleSuperAffine_simple
+#check @superAffineHomEquiv
+#check @superAffineVirasoro
+#check @superAffineVirasoro_centralCharge
+#check @superAffineVirasoro_gen
+#check @superLieOPE_isLie
+#check @superLieOPE_ofBilinForm
+
 #check @cor_cons_of_charges
+#check @cor_cons_of_primary
+#check @cor_cons_of_primary_of_homogeneous
 #check @cor_insert_mode
 #check @cor_two_fields
 #check @cor_ward
@@ -69,12 +104,15 @@ open VertexAlgebraTools
 #check @energyGrading
 #check @eq_of_matrixCommutesWith
 #check @EventuallyIndependent.eq
+#check @exists_affineVirasoro
 #check @exists_affineVoa_equiv
 #check @exists_basis_modeWord
 #check @VertexAlgebraTools.exists_det_ne_zero
 #check @exists_isKilledByModes_of_closure
 #check @exists_nullQuotient_equiv_of_surjective
 #check @exists_simple_quotient
+#check @exists_simpleVoa_equiv
+#check @exists_simpleVoa_equiv_generated
 #check @existsUnique_isHom_of_families
 #check @IsLowestSpace.exists_irreducible_quotient
 #check @fieldOfVector
@@ -97,13 +135,18 @@ open VertexAlgebraTools
 #check @le_rad_of_conformal
 #check @le_rad_of_graded
 #check @le_rad_of_nonneg_modes
+#check @LinearOPE.LetterRep.ofLieModule
 #check @lieOPE_isLie
 #check @linearIndependent_modeWord_of_algebraicIndependent
+#check @mem_commutantOfSubalgebra_iff
+#check @mem_commutantOfSubalgebra_iff_of_homogeneous
+#check @mem_rad_of_positive_modes
 #check @mem_rad_of_singular
 #check @mk_ncard_multisetsIn_mul_prod
 #check @NonnegWeights.isGreatest_rad
 #check @nullQuotient_simple
 #check @prod_zero_eq_smul_T
+#check @sameCorrelators_of_hasOPE
 #check @scaledVirasoro
 #check @simpleAffine_cur_injective
 #check @simpleAffine_simple
@@ -112,7 +155,12 @@ open VertexAlgebraTools
 #check @simpleVoa_vac_ne_zero
 #check @unipotentPow_natCast
 #check @vertexClosure_voaGen
+#check @VertexIdeal.ker
+#check @VertexIdeal.quotKerEquivOfSurjective
+#check @VertexIdeal.quotKerEquivRange
 #check @voaGrading_cftType
+#check @voaGrading_isCompatible
+#check @voaVacExp_prod_of_mem_wtSpace
 #check @voaVacExp_unique
 #check @WtBound.prod_mem
 

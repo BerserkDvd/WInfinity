@@ -1,6 +1,7 @@
 module
 
 public import W1Infinity.MiuraFields
+public import VertexAlgebraTools.Constructions.Commutants
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

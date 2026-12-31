@@ -4,7 +4,6 @@ public import VertexAlgebraTools.Correlators.OperatorComposition
 public import W1Infinity.Calogero.Powers
 public import W1Infinity.Correlators.NullReconstruction
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

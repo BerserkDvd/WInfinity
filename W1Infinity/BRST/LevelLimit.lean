@@ -5,6 +5,7 @@ public import VertexAlgebraTools.FreePairs.InvariantGenerators
 
 import W1Infinity.BRST.LimitBound
 import W1Infinity.BRST.LimitRealization
+import W1Infinity.BRST.LineSystems
 import W1Infinity.BRST.ShiftedModes
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FinCases

@@ -7,7 +7,6 @@ public import VertexAlgebraTools.Algebra.TensorCoordinates
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

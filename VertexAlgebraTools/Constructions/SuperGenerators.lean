@@ -1,6 +1,5 @@
 module
 
-
 public import VertexAlgebraTools.Basic.Definition
 import VertexAlgebraTools.Basic.EvenAlgebras
 

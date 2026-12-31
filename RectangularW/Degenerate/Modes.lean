@@ -7,6 +7,7 @@ public import VertexAlgebraTools.Algebra.LocallyFiniteSums
 public import VertexAlgebraTools.Modules.TensorProducts
 public import VertexAlgebraTools.Modules.Submodules
 
+import RectangularW.Generation
 import RectangularW.Symmetries
 import VertexAlgebraTools.Modules.ModesOfProducts
 import VertexAlgebraTools.Modules.NullVectors

@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.GeneralLinear.ChargeParity
 public import VertexAlgebraTools.BRST.MatterEmbedding
 
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

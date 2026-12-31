@@ -2,11 +2,7 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.Composition
 public import VertexAlgebraTools.DifferentialOperators.SymbolTwist
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Conjugation by arbitrary powers of the formal derivatives

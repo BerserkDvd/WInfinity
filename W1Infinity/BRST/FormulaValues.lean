@@ -1,5 +1,6 @@
 module
 
+public import VertexAlgebraTools.IndexCalculus.Expressions
 public import VertexAlgebraTools.IndexCalculus.Models
 public import W1Infinity.BRST.Fields
 

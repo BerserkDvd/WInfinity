@@ -4,6 +4,7 @@ public import W1Infinity.BRST.CoproductHom
 public import W1Infinity.BRST.CornerQuotient
 public import W1Infinity.BRST.Embedding
 
+import W1Infinity.BRST.GradedCurrents
 import W1Infinity.BRST.Hook.HookLimit
 import W1Infinity.BRST.LevelLimit
 import W1Infinity.BRST.OneUpperBound

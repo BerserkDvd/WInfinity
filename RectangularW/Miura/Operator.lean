@@ -1,9 +1,7 @@
 module
 
 public import RectangularW.Miura.Copies
-
-import VertexAlgebraTools.Basic.EvenAlgebras
-import Mathlib.Tactic.Ring
+public import RectangularW.Miura.OperatorProducts
 
 /-!
 # The coefficients of the matrix Miura operator
@@ -26,6 +24,8 @@ transformation of Fateev and Lukyanov, the Miura operator of `W_{1+∞}` in `L` 
 product of first-order operators with matrix coefficients and the second Gelfand–Dikii bracket, see A. Bilal,
 arXiv:hep-th/9403197.
 
+* `miura_eq_miuraOf`: these are the coefficients `miuraOf` of `RectangularW.Miura.OperatorProducts` for the list of
+  copies `L - 1, …, 1, 0`. So the rules for products of such operators apply to them.
 * `cur_miura`: the currents of the copies `i ≥ L` commute with the fields `miura α L s`.
 * `miura_one`: `U₁` is the sum of the currents of the first `L` copies.
 -/
@@ -47,12 +47,6 @@ def miura (α : R) : ℕ → ℕ → I → I → AffineCopies I α
   | L + 1, s + 1, a, b => miura α L (s + 1) a b + ∑ e, prod (𝕜 := R) (-1) (cur α L a e) (miura α L s e b) -
       α • T (𝕜 := R) (miura α L s a b)
 
-/-- The sum `∑_{k+r=s} fₖ [l - r]ₖ X₍₋₁₋ₖ₎U_r^{cd}`. -/
-def rowSum {V I : Type*} [AddCommGroup V] [Module R V] [VertexAlgebra R V] (f : ℕ → R) (l : R) (X : V)
-    (U : ℕ → I → I → V) (s : ℕ) (c d : I) : V :=
-  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, (f p.1 * descPoch (l - (p.2 : R)) p.1) •
-    prod (𝕜 := R) (-1 - (p.1 : ℤ)) X (U p.2 c d)
-
 variable (α : R)
 
 /-- The leading coefficient is one. -/
@@ -66,14 +60,21 @@ variable (α : R)
 theorem miura_succ (L s : ℕ) (a b : I) : miura α (L + 1) (s + 1) a b = miura α L (s + 1) a b +
     ∑ e, prod (𝕜 := R) (-1) (cur α L a e) (miura α L s e b) - α • T (𝕜 := R) (miura α L s a b) := rfl
 
+/-- The coefficients of the Miura operator with `L` factors are the coefficients `miuraOf` for
+the currents and the list `L - 1, …, 1, 0`. -/
+theorem miura_eq_miuraOf (L s : ℕ) (a b : I) :
+    miura α L s a b = miuraOf (cur α) α (List.range L).reverse s a b := by
+  induction L generalizing s a b with
+  | zero => cases s <;> rfl
+  | succ L ih =>
+    rw [List.range_succ, List.reverse_append, List.reverse_singleton, List.singleton_append]
+    cases s with
+    | zero => rfl
+    | succ s => simp only [miura_succ, miuraOf_cons_succ, ih]
+
 /-- The operator with `L` factors has no coefficients of weight larger than `L`. -/
 theorem miura_eq_zero {L s : ℕ} (h : L < s) (a b : I) : miura α L s a b = 0 := by
-  induction L generalizing s a b with
-  | zero => obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : s ≠ 0); rfl
-  | succ L ih =>
-    obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : s ≠ 0)
-    rw [Nat.succ_eq_add_one, miura_succ, ih (by omega), ih (by omega)]
-    simp only [ih (by omega : L < s), map_zero, Finset.sum_const_zero, smul_zero, add_zero, sub_zero]
+  rw [miura_eq_miuraOf]; exact miuraOf_eq_zero _ _ (by simpa using h) a b
 
 /-- The field of weight one is the sum of the currents. -/
 theorem miura_one (L : ℕ) (a b : I) : miura α L 1 a b = ∑ i ∈ Finset.range L, cur α i a b := by
@@ -95,23 +96,9 @@ theorem miura_one_succ_apply (L : ℕ) (a b : I) : miura α (L + 1) 1 a b = miur
 /-- The currents of the copies `i ≥ L` commute with the coefficients of the Miura operator with `L` factors. -/
 theorem cur_miura {L i : ℕ} (h : L ≤ i) (s : ℕ) (a b c d : I) (n : ℕ) :
     prod (𝕜 := R) (n : ℤ) (cur α i a b) (miura α L s c d) = 0 := by
-  induction L generalizing s c d n with
-  | zero =>
-    cases s with
-    | zero => rw [miura_zero, map_smul, prod_vac_nonneg _ _ (Int.natCast_nonneg n), smul_zero]
-    | succ s => rw [miura_zero_succ, map_zero]
-  | succ L ih =>
-    cases s with
-    | zero => rw [miura_zero, map_smul, prod_vac_nonneg _ _ (Int.natCast_nonneg n), smul_zero]
-    | succ s =>
-      have h1 : ∀ e, prod (𝕜 := R) (n : ℤ) (cur α i a b) (prod (𝕜 := R) (-1) (cur α L c e) (miura α L s e d)) = 0 :=
-        fun e => by
-          rw [VertexAlgebraTools.modes_comm (cur_ne α (by omega : i ≠ L) a b c e), ih (by omega), map_zero]
-      rw [miura_succ, map_sub, map_add, map_sum, ih (by omega), map_smul, prod_T_right, ih (by omega), map_zero]
-      simp only [h1, Finset.sum_const_zero, add_zero, zero_add, zero_sub]
-      rcases n with _ | n
-      · simp
-      · rw [show ((n + 1 : ℕ) : ℤ) - 1 = (n : ℤ) by push_cast; ring, ih (by omega), smul_zero, smul_zero, neg_zero]
+  rw [miura_eq_miuraOf]
+  exact prod_miuraOf_eq_zero_of_homogeneous ⟨.even, VertexAlgebra.proj_even_eq _⟩
+    (fun j hj c d n => cur_ne α (by simp at hj; omega) a b c d n) s c d n
 
 /-- All modes of the currents of the copies `i ≥ L` commute with all modes of `miura α L s`. -/
 theorem cur_miura_comm {L i : ℕ} (h : L ≤ i) (s : ℕ) (a b c d : I) (m n : ℤ) (v : AffineCopies I α) :

@@ -3,10 +3,6 @@ module
 public import W1Infinity.Yangian.LevelTwoAlgebra
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-
 /-!
 # The defect of a rational function at level two
 

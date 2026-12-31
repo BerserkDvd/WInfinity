@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.DifferentialOperators.CalogeroUniqueness
 
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import VertexAlgebraTools.Algebra.RationalScalars

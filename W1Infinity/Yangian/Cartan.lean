@@ -4,7 +4,6 @@ public import W1Infinity.Yangian.Relations
 public import Mathlib.RingTheory.PowerSeries.Basic
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 
 /-!
 # The Cartan elements of the affine Yangian of `gl₁` commute

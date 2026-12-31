@@ -1,9 +1,11 @@
 module
 
 public import W1Infinity.BRST.Bounds
+public import W1Infinity.BRST.Hook.HookBlocks
 public import W1Infinity.BRST.Hook.HookSymmetry
 
 import W1Infinity.BRST.Hook.ExtWeight
+import W1Infinity.BRST.Hook.HookHomotopy
 import VertexAlgebraTools.GeneralLinear.SingularVectors
 
 /-!

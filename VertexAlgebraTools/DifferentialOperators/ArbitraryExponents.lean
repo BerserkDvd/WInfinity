@@ -2,7 +2,6 @@ module
 
 public import VertexAlgebraTools.DifferentialOperators.NonPositive
 
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!

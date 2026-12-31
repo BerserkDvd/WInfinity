@@ -1,6 +1,5 @@
 module
 
-public import VertexAlgebraTools.OperatorProducts.Commutants
 public import VertexAlgebraTools.Representations.Weights
 public import VertexAlgebraTools.Representations.DiagramReadings
 
@@ -36,7 +35,6 @@ There are two standard orders: all even indices `e_0, …, e_{M-1}` first, and a
 noncomputable section
 
 namespace VertexAlgebraTools
-
 
 /-! ### The standard orders -/
 

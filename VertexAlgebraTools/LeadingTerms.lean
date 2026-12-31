@@ -13,6 +13,7 @@ public import VertexAlgebraTools.LeadingTerms.Products
 public import VertexAlgebraTools.LeadingTerms.Ranks
 public import VertexAlgebraTools.LeadingTerms.RelativeLeadingParts
 public import VertexAlgebraTools.LeadingTerms.RelativeRanks
+public import VertexAlgebraTools.LeadingTerms.SuperFreeGeneration
 public import VertexAlgebraTools.LeadingTerms.SymbolAlgebra
 public import VertexAlgebraTools.LeadingTerms.Symbols
 
@@ -27,8 +28,9 @@ theorems assume `IsLie D`. The base ring is a commutative `ℚ`-algebra, and for
 differentials a field of characteristic zero.
 
 * `IsRank D ρ` (`Ranks`): a rank gives every generator `a` a natural number `ρ a` such that the generators in the
-  singular terms of `a(z)b(w)` have ranks smaller than `ρ a + ρ b`, where the vacuum has the rank zero. For currents
-  one can take the rank one. `rankLT D ρ k` is the span of the words in creation operators of rank smaller than `k`.
+  singular terms of `a(z)b(w)` have ranks smaller than `ρ a + ρ b`, where the vacuum has the rank zero. One can always
+  take the rank one for all generators (`isRank_one`). `rankLT D ρ k` is the span of the words in creation operators of
+  rank smaller than `k`.
 * `SymbolAlgebra R par` (`SymbolAlgebra`): the polynomials in supercommuting variables `a₍ₘ₎`, `m < 0`, which are the
   algebra `Voa (commOPE R par)` of the list without singular terms. Linear maps of the generators extend to
   derivations (`letterDer`) and homomorphisms (`letterHom`).
@@ -43,6 +45,10 @@ differentials a field of characteristic zero.
 * `FreeGeneration`, for even generators: let the symbols of vectors `uᵢ` and all their derivatives be algebraically
   independent. Then words in the `uᵢ` and their derivatives with different multisets of letters are linearly
   independent (`linearIndependent_modeWord_of_algebraicIndependent`).
+* `SuperFreeGeneration`, for even and odd generators: let a homomorphism `F` of the algebras of polynomials map the
+  symbol of every `uᵢ` to a constant plus a variable `zᵢ` plus terms of degree at least two. Then words in the `uᵢ`
+  with different multisets of letters and without repeated odd letters are linearly independent
+  (`linearIndependent_modeWord_of_symbol_linear_part`).
 * `LinearComplexes`: a homomorphism that maps generators to different generators, up to lower rank, is injective
   (`hom_injective_of_symbol`). Let `Q` be an odd derivation with `Q² = 0` that maps every generator `a` to a linear
   combination `d(a)` of generators, up to lower rank, and let `k` be a homotopy for `d` (`LetterHomotopy` in
@@ -60,6 +66,7 @@ these images (`exists_leading` in `RelativeLeadingParts`; `RelativeRanks` compar
 
 Begin with `Ranks` and `Symbols`. `Degrees` (words of a given degree, lifts of symbols) and `CreationOperators`
 (linear maps with given behaviour under creation operators, `exists_freeLift`) are tools.
+
 **In other directories.** The basis of ordered words: `OperatorProducts.Basis`. Complexes of induced modules:
 `WeylModules.Vanishing`, `WeylModules.Elimination`, `WeylModules.ShiftedExactness`.
 

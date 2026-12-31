@@ -16,7 +16,6 @@ noncomputable section
 
 namespace VertexAlgebraTools
 
-
 namespace Ser
 
 variable {R : Type*} [CommRing R] {n : ℕ}

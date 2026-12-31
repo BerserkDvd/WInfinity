@@ -3,11 +3,11 @@ module
 public import RectangularW.Sphere.MiuraOperators
 
 import RectangularW.Sphere.FourPoint
+import RectangularW.Sphere.UniversalParameters
 import RectangularW.VacuumWeights
 import VertexAlgebraTools.Correlators.WardIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -44,12 +44,12 @@ commutative `ℚ`-algebra, and there are at least two matrix indices. We write `
   `  = (-1)^{q+1} C(p+q, p) ε₁² ε₃ c e^p ẽ^q [λ-1]_p [λ̃-1]_q δ_{aa'} δ_{bb'}`.
 
 *Proof.* If all numbers `1 + λ - m`, `m = 0, 1, 2, …`, are units, the two-point functions are the coefficients of the
-functions of two pairs of degenerate fields in `RectangularW.Sphere.FourPoint`. Let `K` be the number of matrix indices.
-The polynomials in `ε₁, ε₃, c`, with the inverses of `ε₃` and `ε₂ = -(Kε₁ + ε₃)`, form a domain, and in its field of
-fractions these numbers are different from zero. So the formulas hold for these universal parameters. All parameters
-with units `ε₂`, `ε₃` are the images of the universal ones under a homomorphism of rings, and both sides of the formulas
-are compatible with it (`MatW1Inf.map_miuraField`). In the same way the formula for the generators follows for all
-parameters: over the field of rational functions of `ε₁, ε₃, c` the relation `t_{s+1} = ε₁u_s` can be divided by `ε₁`.
+functions of two pairs of degenerate fields in `RectangularW.Sphere.FourPoint`. All parameters with units `ε₂`, `ε₃` are
+the images of parameters in a subring of a field, in which these numbers are different from zero
+(`RectangularW.Sphere.UniversalParameters`). In the field the formulas hold, and both sides are compatible with
+homomorphisms of the base rings (`MatW1Inf.map_miuraField`). In the same way the formula for the generators follows for
+all parameters: over the field of rational functions of `ε₁, ε₃, c` the relation `t_{s+1} = ε₁u_s` can be divided by
+`ε₁`.
 
 *Sources.* For `ε₁ = 1` the two coefficients of the formula for the generators are the structure constants
 `C^{0,0}_{jk}` and `C̃^{0,0}_{jk}`, `j = p + 1`, `k = q + 1`, `κ = ε₃`, `n = c`, of L. Eberhardt and T. Procházka,
@@ -120,7 +120,7 @@ private theorem series_coeff (m : ℕ) (x y : R) : descPoch lam (m + 1) * (m + 1
 /-- The sum in terms of the coefficients of the two hypergeometric series, with the parameter `g = ε₁/e`. The sum over
 `m ≤ p` on the left side is the one in `pairCorrelator_two_same_succ`. -/
 private theorem twoPointSum_eq {ε₁ : R} (hg : e * g = ε₁) (p q : ℕ) (x y : R) :
-    descPoch lam (p + 1) * (-e) ^ (p + 1) * (descPoch lam (q + 1) * (-e) ^ (q + 1)) *
+    (-e) ^ (p + 1) * descPoch lam (p + 1) * ((-e) ^ (q + 1) * descPoch lam (q + 1)) *
       ∑ m ∈ range (p + 1), (-1) ^ (p - m) * (q.choose m * (p - m + q).choose q) *
         ((directSeries g lam).coeff (m + 1) * x + (exchangeSeries g lam).coeff (m + 1) * y) =
     (-1) ^ q * (ε₁ * lam) * twoPointSum ε₁ e lam p q x y := by
@@ -194,15 +194,6 @@ section Units
 variable {R : Type*} [CommRing R] [Algebra ℚ R] {I : Type*} [DecidableEq I]
 
 omit [Algebra ℚ R] in
-/-- A number is determined by its product with a power of `1/(x₀ - x₁)`. -/
-private theorem const_mul_dInv_injective (n : ℕ) {r r' : R}
-    (h : const R 2 r * dInv 0 1 ^ n = const R 2 r' * dInv 0 1 ^ n) : r = r' := by
-  have hu : IsUnit (dInv 0 1 : Ser R 2) := .of_mul_eq_one _ (dInv_mul (by decide))
-  have h1 (r : R) : head (head (const R 2 r) 0) 0 = r := by
-    rw [const_succ, head_lift, ite_eq_left rfl, const_succ, head_lift, ite_eq_left rfl]; rfl
-  exact (h1 r).symm.trans ((congrArg (fun f => head (head f 0) 0) ((hu.pow n).mul_right_cancel h)).trans (h1 r'))
-
-omit [Algebra ℚ R] in
 /-- The matrix elements of the identity, of the exchange and of its partial transpose for two points. -/
 private theorem matrix_elements (a b a' b' : I) :
     (1 : Matrix (Fin 2 → I) (Fin 2 → I) (ConfigRing 2 R)) ![a, a'] ![b, b'] = algebraMap R _ (dl R a b * dl R a' b') ∧
@@ -232,8 +223,8 @@ private theorem vacExp_prod_of_pairCorrelator {kind : Fin 2 → Bool}
       ConfigRing.invDiff0 0 1 ^ (p + q + 2) * algebraMap R _ r) :
     vacExp I ε₁ (ε₃ : R) c (prod (𝕜 := R) (p + q + 1) (miuraField ε₁ ε₂ ε₃ hε c (kind 0) (p + 1) a b)
         (miuraField ε₁ ε₂ ε₃ hε c (kind 1) (q + 1) a' b')) =
-      descPoch (kindExponent ε₁ ε₂ ε₃ c (kind 0)) (p + 1) * (-(kindMass ε₂ ε₃ (kind 0) : R)) ^ (p + 1) *
-        (descPoch (kindExponent ε₁ ε₂ ε₃ c (kind 1)) (q + 1) * (-(kindMass ε₂ ε₃ (kind 1) : R)) ^ (q + 1)) * r := by
+      (-(kindMass ε₂ ε₃ (kind 0) : R)) ^ (p + 1) * descPoch (kindExponent ε₁ ε₂ ε₃ c (kind 0)) (p + 1) *
+        ((-(kindMass ε₂ ε₃ (kind 1) : R)) ^ (q + 1) * descPoch (kindExponent ε₁ ε₂ ε₃ c (kind 1)) (q + 1)) * r := by
   have hw (k : Bool) (s : ℕ) (a b : I) : pairField ε₁ ε₂ ε₃ hε c k (s + 1) a b ∈ wt I ε₁ (ε₃ : R) c (s + 1) :=
     Submodule.smul_mem _ _ (by exact_mod_cast miuraField_mem_wt ε₁ ε₂ ε₃ hε c k (s + 1) a b)
   have h1 := congrArg (expand R 2) h
@@ -242,17 +233,11 @@ private theorem vacExp_prod_of_pairCorrelator {kind : Fin 2 → Bool}
     funext i; fin_cases i <;> rfl
   rw [expand_pairCorrelator, h2, cor_two_fields_of_mem_wt (hw _ _ _ _) (hw _ _ _ _), map_mul, map_pow,
     expand_algebraMap, mul_comm _ (const R 2 r)] at h1
-  have h3 := const_mul_dInv_injective _ h1
-  simp only [pairField, map_smul, LinearMap.smul_apply, smul_eq_mul] at h3
   -- the normalization of the fields `pairField`
-  have hu (i : Fin 2) (s : ℕ) := Ring.mul_inverse_cancel _ (isUnit_descPoch (h0 i) s)
-  have he (k : Bool) (s : ℕ) : (-(kindMass ε₂ ε₃ k : R)) ^ s * (((-kindMass ε₂ ε₃ k)⁻¹ : Rˣ) : R) ^ s = 1 := by
-    rw [← mul_pow, ← Units.val_neg, Units.mul_inv, one_pow]
-  have key (A A' B B' C C' D D' v : R) (h1 : A * A' = 1) (h2 : B * B' = 1) (h3 : C * C' = 1) (h4 : D * D' = 1) :
-      v = A * B * (C * D) * (C' * D' * (A' * B' * v)) := by
-    linear_combination -(v * B * B' * C * C' * D * D') * h1 - v * C * C' * D * D' * h2 - v * D * D' * h3 - v * h4
-  rw [← h3]
-  exact key _ _ _ _ _ _ _ _ _ (hu 0 _) (he _ _) (hu 1 _) (he _ _)
+  have hl (i : Fin 2) := isUnit_kindExponent_sub (h0 i)
+  rw [← smul_pairField hε _ (hl 0), ← smul_pairField hε _ (hl 1), map_smul, map_smul, map_smul, LinearMap.smul_apply,
+    map_smul, smul_eq_mul, smul_eq_mul, const_mul_dInv_pow_injective _ h1]
+  ring
 
 /-- The two-point functions of the coefficients of one Miura operator, if all numbers `1 + λ - m` are units. -/
 private theorem vacExp_prod_same_of_isUnit {k : Bool} (h0 : ∀ m : ℕ, IsUnit (1 + kindExponent ε₁ ε₂ ε₃ c k - m))
@@ -268,16 +253,6 @@ private theorem vacExp_prod_same_of_isUnit {k : Bool} (h0 : ∀ m : ℕ, IsUnit 
   rw [Matrix.smul_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, h1, h2]
   simp only [Algebra.smul_def, map_mul, map_add]
 
-omit [Algebra ℚ R] in
-/-- The normalization of the coefficients of one Miura operator, with the relation `eλ = ε₁ε₃c`. -/
-private theorem descPoch_mul_mass_pow (k : Bool) (p : ℕ) :
-    descPoch (kindExponent ε₁ ε₂ ε₃ c k) (p + 1) * (-(kindMass ε₂ ε₃ k : R)) ^ (p + 1) =
-      (-1) ^ (p + 1) * (kindMass ε₂ ε₃ k : R) ^ p * descPoch (kindExponent ε₁ ε₂ ε₃ c k - 1) p * (ε₁ * (ε₃ * c)) := by
-  have h : (kindMass ε₂ ε₃ k : R) * kindExponent ε₁ ε₂ ε₃ c k = ε₁ * (ε₃ * c) := by
-    rw [kindExponent, mul_left_comm, Units.mul_inv_cancel_left]
-  rw [← h, descPoch_succ_left, neg_pow, pow_succ (kindMass ε₂ ε₃ k : R)]
-  ring
-
 /-- The two-point functions of the coefficients of two Miura operators of different kinds, if all numbers `1 + λ - m`
 are units. -/
 private theorem vacExp_prod_ne_of_isUnit {k l : Bool} (hkl : k ≠ l)
@@ -289,18 +264,10 @@ private theorem vacExp_prod_ne_of_isUnit {k l : Bool} (hkl : k ≠ l)
     (r := (-1) ^ (p + 1) * (p + q).choose q * Ring.inverse (ε₃ * c) * (dl R a a' * dl R b b')) ?_).trans ?_
   · rw [pairCorrelator_two_ne_succ hε (kind := ![k, l]) hkl (fun i => h0 _), Matrix.smul_apply, Matrix.smul_apply,
       (matrix_elements a b a' b').2.2, smul_eq_mul, Algebra.smul_def, ← map_mul]
-  have h1 : (ε₃ : R) * c * Ring.inverse (ε₃ * c) = 1 := Ring.mul_inverse_cancel _ (by
-    have h := h0 k 1
-    rw [Nat.cast_one, add_sub_cancel_left, kindExponent, IsUnit.mul_iff, IsUnit.mul_iff] at h
-    exact h.2.2)
-  have h2 : (-1 : R) ^ (p + 1) * (-1) ^ (p + 1) = 1 := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  change descPoch (kindExponent ε₁ ε₂ ε₃ c k) (p + 1) * (-(kindMass ε₂ ε₃ k : R)) ^ (p + 1) *
-    (descPoch (kindExponent ε₁ ε₂ ε₃ c l) (q + 1) * (-(kindMass ε₂ ε₃ l : R)) ^ (q + 1)) * _ = _
-  rw [descPoch_mul_mass_pow, descPoch_mul_mass_pow, Nat.choose_symm_add]
-  linear_combination (-1) ^ (q + 1) * (p + q).choose q * ε₁ ^ 2 * (kindMass ε₂ ε₃ k : R) ^ p *
-    (kindMass ε₂ ε₃ l : R) ^ q * descPoch (kindExponent ε₁ ε₂ ε₃ c k - 1) p *
-      descPoch (kindExponent ε₁ ε₂ ε₃ c l - 1) q * (dl R a a' * dl R b b') *
-        ((ε₃ * c) ^ 2 * Ring.inverse (ε₃ * c) * h2 + ε₃ * c * h1)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [Nat.choose_symm_add]
+  linear_combination (p + q).choose q * (dl R a a' * dl R b b') *
+    mass_mul_descPoch_mul_mul (ε₁ := ε₁) (ε₂ := ε₂) k (isUnit_level (h0 k)) l p q
 
 end Units
 
@@ -311,71 +278,9 @@ section AllParameters
 variable {R R' : Type*} [CommRing R] [Algebra ℚ R] [CommRing R'] [Algebra ℚ R'] {I : Type*} [DecidableEq I] [Fintype I]
   [Nontrivial I]
 
-/-- The polynomial `ε₂ = -(Kε₁ + ε₃)` in the variables `ε₁, ε₃, c`. -/
-private def polyEps₂ (K : ℕ) : MatPar := -(K * MatPar.e₁ + MatPar.e₃)
-
-/-- The relation `Kε₁ + ε₂ + ε₃ = 0`. -/
-private theorem polyEps₂_add (K : ℕ) : (K : MatPar) * MatPar.e₁ + polyEps₂ K + MatPar.e₃ = 0 := by rw [polyEps₂]; ring
-
-/-- The values of the polynomial `polyEps₂`. -/
-private theorem matParHom_polyEps₂ (K : ℕ) (ε₁ ε₃ c : R) : matParHom ε₁ ε₃ c (polyEps₂ K) = -(K * ε₁ + ε₃) := by
-  rw [polyEps₂, map_neg, map_add, map_mul, map_natCast, matParHom_e₁, matParHom_e₃]
-
-/-- The polynomial `polyEps₂` is not zero. -/
-private theorem polyEps₂_ne_zero (K : ℕ) : polyEps₂ K ≠ 0 := fun h => by
-  have h1 := congrArg (matParHom (0 : ℚ) (-1) 0) h
-  rw [matParHom_polyEps₂, mul_zero, zero_add, neg_neg, map_zero] at h1
-  exact one_ne_zero h1
-
-/-- The variable `ε₃` is not zero. -/
-private theorem matPar_e₃_ne_zero : MatPar.e₃ ≠ 0 := MvPolynomial.X_ne_zero 1
-
 section Kinds
 
 variable {ε₁ c : R} {ε₂ ε₃ : Rˣ}
-
-omit [DecidableEq I] in
-/-- **Universal parameters.** All parameters with units `ε₂` and `ε₃` are the images of parameters in a domain, for
-which the numbers `1 + λ - m`, `m = 0, 1, 2, …`, are different from zero for both kinds. -/
-private theorem exists_universal (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0) (c : R) :
-    ∃ (S : Type) (_ : CommRing S) (_ : Algebra ℚ S) (_ : IsDomain S) (f : S →+* R) (e₁ t : S) (e₂ e₃ : Sˣ),
-      (Fintype.card I : S) * e₁ + e₂ + e₃ = 0 ∧ f e₁ = ε₁ ∧ f e₂ = ε₂ ∧ f e₃ = ε₃ ∧ f t = c ∧
-        ∀ (k : Bool) (m : ℕ), 1 + kindExponent e₁ e₂ e₃ t k - m ≠ 0 := by
-  let K := Fintype.card I
-  let x : MatPar := polyEps₂ K * MatPar.e₃
-  have hu := IsLocalization.Away.algebraMap_isUnit (S := Localization.Away x) x
-  rw [map_mul] at hu
-  have h₂ := isUnit_of_mul_isUnit_left hu
-  have h₃ := isUnit_of_mul_isUnit_right hu
-  have hR : IsUnit (matParHom ε₁ (ε₃ : R) c x) := by
-    rw [map_mul, matParHom_polyEps₂, matParHom_e₃, show -(K * ε₁ + ε₃) = (ε₂ : R) by linear_combination -hε]
-    exact ε₂.isUnit.mul ε₃.isUnit
-  refine ⟨Localization.Away x, inferInstance, inferInstance,
-    Localization.Away.isDomain (mul_ne_zero (polyEps₂_ne_zero K) matPar_e₃_ne_zero), IsLocalization.Away.lift x hR,
-    algebraMap _ _ MatPar.e₁, algebraMap _ _ MatPar.c, h₂.unit, h₃.unit, ?_, ?_, ?_, ?_, ?_, fun k m h => ?_⟩
-  · rw [IsUnit.unit_spec, IsUnit.unit_spec, ← map_natCast (algebraMap MatPar (Localization.Away x)), ← map_mul,
-      ← map_add, ← map_add, polyEps₂_add, map_zero]
-  · rw [IsLocalization.Away.lift_eq, matParHom_e₁]
-  · rw [IsUnit.unit_spec, IsLocalization.Away.lift_eq, matParHom_polyEps₂]
-    linear_combination -hε
-  · rw [IsUnit.unit_spec, IsLocalization.Away.lift_eq, matParHom_e₃]
-  · rw [IsLocalization.Away.lift_eq, matParHom_c]
-  · -- a point with rational coordinates and `ε₂ = ε₃ = 1`, where both exponents are equal to `m`
-    have hK : (K : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-    have h2 : -(K * (-2 / K) + 1) = (1 : ℚ) := by rw [mul_div_cancel₀ _ hK]; norm_num
-    let g := IsLocalization.Away.lift (S := Localization.Away x) (g := matParHom (-2 / K : ℚ) 1 (-(K * m) / 2)) x
-      (by rw [map_mul, matParHom_polyEps₂, matParHom_e₃, h2, one_mul]; exact isUnit_one)
-    have h3 := map_kindExponent g (ε₂ := h₂.unit) (ε₃ := h₃.unit) (ε₁' := (-2 / K : ℚ)) (ε₂' := 1) (ε₃' := 1)
-      (c' := -(K * m) / 2) (by rw [IsLocalization.Away.lift_eq, matParHom_e₁])
-      (by rw [IsUnit.unit_spec, IsLocalization.Away.lift_eq, matParHom_polyEps₂, h2, Units.val_one])
-      (by rw [IsUnit.unit_spec, IsLocalization.Away.lift_eq, matParHom_e₃, Units.val_one])
-      (by rw [IsLocalization.Away.lift_eq, matParHom_c]) k
-    have h4 : kindMass (1 : ℚˣ) 1 k = 1 := by cases k <;> rfl
-    have h5 : (-2 / K : ℚ) * (-(K * m) / 2) = m := by field_simp
-    have h6 := congrArg g h
-    rw [map_sub, map_add, map_one, map_natCast, h3, map_zero, kindExponent, h4, inv_one, Units.val_one, one_mul,
-      one_mul, h5, add_sub_cancel_right] at h6
-    exact one_ne_zero h6
 
 /-- The two-point functions of the coefficients of the Miura operators under a homomorphism of the base rings. -/
 private theorem map_vacExp_prod_miuraField {ε₁' c' : R'} {ε₂' ε₃' : R'ˣ} (f : R →+* R') (h₁ : f ε₁ = ε₁')
@@ -404,26 +309,18 @@ private theorem map_twoPointValue {ε₁' c' : R'} {ε₂' ε₃' : R'ˣ} (f : R
 private theorem vacExp_prod_miuraField (hε : (Fintype.card I : R) * ε₁ + ε₂ + ε₃ = 0) (k l : Bool) (p q : ℕ)
     (a b a' b' : I) : vacExp I ε₁ (ε₃ : R) c (prod (𝕜 := R) (p + q + 1) (miuraField ε₁ ε₂ ε₃ hε c k (p + 1) a b)
       (miuraField ε₁ ε₂ ε₃ hε c l (q + 1) a' b')) = twoPointValue ε₁ ε₂ ε₃ c k l p q a b a' b' := by
-  obtain ⟨S, _, _, _, f, e₁, t, e₂, e₃, h, h₁, h₂, h₃, hc, h0⟩ := exists_universal hε c
+  obtain ⟨S, F, _, _, _, _, f, j, e₁, t, e₂, e₃, h, h₁, h₂, h₃, hc, hj, h', h0⟩ :=
+    exists_universalParameters (K := Fintype.card I) (by rwa [Int.cast_natCast]) c
+  rw [Int.cast_natCast] at h h'
   rw [← map_vacExp_prod_miuraField f h₁ h₂ h₃ hc h hε, ← map_twoPointValue f h₁ h₂ h₃ hc]
-  -- the formula in the field of fractions of the universal ring
-  let j := algebraMap S (FractionRing S)
-  have hj : Function.Injective j := IsFractionRing.injective S _
-  let u (e : Sˣ) : (FractionRing S)ˣ := Units.map (j : S →* FractionRing S) e
-  have h' : (Fintype.card I : FractionRing S) * j e₁ + u e₂ + u e₃ = 0 := by
-    have h1 := congrArg j h
-    rwa [map_add, map_add, map_mul, map_natCast, map_zero] at h1
+  -- the formula in the field
   refine congrArg f (hj ?_)
-  rw [map_vacExp_prod_miuraField (ε₂' := u e₂) (ε₃' := u e₃) j rfl rfl rfl rfl h h',
-    map_twoPointValue (ε₂' := u e₂) (ε₃' := u e₃) j rfl rfl rfl rfl]
-  have h0' (k : Bool) (m : ℕ) : IsUnit (1 + kindExponent (j e₁) (u e₂) (u e₃) (j t) k - m) := by
-    rw [isUnit_iff_ne_zero, ← map_kindExponent (ε₂ := e₂) (ε₃ := e₃) j rfl rfl rfl rfl, ← map_natCast j, ← map_one j,
-      ← map_add, ← map_sub]
-    exact (map_ne_zero_iff j hj).mpr (h0 k m)
+  rw [map_vacExp_prod_miuraField j rfl rfl rfl rfl h h', map_twoPointValue (ε₂' := Units.map j.toMonoidHom e₂)
+    (ε₃' := Units.map j.toMonoidHom e₃) j rfl rfl rfl rfl]
   by_cases hkl : k = l
   · subst hkl
-    exact vacExp_prod_same_of_isUnit h' (h0' k) p q a b a' b'
-  · exact vacExp_prod_ne_of_isUnit h' hkl h0' p q a b a' b'
+    exact vacExp_prod_same_of_isUnit h' (h0 k) p q a b a' b'
+  · exact vacExp_prod_ne_of_isUnit h' hkl h0 p q a b a' b'
 
 end Kinds
 
@@ -497,12 +394,8 @@ theorem vacExp_prod_gen_gen (ε₁ ε₃ c : R) (p q : ℕ) (a b a' b' : I) :
   -- the field of rational functions of the parameters
   let j := algebraMap MatPar (FractionRing MatPar)
   have hj : Function.Injective j := IsFractionRing.injective MatPar _
-  have h0 {x : MatPar} (hx : x ≠ 0) : j x ≠ 0 := (map_ne_zero_iff j hj).mpr hx
-  let u₂ := Units.mk0 (j (polyEps₂ (Fintype.card I))) (h0 (polyEps₂_ne_zero _))
-  let u₃ := Units.mk0 (j MatPar.e₃) (h0 matPar_e₃_ne_zero)
-  have h1 : (Fintype.card I : FractionRing MatPar) * j MatPar.e₁ + u₂ + u₃ = 0 := by
-    change _ + j _ + j _ = 0
-    rw [← map_natCast j, ← map_mul, ← map_add, ← map_add, polyEps₂_add, map_zero]
+  obtain ⟨u₂, u₃, hu, h1⟩ := exists_units_fractionRing (Fintype.card I)
+  rw [Int.cast_natCast] at h1
   -- the formula over the ring of polynomials
   have h2 : vacExp I MatPar.e₁ MatPar.e₃ MatPar.c (prod (𝕜 := MatPar) (p + q + 1)
       (gen MatPar.e₁ MatPar.e₃ MatPar.c p a b) (gen MatPar.e₁ MatPar.e₃ MatPar.c q a' b')) =
@@ -512,11 +405,13 @@ theorem vacExp_prod_gen_gen (ε₁ ε₃ c : R) (p q : ℕ) (a b a' b' : I) :
     rw [twoPointValue, ite_eq_left rfl, kindExponent_true] at h3
     change vacExp I _ _ _ (prod (𝕜 := FractionRing MatPar) _ (j MatPar.e₁ • _) (j MatPar.e₁ • _)) = _ at h3
     rw [map_smul, map_smul, map_smul, LinearMap.smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq] at h3
-    refine hj (mul_left_cancel₀ (pow_ne_zero 2 (h0 (MvPolynomial.X_ne_zero 0) : j MatPar.e₁ ≠ 0)) ?_)
-    rw [map_vacExp_prod_gen j rfl rfl rfl]
+    have h4 : j MatPar.e₁ ≠ 0 := (map_ne_zero_iff j hj).mpr (MvPolynomial.X_ne_zero 0)
+    refine hj (mul_left_cancel₀ (pow_ne_zero 2 h4) ?_)
+    rw [map_vacExp_prod_gen j rfl hu rfl]
     refine h3.trans ?_
     simp only [map_mul, map_pow, map_neg, map_one, map_twoPointSum, map_dl]
-    change _ * _ * twoPointSum _ (j MatPar.e₃) _ _ _ _ _ = _
+    change _ * _ * twoPointSum _ (u₃ : FractionRing MatPar) _ _ _ _ _ = _ * (_ * twoPointSum _ (j MatPar.e₃) _ _ _ _ _)
+    rw [hu]
     ring
   -- the values of the polynomials
   have h3 := congrArg (matParHom ε₁ ε₃ c) h2

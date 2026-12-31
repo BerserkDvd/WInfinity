@@ -1,5 +1,5 @@
 name = "WInfinity"
-version = "0.3.0"
+version = "0.4.0"
 defaultTargets = ["VertexAlgebraTools", "W1Infinity", "RectangularW"]
 
 [[require]]
@@ -19,7 +19,7 @@ leanOptions = { pp.unicode.fun = true, autoImplicit = false, relaxedAutoImplicit
 name = "RectangularW"
 leanOptions = { pp.unicode.fun = true, autoImplicit = false, relaxedAutoImplicit = false }
 
-# The names of the previous version
+# The names of version 0.2.0
 [[lean_lib]]
 name = "OldNames"
 srcDir = "compat"

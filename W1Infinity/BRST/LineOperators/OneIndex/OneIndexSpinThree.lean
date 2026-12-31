@@ -4,8 +4,6 @@ public import W1Infinity.BRST.Fields
 public import VertexAlgebraTools.Modules.ZeroModes
 
 import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

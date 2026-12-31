@@ -9,8 +9,8 @@ import Mathlib.Tactic.Ring
 # The Sugawara operator
 
 Let `J_a` be currents of a Lie superalgebra with the form `κ`, and let `Y` be the inverse of the form
-`κ' = 2κ + killing` (`IsSugawaraForm κ κ'`). The Sugawara vector is `Ω = ∑_{a,c} Y_ac J_a₍₋₁₎J_c`, and `L = Ω₍₁₎` is the
-Sugawara operator (`AffineCurrents.L`). The main statement is
+`κ' = 2κ + killing` (`IsSugawaraForm κ κ'`), which is `κ.sugawaraForm`. The Sugawara vector is
+`Ω = ∑_{a,c} Y_ac J_a₍₋₁₎J_c`, and `L = Ω₍₁₎` is the Sugawara operator (`AffineCurrents.L`). The main statement is
 
     [L, J_a₍ₘ₎] = -m J_a₍ₘ₎      (`AffineCurrents.L_X`).
 
@@ -42,6 +42,24 @@ variable {I 𝕜 V : Type*} [Fintype I] [DecidableEq I] [CommRing 𝕜] [Algebra
 /-- The relation `κ' = 2κ + killing` between the form of the currents and the form whose inverse enters the Sugawara
 vector. -/
 def IsSugawaraForm (κ κ' : InvariantForm g) : Prop := ∀ a b, κ'.B a b = 2 * κ.B a b + g.killing a b
+
+/-- The form `2κ + killing`, whose inverse enters the Sugawara vector. -/
+def InvariantForm.sugawaraForm (κ : InvariantForm g) : InvariantForm g where
+  B a b := 2 * κ.B a b + g.killing a b
+  even a b h := by
+    by_cases h1 : κ.B a b = 0
+    · exact g.killingForm.even a b fun h2 => h (by rw [h1, mul_zero, zero_add]; exact h2)
+    · exact κ.even a b h1
+  symm a b := by
+    rw [κ.symm a b, show g.killing a b = g.ε a b * g.killing b a from g.killingForm.symm a b]
+    ring
+  inv a b c := by
+    simp only [mul_add, Finset.sum_add_distrib, mul_left_comm _ (2 : 𝕜), ← Finset.mul_sum, κ.inv]
+    exact congrArg _ (g.killingForm.inv a b c)
+
+omit [DecidableEq I] [Algebra ℚ 𝕜] in
+/-- The form `κ.sugawaraForm` has the property that the Sugawara construction requires. -/
+theorem InvariantForm.isSugawaraForm (κ : InvariantForm g) : IsSugawaraForm κ κ.sugawaraForm := fun _ _ => rfl
 
 namespace AffineCurrents
 

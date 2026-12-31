@@ -1,6 +1,7 @@
 module
 
 public import VertexAlgebraTools.OperatorProducts.Basis
+public import VertexAlgebraTools.Basic.EvenAlgebras
 
 /-!
 # Lists of operator products with even generators
@@ -42,5 +43,7 @@ instance instVertexAlgebraVoa [Algebra ℚ R] : VertexAlgebra R D.Voa where
     rw [Voa.proj_eq]
     change ratHalf R • (v + sgn R Parity.odd • Voa.parInv D v) = 0
     rw [parInv_eq, sgn_odd, neg_one_smul, add_neg_cancel, smul_zero]
+
+instance [Algebra ℚ R] : AllEven R D.Voa := ⟨fun v => VertexAlgebra.odd_eq_zero v⟩
 
 end VertexAlgebraTools

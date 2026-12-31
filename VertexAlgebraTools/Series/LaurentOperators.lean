@@ -5,10 +5,6 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.RingTheory.HahnSeries.Addition
 
 import VertexAlgebraTools.Algebra.FiniteSums
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 /-!
 # Operators on Laurent series with coefficients in a module

@@ -60,7 +60,6 @@ open scoped TensorProduct
 variable {K : Type u} [Field K] [Algebra ℚ K] {I J : Type} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   {q : Fin n}
 
-
 /-! ### Monomials of the twist data -/
 
 section Monomials

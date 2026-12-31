@@ -1,15 +1,16 @@
 module
 
 public import W1Infinity.OldName
+public import VertexAlgebraTools.Algebra.IndexSigns
 public import VertexAlgebraTools.Algebra.RationalScalars
 public import VertexAlgebraTools.OperatorProducts.UniversalAlgebra
 
 /-!
 # Old names
 
-The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.RationalScalars` and
-`VertexAlgebraTools.OperatorProducts.UniversalAlgebra`. This file declares the old names of the definitions and
-theorems.
+The content of this module of version 0.2.0 is now in `VertexAlgebraTools.Algebra.IndexSigns`,
+`VertexAlgebraTools.Algebra.RationalScalars` and `VertexAlgebraTools.OperatorProducts.UniversalAlgebra`. This file
+declares the old names of the definitions and theorems.
 -/
 
 public section

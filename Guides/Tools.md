@@ -3,7 +3,7 @@
 # Tools for another vertex algebra
 
 Suppose the vertex algebra you care about is not in this package. What can you still use? Everything that holds for
-arbitrary vertex algebras is in a library of its own, `VertexAlgebraTools`. The other two libraries are built on it, but it
+arbitrary vertex algebras or superalgebras is in a library of its own, `VertexAlgebraTools`. The other two libraries are built on it, but it
 uses nothing of them, so you can take it alone. To use it in a project of your own, require the package as described in the
 [README](../README.md#use-winfinity-in-another-project), and import only modules whose names begin with `VertexAlgebraTools`. Lake then
 builds these modules and what they import, and nothing of the other two libraries. This page begins with a map of the library. Then it follows
@@ -46,6 +46,10 @@ Each link leads to the file that imports the whole directory. The text at its be
 the directory answers, with which definition to begin, which theorem stands in which file, and what is missing. The guide to
 the [whole library](../VertexAlgebraTools.lean) explains the conventions.
 
+A statement with `[VertexSuperAlgebra R V]` holds for vertex superalgebras. It holds also for vertex algebras, because in
+Lean a `VertexAlgebra` is a `VertexSuperAlgebra` without odd vectors. A statement with `[VertexAlgebra R V]` needs that
+there are no odd vectors. If it has a version with signs, the name of this version usually contains "super" or ends with "of_homogeneous" or "of_even".
+
 In Lean all names of the library begin with `VertexAlgebraTools`. After
 `open VertexAlgebraTools VertexSuperAlgebra` they are the names in the text. For an algebra that is given by a list
 of operator products, open `LinearOPE` too, for correlators `Ser`, and for modules `VertexModule`.
@@ -66,8 +70,8 @@ different parities (`simple_par`, `double_par`). This defines a vertex superalge
 other vertex superalgebra is the same as a family of vectors with the given parities and with these operator products
 ([OperatorProducts.UniversalAlgebra](../VertexAlgebraTools/OperatorProducts/UniversalAlgebra.lean)). Is the algebra as large as one expects? If the numbers satisfy skew-symmetry and
 the Jacobi identity (`IsLie D`), the ordered words in the generators and their derivatives, in which no odd letter is
-repeated, are a basis ([OperatorProducts.Basis](../VertexAlgebraTools/OperatorProducts/Basis.lean)). If in addition the generators are even and have positive conformal
-weights, and $R$ is a field, the quotient by the null vectors is a simple vertex algebra
+repeated, are a basis ([OperatorProducts.Basis](../VertexAlgebraTools/OperatorProducts/Basis.lean)). If in addition the generators have positive conformal weights, and
+$R$ is a field, the quotient by the null vectors is a simple vertex superalgebra, and for even generators a simple vertex algebra
 ([SimpleQuotients.FromOperatorProducts](../VertexAlgebraTools/SimpleQuotients/FromOperatorProducts.lean)). The weights can be fractions: they are natural numbers `wt` in units of `1/scale`
 ([OperatorProducts.ConformalWeights](../VertexAlgebraTools/OperatorProducts/ConformalWeights.lean)). For example, symplectic bosons have the weight $\frac12$.
 
@@ -149,7 +153,8 @@ independent, there is no relation
 ([LeadingTerms.FreeGeneration](../VertexAlgebraTools/LeadingTerms/FreeGeneration.lean)). For this it is enough to look at the linear parts of these polynomials at one point
 ([Algebra.PolynomialDerivatives](../VertexAlgebraTools/Algebra/PolynomialDerivatives.lean)). For example, the ordered words in $J_{(-1)}J$ and its derivatives are linearly
 independent for one current $J$ of any level, because $a^2$ has a linear part at the point $a=1$. In this way the package proves that the coefficients of a Miura
-operator generate their algebra freely.
+operator generate their algebra freely. For even and odd generators there is a criterion with the linear parts (`linearIndependent_modeWord_of_symbol_linear_part` in
+[LeadingTerms.SuperFreeGeneration](../VertexAlgebraTools/LeadingTerms/SuperFreeGeneration.lean)).
 
 The Virasoro algebra is not of the form at the beginning, because of its pole of order four. But it is a subalgebra of such an algebra. In the
 algebra of one current $J$ of an invertible level $k$, the vector $\omega=\frac1{2k}J_{(-1)}J+a\thinspace\partial J$ is a conformal vector of the central charge
@@ -163,8 +168,14 @@ A conformal vector $\omega$ with its central charge $c$ is an element of `Viraso
 such vectors in several ways, over any commutative $\mathbb Q$-algebra $K$.
 
 * *Currents of a Lie algebra.* Let the currents $X_a$ have the double poles $\kappa_{ab}$, and let the form $2\kappa$ plus the Killing form have the inverse $Y$. The Sugawara vector
-  $`\sum Y_{ac}(X_a)_{(-1)}X_c`$ has the central charge $2\sum Y_{ac}\kappa_{ac}$ (`AffineCurrents.virasoro` in [AffineAlgebras.ConformalVectors](../VertexAlgebraTools/AffineAlgebras/ConformalVectors.lean)).
-* *Pairs of free fields* of the weights one and zero: $c=-2$ for every pair of fermions, and $c=2$ for every pair of symplectic bosons (`GhostFields.virasoro` in the same file).
+  $`\sum Y_{ac}(X_a)_{(-1)}X_c`$ has the central charge $2\sum Y_{ac}\kappa_{ac}$ (`AffineCurrents.virasoro` in [AffineAlgebras.ConformalVectors](../VertexAlgebraTools/AffineAlgebras/ConformalVectors.lean)). For the algebra
+  `AffineVoa b κ` of a finite-dimensional Lie algebra in Mathlib it exists over a field if the form $2\kappa$ plus the Killing form is not degenerate (`exists_affineVirasoro` in
+  [AffineAlgebras.LieAlgebraConformalVectors](../VertexAlgebraTools/AffineAlgebras/LieAlgebraConformalVectors.lean)). For Lie superalgebras see `superAffineVirasoro` in
+  [AffineAlgebras.AffineSuperalgebras](../VertexAlgebraTools/AffineAlgebras/AffineSuperalgebras.lean). If $\kappa=k\kappa_0$ and the Killing form is
+  $2h\kappa_0$, for an invertible form $\kappa_0$ and an invertible number $k+h$, the central charge is $k\thinspace\mathrm{sdim}\thinspace\mathfrak g/(k+h)$
+  (`exists_superAffineVirasoro` in the same file). The number $h$ can be zero.
+* *Pairs of free fields* of the weights one and zero: $c=-2$ for every pair of fermions, and $c=2$ for every pair of symplectic bosons (`GhostFields.virasoro` in
+  [AffineAlgebras.ConformalVectors](../VertexAlgebraTools/AffineAlgebras/ConformalVectors.lean)).
 * *Other weights.* Let $h$ be a current with $h_{(1)}\omega=h$, $h_{(2)}\omega=-A\mathbf1$ and $h_{(1)}h=k\mathbf1$, and let all other products $h_{(n)}\omega$, $h_{(n)}h$ with $n\ge0$ vanish.
   Then $\omega+\partial h$ has the central charge $c+12A-12k$ (`exists_shifted`).
 * *Tensor products.* The central charges are added (`tensorVirasoro` in [Constructions.SuperTensorInclusions](../VertexAlgebraTools/Constructions/SuperTensorInclusions.lean)).
@@ -176,15 +187,14 @@ if there are no odd vectors, `stress_zero_eq_T` in [Constructions.GeneratedImage
 
 ## Null vectors
 
-Where does the simple quotient come from? Let $V$ be a vertex algebra over a field, graded by integers, without negative weights and with only
+Where does the simple quotient come from? Let $V$ be a vertex algebra or a vertex superalgebra over a field, graded by integers, without negative weights and with only
 the multiples of the vacuum in weight zero. Let $\chi$ be the projection to the vacuum. A vector $x$ is null if $\chi(b_{(n)}x)=0$ for
 all $b$ and $n$. The quotient by the null vectors is always simple, and every proper graded ideal consists of null vectors
 ([SimpleQuotients.Simplicity](../VertexAlgebraTools/SimpleQuotients/Simplicity.lean)). So every vertex algebra with such a grading and a nonzero vacuum has a simple quotient (`exists_simple_quotient`).
 If the weights are the eigenvalues of $L_0=\omega_{(1)}$ for a conformal vector $\omega$, the word *graded* can be omitted, since $L_0$ separates the weights.
 
-To see that a given vector of `Voa D` is null, it is enough to look at the generators (`le_rad_of_nonneg_modes` in [SimpleQuotients.FromOperatorProducts](../VertexAlgebraTools/SimpleQuotients/FromOperatorProducts.lean)). For the
-currents of a Lie algebra: if all positive modes of the currents annihilate $x$ and $\chi(x)=0$, then $x$ is null (`mem_rad_of_singular` in
-[AffineAlgebras.LieAlgebras](../VertexAlgebraTools/AffineAlgebras/LieAlgebras.lean)). An example is $e_{(-1)}e$ for $\mathfrak{sl}_2$ at level one.
+To see that a given vector of `Voa D` is null, it is enough to look at the generators (`le_rad_of_nonneg_modes` in [SimpleQuotients.FromOperatorProducts](../VertexAlgebraTools/SimpleQuotients/FromOperatorProducts.lean)). If the simple poles do not contain the vacuum, as for the
+currents of a Lie algebra or superalgebra: if the modes $a_{(m)}$, $m\ge1$, of all generators annihilate $x$, and $\chi(x)=0$, then $x$ is null (`mem_rad_of_positive_modes` in the same file). An example is $e_{(-1)}e$ for $\mathfrak{sl}_2$ at level one.
 
 ```lean
 import VertexAlgebraTools.SimpleQuotients.Simplicity
@@ -220,14 +230,15 @@ example {R V W ι : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module
   exists_equiv_of_cor h hχ hg hg' h0 h0'
 ```
 
+For superalgebras the theorem is `exists_equiv_of_cor_of_homogeneous`: the generators are even or odd, with the same parity in both algebras.
+
 ## Correlators
 
 Vacuum correlators are series in the region $|x_0|<|x_1|<\cdots$. In an algebra graded as above, the correlator of fields of the weights
 $d_0,\dots,d_{n-1}$ is the expansion of a homogeneous polynomial of degree $\sum_id_i$ in the functions $1/(x_i-x_j)$
 ([Correlators.Rationality](../VertexAlgebraTools/Correlators/Rationality.lean)). To compute it, one takes a field out of a normally ordered product and lets its modes act on the
 other fields. The identity `cor_insert` in [Correlators.Insertion](../VertexAlgebraTools/Correlators/Insertion.lean) does this for poles of every order, and
-[Correlators.ModeInsertion](../VertexAlgebraTools/Correlators/ModeInsertion.lean) for derivatives of the field.
-The most familiar case is a current that acts on the other fields by charges
+[Correlators.ModeInsertion](../VertexAlgebraTools/Correlators/ModeInsertion.lean) for derivatives of the field. The most familiar case is a current that acts on the other fields by charges
 ([Correlators.WardIdentities](../VertexAlgebraTools/Correlators/WardIdentities.lean)). For the charges $1$ and $-1$ it reads as follows. The hypothesis `KillsCreation` says that the
 functional $\varepsilon$ vanishes on the images of the creation modes $J_{(-1)},J_{(-2)},\dots$; for the projection to the vacuum this holds for every
 field of positive weight, if all weights are integers (`killsCreation_of_wt` in [Correlators.Rationality](../VertexAlgebraTools/Correlators/Rationality.lean)), and for the generators of `Voa D`
@@ -259,7 +270,7 @@ $\langle a(x_0)b(x_1)\rangle=\gamma_{ab}/(x_0-x_1)+\beta_{ab}/(x_0-x_1)^2$.
 ```lean
 import VertexAlgebraTools.OperatorProducts.VacuumFunctional
 import VertexAlgebraTools.Correlators.WardIdentities
-import VertexAlgebraTools.OperatorProducts.Copies
+import VertexAlgebraTools.OperatorProducts.EvenGenerators
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE Ser
 
@@ -275,6 +286,9 @@ example {R G : Type*} [CommRing R] [Algebra ℚ R] {D : LinearOPE R G} [IsEven D
     Finset.sum_range_succ, Finset.sum_range_one, Nat.cast_zero, Nat.cast_one, H.zero, H.one, map_add, map_smul, map_smul,
     voaVacExp_vac, map_linComb, linComb_eq_zero h1, zero_add, smul_eq_mul, smul_eq_mul, mul_one, mul_one, zero_add, pow_one]
 ```
+
+For odd fields these theorems have a second form, whose name ends with "of_homogeneous". With `cor_two_fields_of_homogeneous` the example holds for generators of any parity.
+The right side then has the factor $(-1)^{|a||b|}$, because the field at the point $x_0$ acts first.
 
 ## Modules and fields between them
 
@@ -378,6 +392,7 @@ If the matrices act on a tensor product with one factor $\mathbb C^K$ for every 
 $\sum_ie_i\thinspace e_{ab}^{(i)}\partial_i+V^{ab}(x)$ for all $a\ne b$, where $e_{ab}^{(i)}$ are the matrix units at the point $x_i$ and $V^{ab}$ are any matrices of functions
 ([DifferentialOperators.FirstOrderUniqueness](../VertexAlgebraTools/DifferentialOperators/FirstOrderUniqueness.lean)). The kernel of an operator that commutes with $\sum_ie_i\partial_i^2-W$ is a function $G(x,x')$ that satisfies the
 equation $H_xG=GH_{x'}$ ([DifferentialOperators.MatrixKernels](../VertexAlgebraTools/DifferentialOperators/MatrixKernels.lean)).
+For two kinds of particles with even and odd spin states see `superTwoKindCalogero` and `eq_of_superTwoKindCharge` in [DifferentialOperators.TwoKinds](../VertexAlgebraTools/DifferentialOperators/TwoKinds.lean).
 
 ## What an import brings along
 
@@ -385,37 +400,37 @@ How many files of the library does Lean read if you import one of them? The numb
 
 | Module | Files |
 | --- | --- |
-| `VertexAlgebraTools.OperatorProducts.UniversalAlgebra` | 11 |
-| `VertexAlgebraTools.OperatorProducts.Basis` | 14 |
-| `VertexAlgebraTools.SimpleQuotients.FromOperatorProducts` | 39 |
-| `VertexAlgebraTools.AffineAlgebras.LieAlgebras` | 41 |
-| `VertexAlgebraTools.OperatorProducts.Copies` | 16 |
-| `VertexAlgebraTools.LeadingTerms.FreeGeneration` | 27 |
-| `VertexAlgebraTools.SimpleQuotients.Simplicity` | 18 |
-| `VertexAlgebraTools.Conformal.EnergyOperators` | 16 |
-| `VertexAlgebraTools.Correlators.Reconstruction` | 16 |
-| `VertexAlgebraTools.Correlators.Rationality` | 26 |
-| `VertexAlgebraTools.Correlators.Insertion` | 16 |
-| `VertexAlgebraTools.Correlators.ModeInsertion` | 17 |
-| `VertexAlgebraTools.Correlators.WardIdentities` | 27 |
-| `VertexAlgebraTools.FreeBosons.Decoupling` | 27 |
-| `VertexAlgebraTools.FreeBosons.Nilpotency` | 14 |
-| `VertexAlgebraTools.Constructions.TensorUniversalProperty` | 14 |
-| `VertexAlgebraTools.Constructions.Coproducts` | 13 |
+| `VertexAlgebraTools.OperatorProducts.UniversalAlgebra` | 12 |
+| `VertexAlgebraTools.OperatorProducts.Basis` | 15 |
+| `VertexAlgebraTools.SimpleQuotients.FromOperatorProducts` | 43 |
+| `VertexAlgebraTools.AffineAlgebras.LieAlgebras` | 45 |
+| `VertexAlgebraTools.OperatorProducts.Copies` | 21 |
+| `VertexAlgebraTools.LeadingTerms.FreeGeneration` | 30 |
+| `VertexAlgebraTools.SimpleQuotients.Simplicity` | 21 |
+| `VertexAlgebraTools.Conformal.EnergyOperators` | 17 |
+| `VertexAlgebraTools.Correlators.Reconstruction` | 18 |
+| `VertexAlgebraTools.Correlators.Rationality` | 27 |
+| `VertexAlgebraTools.Correlators.Insertion` | 17 |
+| `VertexAlgebraTools.Correlators.ModeInsertion` | 18 |
+| `VertexAlgebraTools.Correlators.WardIdentities` | 28 |
+| `VertexAlgebraTools.FreeBosons.Decoupling` | 29 |
+| `VertexAlgebraTools.FreeBosons.Nilpotency` | 15 |
+| `VertexAlgebraTools.Constructions.TensorUniversalProperty` | 15 |
+| `VertexAlgebraTools.Constructions.Coproducts` | 14 |
 | `VertexAlgebraTools.Basic.Words` | 8 |
 | `VertexAlgebraTools.Basic.WeightedWords` | 9 |
-| `VertexAlgebraTools.Constructions.Specialization` | 9 |
-| `VertexAlgebraTools.Constructions.BoundedSequences` | 11 |
-| `VertexAlgebraTools.GeneralLinear.Reduction` | 48 |
-| `VertexAlgebraTools.LeadingTerms.LinearComplexes` | 28 |
+| `VertexAlgebraTools.Constructions.Specialization` | 10 |
+| `VertexAlgebraTools.Constructions.BoundedSequences` | 12 |
+| `VertexAlgebraTools.GeneralLinear.Reduction` | 51 |
+| `VertexAlgebraTools.LeadingTerms.LinearComplexes` | 31 |
 | `VertexAlgebraTools.IndexCalculus.ZeroCriterion` | 11 |
 | `VertexAlgebraTools.Modules.LowestSpaces` | 15 |
-| `VertexAlgebraTools.Modules.FieldsFromVectors` | 29 |
-| `VertexAlgebraTools.WeylModules.PrimaryFields` | 59 |
+| `VertexAlgebraTools.Modules.FieldsFromVectors` | 31 |
+| `VertexAlgebraTools.WeylModules.PrimaryFields` | 63 |
 | `VertexAlgebraTools.Modules.Insertions` | 1 |
 | `VertexAlgebraTools.Series.VacuumChannel` | 7 |
 | `VertexAlgebraTools.DifferentialOperators.MatrixUniqueness` | 26 |
-| `VertexAlgebraTools.DifferentialOperators.FirstOrderUniqueness` | 30 |
+| `VertexAlgebraTools.DifferentialOperators.FirstOrderUniqueness` | 33 |
 
 All files together are imported with `import VertexAlgebraTools`.
 

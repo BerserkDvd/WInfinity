@@ -149,7 +149,6 @@ theorem eq_smul_lowestTwist_of_isTwistSingular {o : List I} (ho : IsOrder o) {t�
   refine ⟨c', ?_⟩
   rw [hzt, hc', map_smul, lowestTwistLin_eq Ψ α ρ ht₀]
 
-
 omit hρ in
 /-- **The piece of the least value of `2E - C`.** For irrational `Ψ` a nonzero subspace `S` of `T(A)` that is stable
 under the modes of the reduction and under the energy `E_T` has a nonzero piece `S ∩ T(A)_{d₀,c₀}`, `T(A)_{d,c}` the
@@ -339,7 +338,6 @@ theorem exists_isTwistSingular_mem {o : List I} (ho : IsOrder o)
       obtain ⟨-, hc⟩ := Submodule.mem_inf.mp hzJ
       exact ⟨_, eq_sub_smul_of_eq (act_rootRoot_twist hρ.sum_wt z) (Module.End.mem_eigenspace_iff.mp hc)⟩
     · exact ⟨_, (mem_moduleWtSpace_oneTwist_iff l₀ z).mp hzl a⟩
-
 
 /-- **Every nonzero submodule contains the lowest vector.** Let `Ψ` be irrational, `ρ` of contravariant type, and
 `t₀ ≠ 0` a top vector that is a highest vector of `𝔤𝔩(M|L)` for an order `o`. A nonzero subspace of the module with the

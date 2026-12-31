@@ -5,7 +5,6 @@ public import W1Infinity.MiuraFields
 public import W1Infinity.Spin3
 public import W1Infinity.Yangian.Basic
 
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

@@ -5,10 +5,7 @@ public import VertexAlgebraTools.Modules.ExponentialFields
 
 import VertexAlgebraTools.Algebra.FiniteSums
 import Mathlib.Algebra.FiniteSupport.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!

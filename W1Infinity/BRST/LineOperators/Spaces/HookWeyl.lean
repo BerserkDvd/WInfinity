@@ -1,5 +1,6 @@
 module
 
+public import W1Infinity.BRST.Hook.Structure
 public import W1Infinity.BRST.LineOperators.Spaces.HookDifferential
 
 import Mathlib.Tactic.Module
@@ -88,7 +89,6 @@ theorem _root_.VertexAlgebraTools.GhostFields.mem_degSpan_iff {K G A : Type*} [F
 end Degree
 
 namespace Hook
-
 
 variable {K : Type*} [Field K] [Algebra ℚ K] {I J : Type*} [Fintype I] [DecidableEq I] {n : ℕ} {p : I → Parity}
   (q : Fin n) (Ψ : K) (ρ : GlRep K (rowParity (n := n) p) J)

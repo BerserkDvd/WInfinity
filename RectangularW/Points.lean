@@ -126,7 +126,7 @@ theorem listDeg_le_of_mem_span {w : ℤ} {d : ℕ} {x : MatW1Inf I R ε₁ ε₃
     have h : m = (l : Multiset (MatLetter I)) := by
       by_contra h
       exact hm (Finsupp.single_eq_of_ne h)
-    rw [h, listDeg_perm matWt (PointSeq.ordered_perm l)]
+    rw [h, listDeg_perm matWt (ordered_perm l)]
     exact hl
   | add x y _ _ hx hy =>
     by_cases h : x.coeff m = 0
@@ -148,10 +148,10 @@ theorem coeff_word (l : List (MatLetter I)) {m : MatMonomial I} (hm : listDeg ma
   | nil => rw [modeWord_nil, vac_eq_basis, coeff_basis]; rfl
   | cons p l =>
     have h1 := (gen_wtBound (I := I) (ε₁ := ε₁) (ε₃ := ε₃) (c := c) (listDeg matWt (p :: l))).perm
-      (PointSeq.ordered_perm (p :: l)).symm le_rfl
+      (ordered_perm (p :: l)).symm le_rfl
     rw [← basis_eq_modeWord] at h1
     have h2 := (gen_wtBound (I := I) (ε₁ := ε₁) (ε₃ := ε₃) (c := c) (listDeg matWt (p :: l))).le_sorted
-      PointSeq.ordered_perm (by omega) h1
+      ordered_perm (by omega) h1
     have h3 : listDeg matWt (p :: l) - 1 < listDeg matWt (p :: l) := by
       rw [listDeg_cons, matWt]; omega
     have h4 : (modeWord R (matGen (gen ε₁ ε₃ c)) (p :: l) - basis (↑(p :: l)) : MatW1Inf I R ε₁ ε₃ c).coeff m = 0 := by
@@ -185,13 +185,13 @@ theorem linearIndependent_word {κ : Type*} (l : κ → List (MatLetter I))
   rw [Finset.sum_eq_single k] at h1
   · refine Eq.trans ?_ h1
     change g k = g k * (modeWord R (matGen (gen ε₁ ε₃ c)) (l k) : MatW1Inf I R ε₁ ε₃ c).coeff _
-    rw [coeff_word (l k) (by rw [listDeg_perm matWt (PointSeq.ordered_perm (l k))]), Finsupp.single_eq_same, mul_one]
+    rw [coeff_word (l k) (by rw [listDeg_perm matWt (ordered_perm (l k))]), Finsupp.single_eq_same, mul_one]
   · intro k' hk' hne
     by_cases h : g k' = 0
     · rw [h, zero_mul]
     · change g k' * (modeWord R (matGen (gen ε₁ ε₃ c)) (l k') : MatW1Inf I R ε₁ ε₃ c).coeff _ = 0
       rw [coeff_word (l k') (by
-        rw [listDeg_perm matWt (PointSeq.ordered_perm (l k))]
+        rw [listDeg_perm matWt (ordered_perm (l k))]
         exact hmax k' (Finset.mem_filter.mpr ⟨hk', h⟩)), Finsupp.single_eq_of_ne fun e => hne (hl e).symm, mul_zero]
   · exact fun h => absurd hk.1 h
 

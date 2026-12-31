@@ -2,9 +2,6 @@ module
 
 public import VertexAlgebraTools.Basic.Definition
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # The Borcherds identity from locality

@@ -2,8 +2,6 @@ module
 
 public import VertexAlgebraTools.LeadingTerms.Symbols
 
-import VertexAlgebraTools.Basic.EvenAlgebras
-
 /-!
 # Leading parts of products, derivations and homomorphisms
 

@@ -156,7 +156,7 @@ theorem mem_allWords_genPair (hb : ∀ Δ, WtBound R (matGen (genPair ε₁ ε�
         LinearMap.range (Finsupp.linearCombination R fun m => modeWord R (matGen (genPair ε₁ ε₃ c u)) (ordered m)) := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨l, rfl⟩
-      have h2 := (hb (listDeg matWt l)).le_sorted PointSeq.ordered_perm le_rfl
+      have h2 := (hb (listDeg matWt l)).le_sorted ordered_perm le_rfl
         (word_mem_wtSpan (R := R) (g := matGen (genPair ε₁ ε₃ c u)) (wt := matWt) (l := l) le_rfl le_rfl)
       refine (Submodule.span_le (p := LinearMap.range _)).mpr ?_ h2
       rintro _ ⟨l', _, _, rfl⟩
@@ -193,7 +193,7 @@ theorem genPair_saturated (hR : IsSMulRegular R ε₃) (hW : IsSMulRegular W ε�
       Submodule.span R (v '' T) := by
     refine congrArg _ (Set.ext fun x => ⟨?_, ?_⟩)
     · rintro ⟨l, h1, h2, rfl⟩
-      have h3 := PointSeq.ordered_perm l
+      have h3 := ordered_perm l
       exact ⟨l, ⟨by rwa [wordWt_perm matWt h3], by rwa [listDeg_perm matWt h3]⟩, rfl⟩
     · rintro ⟨m, ⟨h1, h2⟩, rfl⟩
       exact ⟨ordered m, h1, h2, congrArg v (coe_ordered m).symm⟩
@@ -224,7 +224,7 @@ act on them as on the generators, then `eval u` is a homomorphism of vertex alge
 theorem eval_isVertexHom (hR : IsSMulRegular R ε₃) (hW : IsSMulRegular W ε₃) {u : ℕ → I → I → W}
     (H : MatrixOPE ε₁ ε₃ c u) : IsVertexHom (eval u : MatW1Inf I R ε₁ ε₃ c →ₗ[R] W) :=
   eval_isVertexHom_of_wtBound u fun Δ =>
-    ((gen_matrixOPE (I := I) (ε₁ := ε₁) (ε₃ := ε₃) (c := c)).pair H).spinTwoData.wtBound PointSeq.ordered_perm
+    ((gen_matrixOPE (I := I) (ε₁ := ε₁) (ε₃ := ε₃) (c := c)).pair H).spinTwoData.wtBound ordered_perm
       (genPair_saturated u hR hW) Δ
 
 /-- The universal property for invertible `ε₃`. -/

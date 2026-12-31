@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.BRST.RelativeCohomology
 public import VertexAlgebraTools.AffineAlgebras.Sugawara
 
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 

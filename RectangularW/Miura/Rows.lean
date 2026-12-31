@@ -54,58 +54,9 @@ structure MiuraRows (α l : R) (U : ℕ → I → I → V) : Prop where
       prod (𝕜 := R) (-1) (U 1 c b) (U s a d) - rowSum (fun k => (-α) ^ k) l (U 1 a d) U s c b +
       rowSum (fun k => if k = 0 then 0 else (-α) ^ (k - 1)) l (U 1 a b) U s c d
 
-/-- The normalization of the coefficients: `ε₁ᵏ (-α)ᵏ = (-ε₃)ᵏ`, if `ε₁α = ε₃`. -/
-theorem pow_mul_neg_pow {R : Type*} [CommRing R] {ε₁ ε₃ α : R} (hα : ε₁ * α = ε₃) (k : ℕ) :
-    ε₁ ^ k * (-α) ^ k = (-ε₃) ^ k := by
-  rw [← mul_pow, mul_neg, hα]
-
-/-- `ε₁ˢ⁺¹(-α)ᵏ = ε₁(-ε₃)ᵏε₁ʳ` for `k + r = s`, if `ε₁α = ε₃`. -/
-theorem pow_succ_mul_neg_pow {R : Type*} [CommRing R] {ε₁ ε₃ α : R} (hα : ε₁ * α = ε₃) {s k r : ℕ} (h : k + r = s) :
-    ε₁ ^ (s + 1) * (-α) ^ k = ε₁ * (-ε₃) ^ k * ε₁ ^ r := by
-  rw [← pow_mul_neg_pow hα k, ← h]; ring
-
-/-- `ε₁ˢ⁺¹(-α)ᵏ⁻¹ = ε₁²(-ε₃)ᵏ⁻¹ε₁ʳ` for `k + r = s` and `k ≥ 1`, if `ε₁α = ε₃`. -/
-theorem pow_succ_mul_neg_pow_pred {R : Type*} [CommRing R] {ε₁ ε₃ α : R} (hα : ε₁ * α = ε₃) {s k r : ℕ}
-    (h : k + r = s) : ε₁ ^ (s + 1) * (if k = 0 then 0 else (-α) ^ (k - 1)) =
-      ε₁ ^ 2 * (if k = 0 then 0 else (-ε₃) ^ (k - 1)) * ε₁ ^ r := by
-  rcases k with _ | k
-  · simp
-  · rw [ite_eq_right (Nat.succ_ne_zero k), ite_eq_right (Nat.succ_ne_zero k), Nat.add_sub_cancel,
-      ← pow_mul_neg_pow hα k, ← h]
-    ring
-
-omit [Algebra ℚ R] [VertexAlgebra R V] in
-/-- The normalization of the sums over `k + r = s + 1`. The term with `r = 0` is separate. -/
-theorem smul_sum_antidiagonal {ε₁ : R} (l : R) (s : ℕ) (f g : ℕ → R) (x : R)
-    (hfg : ∀ k r, k + r = s → ε₁ ^ (s + 1) * f k = x * g k * ε₁ ^ r) (G : ℕ × ℕ → V) :
-    ε₁ ^ (s + 1) • ∑ p ∈ Finset.HasAntidiagonal.antidiagonal (s + 1), (f p.1 * descPoch (l - p.2) p.1) • G p =
-      (ε₁ ^ (s + 1) * f (s + 1) * descPoch l (s + 1)) • G (s + 1, 0) +
-        ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s,
-          (g p.1 * descPoch (l - ((p.2 + 1 : ℕ) : R)) p.1) • (x * ε₁ ^ p.2) • G (p.1, p.2 + 1) := by
-  rw [Finset.Nat.sum_antidiagonal_succ', smul_add, Finset.smul_sum, Nat.cast_zero, sub_zero, smul_smul, ← mul_assoc]
-  congr 1
-  refine Finset.sum_congr rfl fun p hp => ?_
-  rw [smul_smul, smul_smul]
-  congr 1
-  linear_combination (descPoch (l - ((p.2 + 1 : ℕ) : R)) p.1) *
-    hfg p.1 p.2 (Finset.HasAntidiagonal.mem_antidiagonal.mp hp)
-
 namespace MiuraRows
 
 variable {ε₁ ε₃ α l c : R} {U : ℕ → I → I → V}
-
-/-- The sums of the terms with derivatives of `U₁`, after normalization. -/
-theorem smul_rowSum (h0 : ∀ a b : I, U 0 a b = dl R a b • vac (𝕜 := R)) (s : ℕ) (a b a' b' : I) (f g : ℕ → R)
-    (x : R) (hfg : ∀ k r, k + r = s → ε₁ ^ (s + 1) * f k = x * g k * ε₁ ^ r) :
-    ε₁ ^ (s + 1) • rowSum f l (U 1 a b) U (s + 1) a' b' =
-      x • tail g l (fun s a b => ε₁ ^ s • U (s + 1) a b) s a b a' b' +
-        (ε₁ ^ (s + 1) * f (s + 1) * descPoch l (s + 1) * dl R a' b') •
-          prod (𝕜 := R) (-1 - ((s + 1 : ℕ) : ℤ)) (U 1 a b) (vac (𝕜 := R)) := by
-  rw [rowSum, smul_sum_antidiagonal l s f g x hfg fun p => prod (𝕜 := R) (-1 - (p.1 : ℤ)) (U 1 a b) (U p.2 a' b'),
-    add_comm, tail, Finset.smul_sum, h0, map_smul, smul_smul]
-  refine congrArg (· + _) (Finset.sum_congr rfl fun p _ => ?_)
-  simp only [map_smul, zero_add, pow_zero, one_smul]
-  module
 
 /-- **The normalized coefficients of a Miura operator** of the order `l` have the operator products of `W_{1+∞}` with
 matrix coefficients, if `ε₁α = ε₃` and `ε₁c = l`. -/

@@ -40,22 +40,6 @@ namespace RectangularW
 
 open VertexAlgebraTools VertexSuperAlgebra LinearOPE
 
-/-- The polynomial ring `ℚ[ε₁, ε₃, c]` of the parameters. -/
-abbrev MatPar : Type := MvPolynomial (Fin 3) ℚ
-
-namespace MatPar
-
-/-- The parameter `ε₁`. -/
-def e₁ : MatPar := MvPolynomial.X 0
-
-/-- The parameter `ε₃`. -/
-def e₃ : MatPar := MvPolynomial.X 1
-
-/-- The parameter `c`. -/
-def c : MatPar := MvPolynomial.X 2
-
-end MatPar
-
 variable (I : Type*) [DecidableEq I]
 
 /-! ### Sequences -/
@@ -160,17 +144,11 @@ theorem word_linearIndependent : LinearIndependent MatPar fun m : Multiset (MatL
   simp only [map_smulₛₗ, ev_word] at h1
   exact linearIndepOn_iff'.mp (linearIndepOn_scaledWord _ GenRing.isUnit_eps₁ L) t _ (fun m hm => hL₀ L hL m hm) h1 m hm
 
-omit [DecidableEq I] [Fintype I] in
-/-- The ordered word of a list has the same letters. -/
-theorem ordered_perm (l : List (MatLetter I)) : (ordered (l : Multiset (MatLetter I))).Perm l :=
-  Multiset.coe_eq_coe.mp (coe_ordered _)
-
 omit [Fintype I] in
 /-- Multiplication by `ε₃` is injective on sequences. -/
 theorem eq_zero_of_e₃_smul {x : PointSeq I} (h : MatPar.e₃ • x = 0) : x = 0 := by
-  have hfree : Module.Free GenRing (AffineCopies I (GenRing.eps₃ * GenRing.inv)) := by
-    obtain ⟨_, _, _⟩ := exists_creationFirst (G := ℕ × I × I) (fun _ => (0 : ℕ))
-    exact Module.Free.of_basis (LinearOPE.basis (IsLie.copies (currentOPE_isLie _)))
+  have hfree : Module.Free GenRing (AffineCopies I (GenRing.eps₃ * GenRing.inv)) :=
+    (IsLie.copies (currentOPE_isLie _)).free
   refine ext fun L => ?_
   have h1 := congrArg (ev L) h
   rw [map_smulₛₗ, MatPar.e₃, genPt_X_one, map_zero] at h1
@@ -192,35 +170,24 @@ theorem saturated (w : ℤ) (d : ℕ) (z : PointSeq I)
       exact ⟨l, ⟨by rwa [wordWt_perm matWt (ordered_perm l)], by rwa [listDeg_perm matWt (ordered_perm l)]⟩, rfl⟩
     · rintro ⟨m, ⟨h1, h2⟩, rfl⟩
       exact ⟨ordered m, h1, h2, congrArg v (coe_ordered m).symm⟩
-  rw [hT, Finsupp.mem_span_image_iff_linearCombination] at hz ⊢
-  obtain ⟨l, hl, hlz⟩ := hz
-  rw [Finsupp.linearCombination_apply, Finsupp.sum] at hlz
+  rw [hT] at hz ⊢
+  refine mem_span_image_of_smul_mem (fun _ => eq_zero_of_e₃_smul) (fun l z hl hlz m hm => ?_) hz
   -- all coefficients are divisible by `ε₃`
-  have hdvd : ∀ m ∈ l.support, MatPar.e₃ ∣ l m := fun m hm => by
-    refine dvd_of_genPt d fun L hL => ?_
-    have h1 := congrArg (fun x => copiesMap genZero rfl (ev L x)) hlz
-    simp only [map_sum, map_smulₛₗ, v, reduce_word] at h1
-    have h2 : genZero (genPt L MatPar.e₃) = 0 := by rw [MatPar.e₃, genPt_X_one, genZero, GenRing.hom_eps₃]
-    rw [h2, zero_smul] at h1
-    exact linearIndepOn_iff'.mp (linearIndepOn_scaledWord _ GenRing.isUnit_eps₁ L) l.support _
-      (fun m hm => (hl hm).2.trans hL) h1 m hm
-  choose! q hq using hdvd
-  refine ⟨Finsupp.onFinset l.support (fun m => if m ∈ l.support then q m else 0) fun m hm => by
-    by_contra h; exact hm (ite_eq_right h), ?_, ?_⟩
-  · refine fun m hm => hl ?_
-    by_contra h
-    exact (Finsupp.mem_support_iff.mp hm) (ite_eq_right h)
-  · rw [Finsupp.linearCombination_apply, Finsupp.onFinset_sum (g := fun m x => x • v m) _ fun m => zero_smul _ _,
-      ← sub_eq_zero]
-    refine eq_zero_of_e₃_smul ?_
-    rw [smul_sub, ← hlz, Finset.smul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_eq_zero fun m hm => ?_
-    rw [ite_eq_left hm, smul_smul, ← hq m hm, sub_self]
+  rw [Finsupp.linearCombination_apply, Finsupp.sum] at hlz
+  refine dvd_of_genPt d fun L hL => ?_
+  have h1 := (congrArg (fun x => copiesMap genZero rfl (ev L x)) hlz).symm
+  simp only [map_sum, map_smulₛₗ, v, reduce_word] at h1
+  have h2 : genZero (genPt L MatPar.e₃) = 0 := by rw [MatPar.e₃, genPt_X_one, genZero, GenRing.hom_eps₃]
+  rw [h2, zero_smul] at h1
+  exact linearIndepOn_iff'.mp (linearIndepOn_scaledWord _ GenRing.isUnit_eps₁ L) l.support _
+    (fun m hm => (hl hm).2.trans hL) h1 m hm
 
 /-- **All singular products of the fields are combinations of words** in the derivatives of the fields, with
 coefficients in `ℚ[ε₁, ε₃, c]`, if `I` has at least two elements. -/
 theorem gen_wtBound [Nontrivial I] (Δ : ℕ) : WtBound MatPar (matGen (gen (I := I))) matWt Δ :=
   gen_matrixOPE.spinTwoData.wtBound ordered_perm saturated Δ
+
+export RectangularW (ordered_perm)
 
 end PointSeq
 

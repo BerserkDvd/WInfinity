@@ -1,19 +1,16 @@
 module
 
 public import RectangularW.Calogero.CalogeroCorrelators
-public import VertexAlgebraTools.Correlators.OperatorComposition
+public import RectangularW.Calogero.OperatorProducts
 
 import VertexAlgebraTools.DifferentialOperators.MatrixComposition
-import Mathlib.Tactic.LinearCombination
 
 /-!
-# Products of matrices of operators with fields as coefficients
+# Correlators of products of matrices of operators
 
 Let `M(x) = ∑ₛ tₛ(x) (-e∂)^{λ-s}` and `M'(x) = ∑ₛ t'ₛ(x) (-e∂)^{μ-s}` be matrices of operators whose coefficients are
-fields of two vertex algebras `V` and `W`. The product `M(x) M'(x)`, as matrices and as operators, is
-`∑ₛ pₛ(x) (-e∂)^{λ+μ-s}` with the fields of `V ⊗ W`
-
-`pₛ^{ab} = ∑_{i+r+j=s} (-e)ʳ C(λ-i, r) ∑_f tᵢ^{af} ⊗ ∂ʳt'ⱼ^{fb}`   (`familyProduct`).
+fields of two vertex algebras `V` and `W`. The coefficients of the product `M(x) M'(x)` are fields of `V ⊗ W`
+(`familyProduct`, see `RectangularW.Calogero.OperatorProducts`).
 
 * `HasSpinCalogeroCorrelators.tensor`: **products of operators with spin Calogero correlators have spin Calogero
   correlators**, with the sum of the exponents, for the functional `v ⊗ w ↦ ω(v) ω'(w)`.
@@ -35,68 +32,12 @@ open PsiDS
 open scoped TensorProduct
 open Finset (range)
 
-/-! ### Products of matrices of operators with fields as coefficients -/
-
-section Product
-
-variable {R V W I : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  [AddCommGroup W] [Module R W] [VertexAlgebra R W] [Fintype I]
-
-/-- **The coefficients of the product of two matrices of operators** `∑ₛ tₛ (-e∂)^{x-s}` and `∑ₛ t'ₛ (-e∂)^{y-s}`, whose
-coefficients are fields of two vertex algebras. The product is `∑ₛ pₛ (-e∂)^{x+y-s}` with
-`pₛ^{ab} = ∑_{i+r+j=s} (-e)ʳ C(x-i, r) ∑_f tᵢ^{af} ⊗ ∂ʳt'ⱼ^{fb}`. -/
-def familyProduct (e x : R) (t : ℕ → I → I → V) (t' : ℕ → I → I → W) (s : ℕ) (a b : I) : V ⊗[R] W :=
-  ∑ i ∈ range (s + 1), ∑ r ∈ range (s - i + 1), ((-e) ^ r * genChoose (x - i) r) •
-    ∑ f, t i a f ⊗ₜ[R] (T (𝕜 := R))^[r] (t' (s - i - r) f b)
-
-/-- The image under the tensor product of two homomorphisms. -/
-theorem tensorHom_familyProduct {V' W' : Type*} [AddCommGroup V'] [Module R V'] [VertexAlgebra R V'] [AddCommGroup W']
-    [Module R W'] [VertexAlgebra R W'] (f : VertexAlgHom R V V') (g : VertexAlgHom R W W') (e x : R)
-    (t : ℕ → I → I → V) (t' : ℕ → I → I → W) (s : ℕ) (a b : I) : tensorHom f g (familyProduct e x t t' s a b) =
-      familyProduct e x (fun s a b => f (t s a b)) (fun s a b => g (t' s a b)) s a b := by
-  have h (r : ℕ) (y : W) : g ((T (𝕜 := R))^[r] y) = (T (𝕜 := R))^[r] (g y) := by
-    induction r generalizing y with
-    | zero => rfl
-    | succ r ih => rw [Function.iterate_succ_apply, ih, VertexAlgHom.map_T, ← Function.iterate_succ_apply]
-  simp only [familyProduct, map_sum, map_smul, tensorHom_tmul, h]
-
-end Product
-
 /-! ### Correlators of products -/
 
 section Correlators
 
 variable {R V W I κ : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
   [AddCommGroup W] [Module R W] [VertexAlgebra R W] [Fintype I] [DecidableEq I] {ω : V →ₗ[R] R} {ω' : W →ₗ[R] R}
-
-omit [VertexAlgebra R V] [DecidableEq I] in
-/-- The product of two matrices of operators in terms of the products of their matrix elements, with the fields divided
-by powers of `-e`. -/
-theorem familyProduct_eq (e : Rˣ) (x : R) (t : ℕ → I → I → V) (t' : ℕ → I → I → W) (s : ℕ) (a b : I) :
-    familyProduct (e : R) x t t' s a b = ((-e : Rˣ) : R) ^ s • ∑ f, operatorComposition x
-      (fun r => (((-e)⁻¹ : Rˣ) : R) ^ r • t r a f) (fun r => (((-e)⁻¹ : Rˣ) : R) ^ r • t' r f b) s := by
-  have hT (r : ℕ) (d : R) (y : W) : (T (𝕜 := R))^[r] (d • y) = d • (T (𝕜 := R))^[r] y := by
-    simp only [← pow_apply_eq_iterate, map_smul]
-  have h (f : I) : ((-e : Rˣ) : R) ^ s • operatorComposition x (fun r => (((-e)⁻¹ : Rˣ) : R) ^ r • t r a f)
-      (fun r => (((-e)⁻¹ : Rˣ) : R) ^ r • t' r f b) s = ∑ i ∈ range (s + 1), ∑ r ∈ range (s - i + 1),
-        ((-(e : R)) ^ r * genChoose (x - i) r) • (t i a f ⊗ₜ[R] (T (𝕜 := R))^[r] (t' (s - i - r) f b)) := by
-    rw [operatorComposition, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [Finset.smul_sum]
-    refine Finset.sum_congr rfl fun r hr => ?_
-    rw [hT, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul, smul_smul, smul_smul]
-    refine congrArg (· • _) ?_
-    rw [Finset.mem_range] at hi hr
-    obtain ⟨l, hl⟩ := Nat.exists_eq_add_of_le (show i + r ≤ s by omega)
-    have h1 (m : ℕ) : ((-e : Rˣ) : R) ^ m * (((-e)⁻¹ : Rˣ) : R) ^ m = 1 := by rw [← mul_pow, Units.mul_inv, one_pow]
-    rw [hl, show i + r + l - i - r = l by omega, pow_add, pow_add, ← Units.val_neg]
-    linear_combination ((-e : Rˣ) : R) ^ r * genChoose (x - i) r *
-      (((-e : Rˣ) : R) ^ l * (((-e)⁻¹ : Rˣ) : R) ^ l * h1 i +
-      h1 l)
-  rw [Finset.smul_sum, Finset.sum_congr rfl fun f _ => h f, Finset.sum_comm, familyProduct]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun r _ => Finset.smul_sum
 
 /-- **Products of fields with spin Calogero correlators.** Let the operators `Mⱼ` in `V` and `M'ⱼ` in `W` have spin
 Calogero correlators with the same kinds and masses and with the exponents `λⱼ` and `μⱼ`. Then the products

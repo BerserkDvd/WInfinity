@@ -1,6 +1,7 @@
 module
 
 public import RectangularW.Closure
+public import RectangularW.ModeSums
 
 import Mathlib.Tactic.Module
 
@@ -42,11 +43,6 @@ open VertexAlgebraTools VertexSuperAlgebra
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V] {I : Type*}
   [DecidableEq I]
 
-/-- The sum `∑_{k+r=s} fₖ [x - r - 1]ₖ u₀^{ab}₍₋₁₋ₖ₎u_r^{a'b'}`. -/
-def tail (f : ℕ → R) (x : R) (u : ℕ → I → I → V) (s : ℕ) (a b a' b' : I) : V :=
-  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s, (f p.1 * descPoch (x - ((p.2 + 1 : ℕ) : R)) p.1) •
-    prod (𝕜 := R) (-1 - (p.1 : ℤ)) (u 0 a b) (u p.2 a' b')
-
 /-- **The operator products of the fields of weight one with all fields, and the products `u₁^{ab}₍₀₎uₛ` with
 `a ≠ b`**, see the formulas at the beginning of the file. -/
 structure MatrixOPE (ε₁ ε₃ c : R) (u : ℕ → I → I → V) : Prop where
@@ -76,19 +72,6 @@ structure MatrixOPE (ε₁ ε₃ c : R) (u : ℕ → I → I → V) : Prop where
         ε₁ ^ 2 • tail (fun k => if k = 0 then 0 else (-ε₃) ^ (k - 1)) (ε₁ * c) u s a b a' b' +
         (ε₁ * (-ε₃) ^ s * descPoch (ε₁ * c) (s + 1) * dl R a' b') •
           prod (𝕜 := R) (-1 - ((s + 1 : ℕ) : ℤ)) (u 0 a b) (vac (𝕜 := R))
-
-omit [DecidableEq I] in
-/-- The terms of `tail` with derivatives of `u₀`. -/
-theorem tail_sub_mem (f : ℕ → R) (x : R) (u : ℕ → I → I → V) (s : ℕ) (a b a' b' : I) :
-    tail f x u s a b a' b' - f 0 • prod (𝕜 := R) (-1) (u 0 a b) (u s a' b') ∈ lowSpan R u s := by
-  rcases s with _ | s
-  · rw [tail, Finset.Nat.antidiagonal_zero, Finset.sum_singleton]
-    simp
-  · rw [tail, Finset.Nat.antidiagonal_succ, Finset.sum_cons, descPoch_zero, mul_one, Nat.cast_zero, sub_zero,
-      add_sub_cancel_left, Finset.sum_map]
-    refine sum_mem fun p hp => Submodule.smul_mem _ _ (Submodule.subset_span (Or.inl ⟨p.1, p.2, a, b, a', b', ?_, rfl⟩))
-    have := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-    omega
 
 namespace MatrixOPE
 
