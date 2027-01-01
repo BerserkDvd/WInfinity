@@ -227,22 +227,26 @@ def fockCovac : FockSpace hψ hc p →ₗ[K] K :=
 /-- `⟨p|p⟩ = 1`. -/
 theorem fockCovac_vac : fockCovac hψ hc p (fockVac hψ hc p) = 1 := FreeBosons.counit_vac
 
+/-- Only the constant term of the annihilation exponential acts on the vacuum. -/
+theorem annihilationExp_boson_vac (r : K) : ∀ k ∉ ({0} : Finset ℤ),
+    annihilationExp (FreeBosons.J (κ := ψ) (0 : Fin 1)) r k
+    (vac (𝕜 := K)) = 0 := fun k hk => by
+  rcases lt_or_ge k 0 with h | h
+  · rw [annihilationExp, expSeq_neg h, LinearMap.zero_apply]
+  · obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le h
+    have hk0 : 0 < k := by
+      rw [Finset.mem_singleton] at hk; omega
+    refine (isUnit_natCast_of_pos (R := K) hk0).smul_eq_zero.mp ?_
+    have h1 := LinearMap.congr_fun (natCast_smul_expSeq (R := K)
+      (annihilation_comm (boson_isCurrent (ψ := ψ)) r) (le_refl k)) (vac (𝕜 := K))
+    rw [LinearMap.smul_apply, LinearMap.sum_apply] at h1
+    refine h1.trans (Finset.sum_eq_zero fun j _ => ?_)
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, prod_vac_nonneg _ _ (by omega), smul_zero, map_zero]
+
 /-- The field on the highest weight vector: `φ(x)|p⟩ = x^{qp/ψ} exp((q/ψ) ∑_{n ≥ 1} J₋ₙxⁿ/n)|p + q⟩`. -/
 theorem fockField_vac_eq (q : K) (i : ℤ) : fockField hψ hc p q i (fockVac hψ hc p) =
     creationExp (FreeBosons.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) i (vac (𝕜 := K)) := by
-  have hS : ∀ k ∉ ({0} : Finset ℤ), annihilationExp (FreeBosons.J (κ := ψ) (0 : Fin 1)) (q * ψ⁻¹) k
-      (vac (𝕜 := K)) = 0 := fun k hk => by
-    rcases lt_or_ge k 0 with h | h
-    · rw [annihilationExp, expSeq_neg h, LinearMap.zero_apply]
-    · obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le h
-      have hk0 : 0 < k := by
-        rw [Finset.mem_singleton] at hk; omega
-      refine (isUnit_natCast_of_pos (R := K) hk0).smul_eq_zero.mp ?_
-      have h1 := LinearMap.congr_fun (natCast_smul_expSeq (R := K)
-        (annihilation_comm (boson_isCurrent (ψ := ψ)) (q * ψ⁻¹)) (le_refl k)) (vac (𝕜 := K))
-      rw [LinearMap.smul_apply, LinearMap.sum_apply] at h1
-      refine h1.trans (Finset.sum_eq_zero fun j _ => ?_)
-      rw [mul_apply_eq_comp, LinearMap.smul_apply, prod_vac_nonneg _ _ (by omega), smul_zero, map_zero]
+  have hS := annihilationExp_boson_vac (ψ := ψ) (q * ψ⁻¹)
   refine (vertexOp_eq_sum (boson_isCurrent (ψ := ψ)) boson_zero boson_isNil (q * ψ⁻¹) i (vac (𝕜 := K)) hS).trans ?_
   rw [Finset.sum_singleton, add_zero, annihilationExp, expSeq_zero]
   rfl

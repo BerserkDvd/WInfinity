@@ -1,7 +1,7 @@
 module
 
 public import VertexAlgebraTools.Representations.CasimirValues
-public import W1Infinity.Boxes.FlowLegs
+public import W1Infinity.Boxes.Flow.FlowLegs
 
 import W1Infinity.BRST.LineOperators.Weights.LineLegs
 import Mathlib.Tactic.FieldSimp

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 import W1Infinity.BRST.SpectralFlow.ConstantFlowLines
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
 import W1Infinity.BRST.SpectralFlow.FlowLineTriality
-import W1Infinity.Boxes.ShiftedLegs
+import W1Infinity.Boxes.Legs.ShiftedLegs
 
 /-!
 # Flows that do not give modules of plane partitions
@@ -62,8 +62,9 @@ proportional (`IsHighestWeight.unique_of_generated`). The shift by `-kΨJ` repla
 where `(ε₁, ε₂, ε₃) = (1, -Ψ, Ψ - 1)`. So the functions of the legs satisfy `ψ_Λ(u) = ψ_Λ'(u - kε₂)`
 (`IsCornerPlanePartitionModule.legsSeq_eq_shiftSeq`). By assumption the first row of `m` has at least `L` cells, and the
 first row of `m'` has `k` cells more. Moreover `ν'` has at most `N - M` columns. By `legsSeq_ne_shiftSeq_snd` such a
-triple `Λ` does not exist. The proof of this combinatorial statement is explained in `W1Infinity.Boxes.ShiftedLegs`. For
-`M > N` the directions 2 and 3 are exchanged, and the shift is `ψ(u) ↦ ψ(u - kε₃)`.
+triple `Λ` does not exist. The proof of this combinatorial statement is explained in
+`W1Infinity.Boxes.Legs.ShiftedLegs`. For `M > N` the directions 2 and 3 are exchanged, and the shift is
+`ψ(u) ↦ ψ(u - kε₃)`.
 -/
 
 @[expose] public section

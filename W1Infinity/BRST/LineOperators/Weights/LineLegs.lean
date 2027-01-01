@@ -1,14 +1,14 @@
 module
 
 public import VertexAlgebraTools.Representations.CasimirValues
-public import W1Infinity.Boxes.Bounded
-public import W1Infinity.Boxes.SlicesCount
+public import W1Infinity.Boxes.Annihilators.Bounded
+public import W1Infinity.Boxes.Counting.SlicesCount
 
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.LegChains
+import W1Infinity.Boxes.Legs.LegChains
 
 /-!
 # Conformal weights and numbers of states for the legs of a line module

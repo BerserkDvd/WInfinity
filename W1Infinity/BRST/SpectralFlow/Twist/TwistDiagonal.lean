@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistTight
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistCuts
-public import W1Infinity.Boxes.LegTypeNontight
+public import W1Infinity.Boxes.Legs.LegTypeNontight
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.LineOperators.LineTheorem

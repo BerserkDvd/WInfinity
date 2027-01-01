@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.Fields
 public import W1Infinity.BRST.Lines
 public import VertexAlgebraTools.Constructions.SuperTensorHomomorphisms
-public import W1Infinity.Boxes.CornerCoproduct
+public import W1Infinity.Boxes.Corners.CornerCoproduct
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring

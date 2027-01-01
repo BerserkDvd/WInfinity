@@ -3,7 +3,7 @@ module
 public import W1Infinity.LowSpin
 
 import VertexAlgebraTools.Conformal.Modes
-import W1Infinity.Yangian.RationalModules
+import W1Infinity.Yangian.HighestWeight.RationalModules
 
 /-!
 # The vacuum functional and the mode `L₁`

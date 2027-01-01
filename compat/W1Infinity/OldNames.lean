@@ -3,7 +3,6 @@ module
 public import VertexAlgebraTools.Algebra.Eigenvectors
 public import VertexAlgebraTools.Algebra.FiniteSums
 public import VertexAlgebraTools.Algebra.IndexSigns
-public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import VertexAlgebraTools.Algebra.LocallyFiniteSums
 public import VertexAlgebraTools.Algebra.RationalScalars
 public import VertexAlgebraTools.Algebra.SignsAndSums
@@ -37,11 +36,8 @@ public import VertexAlgebraTools.OperatorProducts.Unions
 public import VertexAlgebraTools.OperatorProducts.VacuumFunctional
 public import VertexAlgebraTools.Representations.ZeroModeCasimir
 public import VertexAlgebraTools.Series.Expansion
-public import VertexAlgebraTools.Series.GeneratingFunctions
-public import VertexAlgebraTools.Series.HankelForms
 public import VertexAlgebraTools.Series.VacuumChannel
 public import VertexAlgebraTools.SimpleQuotients.Quotients
-public import VertexAlgebraTools.SimpleQuotients.Simplicity
 public import W1Infinity.BRST.BaseChange
 public import W1Infinity.BRST.Basis
 public import W1Infinity.BRST.Calculus.Algorithm
@@ -279,15 +275,119 @@ public import W1Infinity.BRST.Weyl.TensorLetters
 public import W1Infinity.BRST.Weyl.UniversalProperty
 public import W1Infinity.BRST.Weyl.WeylModules
 public import W1Infinity.BRST.Weyl.WeylWords
+public import W1Infinity.Boxes.AddBox
+public import W1Infinity.Boxes.AlignedValue
+public import W1Infinity.Boxes.Asymptotics
+public import W1Infinity.Boxes.BiChains
+public import W1Infinity.Boxes.BiCuts
+public import W1Infinity.Boxes.BiGaps
+public import W1Infinity.Boxes.BiLegs
+public import W1Infinity.Boxes.BiSlices
 public import W1Infinity.Boxes.BosonModules
+public import W1Infinity.Boxes.BosonStep
+public import W1Infinity.Boxes.Bounded
+public import W1Infinity.Boxes.BoxAmplitudes
+public import W1Infinity.Boxes.BoxExtension
+public import W1Infinity.Boxes.BoxModel
+public import W1Infinity.Boxes.BoxModules
 public import W1Infinity.Boxes.BoxSeries
 public import W1Infinity.Boxes.BoxSubmodules
+public import W1Infinity.Boxes.BoxValues
+public import W1Infinity.Boxes.CornerBound
+public import W1Infinity.Boxes.CornerCoproduct
+public import W1Infinity.Boxes.CornerKernel
+public import W1Infinity.Boxes.CornerModules
+public import W1Infinity.Boxes.CornerQuotients
+public import W1Infinity.Boxes.CornerTriality
+public import W1Infinity.Boxes.CornerVacuum
+public import W1Infinity.Boxes.CornerWeights
+public import W1Infinity.Boxes.CyclicTensor
+public import W1Infinity.Boxes.DegenerateAmplitudes
+public import W1Infinity.Boxes.DegenerateModules
 public import W1Infinity.Boxes.DualModules
+public import W1Infinity.Boxes.Evaluation
+public import W1Infinity.Boxes.ExactAnnihilator
+public import W1Infinity.Boxes.FaithfulTensor
+public import W1Infinity.Boxes.FlowChainSteps
+public import W1Infinity.Boxes.FlowChains
+public import W1Infinity.Boxes.FlowCuts
+public import W1Infinity.Boxes.FlowLegs
+public import W1Infinity.Boxes.FlowSizes
+public import W1Infinity.Boxes.FlowSlices
+public import W1Infinity.Boxes.FockModules
+public import W1Infinity.Boxes.GenericModules
+public import W1Infinity.Boxes.HeightBound
+public import W1Infinity.Boxes.HeightFunction
+public import W1Infinity.Boxes.HighestFunctionals
+public import W1Infinity.Boxes.Ideals
+public import W1Infinity.Boxes.Interpolation
+public import W1Infinity.Boxes.IrreducibleCuts
 public import W1Infinity.Boxes.JointEigenbasis
+public import W1Infinity.Boxes.Layers
+public import W1Infinity.Boxes.LegChains
+public import W1Infinity.Boxes.LegCuts
+public import W1Infinity.Boxes.LegRelations
+public import W1Infinity.Boxes.LegSizes
+public import W1Infinity.Boxes.LegSteps
+public import W1Infinity.Boxes.LegTensor
+public import W1Infinity.Boxes.LegType
+public import W1Infinity.Boxes.LegTypeCuts
+public import W1Infinity.Boxes.LegTypeMissing
+public import W1Infinity.Boxes.LegTypeNontight
+public import W1Infinity.Boxes.LegTypeTensor
+public import W1Infinity.Boxes.LegValues
+public import W1Infinity.Boxes.LegWeights
+public import W1Infinity.Boxes.LegZeros
+public import W1Infinity.Boxes.Legs
+public import W1Infinity.Boxes.LevelChange
+public import W1Infinity.Boxes.LevelFamily
+public import W1Infinity.Boxes.LineAssembly
 public import W1Infinity.Boxes.LowestPiecePoles
+public import W1Infinity.Boxes.LowestPieceProjection
+public import W1Infinity.Boxes.LowestPieceSteps
+public import W1Infinity.Boxes.LowestTensors
+public import W1Infinity.Boxes.LowestVectors
+public import W1Infinity.Boxes.Matching
+public import W1Infinity.Boxes.ModuleIsomorphisms
+public import W1Infinity.Boxes.ModuleTriality
+public import W1Infinity.Boxes.MonomialCount
+public import W1Infinity.Boxes.PartialFractions
+public import W1Infinity.Boxes.PlanePartitionFaithful
+public import W1Infinity.Boxes.PlanePartitionLabels
+public import W1Infinity.Boxes.PlanePartitionModel
+public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.PlanePartitionTriality
+public import W1Infinity.Boxes.QuotientAnnihilator
+public import W1Infinity.Boxes.RationalWeights
+public import W1Infinity.Boxes.Recognition
+public import W1Infinity.Boxes.ShiftedLegs
 public import W1Infinity.Boxes.ShiftedModules
+public import W1Infinity.Boxes.SkewModel
+public import W1Infinity.Boxes.SkewStates
+public import W1Infinity.Boxes.SkewSystems
+public import W1Infinity.Boxes.Slices
+public import W1Infinity.Boxes.SlicesCount
+public import W1Infinity.Boxes.SlicesRecursion
+public import W1Infinity.Boxes.SlicesWeight
+public import W1Infinity.Boxes.StateCount
+public import W1Infinity.Boxes.StateRecognition
+public import W1Infinity.Boxes.StrongGenerators
+public import W1Infinity.Boxes.StructureTheorem
+public import W1Infinity.Boxes.TensorAnnihilator
+public import W1Infinity.Boxes.TensorAssoc
+public import W1Infinity.Boxes.TensorCharacter
+public import W1Infinity.Boxes.TensorEigenvectors
+public import W1Infinity.Boxes.TensorHighestVectors
+public import W1Infinity.Boxes.TensorLevels
+public import W1Infinity.Boxes.TensorProjection
+public import W1Infinity.Boxes.TensorSingular
+public import W1Infinity.Boxes.TensorSpectrum
 public import W1Infinity.Boxes.TensorSubmodules
+public import W1Infinity.Boxes.TightBoxes
+public import W1Infinity.Boxes.VacuumBasis
 public import W1Infinity.Boxes.YoungDiagrams
+public import W1Infinity.Boxes.ZeroModeIdeal
+public import W1Infinity.Boxes.ZeroModeLevels
 public import W1Infinity.Calogero.Hamiltonian
 public import W1Infinity.Calogero.MiuraProduct
 public import W1Infinity.Calogero.NormalOrder
@@ -364,8 +464,6 @@ public import W1Infinity.Operators.SymbolProduct
 public import W1Infinity.Operators.SymbolTwist
 public import W1Infinity.Operators.Symbols
 public import W1Infinity.Operators.Twisting
-public import W1Infinity.SpecialCases
-public import W1Infinity.StressWeights
 public import W1Infinity.VertexAlgebra.Adjoint
 public import W1Infinity.VertexAlgebra.Annihilator
 public import W1Infinity.VertexAlgebra.AnnihilatorCyclic
@@ -405,14 +503,53 @@ public import W1Infinity.VertexAlgebra.TensorUniversal
 public import W1Infinity.VertexAlgebra.Transfer
 public import W1Infinity.VertexAlgebra.VertexOperators
 public import W1Infinity.VertexAlgebra.Words
+public import W1Infinity.Yangian.Action
+public import W1Infinity.Yangian.BoundedVectors
+public import W1Infinity.Yangian.Classification
 public import W1Infinity.Yangian.Commutator
 public import W1Infinity.Yangian.Divisors
 public import W1Infinity.Yangian.EigenvalueSeries
+public import W1Infinity.Yangian.Existence
+public import W1Infinity.Yangian.FullyFaithful
+public import W1Infinity.Yangian.GeneratorModes
 public import W1Infinity.Yangian.Hankel
+public import W1Infinity.Yangian.HighestModule
+public import W1Infinity.Yangian.HighestWeight
 public import W1Infinity.Yangian.Homomorphisms
+public import W1Infinity.Yangian.Intertwine
+public import W1Infinity.Yangian.IrreducibleModule
+public import W1Infinity.Yangian.Lax
+public import W1Infinity.Yangian.LevelTwo
+public import W1Infinity.Yangian.LevelTwoAlgebra
+public import W1Infinity.Yangian.LevelTwoDefect
 public import W1Infinity.Yangian.Levels
+public import W1Infinity.Yangian.M2Action
+public import W1Infinity.Yangian.M2BaseChange
+public import W1Infinity.Yangian.M2Vacuum
+public import W1Infinity.Yangian.MissingMode
+public import W1Infinity.Yangian.MiuraLax
+public import W1Infinity.Yangian.ModeTensor
+public import W1Infinity.Yangian.ModeValues
+public import W1Infinity.Yangian.ModuleBaseChange
+public import W1Infinity.Yangian.ModuleCurrents
+public import W1Infinity.Yangian.ModuleMiura
 public import W1Infinity.Yangian.ModuleModes
+public import W1Infinity.Yangian.QuasiFinite
+public import W1Infinity.Yangian.RationalModules
+public import W1Infinity.Yangian.Shift
+public import W1Infinity.Yangian.Shifted.DualNumbers
+public import W1Infinity.Yangian.Shifted.M2Specialization
+public import W1Infinity.Yangian.Shifted.ModeSpecialization
+public import W1Infinity.Yangian.Shifted.Specialization
+public import W1Infinity.Yangian.Shifted.TopRelations
+public import W1Infinity.Yangian.Shifted.Transpose
+public import W1Infinity.Yangian.SingularVectors
+public import W1Infinity.Yangian.Specialization
+public import W1Infinity.Yangian.SpectralShift
 public import W1Infinity.Yangian.Substitution
+public import W1Infinity.Yangian.TensorAction
+public import W1Infinity.Yangian.VacuumLine
+public import W1Infinity.Yangian.ZeroModes
 
 /-!
 # The names of version 0.2.0
@@ -424,9 +561,8 @@ now in the library `VertexAlgebraTools`. Instances whose names were made by Lean
 public section
 
 namespace W1Infinity
-export VertexAlgebraTools (IsSimpleVertexAlgebra VanishBelow corFam corMulti cor_add cor_eq_zero counit_create
-  derivAt derivAt_apply eq_of_natCast_smul exists_equiv_of_ker_eq exists_hom_of_ker_le invFact_one isUnit_intCast
-  lowerAt lowerAt_apply lowerAt_corFam map_lowerAt modSeq sum_update)
+export VertexAlgebraTools (VanishBelow corFam corMulti cor_add cor_eq_zero counit_create derivAt derivAt_apply
+  eq_of_natCast_smul invFact_one isUnit_intCast lowerAt lowerAt_apply lowerAt_corFam map_lowerAt modSeq sum_update)
 end W1Infinity
 
 namespace W1Infinity.BRST
@@ -571,10 +707,6 @@ export VertexAlgebraTools.Ser (D_comm D_invSq_of_ne D_pow_eq_zero D_xinv_of_ne a
   coeff_nilPow_top coeff_sum coeff_topFam nilPow_eq_zero_of_lt wickAxioms)
 end W1Infinity.Ser
 
-namespace W1Infinity.TensorSpectrum
-export VertexAlgebraTools (le_iSup_inf_eigenspace)
-end W1Infinity.TensorSpectrum
-
 namespace W1Infinity.VanishBelow
 export VertexAlgebraTools.VanishBelow (derivAt_eq lowerAt mono wickOp_sub)
 end W1Infinity.VanishBelow
@@ -588,8 +720,7 @@ export VertexAlgebraTools.VertexIdeal (quotEquiv quotEquiv_quot)
 end W1Infinity.VertexIdeal
 
 namespace W1Infinity.VertexModule
-export VertexAlgebraTools.VertexModule (act_eq_of_vertexClosure comap_shift eq_of_act generated_self_eq_top
-  generated_vac smooth)
+export VertexAlgebraTools.VertexModule (comap_shift generated_self_eq_top generated_vac)
 end W1Infinity.VertexModule
 
 namespace W1Infinity.VertexModule.IsHom
@@ -597,32 +728,13 @@ export VertexAlgebraTools.VertexModule.IsHom (finrank_eigenspace_le map_eigenspa
   map_yangianE map_yangianF map_yangianPsi shift)
 end W1Infinity.VertexModule.IsHom
 
-namespace W1Infinity.VertexModule.IsSubmodule
-export VertexAlgebraTools.VertexModule.IsSubmodule (polyOp_mem yangianE_mem yangianPsi_mem yangianT_mem yangian_mem)
-end W1Infinity.VertexModule.IsSubmodule
-
 namespace W1Infinity.W1Inf
 export VertexAlgebraTools (T_mem_linearPart iter_T_mem_linearPart linearPart vac_mem_linearPart)
 end W1Infinity.W1Inf
 
-namespace W1Infinity.W1Inf.RationalModules
-export VertexAlgebraTools.GeneratingFunctions (HasDivisor hasDivisor_add_right hasDivisor_cons hasDivisor_iff)
-end W1Infinity.W1Inf.RationalModules
-
-namespace W1Infinity.W1Inf.RationalModules.HasDivisor
-export VertexAlgebraTools.GeneratingFunctions.HasDivisor (atInfinity boxPsi card_eq exists_list iff_add_eq_add
-  mem_hankelIdeal_iff_dvd mk mulSeq mul_zero_eq of_mulSeq_reflectSeq prod_eq reduce reflectSeq shiftSeq unique)
-end W1Infinity.W1Inf.RationalModules.HasDivisor
-
 namespace W1Infinity.Yangian
 export VertexAlgebraTools (Smooth locSum locSum_add locSum_apply locSum_congr locSum_eq_single locSum_eq_sum
   locSum_eq_zero locSum_lie locSum_smul locSum_succ)
-end W1Infinity.Yangian
-
-namespace W1Infinity.Yangian
-export VertexAlgebraTools.GeneratingFunctions (coeff_succ_psiSeries constantCoeff_psiSeries eq_of_prod_one_sub_eq
-  hasSubst_shift mem_hankelIdeal_of_atInfinity prod_one_sub_mul_prod_invOneSub psiSeries_injective psiSeries_shiftSeq
-  reflectSeries reflectSeries_C_mul reflectSeries_apply reflectSeries_injective reflectSeries_prod subst_one_sub)
 end W1Infinity.Yangian
 
 namespace W1Infinity.Yangian.LocFin
@@ -630,7 +742,7 @@ export VertexAlgebraTools.IsLocallyFinite (add lie smul tail)
 end W1Infinity.Yangian.LocFin
 
 namespace W1Infinity.Yangian.Smooth
-export VertexAlgebraTools.Smooth (baseChange exists_bound)
+export VertexAlgebraTools.Smooth (exists_bound)
 end W1Infinity.Yangian.Smooth
 
 namespace VertexAlgebraTools.ExponentialFields.IsExponential
@@ -689,9 +801,6 @@ end W1Infinity.Calc
 
 namespace W1Infinity.Yangian.Shifted
 end W1Infinity.Yangian.Shifted
-
-namespace W1Infinity.Yangian.Shifted.IsAdNilpotent
-end W1Infinity.Yangian.Shifted.IsAdNilpotent
 
 old_name VertexAlgebraTools.ExponentialFields.IsExponential.kinetic_eq := VertexAlgebraTools.ExponentialFields.IsExponential.second_deriv_eq
 old_name VertexAlgebraTools.GlRep.IsContravariant.finrank_homSpace := VertexAlgebraTools.GlRep.IsContravariant.finrank_homSubmodule
@@ -759,7 +868,6 @@ old_name W1Infinity.W1Inf.linearPart_closed := VertexAlgebraTools.linearPart_pro
 old_name W1Infinity.W1Inf.ratD := VertexAlgebraTools.ratDeriv
 old_name W1Infinity.W1Inf.stress_one_coeff := W1Infinity.W1Inf.coeff_stress_one
 old_name W1Infinity.Yangian.LocFin := VertexAlgebraTools.IsLocallyFinite
-old_name W1Infinity.Yangian.Shifted.IsAdNilpotent.of_le := VertexAlgebraTools.adIter_eq_zero_of_le
 old_name W1Infinity.Yangian.Shifted.eq_of_natCast_smul_eq := VertexAlgebraTools.eq_of_natCast_smul
 old_name W1Infinity.Yangian.Smooth.locFin_comp := VertexAlgebraTools.Smooth.isLocallyFinite_comp
 old_name W1Infinity.Yangian.Smooth.locFin_quad := VertexAlgebraTools.Smooth.isLocallyFinite_quad

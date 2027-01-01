@@ -1,13 +1,13 @@
 module
 
 public import W1Infinity.BRST.LineOperators.CornerPlanePartitions
-public import W1Infinity.Boxes.PlanePartitionTriality
+public import W1Infinity.Boxes.Modules.PlanePartitionTriality
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.ModuleTriality
+import W1Infinity.Boxes.Modules.ModuleTriality
 
 /-!
 # Triality for the modules of plane partitions of `Y_{L,M,N}[Ψ]`

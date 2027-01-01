@@ -135,7 +135,7 @@ private theorem join_creation (i : Fin (L + M)) (r : ℕ)
   rw [allWords_J] at le
   exact (mem x).mp (le Submodule.mem_top)
 
-/-- Tensor factorization at arbitrary level over a commutative rational algebra. -/
+/-- Tensor factorization at arbitrary level over a commutative `ℚ`-algebra. -/
 def bosonTensorEquiv :
     VertexAlgEquiv R (FreeBosons R L κ ⊗[R] FreeBosons R M κ)
       (FreeBosons R (L + M) κ) :=

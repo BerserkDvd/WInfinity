@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.Boxes.DegenerateModules
+public import W1Infinity.Boxes.Modules.DegenerateModules
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.Slices
+import W1Infinity.Boxes.Counting.Slices
 
 /-!
 # The functions of the legs for one index

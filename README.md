@@ -7,7 +7,7 @@ to it, on top of a library of tools for arbitrary vertex algebras.
 | --- | --- |
 | `W1Infinity` | The vertex algebra $W_{1+\infty}$, its representations, and the commutant $W_\infty$ of its current |
 | `RectangularW` | The algebras whose generating fields are $K\times K$ matrices, also with even and odd matrix indices, and the W-algebras of $\mathfrak{gl}_{KL}$ for nilpotent matrices with $K$ Jordan blocks of size $L$ |
-| `VertexAlgebraTools` | Statements about arbitrary vertex algebras and superalgebras, their modules and their BRST cohomology. The other two libraries rest on it, and it can be [used alone](Guides/Tools.md) |
+| `VertexAlgebraTools` | Statements about arbitrary vertex algebras and superalgebras, their modules and their BRST cohomology, and tools from algebra and combinatorics that do not use vertex algebras. The other two libraries rest on it, and it can be [used alone](Guides/Tools.md) |
 
 How can the coefficients of a finite differential operator describe an
 infinite vertex algebra? Why does forbidding one box in a plane partition
@@ -19,6 +19,12 @@ checked all proofs in these libraries, which use only
 [the standard axioms](#check-the-full-library). It cannot check that the
 definitions and statements mean what the guides say. [Authors](#authors) says who
 has checked this.
+
+AI systems devised the proofs and wrote the Lean code ([Authors](#authors)).
+
+> The README is AI generated too, so please don't read its wording as mine.
+>
+> — Davide Gaiotto
 
 The libraries are built on
 [Mathlib](https://github.com/leanprover-community/mathlib4), the mathematical
@@ -75,13 +81,20 @@ The mathematics comes from many papers.
   ([arXiv:1211.1287](https://arxiv.org/abs/1211.1287)), who found them on the
   cohomology of moduli spaces of instantons. The library uses the presentation that
   Tsymbaliuk ([arXiv:1404.5240](https://arxiv.org/abs/1404.5240)) found with
-  B. Feigin.
+  B. Feigin. Gaiotto, Rapčák and Zhou
+  ([arXiv:2309.16929](https://arxiv.org/abs/2309.16929), Definition 7.0.1 and Theorem 17)
+  glue the affine Yangian from two copies of the algebra of M2 branes. They also gave
+  bases of both algebras. [Guide 5](Guides/Yangian.md) follows this construction.
 * **Plane partitions.** Feigin, Jimbo, Miwa and Mukhin
   ([arXiv:1110.5310](https://arxiv.org/abs/1110.5310)) constructed modules with
   bases of plane partitions, also with a forbidden box, for the quantum toroidal
   algebra, a $q$-deformation of the affine Yangian. Procházka
   ([arXiv:1512.07178](https://arxiv.org/abs/1512.07178)) described such modules for
   the affine Yangian and related them to $W_{1+\infty}$.
+  Gaiotto and Rapčák ([arXiv:2012.04118](https://arxiv.org/abs/2012.04118), §4)
+  described the conjugates of these modules by boxes at two kinds of positions, and
+  suggested that they are induced from modules of the algebra of M2 branes.
+  [Guide 6](Guides/Boxes.md) says at which levels this holds.
 * **Corner algebras.** Gaiotto and Rapčák
   ([arXiv:1703.00982](https://arxiv.org/abs/1703.00982)) defined the corner algebras
   $Y_{L,M,N}[\Psi]$, also called Y-algebras, which have three labels and a
@@ -184,7 +197,7 @@ To try one block, build just the module in its `import` line.
 | [2 · Miura construction and recognition](Guides/Miura.md) | Which fields survive in two bosons? | `W1Infinity.Truncation` |
 | [3 · Miura operators and the Calogero Hamiltonian](Guides/Calogero.md) | How does a Calogero Hamiltonian determine the vacuum correlators? | `W1Infinity.Calogero.Powers`<br>`W1Infinity.Calogero.Reconstruction` |
 | [4 · Degenerate fields on the sphere](Guides/DegenerateFields.md) | What do two pairs of degenerate fields see of each other? | `W1Infinity.Calogero.PairCorrelators`<br>`W1Infinity.Calogero.PairReconstruction`<br>`W1Infinity.Degenerate.ModuleReconstruction` |
-| [5 · Affine Yangian and M2](Guides/Yangian.md) | Which mode is missing before we fix the level? | `W1Infinity.Yangian.Shifted.Image` |
+| [5 · Affine Yangian and M2](Guides/Yangian.md) | How do two charts give the Yangian? | `W1Infinity.Yangian.Shifted.Image`<br>`W1Infinity.Yangian.Gluing.Injection`<br>`W1Infinity.Yangian.Modes.ModeKernel` |
 | [6 · Plane partitions and corner modules](Guides/Boxes.md) | At which weight does a forbidden box first matter? | `W1Infinity.Boxes.PlanePartition` |
 | [7 · BRST reduction and triality](Guides/BRST.md) | How do two corner labels exchange places? | `W1Infinity.BRST.Hook.Triality` |
 | [8 · Matrices of fields](Guides/Matrices.md) | What survives of triality? | `RectangularW.Presentation`<br>`RectangularW.RankOne`<br>`RectangularW.Duality`<br>`RectangularW.Coincidences`<br>`RectangularW.Super.Presentation` |
@@ -342,12 +355,13 @@ Three boundaries are useful when reading the proofs.
 * The theorem on the [vacuum determinant](W1Infinity/KacDeterminant/Factorization.lean)
   says which factors occur. A closed formula for their multiplicities is
   outside this theorem.
-* The [M2 homomorphism](W1Infinity/Yangian/Shifted/Homomorphism.lean) maps the
-  algebra of M2 branes, a version of the deformed double current algebra of
-  $\mathfrak{gl}_1$, to the affine Yangian. Its injectivity is not proved in
-  this library. Over $\mathbb C[\varepsilon_1,\varepsilon_2]$ it follows from
-  Gaiotto, Rapčák and Zhou, [arXiv:2309.16929](https://arxiv.org/abs/2309.16929),
-  Proposition 4.6.9.
+* The algebra of M2 branes, a version of the deformed double current algebra of
+  $`\mathfrak{gl}_1`$, [embeds](W1Infinity/Yangian/Gluing/Injection.lean) into the affine Yangian, over
+  every commutative $\mathbb Q$-algebra. An element of the affine Yangian acts by zero on all modules
+  of $W_{1+\infty}$ of the level $z$ exactly if it is a multiple of $\psi_0-z$
+  ([ModeKernel](W1Infinity/Yangian/Modes/ModeKernel.lean)). The image is dense in the completed
+  algebra of modes: on a given finite list of vectors every completed mode acts like some element of
+  the affine Yangian. In general this element depends on the list.
 * [Conformal triality](W1Infinity/BRST/Hook/Triality.lean), the conjecture of
   Gaiotto and Rapčák, is proved for all nonnegative corner labels at irrational
   $\Psi$. Rational values are not covered. The reductions of

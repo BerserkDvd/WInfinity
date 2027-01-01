@@ -5,8 +5,8 @@ public import VertexAlgebraTools.Modules.Submodules
 /-!
 # A limit of modules over a vertex algebra
 
-Let `M₀, M₁, M₂, …` be modules over a vertex algebra `V`. This file defines a module that remembers the behaviour of the
-`M_i` for large `i`.
+Let `M_i` be modules over a vertex algebra `V`, for `i` in any index set; for the second part the index set is `ℕ`.
+This file defines a module that remembers the behaviour of the `M_i` for large `i`.
 
 * `VertexModule.boundedSeq`: the sequences `(x_i)` with `x_i ∈ M_i` such that for every `a ∈ V` the modes `a₍ₙ₎` with
   large `n` annihilate all `x_i`. They form a module, on which `V` acts in each component
@@ -29,8 +29,10 @@ namespace VertexAlgebraTools.VertexModule
 open VertexSuperAlgebra
 open Finset (range)
 
+section Families
+
 variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
-  {M : ℕ → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, VertexModule R V (M i)]
+  {ι : Type*} {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, VertexModule R V (M i)]
 
 variable (R V M) in
 /-- The sequences `(x_i)` with `x_i ∈ M_i` such that for every `a ∈ V` the modes `a₍ₙ₎` with large `n` annihilate all
@@ -70,10 +72,10 @@ def seqAct (n : ℤ) (a : V) : Module.End R (boundedSeq R V M) where
 
 variable (R V M) in
 /-- The component `x_i` of a sequence. -/
-def seqEval (i : ℕ) : boundedSeq R V M →ₗ[R] M i := (LinearMap.proj i).comp (Submodule.subtype _)
+def seqEval (i : ι) : boundedSeq R V M →ₗ[R] M i := (LinearMap.proj i).comp (Submodule.subtype _)
 
 /-- The operators act in each component. -/
-theorem seqEval_act (i : ℕ) (n : ℤ) (a : V) (x : boundedSeq R V M) :
+theorem seqEval_act (i : ι) (n : ℤ) (a : V) (x : boundedSeq R V M) :
     seqEval R V M i (seqAct n a x) = act (R := R) n a (seqEval R V M i x) := rfl
 
 /-- Sequences with the same components are equal. -/
@@ -120,6 +122,11 @@ theorem seq_borcherds (a b : V) (x : boundedSeq R V M) (m n k : ℤ) :
   vac_neg_one x := seq_ext fun i => vac_neg_one (x.1 i)
   vac_ne n x hn := seq_ext fun i => (vac_ne n (x.1 i) hn).trans (map_zero _).symm
   borcherds := seq_borcherds
+
+end Families
+
+variable {R V : Type*} [CommRing R] [Algebra ℚ R] [AddCommGroup V] [Module R V] [VertexAlgebra R V]
+  {M : ℕ → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, VertexModule R V (M i)]
 
 variable (R V M) in
 /-- The sequences in `boundedSeq` with only finitely many terms different from zero. -/

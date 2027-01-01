@@ -1,10 +1,10 @@
 module
 
-public import W1Infinity.Yangian.HighestModule
+public import W1Infinity.Yangian.HighestWeight.HighestModule
 
 import VertexAlgebraTools.Algebra.Eigenvectors
-import W1Infinity.Yangian.Levels
-import W1Infinity.Yangian.RationalModules
+import W1Infinity.Yangian.Level.Levels
+import W1Infinity.Yangian.HighestWeight.RationalModules
 import Mathlib.Tactic.Ring
 
 /-!

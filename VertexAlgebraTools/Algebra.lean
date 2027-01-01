@@ -1,15 +1,20 @@
 module
 
+public import VertexAlgebraTools.Algebra.BasisDescent
 public import VertexAlgebraTools.Algebra.Binomials
 public import VertexAlgebraTools.Algebra.ConstantMatrices
+public import VertexAlgebraTools.Algebra.CurrentWords
 public import VertexAlgebraTools.Algebra.Derivations
 public import VertexAlgebraTools.Algebra.Determinants
 public import VertexAlgebraTools.Algebra.DiamondLemma
+public import VertexAlgebraTools.Algebra.DirectFamilies
 public import VertexAlgebraTools.Algebra.DoubleCommutant
 public import VertexAlgebraTools.Algebra.DualNumbers
 public import VertexAlgebraTools.Algebra.Eigenvectors
 public import VertexAlgebraTools.Algebra.FiniteSums
+public import VertexAlgebraTools.Algebra.FiniteTotal
 public import VertexAlgebraTools.Algebra.IndexSigns
+public import VertexAlgebraTools.Algebra.IndexedBasis
 public import VertexAlgebraTools.Algebra.IteratedCommutators
 public import VertexAlgebraTools.Algebra.JointEigenbases
 public import VertexAlgebraTools.Algebra.LocallyFiniteOperators
@@ -21,14 +26,19 @@ public import VertexAlgebraTools.Algebra.Multisets
 public import VertexAlgebraTools.Algebra.OperatorFamilies
 public import VertexAlgebraTools.Algebra.PassingSigns
 public import VertexAlgebraTools.Algebra.PolynomialDerivatives
+public import VertexAlgebraTools.Algebra.PolynomialFamily
 public import VertexAlgebraTools.Algebra.PolynomialFunctions
 public import VertexAlgebraTools.Algebra.RationalScalars
+public import VertexAlgebraTools.Algebra.ScalarCopies
 public import VertexAlgebraTools.Algebra.SignsAndSums
+public import VertexAlgebraTools.Algebra.SpanDescent
+public import VertexAlgebraTools.Algebra.StableRange
 public import VertexAlgebraTools.Algebra.SumsAndBinomials
 public import VertexAlgebraTools.Algebra.Supertraces
 public import VertexAlgebraTools.Algebra.TensorCoordinates
 public import VertexAlgebraTools.Algebra.TensorFamilies
 public import VertexAlgebraTools.Algebra.UnipotentPowers
+public import VertexAlgebraTools.Algebra.WeightSeries
 public import VertexAlgebraTools.Algebra.YoungDiagrams
 
 /-!
@@ -90,8 +100,27 @@ and Young diagrams does it have? No vertex algebra occurs in this directory. Alm
 * `DiamondLemma`: confluent rewriting rules for pairs of letters (`RewritingRules.normal_good`). `Multisets`: the
   generating function of the multisets of letters with positive weights (`mk_ncard_multisetsIn_mul_prod`), also if some
   letters, for example the odd ones, occur at most once (`mk_ncard_nodup_mul_prod`).
+* `WeightSeries`: the generating function of the numbers of elements of each weight in a set with weights
+  (`weightSeries`), and its product formula for pairs (`weightSeries_prod`).
 * `YoungDiagrams`: the diagram without its first `m` rows and `n` columns (`innerPart μ m n`), the other cells
   (`outerPart μ m n`), horizontal strips (`IsHorizontalStrip`). Cells are pairs `(row, column)`, from zero on.
+
+**Bases, spans and scalar extensions.**
+* `BasisDescent`, `SpanDescent`: let `S` be a faithfully flat `R`-algebra. Vectors `v_i` of an `R`-module `M` are a
+  basis of `M` if the `1 ⊗ v_i` are a basis of `S ⊗ M` (`basis_of_baseChange`). A submodule of `M` is equal to `M` if
+  its image spans `S ⊗ M` (`eq_top_of_span_extension`).
+* `ScalarCopies`: if `S` is free over `R` with a basis `(b_i)`, a product of copies of `M`, one for each `b_i`, is a
+  module over `S`, because it is the space of the `R`-linear maps from `S` to `M` (`ScalarCopies.moduleOfBasis`).
+* `DirectFamilies`, `IndexedBasis`: finite families of subspaces of a finite-dimensional space whose sum is direct
+  (`DirectOn`); when the union of two or three such families is again one (`DirectOn.union`, `DirectOn.three`); a
+  basis of the sum that contains a basis of the sum of every subfamily (`DirectOn.basis`).
+* `PolynomialFamily`: families of vectors that depend polynomially on a parameter in a field. If such a family
+  vanishes for infinitely many values of the parameter, it is zero (`PolynomialFamily.vanishes`).
+* `StableRange`: a representation on `N` restricts to `M` along an injective map `M → N` with stable image
+  (`action_of_range`). `FiniteTotal`: sums of families of natural numbers with finitely many nonzero terms.
+* `CurrentWords`: linear independence of ordered words in elements `x_a` of an algebra. The assumption is that for
+  every letter `a`, except one letter `z`, some element commutes with all other letters and has a nonzero number as
+  its commutator with `x_a`, and that the powers of `x_z` are linearly independent (`detectCurrentWords`).
 
 Begin with `SignsAndSums` and `Binomials`, which the definition of a vertex algebra uses. The other files are tools.
 

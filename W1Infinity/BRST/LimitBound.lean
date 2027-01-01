@@ -3,7 +3,7 @@ module
 public import VertexAlgebraTools.OperatorProducts.BaseChange
 public import VertexAlgebraTools.Constructions.SuperGenerators
 public import VertexAlgebraTools.OperatorProducts.ProductWeights
-public import W1Infinity.Boxes.Ideals
+public import W1Infinity.Boxes.Annihilators.Ideals
 
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

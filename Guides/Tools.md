@@ -22,6 +22,10 @@ further up in this list. So the first three directories, for example, know nothi
 | --- | --- |
 | [Algebra](../VertexAlgebraTools/Algebra.lean) | Algebra and combinatorics: signs, sums, binomials, eigenvectors, tensors, Young diagrams |
 | [Series](../VertexAlgebraTools/Series.lean) | Laurent series, rational functions of several points, and generating functions |
+| [LinearAlgebra](../VertexAlgebraTools/LinearAlgebra.lean) | Linear tests for words and representations |
+| [Induction](../VertexAlgebraTools/Induction.lean) | Induction and balanced tensor products |
+| [CommutingTriples](../VertexAlgebraTools/CommutingTriples.lean) | Commuting triples over finite fields |
+| [PlanePartitions](../VertexAlgebraTools/PlanePartitions.lean) | Reverse plane partitions and hooks |
 | [DifferentialOperators](../VertexAlgebraTools/DifferentialOperators.lean) | Pseudo-differential operators and Calogero Hamiltonians |
 | [Basic](../VertexAlgebraTools/Basic.lean) | Vertex superalgebras, fields, homomorphisms, words |
 | [Constructions](../VertexAlgebraTools/Constructions.lean) | Subalgebras, products, tensor products, quotients, change of the base ring |
@@ -46,9 +50,11 @@ Each link leads to the file that imports the whole directory. The text at its be
 the directory answers, with which definition to begin, which theorem stands in which file, and what is missing. The guide to
 the [whole library](../VertexAlgebraTools.lean) explains the conventions.
 
-A statement with `[VertexSuperAlgebra R V]` holds for vertex superalgebras. It holds also for vertex algebras, because in
+A statement with `[VertexSuperAlgebra R V]` holds for vertex superalgebras, unless it also has `[AllEven R V]`, which says
+that there are no odd vectors. It holds also for vertex algebras, because in
 Lean a `VertexAlgebra` is a `VertexSuperAlgebra` without odd vectors. A statement with `[VertexAlgebra R V]` needs that
-there are no odd vectors. If it has a version with signs, the name of this version usually contains "super" or ends with "of_homogeneous" or "of_even".
+there are no odd vectors. If a statement without odd vectors has a version with signs, the name of this version usually contains "super" or ends with "of_homogeneous" or "of_even".
+So if Lean finds no instance of `AllEven` or `VertexAlgebra`, look for this version.
 
 In Lean all names of the library begin with `VertexAlgebraTools`. After
 `open VertexAlgebraTools VertexSuperAlgebra` they are the names in the text. For an algebra that is given by a list
@@ -181,9 +187,12 @@ such vectors in several ways, over any commutative $\mathbb Q$-algebra $K$.
 * *Tensor products.* The central charges are added (`tensorVirasoro` in [Constructions.SuperTensorInclusions](../VertexAlgebraTools/Constructions/SuperTensorInclusions.lean)).
 * *Cosets.* If $\omega_V-f(\omega_U)$ commutes with the image of $f:U\to V$, it is a conformal vector of the commutant of $f(U)$, and the central charges are
   subtracted (`gkoCosetVirasoro` in [Conformal.Cosets](../VertexAlgebraTools/Conformal/Cosets.lean)).
+* *Images.* A surjective homomorphism maps a conformal vector to one with the same central charge, for example in the simple quotient (`virasoroOfSurjective`). If
+  the image of a vector under an injective homomorphism is a conformal vector, so is the vector (`virasoroOfInjective`). Both are in
+  [AffineAlgebras.ShiftedConformalVectors](../VertexAlgebraTools/AffineAlgebras/ShiftedConformalVectors.lean).
 
-In the first two cases one has to know that $\omega_{(0)}$ is the translation operator. This can be checked on generators (`zeroMode_eq_T` in [OperatorProducts.ProductWeights](../VertexAlgebraTools/OperatorProducts/ProductWeights.lean), and,
-if there are no odd vectors, `stress_zero_eq_T` in [Constructions.GeneratedImages](../VertexAlgebraTools/Constructions/GeneratedImages.lean)).
+In the first two cases one has to know that $\omega_{(0)}$ is the translation operator. This can be checked on generators (`zeroMode_eq_T` in [OperatorProducts.ProductWeights](../VertexAlgebraTools/OperatorProducts/ProductWeights.lean) for `Voa D`, and
+in general `prod_zero_eq_smul_T_of_even` in [Constructions.GeneratedImages](../VertexAlgebraTools/Constructions/GeneratedImages.lean)).
 
 ## Null vectors
 
@@ -241,8 +250,9 @@ other fields. The identity `cor_insert` in [Correlators.Insertion](../VertexAlge
 [Correlators.ModeInsertion](../VertexAlgebraTools/Correlators/ModeInsertion.lean) for derivatives of the field. The most familiar case is a current that acts on the other fields by charges
 ([Correlators.WardIdentities](../VertexAlgebraTools/Correlators/WardIdentities.lean)). For the charges $1$ and $-1$ it reads as follows. The hypothesis `KillsCreation` says that the
 functional $\varepsilon$ vanishes on the images of the creation modes $J_{(-1)},J_{(-2)},\dots$; for the projection to the vacuum this holds for every
-field of positive weight, if all weights are integers (`killsCreation_of_wt` in [Correlators.Rationality](../VertexAlgebraTools/Correlators/Rationality.lean)), and for the generators of `Voa D`
-(`voaVacExp_gen` in [OperatorProducts.VacuumFunctional](../VertexAlgebraTools/OperatorProducts/VacuumFunctional.lean)). The map `lift 2` tells Lean that the two-point function does not depend on $x_0$.
+field of positive weight, if all weights are integers (`killsCreation_of_wt` in [Correlators.Rationality](../VertexAlgebraTools/Correlators/Rationality.lean)), and on `Voa D` for the generators
+(`voaVacExp_gen` in [OperatorProducts.VacuumFunctional](../VertexAlgebraTools/OperatorProducts/VacuumFunctional.lean)) and for every field of positive weight, also a fractional one
+(`voaVacExp_prod_of_mem_wtSpace` in [SimpleQuotients.FromOperatorProducts](../VertexAlgebraTools/SimpleQuotients/FromOperatorProducts.lean)). The map `lift 2` tells Lean that the two-point function does not depend on $x_0$.
 
 ```lean
 import VertexAlgebraTools.Correlators.WardIdentities
@@ -350,8 +360,8 @@ calculated from those of $\varphi$ and $\chi$. Conversely, a product with a give
   ([Constructions.Coproducts](../VertexAlgebraTools/Constructions/Coproducts.lean)).
 * *Generated subalgebras.* Give the fields of a family positive degrees, and let the degree of a normally ordered word be the sum of the degrees of its
   fields, without counting derivatives. If the singular products of any two fields are combinations of words of smaller degree than the two fields
-  together, then the words span a subalgebra ([Basic.Words](../VertexAlgebraTools/Basic/Words.lean)). For positive conformal weights as degrees it is enough that
-  these products are homogeneous combinations of words. If the products are known only up to some weight, use
+  together, then the words span a subalgebra, if there are no odd vectors ([Basic.Words](../VertexAlgebraTools/Basic/Words.lean)). For positive conformal weights as degrees it is enough that
+  these products are homogeneous combinations of words. If the products are known only up to some weight, or if some fields are odd, use
   [Basic.WeightedWords](../VertexAlgebraTools/Basic/WeightedWords.lean).
 
 ## A parameter
@@ -393,6 +403,25 @@ $\sum_ie_i\thinspace e_{ab}^{(i)}\partial_i+V^{ab}(x)$ for all $a\ne b$, where $
 ([DifferentialOperators.FirstOrderUniqueness](../VertexAlgebraTools/DifferentialOperators/FirstOrderUniqueness.lean)). The kernel of an operator that commutes with $\sum_ie_i\partial_i^2-W$ is a function $G(x,x')$ that satisfies the
 equation $H_xG=GH_{x'}$ ([DifferentialOperators.MatrixKernels](../VertexAlgebraTools/DifferentialOperators/MatrixKernels.lean)).
 For two kinds of particles with even and odd spin states see `superTwoKindCalogero` and `eq_of_superTwoKindCharge` in [DifferentialOperators.TwoKinds](../VertexAlgebraTools/DifferentialOperators/TwoKinds.lean).
+
+## Words, induced modules and hooks
+
+Four directories contain statements from algebra and combinatorics that are useful without vertex algebras.
+
+* *Do the ordered words in some generators span an algebra? Are they independent?* Give every generator a natural
+  number as its cost, and let the cost of a word be the sum of the costs of its letters. If the commutator of any two
+  generators is a combination of words that cost less than their product, the ordered words span
+  ([LinearAlgebra.WordFiltration](../VertexAlgebraTools/LinearAlgebra/WordFiltration.lean)). A criterion for their
+  independence is in [LinearAlgebra.WordIndependence](../VertexAlgebraTools/LinearAlgebra/WordIndependence.lean).
+* *Is a map from an induced module injective?* The map $Y\otimes_BBv\to M$, $y\otimes x\mapsto yx$, is, if the annihilator
+  of $v$ in $Y$ is generated by elements of $B$ ([Induction.OrbitCriterion](../VertexAlgebraTools/Induction/OrbitCriterion.lean)).
+* *Stanley's hook formula* for reverse plane partitions
+  ([PlanePartitions.HookSeries](../VertexAlgebraTools/PlanePartitions/HookSeries.lean)), by a bijection that keeps
+  track of the sums over the diagonals
+  ([PlanePartitions.HookCorrespondence](../VertexAlgebraTools/PlanePartitions/HookCorrespondence.lean)).
+* *Counting quotients.* A square matrix with monomial entries and its transpose present two modules over
+  $\mathbb F_q[x,y,z]$. They have the same number of quotients of dimension $n$ on which $x,y,z$ are nilpotent
+  ([CommutingTriples.TripleTranspose](../VertexAlgebraTools/CommutingTriples/TripleTranspose.lean)).
 
 ## What an import brings along
 

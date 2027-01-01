@@ -29,7 +29,7 @@ section Map
 
 variable {R S : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S] (σ : R →+* S)
 
-/-- Every ring homomorphism between rational algebras preserves rational scalars. -/
+/-- Every ring homomorphism between `ℚ`-algebras preserves rational scalars. -/
 theorem map_ratAlgebraMap (q : ℚ) : σ (algebraMap ℚ R q) = algebraMap ℚ S q := by
   have h : σ.comp (algebraMap ℚ R) = algebraMap ℚ S := Subsingleton.elim _ _
   exact RingHom.congr_fun h q

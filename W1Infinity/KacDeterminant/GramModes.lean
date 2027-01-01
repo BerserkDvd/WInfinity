@@ -4,7 +4,7 @@ public import W1Infinity.Correlators.MiuraSeries
 
 import VertexAlgebraTools.Correlators.Reconstruction
 import W1Infinity.KacDeterminant.TopCoeff
-import W1Infinity.Yangian.RationalModules
+import W1Infinity.Yangian.HighestWeight.RationalModules
 
 /-!
 # The Gram matrix through correlators

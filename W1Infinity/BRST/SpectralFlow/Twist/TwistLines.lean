@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLeadingMap
-public import W1Infinity.Boxes.FlowLegs
+public import W1Infinity.Boxes.Flow.FlowLegs
 
 /-!
 # The line spaces with the twist and the two-sided table

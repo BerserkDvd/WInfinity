@@ -4,7 +4,7 @@ public import W1Infinity.Degenerate.FockFields
 
 import W1Infinity.Degenerate.InverseSquare
 import VertexAlgebraTools.Algebra.FiniteSums
-import W1Infinity.Yangian.ModeTensor
+import W1Infinity.Yangian.Coproduct.ModeTensor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module

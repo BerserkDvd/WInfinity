@@ -7,7 +7,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# The hypergeometric series over a rational algebra
+# The hypergeometric series over a `ℚ`-algebra
 
 The Gauss hypergeometric series
 

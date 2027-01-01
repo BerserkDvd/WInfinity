@@ -6,7 +6,7 @@ public import W1Infinity.BRST.LineOperators.OneIndex.OneIndexLegs
 public import W1Infinity.BRST.LineOperators.OneIndex.OneIndexVectors
 
 import W1Infinity.BRST.CornerQuotient
-import W1Infinity.Boxes.LowestVectors
+import W1Infinity.Boxes.Recognition.LowestVectors
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases

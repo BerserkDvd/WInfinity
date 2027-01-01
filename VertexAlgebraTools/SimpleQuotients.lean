@@ -66,7 +66,8 @@ vectors are orthogonal to all vectors (`form_eq_zero_of_mem_rad`).
 **In other directories.** Quotients of a superalgebra on which a differential acts, for the BRST cohomology:
 `Constructions.SuperQuotients`. Algebras with the same correlators, up to null vectors: `Correlators.Quotients`. The
 simple affine vertex algebra of a Lie algebra or superalgebra: `AffineAlgebras`. The vacuum expectation value of
-`Voa D`: `OperatorProducts.VacuumFunctional`. Irreducible modules: `Modules.Submodules`.
+`Voa D`: `OperatorProducts.VacuumFunctional`. The conformal vector of a quotient is the image of that of the algebra
+(`virasoroOfSurjective` in `AffineAlgebras.ShiftedConformalVectors`). Irreducible modules: `Modules.Submodules`.
 
 **Sources.** Division by the vectors whose correlators vanish: M. R. Gaberdiel and P. Goddard, arXiv:hep-th/9810019,
 section 2. The radical of an invariant bilinear form: H. Li, J. Pure Appl. Algebra 96 (1994) 279; M. Roitman,

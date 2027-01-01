@@ -1,9 +1,9 @@
 module
 
 public import VertexAlgebraTools.Modules.Submodules
-public import W1Infinity.Yangian.SpectralShift
+public import W1Infinity.Yangian.Automorphisms.SpectralShift
 
-import W1Infinity.Boxes.ShiftedModules
+import W1Infinity.Boxes.Modules.ShiftedModules
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

@@ -2,8 +2,8 @@ module
 
 public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
-public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.Boxes.ModuleIsomorphisms
+public import W1Infinity.Boxes.Flow.FlowChains
+public import W1Infinity.Boxes.Modules.ModuleIsomorphisms
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import VertexAlgebraTools.Representations.SchurLemma

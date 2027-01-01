@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.LineEven
-public import W1Infinity.Boxes.BosonModules
+public import W1Infinity.Boxes.Fock.BosonModules
 public import W1Infinity.VertexAlgebra.WInfinityOPE
 
 import W1Infinity.BRST.CompositeFour

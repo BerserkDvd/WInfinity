@@ -5,7 +5,7 @@ public import W1Infinity.BRST.LineOperators.CornerLines
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import W1Infinity.BRST.LineOperators.LineTheorem
-import W1Infinity.Boxes.ModuleTriality
+import W1Infinity.Boxes.Modules.ModuleTriality
 
 /-!
 # Independence of the choices in the definition of the modules of the line operators
@@ -30,8 +30,8 @@ algebra of `L + M + N` free bosons. For `Ψ = -ε₂/ε₁` it is isomorphic to 
 
 * `exists_YAlgebra_equiv_brstLine`: **the modules of the line operators as modules of the free field algebra.** They are
   the modules of plane partitions with the legs `(∅, l, mᵗ)` that do not contain the box `(L, M, N)`, for the parameters
-  `ε₁, ε₂, ε₃`. So the irreducible ones among them are the degenerate modules of `W1Infinity.Boxes.CornerModules` for
-  these Young diagrams.
+  `ε₁, ε₂, ε₃`. So the irreducible ones among them are the degenerate modules of
+  `W1Infinity.Boxes.Corners.CornerModules` for these Young diagrams.
 
 *Proof.* The BRST reductions are quotients of `W_{1+∞}` by the ideal of the same box, and the line cohomologies are
 modules of plane partitions with the same legs and the same box. Such modules are unique up to isomorphism

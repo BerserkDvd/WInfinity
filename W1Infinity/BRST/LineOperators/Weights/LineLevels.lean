@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.Slices
+public import W1Infinity.Boxes.Counting.Slices
 public import W1Infinity.BRST.Hook.Reduction
 public import VertexAlgebraTools.Representations.Morphisms
 

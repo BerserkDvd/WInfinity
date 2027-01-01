@@ -7,7 +7,7 @@ import VertexAlgebraTools.Algebra.Eigenvectors
 /-!
 # Conformal weights are eigenvalues of `L₀`
 
-Let `V` be a vertex algebra over a commutative `ℚ`-algebra with a grading by conformal weight
+Let `V` be a vertex superalgebra over a commutative `ℚ`-algebra with a grading by conformal weight
 (`VertexAlgebraTools.Conformal.Gradings`), and let `ω` be a conformal vector that is compatible with the grading.
 
 * `WeightGrading.IsCompatible.mem_wt_iff`: the vectors of weight `n` are the vectors `v` with `L₀ v = n v`. So the

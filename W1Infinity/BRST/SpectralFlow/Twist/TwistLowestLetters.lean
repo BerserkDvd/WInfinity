@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistLowestVector
-public import W1Infinity.Boxes.FlowLegs
+public import W1Infinity.Boxes.Flow.FlowLegs
 
 /-!
 # The letters of the odd word of the lowest vector, and the weight of the diagonal legs

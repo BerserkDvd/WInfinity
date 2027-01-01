@@ -60,7 +60,7 @@ example {R : Type} [CommRing R] [Algebra ℚ R] (a b : Rˣ) :
 ```
 
 Over a field with independent parameters, the box $(0,0,2)$ first
-excludes the three-box column. The [kernel](W1Infinity/Boxes/CornerKernel.lean)
+excludes the three-box column. The [kernel](W1Infinity/Boxes/Corners/CornerKernel.lean)
 is zero below weight three and one-dimensional there. Since the label
 has a zero entry, this kernel is the radical. The spin-three relation above
 is a nonzero PBW vector before taking the quotient. This identifies the
@@ -95,11 +95,11 @@ Adding one to all three labels leaves the level unchanged. In particular,
 $(0,0,0)$ and $(1,1,1)$ both give $\psi=0$. Forbidding the origin leaves
 only the empty partition. Forbidding $(1,1,1)$ first removes the
 $2\times2\times2$ cube in weight eight. The one-box state survives in
-$Y_{1,1,1}$ and dies under the [tower map](W1Infinity/Boxes/CornerQuotients.lean)
+$Y_{1,1,1}$ and dies under the [tower map](W1Infinity/Boxes/Corners/CornerQuotients.lean)
 to $Y_{0,0,0}$. The latter is the one-dimensional simple quotient.
 
 ```lean
-import W1Infinity.Boxes.CornerQuotients
+import W1Infinity.Boxes.Corners.CornerQuotients
 
 open VertexAlgebraTools W1Infinity GeneratingFunctions W1Infinity.W1Inf
 
@@ -118,10 +118,10 @@ projection commutes with the entire [M2 action](Guides/Yangian.md) at level
 zero. It cannot commute with $J_{-1}$ over a nonzero ring. Creating a current
 and then projecting gives zero, while projecting the vacuum and then creating
 a current gives $J$. This explains the extra mode in the
-[intertwiner criterion](W1Infinity/Yangian/M2Action.lean).
+[intertwiner criterion](W1Infinity/Yangian/VertexModules/M2Action.lean).
 
 ```lean
-import W1Infinity.Yangian.VacuumLine
+import W1Infinity.Yangian.HighestWeight.VacuumLine
 
 open VertexAlgebraTools W1Infinity W1Inf
 

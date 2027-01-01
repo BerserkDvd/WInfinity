@@ -1,14 +1,14 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
-public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.Flow.FlowChains
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
 public import W1Infinity.BRST.LineOperators.Weights.LineLevels
 
 import W1Infinity.BRST.LineOperators.LineSystem
 import W1Infinity.BRST.LineOperators.OneIndex.BosonModules
 import W1Infinity.BRST.SpectralFlow.Columns.OneColumnFlow
-import W1Infinity.Boxes.ShiftedModules
+import W1Infinity.Boxes.Modules.ShiftedModules
 import VertexAlgebraTools.FreeBosons.Nilpotency
 import VertexAlgebraTools.Constructions.GeneratedImages
 import Mathlib.Tactic.FieldSimp

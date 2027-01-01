@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.KacDeterminant.Leading
-public import W1Infinity.Boxes.CornerQuotients
+public import W1Infinity.Boxes.Corners.CornerQuotients
 
 import W1Infinity.KacDeterminant.GenericRoots
 import W1Infinity.WInftySimple

@@ -14,7 +14,7 @@ eigenvalue of the zero mode of the generator $u_{s+1}$. In vertex algebra
 indexing the zero mode of a state $x$ of weight $d$ is $x_{(d-1)}$.
 Thus the current uses index $0$ and the stress tensor uses index $1$.
 
-The [zero-mode polynomial](../W1Infinity/Yangian/ZeroModes.lean)
+The [zero-mode polynomial](../W1Infinity/Yangian/Level/ZeroModes.lean)
 $P_x$ satisfies
 
 $$
@@ -35,7 +35,7 @@ Starting with the vacuum, the two current insertions below give
 $P_{{:JJ:}}(\omega)=\omega_0^2$. This calculation works even at level zero.
 
 ```lean
-import W1Infinity.Yangian.ZeroModes
+import W1Infinity.Yangian.Level.ZeroModes
 
 open VertexAlgebraTools W1Infinity W1Inf VertexSuperAlgebra
 
@@ -67,7 +67,7 @@ the corner map.
 
 To compare with the boson description, first convert the generator
 weights $\omega_s$ to the Yangian eigenvalues $p_n$ using
-[`highestPsi ε₁ ε₂ ψ ω n`](../W1Infinity/Yangian/HighestModule.lean).
+[`highestPsi ε₁ ε₂ ψ ω n`](../W1Infinity/Yangian/HighestWeight/HighestModule.lean).
 For example, $p_0=\psi$ and $p_1=\omega_0$. The series to factor is
 $F(u)=1+\sigma_3\sum_{n\ge0}p_n u^{-n-1}$.
 
@@ -87,8 +87,8 @@ kernel polynomials are the boson weights for **all** triples. Knowing
 the common zeros alone does not establish the vanishing ideal equality
 for three positive labels.
 
-Import `W1Infinity.Boxes.ZeroModeIdeal` for the
-[two criteria](../W1Infinity/Boxes/ZeroModeIdeal.lean). Procházka and Rapčák,
+Import `W1Infinity.Boxes.Corners.ZeroModeIdeal` for the
+[two criteria](../W1Infinity/Boxes/Corners/ZeroModeIdeal.lean). Procházka and Rapčák,
 [arXiv:1808.08837](https://arxiv.org/abs/1808.08837),
 [§4.1](https://arxiv.org/html/1808.08837v1#S4.SS1) and
 [§4.3](https://arxiv.org/html/1808.08837v1#S4.SS3), explain how null states

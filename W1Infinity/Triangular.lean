@@ -263,34 +263,38 @@ theorem replaceGen_surjective (hw : IsGenerating w) : Function.Surjective (repla
     exact Submodule.smul_mem _ _ ⟨_, rfl⟩
   exact key x h
 
-/-- `replaceGen` commutes with the projections to the weight spaces. -/
-theorem wtProj_replaceGen (hw : IsGenerating w) (d : ℕ) (x : W1Inf R ε₁ ε₂ ψ) :
-    wtProj (d : ℤ) (replaceGen w x) = replaceGen w (wtProj (d : ℤ) x) := by
+/-- An endomorphism preserving weights commutes with each weight projection. -/
+theorem wtProj_of_preserves (F : W1Inf R ε₁ ε₂ ψ →ₗ[R] W1Inf R ε₁ ε₂ ψ)
+    (hF : ∀ {d : ℕ} {x}, x ∈ wt R ε₁ ε₂ ψ d → F x ∈ wt R ε₁ ε₂ ψ d)
+    (d : ℕ) (x : W1Inf R ε₁ ε₂ ψ) : wtProj (d : ℤ) (F x) = F (wtProj (d : ℤ) x) := by
   induction x using homogeneous_induction with
   | h0 => simp only [map_zero]
   | hadd x y hx hy => simp only [map_add, hx, hy]
   | hhom e x hx =>
     by_cases h : e = d
     · subst h
-      rw [wtProj_of_mem hx, wtProj_of_mem (replaceGen_mem_wt hw hx)]
-    · rw [wtProj_of_mem_ne (by omega) hx, wtProj_of_mem_ne (by omega) (replaceGen_mem_wt hw hx),
+      rw [wtProj_of_mem hx, wtProj_of_mem (hF hx)]
+    · rw [wtProj_of_mem_ne (by omega) hx, wtProj_of_mem_ne (by omega) (hF hx),
         map_zero]
 
-theorem replaceGen_injective (hw : IsGenerating w) : Function.Injective (replaceGen w) := by
+/-- A surjective endomorphism preserving weights is bijective on every finite weight space. -/
+theorem injective_of_preserves (F : W1Inf R ε₁ ε₂ ψ →ₗ[R] W1Inf R ε₁ ε₂ ψ)
+    (hF : ∀ {d : ℕ} {x}, x ∈ wt R ε₁ ε₂ ψ d → F x ∈ wt R ε₁ ε₂ ψ d)
+    (hs : Function.Surjective F) : Function.Injective F := by
   rw [injective_iff_map_eq_zero]
   intro x hx
   -- on every weight space the map is a surjective endomorphism of a finite module
-  have key : ∀ (d : ℕ) (y : W1Inf R ε₁ ε₂ ψ), y ∈ wt R ε₁ ε₂ ψ d → replaceGen w y = 0 → y = 0 := by
+  have key : ∀ (d : ℕ) (y : W1Inf R ε₁ ε₂ ψ), y ∈ wt R ε₁ ε₂ ψ d → F y = 0 → y = 0 := by
     intro d y hy h0
     have hfin : Module.Finite R (wt R ε₁ ε₂ ψ d) := Module.Finite.of_basis (wtBasis R ε₁ ε₂ ψ d)
     let f : wt R ε₁ ε₂ ψ d →ₗ[R] wt R ε₁ ε₂ ψ d :=
-      (replaceGen w).restrict fun z hz => replaceGen_mem_wt hw hz
+      F.restrict fun z hz => hF hz
     have hf : Function.Surjective f := by
       rintro ⟨z, hz⟩
-      obtain ⟨u, hu⟩ := replaceGen_surjective hw z
+      obtain ⟨u, hu⟩ := hs z
       refine ⟨⟨wtProj (d : ℤ) u, wtProj_mem _ _⟩, Subtype.ext ?_⟩
-      change replaceGen w (wtProj (d : ℤ) u) = z
-      rw [← wtProj_replaceGen hw, hu, wtProj_of_mem hz]
+      change F (wtProj (d : ℤ) u) = z
+      rw [← wtProj_of_preserves F hF, hu, wtProj_of_mem hz]
     have h1 := OrzechProperty.injective_of_surjective_endomorphism f hf
     have h2 : f ⟨y, hy⟩ = f 0 := Subtype.ext (by rw [map_zero]; exact h0)
     exact congrArg Subtype.val (h1 h2)
@@ -301,9 +305,18 @@ theorem replaceGen_injective (hw : IsGenerating w) : Function.Injective (replace
   · exact eq_zero_of_wt_neg hd (wtProj_mem d x)
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hd
     refine key n _ (wtProj_mem _ _) ?_
-    have h := wtProj_replaceGen hw n x
+    have h := wtProj_of_preserves F hF n x
     rw [hx, map_zero] at h
     exact h.symm
+
+/-- `replaceGen` commutes with the projections to the weight spaces. -/
+theorem wtProj_replaceGen (hw : IsGenerating w) (d : ℕ) (x : W1Inf R ε₁ ε₂ ψ) :
+    wtProj (d : ℤ) (replaceGen w x) = replaceGen w (wtProj (d : ℤ) x) :=
+  wtProj_of_preserves _ (fun hx => replaceGen_mem_wt hw hx) d x
+
+/-- Ordered replacement preserves independence because it preserves weight and is onto in each finite weight. -/
+theorem replaceGen_injective (hw : IsGenerating w) : Function.Injective (replaceGen w) :=
+  injective_of_preserves _ (fun hx => replaceGen_mem_wt hw hx) (replaceGen_surjective hw)
 
 /-- **The basis of ordered monomials in the new generators.** -/
 def generatorBasis (hw : IsGenerating w) : Module.Basis WMonomial R (W1Inf R ε₁ ε₂ ψ) :=

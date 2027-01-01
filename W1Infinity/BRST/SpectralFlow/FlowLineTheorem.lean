@@ -1,14 +1,14 @@
 module
 
-public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.Flow.FlowChains
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
 public import W1Infinity.BRST.LineOperators.CornerFields
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.FlowCuts
-import W1Infinity.Boxes.ModuleIsomorphisms
-import W1Infinity.Boxes.PlanePartitionFaithful
+import W1Infinity.Boxes.Flow.FlowCuts
+import W1Infinity.Boxes.Modules.ModuleIsomorphisms
+import W1Infinity.Boxes.Annihilators.PlanePartitionFaithful
 import W1Infinity.BRST.LineOperators.CornerPermutations
 import W1Infinity.BRST.LineOperators.LineTheorem
 import W1Infinity.BRST.SpectralFlow.FlowTheorem

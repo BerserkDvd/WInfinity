@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
-import W1Infinity.Boxes.ModuleTriality
+import W1Infinity.Boxes.Modules.ModuleTriality
 
 /-!
 # Independence of the choices in the definition of the modules with three labels

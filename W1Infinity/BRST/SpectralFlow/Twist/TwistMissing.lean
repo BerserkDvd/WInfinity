@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistHypotheses
-public import W1Infinity.Boxes.LowestPieceProjection
+public import W1Infinity.Boxes.Recognition.LowestPieceProjection
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.LineOperators.LineTheorem
@@ -13,9 +13,10 @@ Let `Ψ` be irrational, `0 < n`, `q = 0`, `g` a monotone flow of `n` columns wit
 contravariant types `l` and `m` with finite bases. The induction on the number of columns cuts the legs `(ν, l, mᵗ)` at
 the box `(0, 0, 1)`. If `m_α ≤ l_{n-1}`, no boxes are missing at any cut (`missingBoxes_flow_e₃_eq_empty`), and
 `TwistHypotheses` gives the theorem. Otherwise boxes can be missing at some step. There the criterion needs the lowest
-piece of the tensor product of the cut (`W1Infinity.Boxes.LegTypeMissing`): the image of a vector of the lowest
+piece of the tensor product of the cut (`W1Infinity.Boxes.Legs.LegTypeMissing`): the image of a vector of the lowest
 conformal weight under the injective column map must be a lowest vector. This holds under a condition on the poles of
-the functions of the candidates (`W1Infinity.Boxes.LowestPiecePoles`, `W1Infinity.Boxes.LowestPieceProjection`).
+the functions of the candidates (`W1Infinity.Boxes.Recognition.LowestPiecePoles`,
+`W1Infinity.Boxes.Recognition.LowestPieceProjection`).
 
 * `OuterPolesCondition`, `LowestPieceCondition`: **the condition on the lowest piece at a cut**: no boxes are missing,
   or the poles of the candidates are more than the plane partitions with one box (`CutPolesCondition`), or there is one
@@ -23,7 +24,7 @@ the functions of the candidates (`W1Infinity.Boxes.LowestPiecePoles`, `W1Infinit
 * `missingBoxes_threeLegs_e₃_eq_empty`: **no boxes are missing at the cut `(0, 0, 1)`** of the legs `(ν, l, mᵗ)` if
   every cell `(i, k)` of `m` has `(i, 0) ∈ ν` or `(0, k) ∈ l`.
 * `outerPolesCondition_projection`: the condition on the poles of both factors at the two cuts of
-  `W1Infinity.Boxes.LowestPieceProjection`.
+  `W1Infinity.Boxes.Recognition.LowestPieceProjection`.
 * `IsBounded.isPlanePartitionModule_of_lowestPieceCondition`: **the criterion at the cut `(0, 0, 1)` under this
   condition**: a bounded module with an injective homomorphism to the tensor product of the cut and a vector `Ω ≠ 0`
   with `L₀Ω = h_Λ Ω` is the module of plane partitions.
@@ -71,10 +72,10 @@ and `l` loses its first row. So at the step `j` the legs are `ν` without its fi
 `j` rows, and `mᵗ` (`twistStepsCut_columnFlow`). The boxes that are missing at the cut `(0, 0, 1)` lie in the plane
 `b 2 = 0`: they are the boxes `(k, i, 0)` for the cells `(i, k)` of `m` with `(i, j) ∉ ν` and `(j, k) ∉ l`. At every
 step but the last there is no such cell. At the last step the legs are the legs `rowLegs` of the table, and the
-condition is `cutPolesCondition_…` of `W1Infinity.Boxes.LowestPieceSteps`, or for the two cuts of
-`W1Infinity.Boxes.LowestPieceProjection` the condition on the poles of both factors, with the finite computations of
-the proofs there (`missingBoxes_size_eq`, `card_states_one_le`). The cells of the diagrams, the legs at the last step
-and the conditions `M < N`, `(0, N - M) ∉ ν`, `(N, L) ∉ l`, `(M, L) ∉ m` are checked by `decide +kernel`.
+condition is `cutPolesCondition_…` of `W1Infinity.Boxes.Recognition.LowestPieceSteps`, or for the two cuts of
+`W1Infinity.Boxes.Recognition.LowestPieceProjection` the condition on the poles of both factors, with the finite
+computations of the proofs there (`missingBoxes_size_eq`, `card_states_one_le`). The cells of the diagrams, the legs at
+the last step and the conditions `M < N`, `(0, N - M) ∉ ν`, `(N, L) ∉ l`, `(M, L) ∉ m` are checked by `decide +kernel`.
 -/
 
 @[expose] public section
@@ -137,11 +138,12 @@ theorem missingBoxes_threeLegs_e₃_eq_empty {ν l m : YoungDiagram}
     · exact .inl ⟨h4, fun h' => by omega⟩
     · exact .inr (.inl ⟨h4, fun h' => by omega⟩))
 
-/-- **The condition on the poles of both factors at the two cuts of `W1Infinity.Boxes.LowestPieceProjection`**: the
-cuts at `(0, 0, 1)` of the legs `(1,1)`, `∅`, `(2,1,1)ᵗ` and of the legs `(1)`, `(1)`, `(2,2)ᵗ`, with `N₂ = (3,1,1)`.
-In both cases one box is missing, the first box on the line of `N₂` outside of the inner legs is `N₀ = (2,0,0)`, and
-there are at most four plane partitions with one box. The function of the candidate has four poles in lowest terms, the
-function of the outer legs one more, and these poles are different. -/
+/-- **The condition on the poles of both factors at the two cuts of
+`W1Infinity.Boxes.Recognition.LowestPieceProjection`**: the cuts at `(0, 0, 1)` of the legs `(1,1)`, `∅`, `(2,1,1)ᵗ` and
+of the legs `(1)`, `(1)`, `(2,2)ᵗ`, with `N₂ = (3,1,1)`. In both cases one box is missing, the first box on the line of
+`N₂` outside of the inner legs is `N₀ = (2,0,0)`, and there are at most four plane partitions with one box. The function
+of the candidate has four poles in lowest terms, the function of the outer legs one more, and these poles are different.
+-/
 theorem outerPolesCondition_projection :
     OuterPolesCondition (rowLegs [1, 1] [] [2, 1, 1]) ![0, 0, 1] ![3, 1, 1] ∧
       OuterPolesCondition (rowLegs [1] [1] [2, 2]) ![0, 0, 1] ![3, 1, 1] := by
@@ -456,8 +458,9 @@ def twistMissingLabels : List (ℕ × ℕ × ℕ × YoungDiagram × YoungDiagram
 omit hΨ in
 /-- **The condition on the lowest piece holds at every step for the twenty labels.** For each label of
 `twistMissingLabels` no boxes are missing at the steps before the last one, and at the last step the legs are those of
-one of the twelve cuts of `W1Infinity.Boxes.LowestPieceSteps` and `W1Infinity.Boxes.LowestPieceProjection`, where the
-condition on the poles holds (`cutPolesCondition_…`, `outerPolesCondition_projection`). -/
+one of the twelve cuts of `W1Infinity.Boxes.Recognition.LowestPieceSteps` and
+`W1Infinity.Boxes.Recognition.LowestPieceProjection`, where the condition on the poles holds (`cutPolesCondition_…`,
+`outerPolesCondition_projection`). -/
 theorem cornerTwistStepsCut_of_mem_twistMissingLabels
     {x : ℕ × ℕ × ℕ × YoungDiagram × YoungDiagram × YoungDiagram} (hx : x ∈ twistMissingLabels) :
     CornerTwistStepsCut x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 := by

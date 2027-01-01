@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.Boxes.DegenerateModules
-public import W1Infinity.Boxes.BoxExtension
+public import W1Infinity.Boxes.Modules.DegenerateModules
+public import W1Infinity.Boxes.Modules.BoxExtension
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-import W1Infinity.Boxes.CornerTriality
+import W1Infinity.Boxes.Corners.CornerTriality
 
 /-!
 # Permutations of the three directions

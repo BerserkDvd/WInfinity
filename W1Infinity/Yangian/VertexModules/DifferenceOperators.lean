@@ -1,0 +1,214 @@
+module
+
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Algebra.Equiv
+import Mathlib.Tactic.Ring
+
+/-!
+# The three families of difference operators
+
+Use the regular locus of the difference operators (3.34)–(3.36)
+of D. Gaiotto and J. Oh, arXiv:1907.06495. It is closed under shifts of each particle
+and under simultaneous translation. An arbitrary family of ranks
+allows both a fixed particle number and the uniform algebra.
+The constant polynomial in the Cartan family gives a central
+operator, the number of particles (`number_central`).
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace W1Infinity.Yangian.Difference
+
+open Polynomial
+
+variable {K I : Type*} [Field K] {n : ℕ} {e : K}
+
+/-- Tuples with distinct coordinates modulo integral multiples of the step. -/
+abbrev Regular (n : ℕ) (e : K) :=
+  {w : Fin n → K // ∀ i j, i ≠ j → ∀ l : ℤ, w i - w j ≠ (l : K) * e}
+
+/-- No denominator in a monopole coefficient vanishes. -/
+theorem difference_ne_zero (w : Regular n e) {i j : Fin n} (h : i ≠ j) : w.val i - w.val j ≠ 0 := by
+  simpa using w.property i j h 0
+
+/-- A common translation. -/
+def move (d : K) (w : Regular n e) : Regular n e :=
+  ⟨fun i => w.val i + d, fun i j h l => by
+    rw [add_sub_add_right_eq_sub]
+    exact w.property i j h l⟩
+
+/-- A shift of one particle by an integral multiple of the step. -/
+def step (w : Regular n e) (i : Fin n) (k : ℤ) : Regular n e :=
+  let b (j : Fin n) := if j = i then k else 0
+  ⟨fun j => w.val j + (b j : K)*e, by
+    intro j r h l he
+    apply w.property j r h (l - b j + b r)
+    rw [Int.cast_add, Int.cast_sub, add_mul, sub_mul, ← he]
+    ring⟩
+
+/-- Two common translations add. -/
+theorem move_add (d c : K) (w : Regular n e) : move c (move d w) = move (d+c) w :=
+  Subtype.ext (funext fun _ => add_assoc _ _ _)
+
+/-- The zero translation fixes every configuration. -/
+theorem move_zero (w : Regular n e) : move 0 w = w := Subtype.ext (funext fun _ => add_zero _)
+
+/-- Common translations commute with each individual shift. -/
+theorem step_move (d : K) (w : Regular n e) (i : Fin n) (k : ℤ) :
+    step (move d w) i k = move d (step w i k) :=
+  Subtype.ext (funext fun _ => add_right_comm _ _ _)
+
+/-- The Cartan and the two monopole families. -/
+inductive Family
+  | W
+  | E
+  | F
+
+/-- Displacement of the argument of the function. -/
+def direction : Family → ℤ
+  | .W => 0
+  | .E => 1
+  | .F => -1
+
+/-- The inverse shift in F stands to the left of the polynomial. -/
+def argument (e : K) : Family → K
+  | .F => -e
+  | _ => 0
+
+/-- The coefficient multiplying a shifted function. -/
+def coefficient (t : K) (w : Regular n e) (i : Fin n) : Family → K
+  | .W => 1
+  | .E => ∏ j ∈ Finset.univ.erase i, (w.val i - w.val j - t) / (w.val i - w.val j)
+  | .F => ∏ j ∈ Finset.univ.erase i, (w.val i - w.val j + t) / (w.val i - w.val j)
+
+/-- All ratio factors are unchanged by moving the origin. -/
+theorem coefficient_move (t d : K) (w : Regular n e) (i : Fin n) (k : Family) :
+    coefficient t (move d w) i k = coefficient t w i k := by
+  cases k <;> simp [coefficient, move]
+
+variable (ranks : I → ℕ) (e t : K)
+
+/-- Functions on the disjoint union of regular configurations. -/
+abbrev Functions := (Σ a, Regular (ranks a) e) → K
+
+local notation "V" => Functions ranks e
+
+/-- The difference operators with an arbitrary polynomial insertion. -/
+def operator (k : Family) (P : K[X]) : Module.End K (V) where
+  toFun f w := ∑ i, coefficient t w.2 i k * P.eval (w.2.val i + argument e k) *
+    f ⟨w.1, step w.2 i (direction k)⟩
+  map_add' f g := by
+    funext w
+    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
+  map_smul' c f := by
+    funext w
+    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+
+/-- Pullback by common translation. -/
+def pull (d : K) : V ≃ₗ[K] V where
+  toFun f w := f ⟨w.1, move d w.2⟩
+  invFun f w := f ⟨w.1, move (-d) w.2⟩
+  left_inv f := by funext w; simp only [move_add, neg_add_cancel, move_zero]
+  right_inv f := by funext w; simp only [move_add, add_neg_cancel, move_zero]
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- Conjugation translates the test polynomial in all three families simultaneously. -/
+theorem conjugate (d : K) (k : Family) (P : K[X]) :
+    (pull ranks e d).conjAlgEquiv K (operator ranks e t k P) =
+      operator ranks e t k (P.comp (X + C d)) := by
+  ext f w
+  rw [LinearEquiv.conjAlgEquiv_apply_apply]
+  change (∑ i, coefficient t (move d w.2) i k * P.eval (w.2.val i + d + argument e k) *
+    f ⟨w.1, move (-d) (step (move d w.2) i (direction k))⟩) = _
+  simp only [operator, LinearMap.coe_mk, AddHom.coe_mk, coefficient_move, step_move,
+    move_add, add_neg_cancel, move_zero, eval_comp, eval_add, eval_X, eval_C, add_right_comm (w.2.val _) d]
+
+/-- The subalgebra generated by the three polynomial families at the prescribed ranks. -/
+def coulomb : Subalgebra K (Module.End K (V)) :=
+  Algebra.adjoin K {T | ∃ k P, T = operator ranks e t k P}
+
+/-- Each insertion is an element of the generated algebra. -/
+def insertion (k : Family) (P : K[X]) : coulomb ranks e t :=
+  ⟨operator ranks e t k P, Algebra.subset_adjoin ⟨k, P, rfl⟩⟩
+
+local notation "C₀" => coulomb ranks e t
+local notation "U" => pull ranks e
+
+/-- Translation preserves the algebra even when the ranks are unbounded. -/
+theorem conjugate_mem (d : K) {x : Module.End K (V)} (hx : x ∈ C₀) :
+    (U d).conjAlgEquiv K x ∈ C₀ := by
+  induction hx using Algebra.adjoin_induction with
+  | mem _ hx =>
+    obtain ⟨k, P, rfl⟩ := hx
+    rw [conjugate]
+    exact (insertion ranks e t k _).property
+  | algebraMap r => rw [AlgEquiv.commutes]; exact Subalgebra.algebraMap_mem _ _
+  | add _ _ _ _ h k => rw [map_add]; exact add_mem h k
+  | mul _ _ _ _ h k => rw [map_mul]; exact mul_mem h k
+
+/-- A common translation is an automorphism. The displacement in (5.10) is e, and in (5.12)
+it is the sum of the brane numbers times their parameters. -/
+def translation (d : K) : (C₀) ≃ₐ[K] (C₀) where
+  toFun x := ⟨_, conjugate_mem ranks e t d x.property⟩
+  invFun y := ⟨((U d).conjAlgEquiv K).symm y.val, by
+    have he : (U d).symm = U (-d) := by ext; rfl
+    rw [LinearEquiv.symm_conjAlgEquiv, he]
+    exact conjugate_mem ranks e t (-d) y.property⟩
+  left_inv x := Subtype.ext (AlgEquiv.symm_apply_apply _ x.val)
+  right_inv y := Subtype.ext (AlgEquiv.apply_symm_apply _ y.val)
+  map_add' x y := Subtype.ext (map_add ((U d).conjAlgEquiv K) x.val y.val)
+  map_mul' x y := Subtype.ext (map_mul ((U d).conjAlgEquiv K) x.val y.val)
+  commutes' r := Subtype.ext (((U d).conjAlgEquiv K).commutes r)
+
+/-- All three families transform by the same polynomial substitution. -/
+theorem translation_insertion (d : K) (k : Family) (P : K[X]) :
+    translation ranks e t d (insertion ranks e t k P) = insertion ranks e t k (P.comp (X + C d)) :=
+  Subtype.ext (conjugate ranks e t d k P)
+
+/-- The displacement in (5.12), with the third parameter equal to minus the first two. -/
+def displacement (e t : K) (i j k : ℕ) := (i : K)*e + (j : K)*t + (k : K)*(-(e+t))
+
+/-- A common increase of the three brane numbers is invisible. -/
+theorem displacement_add (i j k n : ℕ) :
+    displacement e t (i+n) (j+n) (k+n) = displacement e t i j k := by
+  simp only [displacement, Nat.cast_add]
+  ring
+
+/-- The particle count in the common algebra of all chosen ranks. -/
+def number : C₀ := insertion ranks e t .W 1
+
+private theorem step_zero (w : Regular n e) (i : Fin n) : step w i 0 = w := by
+  apply Subtype.ext
+  funext j
+  simp [step]
+
+/-- On each component the count acts by the number of particles in that component. -/
+theorem number_apply (f : V) (w : Σ a, Regular (ranks a) e) :
+    (number ranks e t).val f w = (ranks w.1 : K) * f w := by
+  simp [number, insertion, operator, coefficient, direction, step_zero]
+
+/-- Every difference operator preserves particle number. -/
+theorem number_central (x : C₀) : number ranks e t * x = x * number ranks e t := by
+  apply Subtype.ext
+  change (number ranks e t).val * x.val = x.val * (number ranks e t).val
+  have hx := x.property
+  change x.val ∈ Algebra.adjoin K {T | ∃ k P, T = operator ranks e t k P} at hx
+  generalize x.val = y at hx ⊢
+  induction hx using Algebra.adjoin_induction with
+  | mem _ hy =>
+    obtain ⟨k, P, rfl⟩ := hy
+    ext f w
+    simp only [mul_apply_eq_comp, number_apply, operator, LinearMap.coe_mk, AddHom.coe_mk, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+  | algebraMap r => exact (Algebra.commutes _ _).symm
+  | add _ _ _ _ h k => rw [mul_add, add_mul, h, k]
+  | mul _ _ _ _ h k => rw [← mul_assoc, h, mul_assoc, k, mul_assoc]
+
+end W1Infinity.Yangian.Difference

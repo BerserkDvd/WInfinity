@@ -11,7 +11,7 @@ The presentation and the seed are in `W1Infinity.Yangian.Relations`. Here we des
 * `CurrentModes`: the commutators of the modes of the fields `J`, `T`, `V` of spins one, two, three;
 * `hamiltonian`: the operator `t = (V₀ + σ₃ ∑ m J₋ₘJₘ - σ₃ψ L₀ + (σ₃/6) J₀²)/2`;
 * `MiuraModes`: the commutators of `t` and `J₁` with the modes of the Miura fields `t_s`. What they say about the matrix
-  elements of the Miura operator is collected in `LaxData` (`W1Infinity.Yangian.Lax`).
+  elements of the Miura operator is collected in `LaxData` (`W1Infinity.Yangian.VertexModules.Lax`).
 
 Here `a = -ε₃`, `b = ε₁ε₂`, `lam = λ₃ = -ε₁ε₂ψ`, so that `σ₃ = -ab` and `σ₃ψ = a·lam`.
 -/

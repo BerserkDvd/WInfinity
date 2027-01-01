@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.KacDeterminant.BoxClasses
 public import W1Infinity.KacDeterminant.Polynomial
-public import W1Infinity.Boxes.Ideals
+public import W1Infinity.Boxes.Annihilators.Ideals
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
@@ -11,8 +11,8 @@ import Mathlib.RingTheory.AlgebraicIndependent.Basic
 # The vacuum Kac determinant at generic `ε₁, ε₂`
 
 Let `F` be an algebraic closure of the field `ℚ(ε₁, ε₂)` of rational functions. In `F` the parameters `ε₁`, `ε₂` are
-linearly independent over `ℚ`, so the theorems of `W1Infinity.Boxes.Ideals` apply to `W_{1+∞}` over `F`, for every
-level `ψ ∈ F`. This determines the roots of the vacuum Kac determinant `D_d` as a polynomial in `ψ`.
+linearly independent over `ℚ`, so the theorems of `W1Infinity.Boxes.Annihilators.Ideals` apply to `W_{1+∞}` over `F`,
+for every level `ψ ∈ F`. This determines the roots of the vacuum Kac determinant `D_d` as a polynomial in `ψ`.
 
 * `rad_inf_wt_ne_bot_iff_of_independent`: for `ε₁`, `ε₂` linearly independent over `ℚ`, `W_{1+∞}` has a null vector of
   weight `n` if and only if `σ₃ψ + h_b = 0` for a box `b` with a zero coordinate and `(b₁+1)(b₂+1)(b₃+1) ≤ n`.

@@ -2,7 +2,7 @@ module
 
 public import VertexAlgebraTools.Modules.SpectralFlowByCurrent
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
-public import W1Infinity.Yangian.SpectralShift
+public import W1Infinity.Yangian.Automorphisms.SpectralShift
 
 import W1Infinity.BRST.Hook.ColumnStress
 import Mathlib.Tactic.FieldSimp

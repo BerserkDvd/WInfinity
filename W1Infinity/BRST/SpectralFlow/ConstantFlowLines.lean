@@ -5,7 +5,7 @@ public import W1Infinity.BRST.SpectralFlow.CornerFlowLines
 public import W1Infinity.BRST.SpectralFlow.CornerShift
 public import W1Infinity.BRST.SpectralFlow.Reduction.ConstantFlowCohomology
 
-import W1Infinity.Boxes.ModuleIsomorphisms
+import W1Infinity.Boxes.Modules.ModuleIsomorphisms
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
 
 /-!

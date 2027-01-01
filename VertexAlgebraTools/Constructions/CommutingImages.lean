@@ -9,9 +9,8 @@ import VertexAlgebraTools.Basic.SuperLowPoles
 
 Let `f : U → V` and `g : W → V` be homomorphisms of vertex superalgebras over a commutative `ℚ`-algebra, with
 `f(u)₍ₙ₎g(w) = 0` for all `u ∈ U`, `w ∈ W` and all `n ≥ 0`. Then the map `u ⊗ w ↦ f(u)₍₋₁₎g(w)` is a homomorphism
-`U ⊗ W → V` (`mulHom f g h`, where `h` is the proof of this condition). For algebras without odd vectors every
-homomorphism `U ⊗ W → V` arises in this way from exactly one pair `f`, `g`
-(`VertexAlgebraTools.Constructions.TensorUniversalProperty`).
+`U ⊗ W → V` (`mulHom f g h`, where `h` is the proof of this condition). Every homomorphism `U ⊗ W → V` arises in this
+way from exactly one pair `f`, `g` (`VertexAlgebraTools.Constructions.TensorUniversalProperty`).
 
 *Proof.* It is enough to check the modes of the vectors `a ⊗ 1` and `1 ⊗ b` on `c ⊗ d`, where `a`, `b` and `c` are even
 or odd (`isVertexHom_of_tensor_of_homogeneous`). For `a ⊗ 1` one uses the iterate formula, in which all terms but one

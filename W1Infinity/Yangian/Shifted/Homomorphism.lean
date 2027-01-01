@@ -10,8 +10,9 @@ The family `u_{n,m} = m2Mode σ₂ σ₃ n m` of the affine Yangian `Y(σ₂, σ
 `u₀,ₘ₊₁ = -(1/m!) ad_{f₁}^m f₀` and the recursion `u_{n+1,m} = [[e₂, e₁], u_{n,m+1}]/(2(m+1))`; then
 `u₂,₀ = [e₂, e₁]` (`W1Infinity.Yangian.Shifted.m2Mode_two_zero`). It satisfies all relations of the algebra of M2
 branes, for every commutative `ℚ`-algebra `R` and all `σ₂ σ₃ : R`. So the assignment `t_{n,m} ↦ u_{n,m}` is a
-homomorphism from the algebra of M2 branes to the affine Yangian (`m2ToYangian`). Its injectivity is not proved here.
-Over `ℂ[ε₁, ε₂]` it follows from Gaiotto, Rapčák and Zhou, arXiv:2309.16929v3, Proposition 4.6.9.
+homomorphism from the algebra of M2 branes to the affine Yangian (`m2ToYangian`). It is injective for all `R`, `σ₂`,
+`σ₃` (`W1Infinity.YangianCharts.m2ToYangian_injective`). Over `ℂ[ε₁, ε₂]` compare Gaiotto, Rapčák and Zhou,
+arXiv:2309.16929v3, Proposition 4.6.9.
 
 ## Main statements
 

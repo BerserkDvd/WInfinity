@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.FlowChains
+public import W1Infinity.Boxes.Flow.FlowChains
 
 /-!
 # The modes and weights of the letters for two flows

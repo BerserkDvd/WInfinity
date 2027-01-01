@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.FlowChainSteps
+public import W1Infinity.Boxes.Flow.FlowChainSteps
 public import W1Infinity.BRST.SpectralFlow.Count.HoleSteps
 
 import Mathlib.Algebra.CharP.Algebra

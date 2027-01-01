@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.BiLegs
+public import W1Infinity.Boxes.Flow.BiLegs
 public import W1Infinity.BRST.SpectralFlow.Count.BiModes
 public import W1Infinity.BRST.SpectralFlow.Count.FlowCount
 public import W1Infinity.BRST.SpectralFlow.Count.SourceCount
@@ -12,7 +12,7 @@ Let `N ≥ M`, `n = N - M`, and let `ν` be a Young diagram with `(M, N) ∉ ν`
 `(t, n + t)` of `ν` on the diagonal `n` (`k = exitRow ν n`), so `k ≤ M`. Choose `k` of the even indices of `𝔤𝔩(M|L)`,
 the *right block*. The other indices form the index set `I` of `𝔤𝔩(M - k|L)`. In `𝔤𝔩(N|L)` there are the indices of `I`
 and `n + k` even ones, the *left block*. Let `g = leftFlow ν n k` with the `n + k` gaps `γ_j`, and let `g'` be the flow
-`rightFlow ν n k` with the `k` gaps `γ'_r` (`W1Infinity.Boxes.BiGaps`).
+`rightFlow ν n k` with the `k` gaps `γ'_r` (`W1Infinity.Boxes.Flow.BiGaps`).
 
 **The table.** `F` is the algebra of the supercommuting letters (`LineFree K (n + k + k) p`)
 

@@ -28,7 +28,8 @@ invariant bilinear form `κ`.
   theorems of `OperatorProducts` apply, for example on the basis of ordered words. For matrices this list is `glOPE`
   (`glOPE_eq_lieOPE`).
 * `affineHomEquiv`: the homomorphisms from it to a vertex algebra `W` are the linear maps `𝔤 → W` with the operator
-  products above (`IsLieCurrent κ`). Another basis gives an isomorphic algebra (`exists_affineVoa_equiv`).
+  products above (`IsLieCurrent κ`). If `W` has odd vectors, take its even part `evenPart R W` in the place of `W`, or
+  `HasOPE.lift` for the list `lieOPE b κ`. Another basis gives an isomorphic algebra (`exists_affineVoa_equiv`).
 * Over a field the quotient by the null vectors is simple (`simpleAffine_simple`). It contains `𝔤` if `κ` is not
   degenerate (`simpleAffine_cur_injective`). A vector that the positive modes of all currents annihilate is null, if
   its vacuum expectation value is zero (`mem_rad_of_singular`).
@@ -69,7 +70,9 @@ constants `f_ab^c` for a homogeneous basis with a finite index set `I`.
   the adjoint representation these are currents of `g` whose form is the Killing form (`GhostFields.J`,
   `GhostFields.J_J_zero`, `GhostFields.J_J_pos`).
 * `ConformalVectors`: for ghosts the conformal vector `Ω = -∑ b_a₍₋₁₎∂c^a`, if `Ω₍₀₎ = T` (`GhostFields.virasoro`).
-  `ShiftedConformalVectors`: the conformal vector `ω + ∂h` for a current `h` (`exists_shifted`).
+  `ShiftedConformalVectors`: the conformal vector `ω + ∂h` for a current `h` (`exists_shifted`). It also contains the
+  image of a conformal vector under a surjective homomorphism, and the preimage under an injective one
+  (`virasoroOfSurjective`, `virasoroOfInjective`).
 
 Begin with `LieAlgebras`, or with `LieSuperalgebras` and `AffineSuperalgebras`. The files on conformal vectors and on
 ghosts use the second description.

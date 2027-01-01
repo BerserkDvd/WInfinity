@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Yangian.Intertwine
+public import W1Infinity.Yangian.VertexModules.Intertwine
 public import W1Infinity.Parameters
 
 /-!

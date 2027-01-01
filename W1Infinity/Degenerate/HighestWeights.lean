@@ -1,9 +1,9 @@
 module
 
 public import W1Infinity.Degenerate.EndVectors
-public import W1Infinity.Yangian.HighestModule
+public import W1Infinity.Yangian.HighestWeight.HighestModule
 
-import W1Infinity.Yangian.Classification
+import W1Infinity.Yangian.HighestWeight.Classification
 import W1Infinity.Yangian.EnergyModes
 import W1Infinity.Yangian.JointEigenvectors
 import Mathlib.Tactic.LinearCombination
