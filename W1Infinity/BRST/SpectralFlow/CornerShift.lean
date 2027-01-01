@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.LineOperators.CornerPlanePartitions
 public import W1Infinity.BRST.SpectralFlow.Modules.ShiftSums
 
-import W1Infinity.Boxes.ShiftedModules
+import W1Infinity.Boxes.Modules.ShiftedModules
 
 /-!
 # The spectral shift for modules of `Y_{L,M,N}[Ψ]`

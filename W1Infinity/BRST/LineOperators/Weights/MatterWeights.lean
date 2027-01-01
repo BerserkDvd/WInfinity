@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.LineOperators.Spaces.MatterSpaces
 public import W1Infinity.BRST.LineOperators.Weights.LineEnergy
 public import VertexAlgebraTools.Representations.CasimirValues
-public import W1Infinity.Yangian.ModuleModes
+public import W1Infinity.Yangian.VertexModules.ModuleModes
 
 import W1Infinity.BRST.CornerQuotient
 import W1Infinity.BRST.CosetStress

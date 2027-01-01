@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.BRST.LineCalculus
-public import W1Infinity.Boxes.BosonModules
+public import W1Infinity.Boxes.Fock.BosonModules
 
 import W1Infinity.BRST.CoproductHom
 import Mathlib.Algebra.CharP.Algebra

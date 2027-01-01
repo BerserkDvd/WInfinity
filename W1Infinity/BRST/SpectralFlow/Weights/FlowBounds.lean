@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.Bounded
+public import W1Infinity.Boxes.Annihilators.Bounded
 public import W1Infinity.BRST.SpectralFlow.Weights.FlowWeights
 
 import W1Infinity.BRST.LineOperators.Weights.LineLegs

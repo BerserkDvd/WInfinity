@@ -26,7 +26,7 @@ The product `(a ⊗ b)₍ₙ₎(c ⊗ d)` is a sum over the modes of `a` and `b`
 left, since `|0⟩₍ₖ₎ = 0` for `k ≠ -1`. This gives the formulas for the modes, and the other statements follow from them.
 
 The file does not state that the two homomorphisms are injective. The universal property of the tensor product is proved
-in `VertexAlgebraTools.Constructions.TensorUniversalProperty` for even vertex algebras.
+in `VertexAlgebraTools.Constructions.TensorUniversalProperty`.
 
 *Source.* The conformal vector: I. B. Frenkel, Y.-Z. Huang and J. Lepowsky, *On axiomatic approaches to vertex operator
 algebras and modules*, Mem. Amer. Math. Soc. 104, no. 494 (1993), section 2.5.

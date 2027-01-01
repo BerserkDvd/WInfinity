@@ -4,6 +4,7 @@ public import VertexAlgebraTools.AffineAlgebras
 public import VertexAlgebraTools.Algebra
 public import VertexAlgebraTools.BRST
 public import VertexAlgebraTools.Basic
+public import VertexAlgebraTools.CommutingTriples
 public import VertexAlgebraTools.Conformal
 public import VertexAlgebraTools.Constructions
 public import VertexAlgebraTools.Correlators
@@ -12,11 +13,14 @@ public import VertexAlgebraTools.FreeBosons
 public import VertexAlgebraTools.FreePairs
 public import VertexAlgebraTools.GeneralLinear
 public import VertexAlgebraTools.IndexCalculus
+public import VertexAlgebraTools.Induction
 public import VertexAlgebraTools.LeadingTerms
+public import VertexAlgebraTools.LinearAlgebra
 public import VertexAlgebraTools.ModeLocalization
 public import VertexAlgebraTools.Modules
 public import VertexAlgebraTools.MultiplicitySpaces
 public import VertexAlgebraTools.OperatorProducts
+public import VertexAlgebraTools.PlanePartitions
 public import VertexAlgebraTools.Representations
 public import VertexAlgebraTools.Series
 public import VertexAlgebraTools.SimpleQuotients
@@ -54,7 +58,7 @@ not part of the definition; they are additional data (`Conformal`).
   subjects have in addition a namespace of their own, such as `Calogero`, `IndexCalculus`, `ModeLocalization`.
 
 **The directories** form three groups, and every directory uses only earlier ones. Without vertex algebras: `Algebra`,
-`Series`, `DifferentialOperators`. Vertex algebras and their constructions: from `Basic` to `AffineAlgebras`. Modules,
+`Series`, `LinearAlgebra`, `Induction`, `CommutingTriples`, `PlanePartitions`, `DifferentialOperators`. Vertex algebras and their constructions: from `Basic` to `AffineAlgebras`. Modules,
 cohomology and representations: from `Modules` to `MultiplicitySpaces`.
 
 **Import** one file with `import VertexAlgebraTools.OperatorProducts.Basis`, a directory with
@@ -63,6 +67,10 @@ module of a directory is a guide to its files. Begin with the guides of `Basic` 
 
 * `Algebra`. Algebra and combinatorics: signs, sums, binomials, eigenvectors, tensors, Young diagrams.
 * `Series`. Laurent series, rational functions of several points, and generating functions.
+* `LinearAlgebra`. Linear tests for words and representations.
+* `Induction`. Induction and balanced tensor products.
+* `CommutingTriples`. Commuting triples over finite fields.
+* `PlanePartitions`. Reverse plane partitions and hooks.
 * `DifferentialOperators`. Pseudo-differential operators and Calogero Hamiltonians.
 * `Basic`. Vertex superalgebras, fields, homomorphisms, words.
 * `Constructions`. Subalgebras, products, tensor products, quotients, change of the base ring.

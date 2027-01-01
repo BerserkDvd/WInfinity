@@ -3,8 +3,8 @@ module
 public import W1Infinity.BRST.Fields
 public import W1Infinity.BRST.Hook.Basic
 public import W1Infinity.BRST.LineOperators.Count.LineBranching
-public import W1Infinity.Boxes.LegChains
-public import W1Infinity.Boxes.SlicesRecursion
+public import W1Infinity.Boxes.Legs.LegChains
+public import W1Infinity.Boxes.Counting.SlicesRecursion
 
 import Mathlib.Algebra.CharP.Algebra
 
@@ -52,8 +52,8 @@ representations by a sum of representations of different types.
 4. By Schur's lemma the two representations of `𝔤𝔩(M|L)` that remain have the same diagram `s_n`, and this diagram does
    not contain the cell `(M, L)`.
 
-The numbers of the chains satisfy the corresponding inequalities (`W1Infinity.Boxes.SlicesRecursion`), so the three
-processes are three inductions. The second statement follows from the first one and from `card_finiteChain_le`.
+The numbers of the chains satisfy the corresponding inequalities (`W1Infinity.Boxes.Counting.SlicesRecursion`), so the
+three processes are three inductions. The second statement follows from the first one and from `card_finiteChain_le`.
 -/
 
 @[expose] public section

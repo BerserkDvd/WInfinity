@@ -4,7 +4,7 @@ public import W1Infinity.Degenerate.FockFields
 public import W1Infinity.Degenerate.Junctions
 
 import VertexAlgebraTools.DifferentialOperators.FiniteOrder
-import W1Infinity.Yangian.M2Vacuum
+import W1Infinity.Yangian.VertexModules.M2Vacuum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring

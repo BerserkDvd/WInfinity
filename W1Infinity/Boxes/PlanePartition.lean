@@ -29,8 +29,8 @@ linearly independent over `ℚ`.
   them are smaller than those of the other.
 
 A plane partition is determined by the multiset of the weights of its boxes, and the boxes that can be added or removed
-have different weights. These statements are proved in `W1Infinity.Boxes.PlanePartitionModel`. They are special cases of
-statements about infinite sets of boxes.
+have different weights. These statements are proved in `W1Infinity.Boxes.Model.PlanePartitionModel`. They are special
+cases of statements about infinite sets of boxes.
 -/
 
 @[expose] public section

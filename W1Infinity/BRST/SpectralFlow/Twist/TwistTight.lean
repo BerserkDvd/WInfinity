@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistInjective
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistBounds
-public import W1Infinity.Boxes.LineAssembly
+public import W1Infinity.Boxes.Annihilators.LineAssembly
 
 import W1Infinity.BRST.LineOperators.LineFamily
 import W1Infinity.BRST.LineOperators.LineTheorem

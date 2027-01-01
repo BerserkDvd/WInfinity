@@ -32,7 +32,7 @@ theorem scaleBoson_cancel {u v : R} (huv : u * v = 1) (x : FreeBosons R L κ) :
 
 variable [Algebra ℚ R]
 
-/-- An invertible change of current normalization, over any commutative rational algebra. -/
+/-- An invertible change of current normalization, over any commutative `ℚ`-algebra. -/
 def bosonRescaleEquiv (L : ℕ) (u : Rˣ) (hκ : κ = (u : R) ^ 2 * κ') :
     VertexAlgEquiv R (FreeBosons R L κ) (FreeBosons R L κ') where
   toLinearEquiv := {

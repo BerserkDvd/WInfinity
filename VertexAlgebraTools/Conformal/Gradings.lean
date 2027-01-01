@@ -10,10 +10,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Gradings by conformal weight
 
-A grading of a vertex algebra `V` over a commutative `ℚ`-algebra `𝕜` by conformal weight is a family of submodules
+A grading of a vertex superalgebra `V` over a commutative `ℚ`-algebra `𝕜` by conformal weight is a family of submodules
 `V_n`, `n ∈ ℤ`, such that `V` is their direct sum, the vacuum has weight `0`, and the products add weights: `a₍ₙ₎b` has
 weight `h + k - n - 1` if `a` has weight `h` and `b` has weight `k`. The grading is data in addition to the vertex
-algebra, and finiteness conditions are properties of a grading, not part of a definition.
+superalgebra, and finiteness conditions are properties of a grading, not part of a definition.
 
 The definition follows the library Lean_VOA of F. K. Popov and L. Rastelli (arXiv:2611.06616,
 https://github.com/Fedor-Popov/Lean_VOA), where a pre-vertex algebra over `ℂ` is the direct sum of subspaces indexed by

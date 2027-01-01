@@ -1,11 +1,11 @@
 module
 
 public import W1Infinity.BRST.Hook.Reduction
-public import W1Infinity.Boxes.FlowChains
-public import W1Infinity.Boxes.TightBoxes
+public import W1Infinity.Boxes.Flow.FlowChains
+public import W1Infinity.Boxes.Corners.TightBoxes
 
 import Mathlib.Tactic.FinCases
-import W1Infinity.Boxes.FlowCuts
+import W1Infinity.Boxes.Flow.FlowCuts
 
 /-!
 # The cut at the box `(0, 0, 1)` for the modules with the twist

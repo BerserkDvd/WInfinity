@@ -12,11 +12,11 @@ import W1Infinity.BRST.LineOperators.Blocks.RowEmbedding
 /-!
 # The line spaces are related by restriction maps
 
-Let `Ψ` be irrational. The file `W1Infinity.Boxes.LineAssembly` contains an induction that identifies the members of a
-family of modules of `W_{1+∞}` with modules of plane partitions. This file proves that the family of the line spaces
-`lineSpace₀ hΨ M L l m` (`N = M`) and `lineSpace hΨ n q M L l m` (`N = M + n + 1`, column `q ≤ n`) satisfies its
-assumptions (`isLineSystem_lineSpace`). The labels `l` and `m` are Young diagrams in the hooks: `(M, L)` is not a cell
-of `m`, and `(M, L)` or `(M + n + 1, L)`, respectively, is not a cell of `l`.
+Let `Ψ` be irrational. The file `W1Infinity.Boxes.Annihilators.LineAssembly` contains an induction that identifies the
+members of a family of modules of `W_{1+∞}` with modules of plane partitions. This file proves that the family of the
+line spaces `lineSpace₀ hΨ M L l m` (`N = M`) and `lineSpace hΨ n q M L l m` (`N = M + n + 1`, column `q ≤ n`) satisfies
+its assumptions (`isLineSystem_lineSpace`). The labels `l` and `m` are Young diagrams in the hooks: `(M, L)` is not a
+cell of `m`, and `(M, L)` or `(M + n + 1, L)`, respectively, is not a cell of `l`.
 
 * **The levels** belong to the boxes `(L, M, M)` and `(L, M, M + n + 1)` (`sigma₃_mul_lineLevel₀`,
   `sigma₃_mul_lineLevel`).
@@ -401,7 +401,7 @@ end Maps
 
 /-! ### The conclusion -/
 
-/-- **The line spaces satisfy the assumptions of the induction** in `W1Infinity.Boxes.LineAssembly`. -/
+/-- **The line spaces satisfy the assumptions of the induction** in `W1Infinity.Boxes.Annihilators.LineAssembly`. -/
 theorem isLineSystem_lineSpace :
     IsLineSystem 1 (-Ψ) (lineLevel₀ Ψ) (lineLevel Ψ) (lineSpace₀ hΨ) (lineSpace hΨ) where
   level₀ := sigma₃_mul_lineLevel₀ hΨ

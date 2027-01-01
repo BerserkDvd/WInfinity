@@ -1,10 +1,10 @@
 module
 
 public import W1Infinity.Degenerate.MiuraInsertions
-public import W1Infinity.Yangian.M2Action
+public import W1Infinity.Yangian.VertexModules.M2Action
 public import W1Infinity.Yangian.Particles.Modules
 public import W1Infinity.Yangian.Particles.Symbols
-public import W1Infinity.Yangian.Shifted.Transpose
+public import W1Infinity.Yangian.Restriction.Transpose
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination

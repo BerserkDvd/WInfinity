@@ -4,7 +4,7 @@ public import W1Infinity.BRST.LineOperators.CornerFields
 public import W1Infinity.BRST.LineOperators.Spaces.HookLineCohomology
 public import W1Infinity.BRST.LineOperators.Spaces.LineCohomology
 public import W1Infinity.BRST.LineOperators.LineRepresentations
-public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
 
 import W1Infinity.BRST.LineOperators.LineTheorem
 

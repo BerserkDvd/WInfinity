@@ -20,7 +20,8 @@ integers, then so are all weights (`wtSpace_odd`).
 
 *Conformal vectors.* Let `ω` be an even vector of a vertex superalgebra that is the image of `Voa D`. The conditions
 `ω₍₀₎ = T` and `ω₍₁₎v = hv` for the vectors `v` of the conformal weight `h` can be checked on the images of the
-generators (`zeroMode_eq_T`, `two_oneMode_eq_energy`), because `ω₍₀₎` is a derivation of all products.
+generators (`zeroMode_eq_T`, and `two_oneMode_eq_energy` for weights in units of `1/2`), because `ω₍₀₎` is a derivation
+of all products.
 -/
 
 @[expose] public section

@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.SpectralFlow.Count.BiNonzero
 
 import W1Infinity.BRST.SpectralFlow.Count.LowerSteps
-import W1Infinity.Boxes.BiSlices
+import W1Infinity.Boxes.Flow.BiSlices
 
 /-!
 # The lower bound of the two-sided table at the weight of the legs

@@ -2,7 +2,7 @@ module
 
 public import W1Infinity.BRST.Hook.RootFamilies
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistBasis
-public import W1Infinity.Boxes.BiCuts
+public import W1Infinity.Boxes.Flow.BiCuts
 
 import VertexAlgebraTools.Representations.Cuts
 

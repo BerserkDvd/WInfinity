@@ -2,9 +2,9 @@ module
 
 public import VertexAlgebraTools.OperatorProducts.BaseChange
 public import VertexAlgebraTools.OperatorProducts.CommutingCurrents
-public import W1Infinity.Boxes.Ideals
+public import W1Infinity.Boxes.Annihilators.Ideals
 
-import W1Infinity.Boxes.BosonModules
+import W1Infinity.Boxes.Fock.BosonModules
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 

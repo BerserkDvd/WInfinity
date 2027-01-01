@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.CornerQuotients
+public import W1Infinity.Boxes.Corners.CornerQuotients
 public import VertexAlgebraTools.OperatorProducts.Commutants
 
 /-!

@@ -3,8 +3,8 @@ module
 public import W1Infinity.Degenerate.CurrentWeights
 
 import VertexAlgebraTools.Modules.Annihilators
-import W1Infinity.Yangian.IrreducibleModule
-import W1Infinity.Yangian.RationalModules
+import W1Infinity.Yangian.HighestWeight.IrreducibleModule
+import W1Infinity.Yangian.HighestWeight.RationalModules
 import Mathlib.Tactic.Ring
 
 /-!

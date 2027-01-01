@@ -1,8 +1,8 @@
 module
 
-public import W1Infinity.Yangian.Levels
+public import W1Infinity.Yangian.Level.Levels
 
-import W1Infinity.Yangian.IrreducibleModule
+import W1Infinity.Yangian.HighestWeight.IrreducibleModule
 
 /-!
 # Homomorphisms and the operators `e_j`, `f_j`, `ψ_j`

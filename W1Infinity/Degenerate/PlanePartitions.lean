@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.Boxes.DegenerateModules
+public import W1Infinity.Boxes.Modules.DegenerateModules
 public import W1Infinity.Degenerate.HighestWeights
 
 import W1Infinity.Degenerate.ModuleReconstruction
 import W1Infinity.Degenerate.VacuumFields
-import W1Infinity.Yangian.Classification
+import W1Infinity.Yangian.HighestWeight.Classification
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -14,8 +14,8 @@ import Mathlib.Tactic.Ring
 # Degenerate fields and plane partitions with one box at infinity
 
 Let `ε₂/ε₁` be irrational. The irreducible modules of `W_{1+∞}` that belong to three asymptotic Young diagrams have
-bases labelled by plane partitions (`W1Infinity.Boxes.DegenerateModules`). This file shows that the modules with one
-box at infinity are the irreducible modules of the degenerate fields `φ⁻`.
+bases labelled by plane partitions (`W1Infinity.Boxes.Modules.DegenerateModules`). This file shows that the modules with
+one box at infinity are the irreducible modules of the degenerate fields `φ⁻`.
 
 * `psiSeries_oneCell`: the function of one box at infinity in the direction `k` is
   `ψ(u) = (u + σ₃ψ)(u + εₖ)/((u - εᵢ)(u - εⱼ))`, where `i`, `j` are the two other directions. This is (4.12) of Gaiotto

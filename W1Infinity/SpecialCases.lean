@@ -3,9 +3,9 @@ module
 public import W1Infinity.BRST.SpectralFlow.Columns.RowFlow
 public import W1Infinity.BRST.SpectralFlow.Count.LetterProducts
 public import VertexAlgebraTools.FreePairs.LocalizedFlow
-public import W1Infinity.Boxes.FlowLegs
-public import W1Infinity.Boxes.SlicesRecursion
-public import W1Infinity.Boxes.TightBoxes
+public import W1Infinity.Boxes.Flow.FlowLegs
+public import W1Infinity.Boxes.Counting.SlicesRecursion
+public import W1Infinity.Boxes.Corners.TightBoxes
 public import VertexAlgebraTools.DifferentialOperators.PairDerivatives
 public import W1Infinity.Calogero.WardIdentity
 public import W1Infinity.Correlators.Family

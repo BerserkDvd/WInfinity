@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.CornerTriality
+public import W1Infinity.Boxes.Corners.CornerTriality
 
 import W1Infinity.Scaling
 import W1Infinity.SymmetricForm

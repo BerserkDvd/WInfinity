@@ -3,7 +3,7 @@ module
 public import W1Infinity.BRST.SpectralFlow.Count.BiModes
 public import W1Infinity.BRST.SpectralFlow.LeadingTerms.FlowSubstitution
 public import W1Infinity.BRST.SpectralFlow.Twist.TwistDualLetters
-public import W1Infinity.Boxes.BiGaps
+public import W1Infinity.Boxes.Flow.BiGaps
 
 /-!
 # The rank of the monomials of `ρ ⊗ F`

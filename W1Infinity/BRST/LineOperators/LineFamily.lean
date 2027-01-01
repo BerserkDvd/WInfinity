@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Boxes.ModuleIsomorphisms
+public import W1Infinity.Boxes.Modules.ModuleIsomorphisms
 public import W1Infinity.BRST.LineOperators.Relabel.LineIndependence
 public import W1Infinity.BRST.LineOperators.LineRepresentations
 
@@ -12,8 +12,8 @@ import W1Infinity.BRST.LineOperators.Weights.LineLevels
 Let `Ψ` be irrational. The line spaces `matterLine Ψ ρ σ` for `N = M` and `hookLine q Ψ ρ σ` for `N = M + n`, `n ≥ 1`,
 are modules of `W_{1+∞}`. They depend on a set of indices, on two representations `ρ`, `σ`, and on a homomorphism `φ`
 from `W_{1+∞}` to a coset. This file chooses one line space for all numbers `M`, `L`, `n`, for every column `q`, and for
-all Young diagrams `l`, `m`. The result is a family of modules to which the induction in `W1Infinity.Boxes.LineAssembly`
-can be applied.
+all Young diagrams `l`, `m`. The result is a family of modules to which the induction in
+`W1Infinity.Boxes.Annihilators.LineAssembly` can be applied.
 
 **The family.** The indices are `blockParity M L`, that is `M` even indices, followed by `L` odd indices. The first
 representation is `contraRep _ l`, and the second one is `contraRep _ m`.

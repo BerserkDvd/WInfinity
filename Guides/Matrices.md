@@ -331,8 +331,10 @@ $$
 
 There is one more exchange, which ordinary matrices do not have. If all parities are changed, $\sigma$ changes its sign, and $u_s^{ab}\mapsto-u_s^{ab}$ is an isomorphism from the algebra at
 $(\varepsilon_1,\varepsilon_3,\mathsf c)$ to the one with the opposite parities at $(-\varepsilon_1,\varepsilon_3,-\mathsf c)$ (`Super.MatW1Inf.parityShift`). For $K_1=K_2$ it
-relates different members of the same family. For one even and one odd index further isomorphisms are expected, among them one that replaces $\varepsilon_3/\varepsilon_1$ by its inverse: see Procházka and Rapčák, (5.17) and (5.18), and Creutzig, Kovalchuk, Linshaw, Song and Suh,
-[arXiv:2612.08865](https://arxiv.org/abs/2612.08865), (2.27). It is not in the library.
+relates different members of the same family. If $\varepsilon_3$ is invertible, the duality below, followed by this exchange, leads from $(\varepsilon_1,\varepsilon_3,\mathsf c)$ to
+$(-\varepsilon_1,-\varepsilon_3,\mathsf c)$ (`Super.MatW1Inf.dualEquiv`, `Super.MatW1Inf.exchangeEquiv`), and the map $u_s\mapsto(-1)^su_s$, which the library does not state, leads from there to
+$(\varepsilon_1,\varepsilon_3,-\mathsf c)$. For one even and one odd index this is (5.17) of Procházka and Rapčák, for $\rho_i=0$. One more isomorphism is expected in this case, their (5.18), which replaces
+$\varepsilon_3/\varepsilon_1$ by its inverse; see also Creutzig, Kovalchuk, Linshaw, Song and Suh, [arXiv:2612.08865](https://arxiv.org/abs/2612.08865), (2.27). It is not in the library.
 
 The other constructions of this guide have the same formulas, if the matrices are read as supermatrices.
 

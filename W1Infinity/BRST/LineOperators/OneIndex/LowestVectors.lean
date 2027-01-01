@@ -1,9 +1,9 @@
 module
 
-public import W1Infinity.Boxes.Bounded
+public import W1Infinity.Boxes.Annihilators.Bounded
 
-import W1Infinity.Boxes.LowestVectors
-import W1Infinity.Yangian.QuasiFinite
+import W1Infinity.Boxes.Recognition.LowestVectors
+import W1Infinity.Yangian.HighestWeight.QuasiFinite
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases

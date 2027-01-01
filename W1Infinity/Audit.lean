@@ -156,6 +156,40 @@ example (c lam : R) {n : ℕ} {B : VertexAlgebraTools.MultivarPsiDO n R} (h : No
 example (lam : R) : NonPos (wickPowerFactor 0 (0 : R) lam) :=
   nonPos_correlatorFactor 0 lam
 
+#check @YangianCharts.ordered_bases
+#check @YangianCharts.triangular_basis
+#check @YangianCharts.m2ToYangian_injective
+#check @YangianCharts.polynomialEquiv
+#check @YangianCharts.right_free
+#check @YangianCharts.chart_intersection
+#check @YangianCharts.chart_product
+#check @YangianCharts.chart_product_reverse
+#check @YangianCharts.GRZ.equivalence
+#check @YangianCharts.GRZ.compatible
+#check @YangianCharts.GRZ.lift_unique
+#check @YangianCharts.inducedVacuumEquiv
+#check @YangianCharts.ker_toModes
+#check @YangianCharts.levelMap_injective
+#check @YangianCharts.levelMap_dense
+#check @YangianCharts.levelDelta_comp
+#check @YangianCharts.mode_criterion
+#check @YangianCharts.symmetric_mode_criterion
+#check @YangianCharts.leg_induction
+#check @YangianCharts.leg_pt_character
+#check @YangianCharts.one_leg_basis
+#check @YangianCharts.one_leg_hook
+#check @YangianCharts.one_leg_spectrum
+#check @Yangian.Coproduct.compatibility
+#check @Yangian.Coproduct.unique_extension
+#check @Yangian.Coproduct.mode_coassoc
+#check @Yangian.Coproduct.mode_counit_left
+#check @Yangian.Coproduct.mode_counit_right
+#check @Yangian.Coproduct.mixed_pair
+#check @Yangian.Coproduct.unique_mixed_extension
+#check @Yangian.Coproduct.particle_mixed
+#check @Yangian.Coproduct.mixed_on_module
+#check @W1Sym.Recovery.weak_criterion
+#check @W1Sym.Categories.weakEquivalence
 #check @Yangian.Shifted.IsM2Action.of_low
 #check @Yangian.Particles.IsCurrentAction.particle
 #check @Calogero.eq_pairCorrelator_iff

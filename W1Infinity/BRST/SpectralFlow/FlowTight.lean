@@ -1,10 +1,10 @@
 module
 
-public import W1Infinity.Boxes.PlanePartitionModules
-public import W1Infinity.Boxes.FlowChains
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
+public import W1Infinity.Boxes.Flow.FlowChains
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowSpaces
 
-import W1Infinity.Boxes.FlowCuts
+import W1Infinity.Boxes.Flow.FlowCuts
 import W1Infinity.BRST.LineOperators.LineRepresentations
 import W1Infinity.BRST.LineOperators.LineTheorem
 import W1Infinity.BRST.LineOperators.Relabel.HookRelabel

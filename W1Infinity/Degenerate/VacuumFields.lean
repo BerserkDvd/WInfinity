@@ -2,14 +2,14 @@ module
 
 public import W1Infinity.Degenerate.EndVectors
 public import VertexAlgebraTools.Modules.FieldsFromVectors
-public import W1Infinity.Yangian.HighestModule
+public import W1Infinity.Yangian.HighestWeight.HighestModule
 
 import W1Infinity.Degenerate.MiuraUniqueness
 import W1Infinity.Degenerate.ModuleReconstruction
 import W1Infinity.Yangian.EnergyModes
 import W1Infinity.Yangian.Homomorphisms
-import W1Infinity.Yangian.IrreducibleModule
-import W1Infinity.Yangian.M2Action
+import W1Infinity.Yangian.HighestWeight.IrreducibleModule
+import W1Infinity.Yangian.VertexModules.M2Action
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring

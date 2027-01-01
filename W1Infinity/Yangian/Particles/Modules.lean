@@ -1,10 +1,10 @@
 module
 
-public import W1Infinity.Yangian.ModeValues
+public import W1Infinity.Yangian.Modes.ModeValues
 public import W1Infinity.Yangian.Particles.CurrentActions
 
 import W1Infinity.Yangian.EnergyModes
-import W1Infinity.Yangian.M2Action
+import W1Infinity.Yangian.VertexModules.M2Action
 
 /-!
 # Modules of `W_{1+∞}` as actions with creation operators

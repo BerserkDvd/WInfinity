@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Yangian.Shift
+public import W1Infinity.Yangian.Automorphisms.Shift
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -10,7 +10,8 @@ import Mathlib.Tactic.Module
 
 The Serre relations `∑ [e_p, [e_q, e_{r+1}]] = 0`, where the sum is over the permutations `(p, q, r)` of three
 indices, follow from the single relation `[e₀, [e₀, e₁]] = 0` and the relations between the `ψ_i` and the `e_j`, which
-are proved in `W1Infinity.Yangian.Shift`. See Arbesfeld and Schiffmann, arXiv:1209.0429, (3.4) and Theorem 3.1.
+are proved in `W1Infinity.Yangian.Automorphisms.Shift`. See Arbesfeld and Schiffmann, arXiv:1209.0429, (3.4) and Theorem
+3.1.
 
 * `Serre.sym3_serre_eq_zero`: if there are elements `T₁`, `T₂`, `T₃` with `[T_n, X_j] = X_{j+n}` for all `j`, then the
   Serre relations for `X` follow from the one at `(0, 0, 0)`. Think of the indices `(i, j, k)` as the symmetrized

@@ -75,7 +75,8 @@ treated as a subalgebra of the algebra of one current `J`: see `exists_shifted` 
   (`Weight.prod_mem_wtSpace`). The weight spaces are finitely generated, if there are finitely many generators, their
   weights are positive, and `scale > 0` (`Weight.finite_wtSpace`). `ProductWeights` also contains the criterion that a
   vector `ω` acts as a conformal vector: `ω₍₀₎ = T` and `ω₍₁₎ = L₀` can be checked on the generators (`zeroMode_eq_T`,
-  `two_oneMode_eq_energy`).
+  and `two_oneMode_eq_energy` for weights in units of `1/2`). For integral weights see `voaGrading_isCompatible` in
+  `SimpleQuotients.FromOperatorProducts`.
 * `TensorProducts`: the algebra of the union `D₁.sum D₂` of two lists is the tensor product (`tensorEquiv`).
   `Unions`: the union satisfies `IsLie`, if both lists do. `Copies`: several copies of one list.
 * `WordLengths`: if no operator product contains a generator, as for free fields, then the operators `a₍ₘ₎`, `m ≥ 0`,

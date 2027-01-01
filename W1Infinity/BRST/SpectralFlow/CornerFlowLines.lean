@@ -1,11 +1,11 @@
 module
 
-public import W1Infinity.Boxes.FlowChains
+public import W1Infinity.Boxes.Flow.FlowChains
 public import W1Infinity.BRST.SpectralFlow.ColumnChange
 public import W1Infinity.BRST.SpectralFlow.Reduction.FlowLineCohomology
 
 import Mathlib.Tactic.Tauto
-import W1Infinity.Boxes.CornerModules
+import W1Infinity.Boxes.Corners.CornerModules
 import W1Infinity.BRST.LineOperators.CornerLineModules
 import W1Infinity.BRST.SpectralFlow.FlowLineTheorem
 

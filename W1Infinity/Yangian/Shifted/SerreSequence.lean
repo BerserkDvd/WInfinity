@@ -1,7 +1,7 @@
 module
 
 public import W1Infinity.Yangian.AffineYangian
-public import W1Infinity.Yangian.Shifted.DualNumbers
+public import W1Infinity.Yangian.ScalarExtension.DualNumbers
 
 /-!
 # Sequences with the Serre relations: the iterated commutators `ad_{a₁}^m a₀` commute
@@ -57,7 +57,7 @@ once. The stage `n` consists of `θ^n a_n = (-1)^n F_n`, `θ^{n+1} a_{n+1} = (-1
 * The derivation `a_j ↦ a_{j+1}` applied to this identity gives `G_{n+3} + [a₁, G_{n+2}] = (-1)^{n+2} E_{n+2}`
   (by (i) and (ii)), and with the third statement `2 G_{n+3} = (-1)^{n+2} (n + 3) E_{n+2}`. The derivation is not
   available in an arbitrary algebra; its image of the identity is the `ε`-part of the same identity for the sequence
-  of dual numbers `a_j + ε a_{j+1}` (`IsSerre.dual`, `W1Infinity.Yangian.Shifted.DualNumbers`), for which the
+  of dual numbers `a_j + ε a_{j+1}` (`IsSerre.dual`, `W1Infinity.Yangian.ScalarExtension.DualNumbers`), for which the
   stage `n` holds as well. This is why the induction runs over all algebras.
 -/
 

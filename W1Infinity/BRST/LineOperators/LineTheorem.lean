@@ -5,13 +5,13 @@ public import W1Infinity.BRST.LineOperators.Relabel.MatterRelabel
 public import W1Infinity.BRST.LineOperators.Spaces.HookLineCohomology
 public import W1Infinity.BRST.LineOperators.Spaces.LineCohomology
 public import VertexAlgebraTools.Representations.SchurLemma
-public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
 
 import Mathlib.Tactic.Ring
 import W1Infinity.BRST.LineOperators.Weights.LineLevels
 import W1Infinity.BRST.LineOperators.LineSystem
-import W1Infinity.Boxes.PlanePartitionFaithful
-import W1Infinity.Boxes.PlanePartitionTriality
+import W1Infinity.Boxes.Annihilators.PlanePartitionFaithful
+import W1Infinity.Boxes.Modules.PlanePartitionTriality
 
 /-!
 # The structure theorem for the modules of line operators
@@ -61,8 +61,8 @@ Up to isomorphism and a change of all parities they are determined by the diagra
 `Hook.isPlanePartitionModule_hookLineCohomology_one_sub` is the second statement for `1 - Ψ` in place of `Ψ`, written
 with the parameters `(1, -Ψ, Ψ - 1)`. It is used for the algebras `Y_{L,M,N}[Ψ]` with `N < M`.
 
-The theorems on modules of plane partitions in `W1Infinity.Boxes.PlanePartitionModules` contain further consequences:
-the numbers of the plane partitions are the dimensions of the eigenspaces of `L₀`
+The theorems on modules of plane partitions in `W1Infinity.Boxes.Modules.PlanePartitionModules` contain further
+consequences: the numbers of the plane partitions are the dimensions of the eigenspaces of `L₀`
 (`IsPlanePartitionModule.finrank_eigenspace`), and the operators `e_j` and `f_j` of the affine Yangian add and remove
 boxes (`IsPlanePartitionModule.exists_amplitudes`). The module is determined up to isomorphism by the numbers `L`, `M`,
 `N` and the diagrams `l`, `m` (`IsPlanePartitionModule.exists_linearEquiv`). In particular it does not depend on the

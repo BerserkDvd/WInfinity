@@ -1,5 +1,48 @@
 # Changes
 
+## 0.5.0 (2027-01-01)
+
+New are theorems on the affine Yangian of $\mathfrak{gl}_1$ and on the conjugates of the modules of plane partitions.
+Code for version 0.4.0 needs no change. The names are relative to the namespace
+`W1Infinity`. Names without a prefix are in `W1Infinity.YangianCharts`.
+
+**The affine Yangian** ([Guide 5](Guides/Yangian.md)). Its parameters $\sigma_2,\sigma_3$, and those of the algebra of
+M2 branes, are arbitrary elements of a commutative $\mathbb Q$-algebra.
+
+* Ordered words in the generators are a basis of each of the two algebras (`ordered_bases`), and the map from the
+  algebra of M2 branes to the affine Yangian is injective (`m2ToYangian_injective`).
+* Two copies of the algebra of M2 branes, with $\psi_0$ adjoined, generate the affine Yangian. Their intersection is
+  known (`chart_intersection`). Beyond the common elements one relation links them, $[J_1,J_{-1}]=\psi_0$
+  (`Yangian.SphereGluing.existsUnique_iff`).
+* Let $\psi_0$ be a number in a representation, and let every vector be annihilated by all sufficiently long words in the
+  $f_j$. Then the representation comes from exactly one module of $W_{1+\infty}$ (`symmetric_mode_criterion`).
+* Now let $\sigma_2,\sigma_3$ come from elements $\varepsilon_1,\varepsilon_2$ of the base ring. If an element acts by zero
+  on all modules of $W_{1+\infty}$ of the level $z$, it is a multiple of $\psi_0-z$ (`ker_toModes`). The image of the affine
+  Yangian in the completed algebra of modes is dense (`levelMap_dense`). On tensor products of modules the algebra of M2
+  branes acts by the mixed coproduct of Gaiotto and Rapčák (`Yangian.Coproduct.mixed_pair`).
+
+**Modules of plane partitions** ([Guide 6](Guides/Boxes.md)), for irrational $\varepsilon_2/\varepsilon_1$. Take the
+irreducible module with three asymptotic Young diagrams, and change the signs of $J$ and of the field of spin three. Let
+$U$ be the space that the algebra of M2 branes generates from the highest weight vector.
+
+* The new module is induced from $U$ if and only if its level is not the level of a corner algebra (`leg_induction`).
+* At every level the states of $U$ are counted by the box configurations of Pandharipande and Thomas
+  (`leg_pt_character`). For one diagram they are labelled by reverse plane partitions (`one_leg_basis`).
+* On $U$ the algebra of M2 branes acts through an action on functions of finitely many particles
+  (`Degenerate.BosonParameters.leg_particle_action`).
+
+**General tools.** Four new directories of `VertexAlgebraTools` do not use vertex algebras. They contain criteria for
+ordered words to span an algebra or to be independent (`LinearAlgebra`), modules induced from a subalgebra (`Induction`),
+Stanley's hook formula for reverse plane partitions (`PlanePartitions`), and the numbers of stable subspaces of commuting
+nilpotent triples over finite fields (`CommutingTriples`). See the [guide](Guides/Tools.md#words-induced-modules-and-hooks).
+
+### Code for version 0.4.0
+
+All definitions and theorems of version 0.4.0 are still there under the same names, and none has become weaker. Most
+modules in `W1Infinity/Yangian` and `W1Infinity/Boxes` are now in subdirectories. For example, `W1Infinity.Yangian.Action`
+is now `W1Infinity.Yangian.Modes.Action`. Imports with the old names still work. The library `OldNames`, in the directory
+`compat`, contains them.
+
 ## 0.4.0 (2026-12-31)
 
 The matrices of generating fields can now have even and odd indices. With $K_1$ even and
@@ -52,9 +95,12 @@ between modules. The guides name the other statements that are missing.
 For ordinary matrices the library now has the theorem that the correlators of fields with indices
 in a subset are those of the algebra for this subset (`MatW1Inf.cor_indexMap`).
 
-In `VertexAlgebraTools` the statements on null vectors, ideals and simple quotients, on
+In `VertexAlgebraTools` most statements on null vectors, ideals and simple quotients, on
 correlators, Ward identities and the reconstruction from correlators, on words, generated
-subalgebras, tensor products, isomorphisms and gradings hold for vertex superalgebras. Almost all
+subalgebras, tensor products, isomorphisms and gradings hold for vertex superalgebras. Exceptions
+are Wick's theorem for a current (`cor_current`), `homOfPoles`, `injective_of_leading`,
+`VertexSubalgebra.tensorEven` and the bilinear forms of `SimpleQuotients.ContravariantForms`. For
+even vectors of a superalgebra the first two can be used in its even part (`evenPart`). Almost all
 statements on free bosons and most of those on modules are still for algebras without odd vectors.
 
 New for affine vertex algebras are
@@ -83,8 +129,8 @@ New for vertex algebras and superalgebras are
 Further new tools are
 
 * a criterion for free generation by even and odd fields
-  (`linearIndependent_modeWord_of_linear_part`), and the inverse of a homomorphism whose square is
-  the parity automorphism (`VertexAlgEquiv.ofSquareEqParity`);
+  (`linearIndependent_modeWord_of_symbol_linear_part`), and the inverse of a homomorphism whose
+  square is the parity automorphism (`VertexAlgEquiv.ofSquareEqParity`);
 * the currents $(-1)^{|b|}E_{ab}$ of $\mathfrak{gl}(K_1|K_2)$, for which products of matrices contain
   no signs (`signedCurrent`);
 * products of matrices of vectors with even and odd indices (`matMul`), and supertraces

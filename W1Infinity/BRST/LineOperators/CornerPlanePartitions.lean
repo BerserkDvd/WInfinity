@@ -1,15 +1,15 @@
 module
 
 public import W1Infinity.BRST.LineOperators.CornerFields
-public import W1Infinity.Boxes.PlanePartitionModules
+public import W1Infinity.Boxes.Modules.PlanePartitionModules
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import W1Infinity.Boxes.CornerModules
-import W1Infinity.Boxes.CornerVacuum
-import W1Infinity.Boxes.PlanePartitionFaithful
-import W1Infinity.Boxes.PlanePartitionLabels
-import W1Infinity.Boxes.StructureTheorem
+import W1Infinity.Boxes.Corners.CornerModules
+import W1Infinity.Boxes.Corners.CornerVacuum
+import W1Infinity.Boxes.Annihilators.PlanePartitionFaithful
+import W1Infinity.Boxes.Model.PlanePartitionLabels
+import W1Infinity.Boxes.Recognition.StructureTheorem
 
 /-!
 # Modules of plane partitions of `Y_{L,M,N}[Ψ]`
@@ -63,11 +63,11 @@ and only if `(b₂, b₃) ∈ ν` or `(b₃, b₁) ∈ l` or `(b₂, b₁) ∈ m
 * `legsCharge_eq_brstCornerCharge`: the charge of the legs is `-|ν| + |l|/Ψ + |m|/(1 - Ψ)`.
 
 *Proof.* These are consequences of the theorems on modules of plane partitions of `W_{1+∞}`
-(`W1Infinity.Boxes.PlanePartitionModules`, `W1Infinity.Boxes.PlanePartitionLabels`,
-`W1Infinity.Boxes.PlanePartitionFaithful`). The homomorphism from `W_{1+∞}` to `Y_{L,M,N}[Ψ]` is surjective, so both
-algebras have the same submodules and the same homomorphisms, and its kernel is the ideal of the box `(L, M, N)`. This
-ideal annihilates every module of plane partitions for this box, so such a module of `W_{1+∞}` is a module of
-`Y_{L,M,N}[Ψ]`. For the explicit formulas one inserts the parameters into the definitions of `legsWeight` and
+(`W1Infinity.Boxes.Modules.PlanePartitionModules`, `W1Infinity.Boxes.Model.PlanePartitionLabels`,
+`W1Infinity.Boxes.Annihilators.PlanePartitionFaithful`). The homomorphism from `W_{1+∞}` to `Y_{L,M,N}[Ψ]` is
+surjective, so both algebras have the same submodules and the same homomorphisms, and its kernel is the ideal of the box
+`(L, M, N)`. This ideal annihilates every module of plane partitions for this box, so such a module of `W_{1+∞}` is a
+module of `Y_{L,M,N}[Ψ]`. For the explicit formulas one inserts the parameters into the definitions of `legsWeight` and
 `legsCharge`.
 -/
 

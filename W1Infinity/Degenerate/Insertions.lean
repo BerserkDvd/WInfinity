@@ -1,10 +1,10 @@
 module
 
 public import VertexAlgebraTools.Modules.InsertionProducts
-public import W1Infinity.Yangian.ModeValues
-public import W1Infinity.Yangian.TensorAction
+public import W1Infinity.Yangian.Modes.ModeValues
+public import W1Infinity.Yangian.Coproduct.TensorAction
 
-import W1Infinity.Yangian.ModeTensor
+import W1Infinity.Yangian.Coproduct.ModeTensor
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
 

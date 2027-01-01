@@ -1,6 +1,6 @@
 module
 
-public import W1Infinity.Yangian.Shifted.TopRelations
+public import W1Infinity.Yangian.Restriction.TopRelations
 
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination

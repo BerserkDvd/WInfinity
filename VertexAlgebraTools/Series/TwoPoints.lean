@@ -246,21 +246,25 @@ theorem mul_genChoose_sub_one (x : R) (k : ℕ) : x * genChoose (x - 1) k = (x -
   rw [← invFact_mul_descPoch, ← invFact_mul_descPoch]
   linear_combination invFact R k * h
 
-/-- **The second derivatives in the variables `x` and `u = x' - x`.** Let `T` be the image of `(∂ₓ² - ∂ₓ'²)Φ` as in
-`mulPower_kinetic`. Its Taylor coefficients are those of `∂ₓ²F - 2 ∂ₓ∂ᵤF + 2μ u⁻¹ ∂ₓF`. -/
-theorem taylorCoeff_kinetic {μ κ : R} {T F : ℤ → ℤ → G} (hT : IsBounded T) (hF : IsBounded F)
+omit [Algebra ℚ R] in
+/-- The identity for the second derivatives, summed over an antidiagonal with the weights `g`. If
+`w(q) = g(q) - g(q+1)`, the left side is the sum of `T` with the weights `w`. -/
+theorem antiSum_kinetic {μ κ : R} {T F : ℤ → ℤ → G} (hT : IsBounded T) (hF : IsBounded F)
     (h : ∀ p q : ℤ, T (p - 1) q - T p (q - 1) =
       (((p : R) - κ) * ((p : R) + 1 - κ)) • F (p + 1) q -
         (((q : R) + 1 + κ) * ((q : R) + 2 + κ)) • F (p - 1) (q + 2) -
         ((((p : R) + 1 - κ) * ((p : R) + 2 - κ)) • F (p + 2) (q - 1) -
           (((q : R) + κ) * ((q : R) + 1 + κ)) • F p (q + 1)) -
-        (2 * μ) • (((p : R) + 1 - κ) • F (p + 1) q + ((q : R) + 1 + κ) • F p (q + 1))) (d : ℕ) (i : ℤ) :
-    taylorCoeff κ T d i = (((i : R) + 1) * ((i : R) + 2)) • taylorCoeff κ F d (i + 2) +
-      (2 * (((i : R) + 1) * (μ - 1 - d))) • taylorCoeff κ F (d + 1) (i + 1) := by
-  let g : ℤ → R := fun q => genChoose ((q : R) + κ) (d + 1)
-  let N : ℤ := i + d + 1
-  -- the left side, with Pascal's identity
-  have left : ∑ᶠ q : ℤ, g q • (T (N - q - 1) q - T (N - q) (q - 1)) = -taylorCoeff κ T d i := by
+        (2 * μ) • (((p : R) + 1 - κ) • F (p + 1) q + ((q : R) + 1 + κ) • F p (q + 1)))
+    (N : ℤ) (g w : ℤ → R) (hw : ∀ q, g q - g (q+1) = w q) :
+    antiSum w T (N - 1) =
+      antiSumₗ hF (N + 1) ((fun q => g (q - 0) * ((((N - q + 0 : ℤ) : R) - κ) * (((N - q + 0 : ℤ) : R) + 1 - κ))) -
+        (fun q => g (q - 2) * ((((q - 2 : ℤ) : R) + 1 + κ) * (((q - 2 : ℤ) : R) + 2 + κ))) -
+        ((fun q => g (q - -1) * ((((N - q + -1 : ℤ) : R) + 1 - κ) * (((N - q + -1 : ℤ) : R) + 2 - κ))) -
+          (fun q => g (q - 1) * ((((q - 1 : ℤ) : R) + κ) * (((q - 1 : ℤ) : R) + 1 + κ)))) -
+        ((fun q => g (q - 0) * (2 * μ * (((N - q + 0 : ℤ) : R) + 1 - κ))) +
+          fun q => g (q - 1) * (2 * μ * (((q - 1 : ℤ) : R) + 1 + κ)))) := by
+  have left : ∑ᶠ q : ℤ, g q • (T (N - q - 1) q - T (N - q) (q - 1)) = antiSum w T (N - 1) := by
     have h1 := antiSum_shift g T (-1) 0 N
     have h2 := antiSum_shift g T 0 (-1) N
     simp only [add_zero, ← sub_eq_add_neg, sub_zero, sub_neg_eq_add] at h1 h2
@@ -274,16 +278,9 @@ theorem taylorCoeff_kinetic {μ κ : R} {T F : ℤ → ℤ → G} (hT : IsBounde
     rw [finsum_sub_distrib (antiSum_support g b1 N) (antiSum_support g b2 N)]
     change antiSum g (fun p q => T (p - 1) q) N - antiSum g (fun p q => T p (q - 1)) N = _
     rw [h1, h2]
-    change antiSumₗ hT (N - 1) g - antiSumₗ hT (N - 1) (fun q => g (q + 1)) = -antiSum _ T (i + d)
-    rw [← map_sub, show i + (d : ℤ) = N - 1 by simp only [N]; ring]
-    change _ = -antiSumₗ hT (N - 1) _
-    rw [← map_neg]
-    refine congrArg (antiSumₗ hT (N - 1)) (funext fun q => ?_)
-    have e := genChoose_succ_succ ((q : R) + κ) d
-    simp only [Pi.sub_apply, Pi.neg_apply, g]
-    push_cast
-    rw [show (q : R) + 1 + κ = q + κ + 1 by ring]
-    linear_combination e
+    change antiSumₗ hT (N - 1) g - antiSumₗ hT (N - 1) (fun q => g (q + 1)) = antiSum w T (N - 1)
+    rw [← map_sub]
+    exact congrArg (antiSumₗ hT (N - 1)) (funext hw)
   -- a term of the right side
   have term : ∀ (c : ℤ → ℤ → R) (a b : ℤ), a + b = 1 →
       (fun q : ℤ => g q • (c (N - q) q • F (N - q + a) (q + b))).HasFiniteSupport ∧
@@ -302,21 +299,39 @@ theorem taylorCoeff_kinetic {μ κ : R} {T F : ℤ → ℤ → G} (hT : IsBounde
   obtain ⟨s4, t4⟩ := term (fun p q => ((q : R) + κ) * ((q : R) + 1 + κ)) 0 1 (by norm_num)
   obtain ⟨s5, t5⟩ := term (fun p q => 2 * μ * ((p : R) + 1 - κ)) 1 0 (by norm_num)
   obtain ⟨s6, t6⟩ := term (fun p q => 2 * μ * ((q : R) + 1 + κ)) 0 1 (by norm_num)
-  have right : ∑ᶠ q : ℤ, g q • (T (N - q - 1) q - T (N - q) (q - 1)) =
-      antiSumₗ hF (N + 1) ((fun q => g (q - 0) * ((((N - q + 0 : ℤ) : R) - κ) * (((N - q + 0 : ℤ) : R) + 1 - κ))) -
-        (fun q => g (q - 2) * ((((q - 2 : ℤ) : R) + 1 + κ) * (((q - 2 : ℤ) : R) + 2 + κ))) -
-        ((fun q => g (q - -1) * ((((N - q + -1 : ℤ) : R) + 1 - κ) * (((N - q + -1 : ℤ) : R) + 2 - κ))) -
-          (fun q => g (q - 1) * ((((q - 1 : ℤ) : R) + κ) * (((q - 1 : ℤ) : R) + 1 + κ)))) -
-        ((fun q => g (q - 0) * (2 * μ * (((N - q + 0 : ℤ) : R) + 1 - κ))) +
-          fun q => g (q - 1) * (2 * μ * (((q - 1 : ℤ) : R) + 1 + κ)))) := by
-    rw [map_sub, map_sub, map_sub, map_sub, map_add, ← t1, ← t2, ← t3, ← t4, ← t5, ← t6, ← finsum_sub_distrib s1 s2,
-      ← finsum_sub_distrib s3 s4, ← finsum_add_distrib s5 s6,
-      ← finsum_sub_distrib (Function.HasFiniteSupport.fun_sub s1 s2) (Function.HasFiniteSupport.fun_sub s3 s4),
-      ← finsum_sub_distrib (Function.HasFiniteSupport.fun_sub (Function.HasFiniteSupport.fun_sub s1 s2)
-        (Function.HasFiniteSupport.fun_sub s3 s4)) (Function.HasFiniteSupport.fun_add s5 s6)]
-    refine finsum_congr fun q => ?_
-    rw [h]
-    simp only [add_zero, ← sub_eq_add_neg, smul_sub, smul_add, mul_smul]
+  rw [← left]
+  rw [map_sub, map_sub, map_sub, map_sub, map_add, ← t1, ← t2, ← t3, ← t4, ← t5, ← t6, ← finsum_sub_distrib s1 s2,
+    ← finsum_sub_distrib s3 s4, ← finsum_add_distrib s5 s6,
+    ← finsum_sub_distrib (Function.HasFiniteSupport.fun_sub s1 s2) (Function.HasFiniteSupport.fun_sub s3 s4),
+    ← finsum_sub_distrib (Function.HasFiniteSupport.fun_sub (Function.HasFiniteSupport.fun_sub s1 s2)
+      (Function.HasFiniteSupport.fun_sub s3 s4)) (Function.HasFiniteSupport.fun_add s5 s6)]
+  refine finsum_congr fun q => ?_
+  rw [h]
+  simp only [add_zero, ← sub_eq_add_neg, smul_sub, smul_add, mul_smul]
+
+/-- **The second derivatives in the variables `x` and `u = x' - x`.** Let `T` be the image of `(∂ₓ² - ∂ₓ'²)Φ` as in
+`mulPower_kinetic`. Its Taylor coefficients are those of `∂ₓ²F - 2 ∂ₓ∂ᵤF + 2μ u⁻¹ ∂ₓF`. -/
+theorem taylorCoeff_kinetic {μ κ : R} {T F : ℤ → ℤ → G} (hT : IsBounded T) (hF : IsBounded F)
+    (h : ∀ p q : ℤ, T (p - 1) q - T p (q - 1) =
+      (((p : R) - κ) * ((p : R) + 1 - κ)) • F (p + 1) q -
+        (((q : R) + 1 + κ) * ((q : R) + 2 + κ)) • F (p - 1) (q + 2) -
+        ((((p : R) + 1 - κ) * ((p : R) + 2 - κ)) • F (p + 2) (q - 1) -
+          (((q : R) + κ) * ((q : R) + 1 + κ)) • F p (q + 1)) -
+        (2 * μ) • (((p : R) + 1 - κ) • F (p + 1) q + ((q : R) + 1 + κ) • F p (q + 1))) (d : ℕ) (i : ℤ) :
+    taylorCoeff κ T d i = (((i : R) + 1) * ((i : R) + 2)) • taylorCoeff κ F d (i + 2) +
+      (2 * (((i : R) + 1) * (μ - 1 - d))) • taylorCoeff κ F (d + 1) (i + 1) := by
+  let g : ℤ → R := fun q => genChoose ((q : R) + κ) (d + 1)
+  let N : ℤ := i + d + 1
+  have right := antiSum_kinetic hT hF h N g (fun q => -genChoose ((q : R) + κ) d) (by
+    intro q
+    have e := genChoose_succ_succ ((q : R) + κ) d
+    simp only [g]
+    push_cast
+    rw [show (q : R) + 1 + κ = q + κ + 1 by ring]
+    linear_combination e)
+  have left : antiSum (fun q => -genChoose ((q : R) + κ) d) T (N - 1) = -taylorCoeff κ T d i := by
+    rw [taylorCoeff, show i + (d : ℤ) = N - 1 by simp only [N]; ring]
+    exact map_neg (antiSumₗ (R := R) hT (N - 1)) (fun q : ℤ => genChoose ((q : R) + κ) d)
   rw [left] at right
   have e1 : taylorCoeff κ F d (i + 2) = antiSumₗ hF (N + 1) fun q => genChoose ((q : R) + κ) d := by
     rw [taylorCoeff, show i + 2 + (d : ℤ) = N + 1 by simp only [N]; ring]
